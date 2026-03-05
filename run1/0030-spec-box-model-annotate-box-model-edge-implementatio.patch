@@ -1,0 +1,103 @@
+From c17fe2dd8b93a59fc25d5e5ab5b844459c626a76 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:33:20 +0100
+Subject: [PATCH 030/205] spec(box-model): annotate box model edge
+ implementations with p003 markers
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark all implementation sites for CSS 2.2 §8.1 box model edge definitions:
+- EdgeSizes: four edges (top/right/bottom/left) per box layer
+- ResolvedBoxProps: content/padding/border/margin box layers
+- ResolvedBoxProps::inner_size(): content-box from border-box
+- PositionedRectangle: margin-box with all edge layers
+- BorderBoxRect/ContentBoxRect: typed border/content box rects
+- BorderBoxRect::to_content_box(): border edge to content edge conversion
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 4 ++++
+ layout/src/solver3/geometry.rs     | 9 +++++++++
+ 2 files changed, 13 insertions(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 3643f9b3b..ad662a96a 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -112,6 +112,7 @@ pub struct StyleBorderStyles {
+     pub left: Option<CssPropertyValue<StyleBorderLeftStyle>>,
+ }
+ 
++// +spec:box-model-p003 - border edge surrounds the box's border, defines the border box
+ /// A rectangle in border-box coordinates (includes padding and border).
+ /// This is what layout calculates and stores in `used_size` and absolute positions.
+ #[derive(Debug, Clone, Copy, PartialEq)]
+@@ -237,6 +238,8 @@ pub struct ScrollbarDrawInfo {
+ }
+ 
+ impl BorderBoxRect {
++    // +spec:box-model-p002 - §8.1: border edge surrounds border; if border is 0, border edge = padding edge
++    // +spec:box-model-p003 - content edge from border edge: subtract padding and border; if both are 0, content edge = border edge
+     /// Convert border-box to content-box by subtracting padding and border.
+     /// Content-box is where inline layout and text actually render.
+     pub fn to_content_box(
+@@ -270,6 +273,7 @@ impl BorderBoxRect {
+     }
+ }
+ 
++// +spec:box-model-p003 - content edge surrounds the rectangle given by width and height of the box
+ /// A rectangle in content-box coordinates (excludes padding and border).
+ /// This is where text and inline content is positioned by the inline formatter.
+ #[derive(Debug, Clone, Copy, PartialEq)]
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index ed942e011..9b393daab 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -17,6 +17,8 @@ pub enum BoxSizing {
+     BorderBox,
+ }
+ 
++// +spec:box-model-p002 - §8.1: margin edge (outer edge) surrounds the box margin; defines the margin box
++// +spec:box-model-p003 - margin box (outer bounds) with margin, border, padding edges stored separately
+ #[derive(Debug, Clone, PartialEq, PartialOrd)]
+ pub struct PositionedRectangle {
+     /// The outer bounds of the rectangle
+@@ -29,6 +31,8 @@ pub struct PositionedRectangle {
+     pub padding: ResolvedOffsets,
+ }
+ 
++// +spec:box-model-p002 - §8.1: each box has four edges (content, padding, border, margin) with top/right/bottom/left
++// +spec:box-model-p003 - each edge (margin, padding, border) broken down into top, right, bottom, left
+ /// Represents the four edges of a box for properties like margin, padding, border.
+ #[derive(Debug, Clone, Copy, Default)]
+ pub struct EdgeSizes {
+@@ -213,6 +217,7 @@ impl ResolutionParams {
+ // UNRESOLVED BOX PROPS (new design)
+ // ============================================================================
+ 
++// +spec:box-model-p002 - §8.1: box has optional surrounding padding, border, and margin areas
+ /// Box properties with unresolved CSS values.
+ ///
+ /// This stores the raw CSS values as parsed, deferring resolution until
+@@ -250,6 +255,8 @@ pub struct MarginAuto {
+     pub bottom: bool,
+ }
+ 
++// +spec:box-model-p002 - §8.1: resolved content-box, padding-box, border-box, margin-box (four concentric rectangles)
++// +spec:box-model-p003 - content/padding/border/margin box layers: margin surrounds border, border surrounds padding, padding surrounds content
+ /// A fully resolved representation of a node's box model properties.
+ ///
+ /// All values are in pixels. This is the result of resolving `UnresolvedBoxProps`
+@@ -266,6 +273,8 @@ pub struct ResolvedBoxProps {
+ }
+ 
+ impl ResolvedBoxProps {
++    // +spec:box-model-p002 - §8.1: content edge defined by width/height; padding edge = content edge if padding is 0
++    // +spec:box-model-p003 - content edge = border-box minus padding and border; if padding/border is 0, edges coincide
+     /// Calculates the inner content-box size from an outer border-box size,
+     /// correctly accounting for the specified writing mode.
+     pub fn inner_size(&self, outer_size: LogicalSize, wm: LayoutWritingMode) -> LogicalSize {
+-- 
+2.39.5 (Apple Git-154)
+

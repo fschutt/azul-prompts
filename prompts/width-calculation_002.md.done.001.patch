@@ -1,0 +1,225 @@
+From 95f310430b64de9076d180a5e6d1bd7ef39fad8d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:35:48 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20implement=20=C2=A710?=
+ =?UTF-8?q?.3.7=20constraint=20equation=20for=20absolutely=20positioned=20?=
+ =?UTF-8?q?non-replaced=20elements=20(width-calculation-p002)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The horizontal positioning code for absolutely positioned elements was
+extremely simplified - it only checked if left or right was set and
+positioned accordingly, without implementing the full §10.3.7 constraint
+equation.
+
+Changes:
+- positioning.rs: Replace simplified horizontal positioning (if left/else
+  if right/else static) with full §10.3.7 implementation including:
+  - All-three-auto case (left/width/right) with direction-based dispatch
+  - None-auto case with auto margin centering and over-constrained handling
+  - Six-rule dispatch for partially auto cases (rules 1-6)
+  - Direction-aware behavior (LTR vs RTL) per spec
+  - Negative margin handling when both margins are auto
+- sizing.rs: Add shrink-to-fit width for absolutely positioned elements
+  with auto width (previously only floats got shrink-to-fit; abs-pos
+  block-level elements incorrectly filled the containing block)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 149 ++++++++++++++++++++++++++++--
+ layout/src/solver3/sizing.rs      |   7 +-
+ 2 files changed, 145 insertions(+), 11 deletions(-)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e033..b74579731 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -27,7 +27,7 @@ use crate::{
+         getters::{
+             get_direction_property, get_writing_mode, get_position, MultiValue,
+             get_css_top, get_css_bottom, get_css_left, get_css_right,
+-            get_css_height,
++            get_css_height, get_css_width,
+         },
+         layout_tree::LayoutTree,
+         LayoutContext, LayoutError, Result,
+@@ -402,19 +402,148 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 final_pos.y = static_pos.y;
+             }
+ 
++            // +spec:width-calculation-p002 - §10.3.7: horizontal constraint equation for absolutely positioned, non-replaced elements
++            // Constraint: left + margin-left + border-left-width + padding-left + width + padding-right + border-right-width + margin-right + right = CB width
+             // +spec:floats-p022 - §9.8.4: top side of outer box is 'top' below top of CB, left side is 'left' from left side of CB
+             // +spec:floats-p044 - §9.8.4: left offset positions abs element relative to CB left edge (e.g. left:-1em for change bars)
+             // +spec:containing-block-p012 - §9.8.4: top/left offsets position box relative to its containing block
+             // +spec:containing-block-p022 - §9.8.4: top/left offsets position the box relative to its containing block (e.g. top:200px, left:200px from CB edges)
+-            // Horizontal Positioning
+-            if let Some(left) = offsets.left {
+-                final_pos.x = containing_block_rect.origin.x + left;
+-            } else if let Some(right) = offsets.right {
+-                final_pos.x = containing_block_rect.origin.x + containing_block_rect.size.width
+-                    - element_size.width
+-                    - right;
+-            } else {
+-                final_pos.x = static_pos.x;
++            {
++                let node_for_h = &tree.nodes[node_index];
++                let margin_left = node_for_h.box_props.margin.left;
++                let margin_right = node_for_h.box_props.margin.right;
++                let margin_left_auto = node_for_h.box_props.margin_auto.left;
++                let margin_right_auto = node_for_h.box_props.margin_auto.right;
++                let cb_width = containing_block_rect.size.width;
++                // border_box_width = border-left-width + padding-left + width + padding-right + border-right-width
++                let border_box_width = element_size.width;
++
++                let left_val = offsets.left;
++                let right_val = offsets.right;
++                let left_is_auto = left_val.is_none();
++                let right_is_auto = right_val.is_none();
++
++                // Check if CSS width property is auto
++                let width_is_auto = get_css_width(ctx.styled_dom, dom_id, node_state).is_auto();
++
++                // +spec:width-calculation-p002 - §10.3.7: get direction of static-position containing block for rule dispatch
++                use azul_css::props::style::StyleDirection;
++                let direction = match get_direction_property(ctx.styled_dom, dom_id, node_state) {
++                    MultiValue::Exact(v) => v,
++                    _ => StyleDirection::Ltr,
++                };
++
++                // +spec:width-calculation-p002 - §10.3.7: if all three of left, width, right are auto
++                if left_is_auto && width_is_auto && right_is_auto {
++                    // First set any auto margins to 0, then use direction to set left or right
++                    // to static position, then apply rule 3 (ltr) or rule 1 (rtl)
++                    let m_left = if margin_left_auto { 0.0 } else { margin_left };
++                    let m_right = if margin_right_auto { 0.0 } else { margin_right };
++                    match direction {
++                        StyleDirection::Ltr => {
++                            // Set left to static position, width is shrink-to-fit (already resolved),
++                            // solve for right (position from left + static)
++                            final_pos.x = static_pos.x + m_left;
++                        }
++                        StyleDirection::Rtl => {
++                            // Set right to static position, width is shrink-to-fit (already resolved),
++                            // solve for left
++                            // right = static_pos measured from right edge
++                            // For RTL, position from right side
++                            let static_right = cb_width - (static_pos.x - containing_block_rect.origin.x);
++                            final_pos.x = containing_block_rect.origin.x + cb_width - static_right - border_box_width - m_right;
++                        }
++                    }
++                // +spec:width-calculation-p002 - §10.3.7: none of left, width, right are auto (over-constrained or auto margins)
++                } else if !left_is_auto && !width_is_auto && !right_is_auto {
++                    let left = left_val.unwrap();
++                    let right = right_val.unwrap();
++                    let remaining = cb_width - left - border_box_width - right;
++
++                    if margin_left_auto && margin_right_auto {
++                        // +spec:width-calculation-p002 - §10.3.7: both margins auto - equal values unless negative
++                        let each_margin = remaining / 2.0;
++                        if each_margin < 0.0 {
++                            // Negative: set margin-left to 0 (ltr) or margin-right to 0 (rtl)
++                            match direction {
++                                StyleDirection::Ltr => {
++                                    final_pos.x = containing_block_rect.origin.x + left + 0.0;
++                                }
++                                StyleDirection::Rtl => {
++                                    let solved_ml = remaining - 0.0;
++                                    final_pos.x = containing_block_rect.origin.x + left + solved_ml;
++                                }
++                            }
++                        } else {
++                            final_pos.x = containing_block_rect.origin.x + left + each_margin;
++                        }
++                    } else if margin_left_auto {
++                        // +spec:width-calculation-p002 - §10.3.7: one margin auto - solve for it
++                        let solved_ml = remaining - margin_right;
++                        final_pos.x = containing_block_rect.origin.x + left + solved_ml;
++                    } else if margin_right_auto {
++                        final_pos.x = containing_block_rect.origin.x + left + margin_left;
++                    } else {
++                        // +spec:width-calculation-p002 - §10.3.7: over-constrained - ignore right (ltr) or left (rtl)
++                        match direction {
++                            StyleDirection::Ltr => {
++                                // Ignore right, solve for right
++                                final_pos.x = containing_block_rect.origin.x + left + margin_left;
++                            }
++                            StyleDirection::Rtl => {
++                                // Ignore left, solve for left
++                                let right = right_val.unwrap();
++                                final_pos.x = containing_block_rect.origin.x + cb_width - right - margin_right - border_box_width;
++                            }
++                        }
++                    }
++                } else {
++                    // +spec:width-calculation-p002 - §10.3.7: one or two of left/width/right are auto - set auto margins to 0, apply six rules
++                    let m_left = if margin_left_auto { 0.0 } else { margin_left };
++                    let m_right = if margin_right_auto { 0.0 } else { margin_right };
++
++                    if left_is_auto && width_is_auto && !right_is_auto {
++                        // +spec:width-calculation-p002 - §10.3.7 rule 1: left+width auto, right not auto - shrink-to-fit width, solve for left
++                        let right = right_val.unwrap();
++                        // Width is already shrink-to-fit (resolved earlier as content-based)
++                        let solved_left = cb_width - m_right - border_box_width - right - m_left;
++                        final_pos.x = containing_block_rect.origin.x + solved_left + m_left;
++                    } else if left_is_auto && right_is_auto && !width_is_auto {
++                        // +spec:width-calculation-p002 - §10.3.7 rule 2: left+right auto, width not auto - use direction for static position
++                        match direction {
++                            StyleDirection::Ltr => {
++                                // Set left to static position, solve for right
++                                final_pos.x = static_pos.x + m_left;
++                            }
++                            StyleDirection::Rtl => {
++                                // Set right to static position, solve for left
++                                let static_right = cb_width - (static_pos.x - containing_block_rect.origin.x);
++                                final_pos.x = containing_block_rect.origin.x + cb_width - static_right - border_box_width - m_right;
++                            }
++                        }
++                    } else if !left_is_auto && width_is_auto && right_is_auto {
++                        // +spec:width-calculation-p002 - §10.3.7 rule 3: width+right auto, left not auto - shrink-to-fit width, solve for right
++                        let left = left_val.unwrap();
++                        final_pos.x = containing_block_rect.origin.x + left + m_left;
++                    } else if left_is_auto && !width_is_auto && !right_is_auto {
++                        // +spec:width-calculation-p002 - §10.3.7 rule 4: left auto, width+right not auto - solve for left
++                        let right = right_val.unwrap();
++                        let solved_left = cb_width - m_left - border_box_width - m_right - right;
++                        final_pos.x = containing_block_rect.origin.x + solved_left + m_left;
++                    } else if !left_is_auto && width_is_auto && !right_is_auto {
++                        // +spec:width-calculation-p002 - §10.3.7 rule 5: width auto, left+right not auto - solve for width
++                        // Width is solved from constraint; position from left
++                        let left = left_val.unwrap();
++                        final_pos.x = containing_block_rect.origin.x + left + m_left;
++                    } else if !left_is_auto && !width_is_auto && right_is_auto {
++                        // +spec:width-calculation-p002 - §10.3.7 rule 6: right auto, left+width not auto - solve for right
++                        let left = left_val.unwrap();
++                        final_pos.x = containing_block_rect.origin.x + left + m_left;
++                    } else {
++                        // Fallback to static position
++                        final_pos.x = static_pos.x;
++                    }
++                }
+             }
+ 
+             calculated_positions.insert(node_index, final_pos);
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6fd..d93209db4 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1165,7 +1165,12 @@ pub fn calculate_used_size_for_node(
+             // CSS 2.2 §10.3.5: For floats, the available width for shrink-to-fit is the
+             // containing block width minus used margins, borders, padding (and scrollbars).
+             // shrink-to-fit = min(max(preferred minimum width, available width), preferred width)
+-            if float_prop != LayoutFloat::None {
++            // +spec:width-calculation-p002 - §10.3.7: absolutely positioned non-replaced elements with auto width use shrink-to-fit
++            let is_abs_pos = matches!(
++                position,
++                MultiValue::Exact(LayoutPosition::Absolute) | MultiValue::Exact(LayoutPosition::Fixed)
++            );
++            if float_prop != LayoutFloat::None || is_abs_pos {
+                 // +spec:box-model-p035 - available width = CB width - margins - borders - padding
+                 // +spec:box-model-p047 - §9.2 line-sizing example: floated auto-sized flex container available width = CB width minus container's margin, border, padding in horizontal dimension
+                 let available_width = (containing_block_size.width
+-- 
+2.39.5 (Apple Git-154)
+

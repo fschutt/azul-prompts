@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=86
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Added `+spec:height-calculation-p040` markers at the `get_containing_block_for_node` function and its initial containing block fallback, documenting that §10.1's containing block definition (viewport-dimensioned initial CB, canvas-anchored, direction from root element) is correctly implemented and used for height calculations.

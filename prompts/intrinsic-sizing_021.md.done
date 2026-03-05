@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=166
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`, `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:intrinsic-sizing-p021` markers at all implementation sites for §2.1 auto box size definitions: `IntrinsicSizes` struct fields (min-content/max-content inline and block sizes), IFC min/max-content layout constraints, block container intrinsic height equality (min-content block = max-content block), fit-content/shrink-to-fit formula for floats, and MinContent/MaxContent keyword resolution for both width and height. The existing implementation correctly matches the spec definitions.

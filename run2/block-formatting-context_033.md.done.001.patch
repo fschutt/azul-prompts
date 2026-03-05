@@ -1,0 +1,36 @@
+From fc85a963aebdfd9a7c191dd7c6c4bcdfa55390f7 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:37:38 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate BFC continuation and
+ overflow-based BFC establishment (block-formatting-context-p033)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..95b7835f 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2834,6 +2834,7 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+         return true;
+     }
+ 
++    // +spec:block-formatting-context-p033 - "determined by constraints of other properties (such as overflow)" — overflow != visible/clip establishes new BFC
+     // 5. Block boxes with overflow other than 'visible' or 'clip' establish BFC
+     // Note: 'clip' does NOT establish BFC per CSS Overflow Module Level 3
+     let overflow_x = get_overflow_x(ctx.styled_dom, dom_id, node_state);
+@@ -2868,7 +2869,9 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+         return true;
+     }
+ 
++    // +spec:block-formatting-context-p033 - block container "continues the [BFC] in which it participates" when none of the above conditions are met
+     // Normal flow block boxes do NOT establish BFC
++    // NOTE: align-content != normal should also establish BFC per CSS-DISPLAY-3, but align-content is not yet implemented for block containers
+     false
+ }
+ 
+-- 
+2.39.5 (Apple Git-154)
+

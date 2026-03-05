@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=84
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:white-space-processing-p013` markers at all three branches of `split_text_for_whitespace` that implement §4.1.3 segment break transformation rules: preserved line feeds for `pre`/`pre-wrap`/`break-spaces`/`pre-line`, and collapsible-to-space for `normal`/`nowrap`. The implementation correctly handles all spec requirements.

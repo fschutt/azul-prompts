@@ -1,0 +1,51 @@
+From ddbe1c20c8e28052cc4ca543d5af922237fe6d99 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:37:11 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20annotate=20=C2=A710.?=
+ =?UTF-8?q?3=20width/margin=20calculation=20dispatch=20framework=20(width-?=
+ =?UTF-8?q?calculation-p013)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs     | 1 +
+ layout/src/solver3/sizing.rs | 2 ++
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..5ca4d3971 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1829,6 +1829,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         //
+         // CSS 2.2 § 10.3.3: If margin-left and margin-right are both auto,
+         // their used values are equal, centering the element horizontally.
++        // +spec:width-calculation-p013 - §10.3: used values of width/margin-left/margin-right depend on box type and on each other; 'auto' replaced by suitable value
+         // +spec:box-model-p021 - §10.3.3 constraint: auto margins absorb remaining space after solving margin-left + border-left + padding-left + width + padding-right + border-right + margin-right = containing block width
+         
+         let (child_cross_pos, mut child_main_pos) = if avoids_floats {
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6fd..f837d10ab 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1157,6 +1157,7 @@ pub fn calculate_used_size_for_node(
+ 
+     // +spec:height-calculation-p039 - §10.2/§10.3: resolve CSS width property and calculate widths/margins
+     // +spec:containing-block-p018 - §10.2: width property specifies content width; percentages refer to containing block width (padding box for abs-pos per §10.3 note)
++    // +spec:width-calculation-p013 - §10.3: width/margin-left/margin-right/left/right used values depend on box type; 'auto' replaced by suitable value, percentages resolved against containing block
+     // Step 1: Resolve the CSS `width` property into a concrete pixel value.
+     // Percentage values for `width` are resolved against the containing block's width.
+     let resolved_width = match css_width.unwrap_or_default() {
+@@ -1223,6 +1224,7 @@ pub fn calculate_used_size_for_node(
+             }
+         }
+         LayoutWidth::Px(px) => {
++            // +spec:width-calculation-p013 - §10.3: percentages calculated based on containing block
+             // Resolve percentage or absolute pixel value
+             use azul_css::props::basic::{
+                 pixel::{DEFAULT_FONT_SIZE, PT_TO_PX},
+-- 
+2.39.5 (Apple Git-154)
+

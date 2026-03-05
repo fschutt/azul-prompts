@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=60
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:table-layout-p045` markers at 5 implementation sites for CSS 2.2 §17.6 `visibility:collapse` on table-row/table-column: the `collapsed_rows`/`collapsed_columns` fields, the `is_visibility_collapsed()` helper, row collapse detection in `analyze_table_row()`, column group collapse detection in `analyze_table_colgroup()`, and the fixed layout width calculation that excludes collapsed columns.

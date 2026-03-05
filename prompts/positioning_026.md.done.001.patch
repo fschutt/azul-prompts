@@ -1,0 +1,64 @@
+From 3049d9394bb39bc474c47f8cbb42a9bbbf4a0483 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:02:40 +0100
+Subject: [PATCH] =?UTF-8?q?spec(positioning):=20annotate=20=C2=A79.7=20abs?=
+ =?UTF-8?q?olute/fixed=20positioning,=20float:none,=20and=20display=20bloc?=
+ =?UTF-8?q?kification=20(positioning-p026)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/layout_tree.rs | 1 +
+ layout/src/solver3/positioning.rs | 2 ++
+ 3 files changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..378a11e5 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1103,6 +1103,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         // +spec:block-formatting-context-p043 - float only applies to non-absolutely-positioned elements
+         // +spec:floats-p002 - §9.5.1: float only applies to elements that generate boxes that are not absolutely positioned
+         // +spec:floats-p038 - §9.5.1: float only applies to elements that generate boxes that are not absolutely positioned
++        // +spec:positioning-p026 - §9.7: if position is absolute or fixed, computed value of float is 'none' (enforced by skipping float processing for abs/fixed elements)
+         // +spec:floats-p039 - §9.7: if position is absolute or fixed, computed value of float is none (enforced by skipping float processing for abs/fixed elements)
+         // +spec:block-formatting-context-p047 - §10.6.7: absolutely positioned children are ignored for auto height calculation
+         // +spec:block-formatting-context-p040 - §10.6.7: absolutely positioned children are ignored for auto height
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..afad03b6 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2242,6 +2242,7 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+             let position = get_position(styled_dom, node_id, node_state);
+ 
+             if \!float.is_none() || position.is_absolute_or_fixed() {
++                // +spec:positioning-p026 - §9.7: if position is absolute or fixed, display is set per blockification table below
+                 // +spec:floats-p039 - §9.7: when position is absolute/fixed, float computes to none and display is set per blockification table
+                 return match specified {
+                     // +spec:display-property-p008 - inline-grid blockifies to grid
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..d71378e7 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -132,6 +132,7 @@ fn resolve_position_offsets(
+ // +spec:height-calculation-p019 - §9.6.1: fixed positioning is subcategory of absolute positioning; CB established by viewport
+ // +spec:containing-block-p027 - §9.6: absolutely positioned box removed from normal flow, establishes new CB for normal flow children and absolutely (but not fixed) positioned descendants
+ // +spec:containing-block-p027 - §9.6.1: fixed positioning CB is established by the viewport
++// +spec:positioning-p026 - §9.7: position of absolutely positioned box determined by top/right/bottom/left properties and containing block
+ /// After the main layout pass, this function iterates through the tree and correctly
+ /// calculates the final positions of out-of-flow elements (`absolute`, `fixed`).
+ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+@@ -151,6 +152,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+ 
+             // +spec:containing-block-p023 - §9.3: position:absolute/fixed boxes are out of normal flow, no impact on later siblings
+         // +spec:containing-block-p013 - §9.6.1: fixed positioning is a subcategory of absolute positioning
++        // +spec:positioning-p026 - §9.7: absolutely positioned box (position:absolute or fixed) positioned by top/right/bottom/left and CB
+         if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+             // Get parent info before any mutable borrows
+             let parent_info: Option<(usize, LogicalPosition, f32, f32, f32, f32)> = {
+-- 
+2.39.5 (Apple Git-154)
+

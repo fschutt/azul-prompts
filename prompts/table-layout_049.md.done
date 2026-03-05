@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=128
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/taffy_bridge.rs`
+- **DESCRIPTION**: Added `+spec:table-layout-p049` markers at all implementation sites covering float/clear having no effect on flex items, table wrapper box becoming the flex item for `display:table`/`display:table-cell` children, and caption content contribution to wrapper intrinsic sizes. The anonymous table wrapper generation for `table-cell` flex children is noted as a TODO (consistent with existing `box-model-p034` TODO).

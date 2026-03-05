@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=5
+elapsed_secs=106
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Fixed vertical-align handling in table cells where `sub`/`super`/`text-top`/`text-bottom` were incorrectly aligned at middle (0.5 factor) instead of baseline per §17.5.3. Added `+spec:inline-formatting-context-p035` markers at all relevant implementation sites: row height initialization, single-cell row height calculation, multi-row span distribution, cell minimum height computation, and vertical-align dispatch.

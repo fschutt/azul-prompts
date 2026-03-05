@@ -1,0 +1,51 @@
+From a730bf0da837bfc717ec58fb1508525ec4b6221f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:06:16 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-block):=20annotate=20=C2=A710.8.1?=
+ =?UTF-8?q?=20leading/half-leading=20note=20about=20inline-block=20disrupt?=
+ =?UTF-8?q?ing=20uniform=20line-height=20spacing=20(inline-block-p011)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs       | 2 ++
+ layout/src/text3/knuth_plass.rs | 1 +
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..0ed0051c 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5940,6 +5940,7 @@ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+                     (max_asc.max(item_asc), max_desc.max(item_desc))
+                 })
+         }
++        // +spec:inline-block-p011 - §10.8.1: inline-block objects use their full box height for line metrics (not just font line-height), so they can cause baselines of successive lines to be more than line-height apart
+         ShapedItem::Object {
+             bounds,
+             baseline_offset,
+@@ -5968,6 +5969,7 @@ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+ /// This determines the "line box" used for vertical alignment.
+ // +spec:box-model-p026 - §10.6.1: only line-height (via font metrics) used for line box height, not vertical padding/border/margin of inline non-replaced boxes
+ // +spec:height-calculation-p030 - §10.8.1: line box height derived from item vertical metrics which exclude inline non-replaced margin/border/padding; if line-height < content height, backgrounds may bleed into adjoining line boxes
++// +spec:inline-block-p011 - §10.8.1: inline-block elements (Object/CombinedBlock items) contribute their full height to line metrics, disrupting uniform line-height spacing between baselines
+ fn calculate_line_metrics(items: &[ShapedItem]) -> (f32, f32) {
+     // (max_ascent, max_descent)
+     items
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..8d4baefa 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -470,6 +470,7 @@ fn position_lines_from_breaks(
+             }
+         }
+ 
++        // +spec:inline-block-p011 - §10.8.1: when only uniform text with same line-height exists (no inline-blocks/replaced elements), baselines are exactly line-height apart
+         cross_axis_pen += constraints.line_height;
+         start_node = end_node;
+     }
+-- 
+2.39.5 (Apple Git-154)
+

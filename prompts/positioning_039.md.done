@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=64
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added `+spec:positioning-p039` marker comments at the four key sites where CSS-POSITION-3 cross-referenced terms (`position`, `relative`, `static`, `static position`, `top`, `right`, `bottom`, `left`) are defined/used: the `PositionOffsets` struct, `get_position_type()`, `adjust_relative_positions()`, and the static position usage in absolute positioning.

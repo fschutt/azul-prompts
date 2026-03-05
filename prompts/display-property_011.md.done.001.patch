@@ -1,0 +1,39 @@
+From 9dcf8322980195efd292ed043a1fff27dabc353f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:47:27 +0100
+Subject: [PATCH] spec(display-property): annotate block box / block container
+ distinction notes from CSS-DISPLAY-3 glossary (display-property-p011)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..2cb2ae34 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2371,6 +2371,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+             }
+         }
+         // +spec:display-property-p011 - atomic inline: inline-block is inline-level box that establishes new FC and cannot split across lines
++        // +spec:display-property-p011 - not all block containers are block-level: inline-block is a block container but not block-level (CSS-DISPLAY-3 glossary)
+         // +spec:display-property-p013 - display:inline-block causes element to generate principal inline-level block container (CSS2§9.2.4)
+         // +spec:inline-block-p003 - inside of inline-block formatted as block box, element itself as atomic inline-level box (CSS2§9.2.4)
+         // +spec:inline-block-p001 - inline-block element formatted as atomic inline-level box (CSS2§9.2.4)
+@@ -2390,10 +2391,12 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         | LayoutDisplay::TableHeaderGroup
+         | LayoutDisplay::TableFooterGroup => FormattingContext::TableRowGroup,
+         LayoutDisplay::TableRow => FormattingContext::TableRow,
++        // +spec:display-property-p011 - not all block containers are block-level: table cells are block containers but not block-level (CSS-DISPLAY-3 glossary)
+         LayoutDisplay::TableCell => FormattingContext::TableCell,
+         // +spec:display-property-p013 - display:none causes element to generate no boxes; element and content removed from formatting structure entirely
+         // +spec:inline-block-p002 - display:none creates no box at all; descendants do not generate boxes either (CSS2§9.2.4)
+         LayoutDisplay::None => FormattingContext::None,
++        // +spec:display-property-p011 - not all block-level boxes are block containers: flex containers (display:flex) are block-level but not block containers (CSS-DISPLAY-3 glossary)
+         LayoutDisplay::Flex | LayoutDisplay::InlineFlex => FormattingContext::Flex,
+         LayoutDisplay::TableColumnGroup => FormattingContext::TableColumnGroup,
+         LayoutDisplay::TableCaption => FormattingContext::TableCaption,
+-- 
+2.39.5 (Apple Git-154)
+

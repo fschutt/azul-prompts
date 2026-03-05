@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=118
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:inline-formatting-context-p040` markers at 7 implementation sites covering the §17.1-17.2 CSS table model introduction: table FC dispatch, row-primary model with implicit column derivation from cells, vertical-align in table cells, caption-side positioning, border conflict resolution priority enum, and display-property table element mapping (table-cell/table-caption establishing BFC).

@@ -1,0 +1,63 @@
+From 5532f387cb0aea3afd98fc053f93acdac6ed8e3b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 11:22:03 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate formatting context
+ dispatch for p005
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+CSS 2.2 §9.4: Boxes in normal flow belong to a formatting context —
+block-level boxes participate in a BFC, inline-level in an IFC, and
+table boxes in a table FC. The code correctly implements this via
+determine_formatting_context() mapping display types to FC variants,
+and layout_formatting_context() dispatching to the appropriate layout
+algorithm. Added +spec:block-formatting-context-p005 markers.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 4 ++++
+ layout/src/solver3/layout_tree.rs | 1 +
+ 2 files changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 74b79038..393cdf8e 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -362,10 +362,13 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         constraints.available_size
+     );
+ 
++    // +spec:block-formatting-context-p005 - dispatch: block-level boxes → BFC, inline-level → IFC, table → table FC
+     match node.formatting_context {
++        // +spec:block-formatting-context-p005 - block-level boxes participate in a BFC
+         FormattingContext::Block { .. } => {
+             layout_bfc(ctx, tree, text_cache, node_index, constraints, float_cache)
+         }
++        // +spec:block-formatting-context-p005 - inline-level boxes participate in an IFC
+         FormattingContext::Inline => layout_ifc(ctx, text_cache, tree, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
+         FormattingContext::InlineBlock => {
+@@ -376,6 +379,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+             let mut temp_float_cache = HashMap::new();
+             layout_bfc(ctx, tree, text_cache, node_index, constraints, &mut temp_float_cache)
+         }
++        // +spec:block-formatting-context-p005 - table formatting contexts dispatched separately
+         FormattingContext::Table => layout_table_fc(ctx, tree, text_cache, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
+         FormattingContext::Flex | FormattingContext::Grid => {
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index c2de5502..2464c435 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1970,6 +1970,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+ 
+     let display_type = get_display_type(styled_dom, node_id);
+ 
++    // +spec:block-formatting-context-p005 - map display types to formatting contexts (block->BFC, inline->IFC, table->table FC)
+     match display_type {
+         LayoutDisplay::Inline => FormattingContext::Inline,
+ 
+-- 
+2.39.5 (Apple Git-154)
+

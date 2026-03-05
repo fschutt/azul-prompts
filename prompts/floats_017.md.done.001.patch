@@ -1,0 +1,53 @@
+From ebfe609c0fef7e6aedd292308fb4ddcf893b5857 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:54:21 +0100
+Subject: [PATCH] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79=20TOC=20floa?=
+ =?UTF-8?q?t-related=20implementation=20sites=20(floats-p017)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..93430752 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -437,6 +437,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         constraints.available_size
+     );
+ 
++    // +spec:floats-p017 - §9.3 Positioning schemes: float is one of three positioning schemes (normal flow, floats, absolute)
+     // +spec:floats-p018 - §9.1: layout governed by positioning scheme (normal flow, floats, absolute); float is one of the three schemes
+     // +spec:floats-p019 - §9.1: layout governed by box dimensions and type — formatting context dispatch by box type
+     // +spec:block-formatting-context-p029 - CSS 2.2 § 9.1: layout governed by box dimensions/type and positioning scheme
+@@ -1114,6 +1115,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+             continue;
+         }
+ 
++        // +spec:floats-p017 - §9.5 Floats: dispatch float positioning within BFC layout
+         // +spec:floats-p025 - §9.8.3: float element is pulled out of normal flow and positioned per float rules
+         // +spec:floats-p019 - §9.1: positioning scheme dispatch — float positioning scheme
+         // +spec:floats-p011 - §9.5.1: float:left generates a block box floated to the left; content flows on right side starting at top (subject to clear)
+@@ -6687,6 +6689,7 @@ fn position_floated_child(
+ 
+ // CSS Property Getters
+ 
++// +spec:floats-p017 - §9.5.1 Positioning the float: the 'float' property (getter)
+ // +spec:floats-p038 - §9.5.1: float property specifies whether a box should float left, right, or not at all; may be set for any element
+ /// Get the CSS `float` property for a node.
+ fn get_float_property(styled_dom: &StyledDom, dom_id: Option<NodeId>) -> LayoutFloat {
+@@ -6697,6 +6700,7 @@ fn get_float_property(styled_dom: &StyledDom, dom_id: Option<NodeId>) -> LayoutF
+     get_float(styled_dom, id, node_state).unwrap_or(LayoutFloat::None)
+ }
+ 
++// +spec:floats-p017 - §9.5.2 Controlling flow next to floats: the 'clear' property (getter)
+ // +spec:box-model-p015 - §9.5.2: clear property getter (none/left/right/both, applies to block-level elements)
+ // +spec:floats-p007 - §9.5.2: clear property only applies to block-level elements in CSS 2.2; CSS1 applied to all elements
+ // +spec:floats-p009 - §9.5.2: clear property values (left/right/both/none) determine which floats to clear
+-- 
+2.39.5 (Apple Git-154)
+

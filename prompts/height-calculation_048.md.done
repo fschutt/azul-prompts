@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=46
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/getters.rs`
+- **DESCRIPTION**: Added `+spec:height-calculation-p048` marker at the margin property getter definitions in `getters.rs`. The spec paragraph's requirements (margin shorthand expansion, initial value 0, negative values allowed, percentages refer to containing block width, no effect on non-replaced inline elements, not applicable to internal table display types) were already correctly implemented and previously annotated in `layout_tree.rs` (lines 1905, 1967, 1985) and `geometry.rs` (line 136).

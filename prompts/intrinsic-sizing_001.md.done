@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=112
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`, `layout/src/solver3/sizing.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added `+spec:intrinsic-sizing-p001` markers at all implementation sites for the css-sizing-3/4 term definitions referenced by css-grid-1's index: `IntrinsicSizes` struct fields (min-content, max-content, preferred size), `AvailableSpace` enum variants (definite, min-content constraint, max-content constraint), the bottom-up intrinsic size calculator entry point, IFC root measurement function, and the min/max-content keyword resolution in inline sizing. The existing implementation correctly covers the defined terms.

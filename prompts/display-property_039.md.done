@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=42
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:display-property-p039` marker at the `process_node_children` fallthrough for `RunIn` display type (line ~932), complementing the existing marker at line 2409. Run-in layout (content inlinification, reparenting into following non-BFC block, anonymous block wrapping) is documented as unimplemented, falling back to block FC — consistent with browser behavior (no major browser fully implements `display: run-in`).

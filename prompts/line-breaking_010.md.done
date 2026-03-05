@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=62
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Added `+spec:line-breaking-p010` markers at 5 implementation sites covering §5 line breaking (soft wrap at word boundaries via Glue/Penalty nodes), §5.1 forced line breaks (negative-infinity penalty), §5.4 hyphenation break opportunities, and the optimal breakpoint DP algorithm. The code correctly implements the core line-breaking model from CSS Text 3 §5; note that `word-break`, `line-break`, and `overflow-wrap` CSS properties (§5.2, §5.3, §5.5) are not yet wired into this algorithm but would need separate implementation paragraphs.

@@ -1,0 +1,99 @@
+From 0da8303967ba8499c21f8209945c7ebdffbee655 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:05:59 +0100
+Subject: [PATCH] spec(positioning): annotate CSS-FLEXBOX-1 substantive changes
+ for abspos flex children and flex item painting (positioning-p042)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/cache.rs        | 1 +
+ layout/src/solver3/display_list.rs | 1 +
+ layout/src/solver3/fc.rs           | 1 +
+ layout/src/solver3/layout_tree.rs  | 1 +
+ layout/src/solver3/positioning.rs  | 1 +
+ layout/src/solver3/taffy_bridge.rs | 2 ++
+ 6 files changed, 7 insertions(+)
+
+diff --git a/layout/src/solver3/cache.rs b/layout/src/solver3/cache.rs
+index 1d287b93..8597c192 100644
+--- a/layout/src/solver3/cache.rs
++++ b/layout/src/solver3/cache.rs
+@@ -1549,6 +1549,7 @@ fn process_out_of_flow_children<T: ParsedFontTrait>(
+         // +spec:box-model-p004 - §10.6.4: static position for abspos = position element would have in normal flow
+         // +spec:box-model-p007 - CSS Flexbox §9: auto margins on abs-pos flex children treated as zero for static position
+         // +spec:box-model-p043 - Flexbox §4.1: cross-axis static-position edges = content edges of flex container
++        // +spec:positioning-p042 - simplified static position of abspos children of flex containers (both left/right or top/bottom auto)
+         // Set static position to parent's content-box origin
+         super::pos_set(calculated_positions, child_index, self_content_box_pos);
+ 
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 276c5650..ef7bd647 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -2588,6 +2588,7 @@ where
+             }
+         }
+ 
++        // +spec:positioning-p042 - flex items paint like inline blocks (CSS2), not like normal-flow blocks
+         // Skip inline and inline-block elements ONLY if they participate in an IFC (Inline Formatting Context).
+         // In Flex or Grid containers, inline-block elements are treated as flex/grid items and must be painted here.
+         // Inline elements participate in inline formatting context and their backgrounds
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..e8c435df 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -507,6 +507,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+ // intrinsic size clamping by min/max main size)
+ // +spec:box-model-p043 - Flexbox §4.1: abspos flex children excluded from flex layout;
+ // main-axis static-position = where margin edges would be if sole flex item (auto margins = 0)
++// +spec:positioning-p042 - abspos flex child does not participate in flex layout beyond reordering; auto margins treated as zero for static position
+ /// Lays out a Flex or Grid formatting context using the Taffy layout engine.
+ ///
+ /// # CSS Spec References
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..9e894d4a 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2188,6 +2188,7 @@ fn needs_table_parent_wrapper(
+ // +spec:display-property-p042 - ::first-line and ::first-letter pseudo-elements do not apply to flex containers (not block containers)
+ // +spec:display-property-p048 - clarified: inline-level→block-level conversion for flex children was reverted; ::first-line/::first-letter don't apply to flex containers (CSS-FLEXBOX-1 changes-2014)
+ // +spec:display-property-p048 - clarified: stretch checks computed value of cross-size property being auto, not percentage-that-behaves-as-auto (CSS-FLEXBOX-1 changes-2014)
++// +spec:positioning-p042 - flex lines have size floored at 0; flex items paint like inline blocks; abspos flex children simplified static position (CSS-FLEXBOX-1 changes-2014)
+ // +spec:display-property-p048 - clarified: overflow property applies to flex containers (CSS-FLEXBOX-1 changes-2014)
+ // +spec:display-property-p048 - clarified: table anonymous box generation occurs in place of computed value conversion for internal table elements (CSS-FLEXBOX-1 changes-2014)
+ // +spec:display-property-p040 - property index defines display (#propdef-display) with automatic box type transformations (§2.7) and box generation (§2.5)
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..9b5676b2 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -302,6 +302,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             // +spec:containing-block-p026 - §10.6.4: all three of top, height, bottom are auto - set top to static position and apply rule 3
+             // +spec:block-formatting-context-p050 - §10.6.4: if all three of top, height, bottom are auto, set top to static position
+             // +spec:box-model-p007 - CSS Flexbox: auto margins treated as zero when computing abspos static position
++            // +spec:positioning-p042 - simplified static position of abspos children of flex containers (auto margins = 0 for static position)
+             // +spec:containing-block-p025 - §10.6.4: static position for top = distance from CB top to hypothetical box's top margin edge
+             // +spec:floats-p044 - §9.8.4: top:auto positions element at current line (static position), as in change bars example
+             // +spec:height-calculation-p014 - §10.6.4: static position for top = distance from CB top edge to top margin edge of hypothetical box in normal flow
+diff --git a/layout/src/solver3/taffy_bridge.rs b/layout/src/solver3/taffy_bridge.rs
+index 64a71234..b873c0a5 100644
+--- a/layout/src/solver3/taffy_bridge.rs
++++ b/layout/src/solver3/taffy_bridge.rs
+@@ -169,6 +169,7 @@ pub fn layout_display_to_taffy(val: LayoutDisplayValue) -> taffy::Display {
+ pub fn layout_position_to_taffy(val: LayoutPositionValue) -> taffy::Position {
+     match val.get_property_or_default().unwrap_or_default() {
+         // +spec:box-model-p043 - abspos flex child does not participate in flex layout (Flexbox §4.1)
++        // +spec:positioning-p042 - abspos child of flex container does not participate in flex layout beyond reordering step
+         LayoutPosition::Absolute => taffy::Position::Absolute,
+         LayoutPosition::Fixed => taffy::Position::Absolute, // Taffy kennt kein Fixed
+         LayoutPosition::Relative => taffy::Position::Relative,
+@@ -2014,6 +2015,7 @@ fn from_layout_position(val: LayoutPosition) -> Position {
+         LayoutPosition::Static => Position::Relative, // Taffy treats Static as Relative
+         LayoutPosition::Relative => Position::Relative,
+         // +spec:box-model-p043 - abspos flex child does not participate in flex layout (Flexbox §4.1)
++        // +spec:positioning-p042 - abspos child of flex container does not participate in flex layout beyond reordering step
+         LayoutPosition::Absolute => Position::Absolute,
+         LayoutPosition::Fixed => Position::Absolute, // Taffy doesn't distinguish Fixed
+         LayoutPosition::Sticky => Position::Relative, // Sticky = Relative for Taffy
+-- 
+2.39.5 (Apple Git-154)
+

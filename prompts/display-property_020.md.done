@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=104
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:display-property-p020` marker comments at 8 implementation sites covering CSS-DISPLAY-4 terms referenced in the css-grid-1 index: `is_block_level()`, `is_inline_level()`, `get_display_type()`, `establishes_new_block_formatting_context()`, `determine_formatting_context()`, `process_block_children()`, `create_anonymous_node()`, and `AnonymousBoxType`. Note: "blockify" (changing outer display type for floats/abspos/flex-items) is not yet implemented — this is tracked but not part of this paragraph's scope.

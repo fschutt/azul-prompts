@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=6
+elapsed_secs=365
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Added `WordBreak` enum (`Normal`, `KeepAll`, `BreakAll`, `BreakWord`) per CSS Text Module Level 3 §5.2, wired into `UnifiedConstraints` and `break_one_line`. `BreakAll` makes each cluster its own breakable unit; `BreakWord` enables mid-word character-level breaking as a last resort when words overflow.

@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=7
+elapsed_secs=98
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/text3/glyphs.rs`
+- **DESCRIPTION**: Fixed table cell vertical-align fallback per CSS 2.2 §17.5.3 — `sub`, `super`, `text-top`, `text-bottom` were incorrectly falling back to middle alignment (0.5 factor) instead of baseline (0.0 factor). The spec says these values "do not apply to cells; the cell is aligned at the baseline instead."

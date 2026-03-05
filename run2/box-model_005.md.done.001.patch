@@ -1,0 +1,109 @@
+From 526b0ba1adaf30b6e737a7b35d4b8b4335e165d8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:34:59 +0100
+Subject: [PATCH] =?UTF-8?q?spec(box-model):=20annotate=20=C2=A710.6.3/?=
+ =?UTF-8?q?=C2=A710.6.4=20implementation=20sites?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark code paths implementing CSS 2.2 §10.6.3 (block-level auto height)
+and §10.6.4 (absolutely positioned vertical constraints) with
++spec:box-model-p005 markers. Note incomplete §10.6.4 constraint
+equation in positioning.rs (only handles simple top/bottom/static cases,
+not the full 6-rule system with auto margin distribution).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/cache.rs       |  2 ++
+ layout/src/solver3/fc.rs          |  5 +++++
+ layout/src/solver3/geometry.rs    |  1 +
+ layout/src/solver3/positioning.rs | 10 ++++++++++
+ 4 files changed, 18 insertions(+)
+
+diff --git a/layout/src/solver3/cache.rs b/layout/src/solver3/cache.rs
+index c263f195..f69755d0 100644
+--- a/layout/src/solver3/cache.rs
++++ b/layout/src/solver3/cache.rs
+@@ -2062,6 +2062,7 @@ fn set_static_positions_recursive<T: ParsedFontTrait>(
+ }
+ 
+ /// Checks if the given CSS height value should use content-based sizing
++// +spec:box-model-p005 - §10.6.3: determines if height is 'auto' (content-based)
+ fn should_use_content_height(css_height: &MultiValue<LayoutHeight>) -> bool {
+     match css_height {
+         MultiValue::Auto | MultiValue::Initial | MultiValue::Inherit => {
+@@ -2106,6 +2107,7 @@ fn should_use_content_height(css_height: &MultiValue<LayoutHeight>) -> bool {
+ /// min-height/max-height from the initial sizing pass. We must take the
+ /// maximum of this constrained size and the new content-based size to ensure
+ /// min-height is not lost.
++// +spec:box-model-p005 - §10.6.3: auto height = content height for block-level elements
+ fn apply_content_based_height(
+     mut used_size: LogicalSize,
+     content_size: LogicalSize,
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 74b79038..fcfb635c 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -932,6 +932,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         let child_node = tree.get(child_index).ok_or(LayoutError::InvalidTree)?;
+         let child_dom_id = child_node.dom_node_id;
+ 
++        // +spec:box-model-p005 - §10.6.3: only normal-flow children for auto height
+         let position_type = get_position_type(ctx.styled_dom, child_dom_id);
+         if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+             continue;
+@@ -1993,6 +1994,10 @@ fn layout_bfc<T: ParsedFontTrait>(
+     // Sibling margins are *between* boxes (part of layout), not *outside* boxes
+     // (like escaped margins).
+ 
++    // +spec:box-model-p005 - §10.6.3: auto height for block-level non-replaced elements
++    // Height = distance from top content edge to bottom edge of last in-flow child's
++    // margin, or bottom of last line box, or zero if no children.
++    // Only normal-flow children counted (floats/abs-pos skipped in Pass 2 loop above).
+     let content_box_height = main_pen - total_escaped_top_margin;
+     output.overflow_size =
+         LogicalSize::from_main_cross(content_box_height, max_cross_size, writing_mode);
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index c98651ce..28653534 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -112,6 +112,7 @@ impl UnresolvedMargin {
+     /// - `Auto` returns 0.0 (actual auto margin calculation happens in layout)
+     /// - `Zero` returns 0.0
+     /// - `Length` is resolved using the resolution context
++    // +spec:box-model-p005 - §10.6.3: auto margin-top/margin-bottom used value is 0
+     pub fn resolve(&self, ctx: &ResolutionContext) -> f32 {
+         match self {
+             UnresolvedMargin::Zero => 0.0,
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 29253ce1..acaffb70 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -230,6 +230,15 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+ 
+             let mut final_pos = LogicalPosition::zero();
+ 
++            // +spec:box-model-p005 - §10.6.4: vertical positioning for absolutely positioned elements
++            // Per spec: top + margin-top + border-top + padding-top + height +
++            //           padding-bottom + border-bottom + margin-bottom + bottom = CB height
++            // Current implementation is simplified: handles top-only, bottom-only, and
++            // static-position fallback. Does NOT yet implement the full 6-rule constraint
++            // equation (e.g. auto margins distributing equally, over-constrained case
++            // ignoring bottom, or solving for height when top+bottom are set).
++            // TODO: Implement full §10.6.4 constraint equation with all 6 rules.
++
+             // Vertical Positioning
+             if let Some(top) = offsets.top {
+                 final_pos.y = containing_block_rect.origin.y + top;
+@@ -238,6 +247,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                     - element_size.height
+                     - bottom;
+             } else {
++                // §10.6.4 rule: if all three of top/height/bottom are auto, set top to static position
+                 final_pos.y = static_pos.y;
+             }
+ 
+-- 
+2.39.5 (Apple Git-154)
+

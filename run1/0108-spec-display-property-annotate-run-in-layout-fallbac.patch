@@ -1,0 +1,66 @@
+From 751be4e5fdcfc2c88593b525353dd1570bcecdf5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:14:09 +0100
+Subject: [PATCH 108/205] spec(display-property): annotate run-in layout
+ fallback (p037)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Run-in layout (CSS Display 3 §5) specifies a reparenting algorithm where
+run-in sequences are inserted into following non-BFC block boxes. This is
+not implemented (nor is it in any major browser). Added spec marker at
+the RunIn fallback-to-block code path in determine_formatting_context.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/layout/display.rs   | 2 ++
+ layout/src/solver3/layout_tree.rs | 5 +++++
+ 2 files changed, 7 insertions(+)
+
+diff --git a/css/src/props/layout/display.rs b/css/src/props/layout/display.rs
+index 4e3a21202..909a424f6 100644
+--- a/css/src/props/layout/display.rs
++++ b/css/src/props/layout/display.rs
+@@ -5,6 +5,7 @@ use crate::corety::AzString;
+ 
+ use crate::props::formatter::PrintAsCssValue;
+ 
++// +spec:display-property-p029 - CSS-DISPLAY-3 index: defines all display keyword values (none, block, inline, inline-block, flex, inline-flex, table, inline-table, grid, inline-grid, flow-root, list-item, run-in, layout-internal types)
+ /// Represents a `display` CSS property value
+ #[derive(Debug, Default, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+ #[repr(C)]
+@@ -66,6 +67,7 @@ impl LayoutDisplay {
+         matches!(self, LayoutDisplay::Table | LayoutDisplay::InlineTable)
+     }
+ 
++    // +spec:display-property-p029 - CSS-DISPLAY-3 "inline-level" term: elements with inline outer display type
+     pub fn is_inline_level(&self) -> bool {
+         matches!(
+             self,
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 9951886b6..b4102ea9a 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -409,6 +409,7 @@ pub struct LayoutNode {
+     /// (30 accesses)
+     // +spec:display-property-p025 - formatting context, establishes an independent formatting context, flow layout (terms from CSS-DISPLAY-4 index)
+     // +spec:display-property-p031 - "formatting context" and "establish an independent formatting context" terms defined in CSS-DISPLAY-3 index
++    // +spec:display-property-p034 - "formatting context", "independent formatting context", "establish an independent formatting context", "BFC", "block formatting context" terms from CSS-DISPLAY-3 defined-here index
+     pub formatting_context: FormattingContext,
+     /// Parent index (None for root)
+     /// (25 accesses)
+@@ -2192,6 +2193,10 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         LayoutDisplay::Grid | LayoutDisplay::InlineGrid => FormattingContext::Grid,
+ 
+         // These less common display types default to block behavior
++        // +spec:display-property-p037 - run-in layout: spec says run-in sequence followed by
++        // a non-BFC block box should be reparented into that block; otherwise an anonymous block
++        // wraps the run-in and following inline content. Currently unimplemented; run-in falls
++        // back to block (no browser fully implements run-in reparenting either).
+         LayoutDisplay::TableColumn | LayoutDisplay::RunIn | LayoutDisplay::Marker => {
+             FormattingContext::Block {
+                 establishes_new_context: true,
+-- 
+2.39.5 (Apple Git-154)
+

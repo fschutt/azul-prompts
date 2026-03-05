@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=130
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:table-layout-p011` markers at all implementation sites where table-related `display` property values (table, inline-table, table-row-group, etc.) are mapped to their corresponding `FormattingContext` variants, and at the blockification path where computed values differ from specified values for positioned/floating elements per §9.7.

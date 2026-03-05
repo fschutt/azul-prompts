@@ -1,0 +1,46 @@
+From 415c2ecd828172a7d8163a8a4c85ae02b2dcf331 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:06:32 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A72.2=20inline=20box=20generation=20for=20outer=20display?=
+ =?UTF-8?q?=20type=20inline=20(inline-formatting-context-p043)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..bd0ee10a 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -451,6 +451,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:block-formatting-context-p017 - normal flow includes inline formatting of inline-level boxes
+         // +spec:block-formatting-context-p019 - IFC: boxes laid out horizontally from top of containing block
+         // +spec:box-model-p033 - §9.4.2: IFC established by block container with no block-level boxes; boxes laid out horizontally
++        // +spec:inline-formatting-context-p043 - IFC dispatch: inline-level boxes with outer display inline participate here (CSS-DISPLAY-3 §2.2)
+         FormattingContext::Inline => layout_ifc(ctx, text_cache, tree, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
+         // +spec:block-formatting-context-p031 - atomic inline: inline-level box that establishes new formatting context, cannot split across lines
+@@ -6316,6 +6317,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+             child_map.insert(image_content_index, child_index);
+         } else {
+             // +spec:block-formatting-context-p031 - inline box: non-replaced inline-level box with inner display type flow, contents participate in same IFC
++            // +spec:inline-formatting-context-p043 - outer display type inline, participating in IFC => generates inline box (CSS-DISPLAY-3 §2.2)
+             // This is a regular inline box (display: inline) - e.g., <span>, <em>, <strong>
+             //
+             // According to CSS Inline-3 spec §2, inline boxes are "transparent" wrappers
+@@ -6477,6 +6479,7 @@ fn collect_inline_span_recursive<T: ParsedFontTrait>(
+             .copied();
+ 
+         match child_display {
++            // +spec:inline-formatting-context-p043 - nested inline box: outer display inline, participating in IFC => generates inline box (CSS-DISPLAY-3 §2.2)
+             LayoutDisplay::Inline => {
+                 // Nested inline span - recurse with child's style
+                 debug_info!(
+-- 
+2.39.5 (Apple Git-154)
+

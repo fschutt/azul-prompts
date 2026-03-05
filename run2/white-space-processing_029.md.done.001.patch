@@ -1,0 +1,143 @@
+From f3d2696b4fe37ffbb83a01a33848e270fb23de53 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:28:24 +0100
+Subject: [PATCH] =?UTF-8?q?spec(white-space-processing):=20annotate=20?=
+ =?UTF-8?q?=C2=A75.3=20line-break=20property=20and=20add=20StyleLineBreak?=
+ =?UTF-8?q?=20enum=20(white-space-processing-p029)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Added StyleLineBreak enum (Auto, Loose, Normal, Strict, Anywhere) to
+css/src/props/style/text.rs for the CSS line-break property.
+
+Annotated key implementation sites where line-break: anywhere would
+affect behavior:
+- break_one_line(): where line breaking decisions happen
+- peek_next_unit(): where unbreakable units are determined (anywhere
+  would make each character its own unit)
+- is_break_opportunity(): where break points are identified (anywhere
+  would return true for every typographic character)
+- fc.rs white-space/text-wrap mapping: where break-spaces interacts
+  with line-break: anywhere
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/style/text.rs | 44 +++++++++++++++++++++++++++++++++++++
+ layout/src/solver3/fc.rs    |  5 +++++
+ layout/src/text3/cache.rs   | 12 +++++++++-
+ 3 files changed, 60 insertions(+), 1 deletion(-)
+
+diff --git a/css/src/props/style/text.rs b/css/src/props/style/text.rs
+index bd48a448a..19b5b584e 100644
+--- a/css/src/props/style/text.rs
++++ b/css/src/props/style/text.rs
+@@ -276,6 +276,50 @@ impl PrintAsCssValue for StyleHyphens {
+     }
+ }
+ 
++// -- StyleLineBreak --
++
++// +spec:white-space-processing-p029 - §5.3 line-break property: strictness levels for line breaking rules
++/// Controls the strictness of line breaking rules.
++///
++/// CSS Text Level 3: https://www.w3.org/TR/css-text-3/#line-break-property
++#[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
++#[repr(C)]
++pub enum StyleLineBreak {
++    /// The browser determines the set of line-breaking restrictions to use.
++    Auto,
++    /// Breaks text using the least restrictive set of line-breaking rules.
++    Loose,
++    /// Breaks text using the most common set of line-breaking rules.
++    Normal,
++    /// Breaks text using the most stringent set of line-breaking rules.
++    Strict,
++    /// There is a soft wrap opportunity around every typographic character unit,
++    /// including around any punctuation character or preserved white spaces,
++    /// or in the middle of words, disregarding any prohibition against line breaks.
++    Anywhere,
++}
++impl Default for StyleLineBreak {
++    fn default() -> Self {
++        StyleLineBreak::Auto
++    }
++}
++impl_option!(
++    StyleLineBreak,
++    OptionStyleLineBreak,
++    [Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash]
++);
++impl PrintAsCssValue for StyleLineBreak {
++    fn print_as_css_value(&self) -> String {
++        String::from(match self {
++            StyleLineBreak::Auto => "auto",
++            StyleLineBreak::Loose => "loose",
++            StyleLineBreak::Normal => "normal",
++            StyleLineBreak::Strict => "strict",
++            StyleLineBreak::Anywhere => "anywhere",
++        })
++    }
++}
++
+ // -- StyleDirection --
+ 
+ /// Text direction.
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..828b3cefd 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3213,6 +3213,11 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             get_element_font_size(styled_dom, id, node_state)
+         });
+ 
++    // +spec:white-space-processing-p029 - §5.3 line-break: anywhere interaction with white-space:
++    // break-spaces allows wrapping preserved spaces to next line; for other white-space values,
++    // preserved spaces at line ends are either discarded (normal, pre-line), wrapping is
++    // forbidden (nowrap, pre), or they hang (pre-wrap). line-break: anywhere + break-spaces
++    // additionally allows breaking before the first space of a sequence.
+     // Map white-space CSS property to TextWrap
+     let text_wrap = match get_white_space_property(styled_dom, id, node_state) {
+         MultiValue::Exact(ws) => match ws {
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 664036436..8ec36096d 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6376,9 +6376,14 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+ ///
+ /// # Missing Features:
+ /// - \u274c word-break property (normal, break-all, keep-all)
+-/// - \u274c line-break property (auto, loose, normal, strict, anywhere)
++/// - \u274c line-break property — StyleLineBreak enum added (css/src/props/style/text.rs),
++///   not yet wired into break logic. `line-break: anywhere` should make every
++///   typographic character unit a soft wrap opportunity (see peek_next_unit).
+ /// - \u274c overflow-wrap: anywhere vs break-word distinction
+ /// - \u274c white-space: break-spaces handling
++// +spec:white-space-processing-p029 - §5.3 line-break: anywhere creates soft wrap opportunity
++// around every typographic character unit including preserved white spaces; with break-spaces
++// it allows breaking before the first space of a sequence
+ pub fn break_one_line<T: ParsedFontTrait>(
+     cursor: &mut BreakCursor,
+     line_constraints: &LineConstraints,
+@@ -7721,6 +7726,8 @@ fn get_hyphenator(_language: Language) -> Result<Standard, LayoutError> {
+     Err(LayoutError::HyphenationError("Hyphenation feature not enabled".to_string()))
+ }
+ 
++// +spec:white-space-processing-p029 - §5.3 line-break: anywhere would make this return true
++// for every typographic character unit, disregarding GL/WJ/ZWJ line breaking classes
+ fn is_break_opportunity(item: &ShapedItem) -> bool {
+     // Break after spaces or explicit break items.
+     if is_word_separator(item) {
+@@ -7800,6 +7807,9 @@ impl<'a> BreakCursor<'a> {
+     /// Looks ahead and returns the next "unbreakable" unit of content.
+     /// This is typically a word (a series of non-space clusters) followed by a
+     /// space, or just a single space if that's next.
++    // +spec:white-space-processing-p029 - §5.3 line-break: anywhere would change this to return
++    // a single typographic character unit (every character is a soft wrap opportunity), including
++    // punctuation and preserved white spaces; currently not implemented
+     pub fn peek_next_unit(&self) -> Vec<ShapedItem> {
+         let mut unit = Vec::new();
+         let mut source_items = self.partial_remainder.clone();
+-- 
+2.39.5 (Apple Git-154)
+

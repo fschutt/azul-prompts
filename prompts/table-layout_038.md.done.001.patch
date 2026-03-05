@@ -1,0 +1,210 @@
+From 41451f3fd3b35f455c80d27937492e75a7644732 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:21:01 +0100
+Subject: [PATCH] spec(table-layout): implement empty-cells:hide zero-height
+ row behavior (table-layout-p038)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+§17.6.1.1: When all cells in a row have empty-cells:hide and no visible
+content, the row has zero height and vertical border-spacing on only one
+side. Added get_empty_cells_property() getter, hidden_empty_rows tracking
+in TableLayoutContext, and adjusted table height calculation and row
+positioning to skip one side of v-spacing for hidden-empty rows.
+
+Also added +spec:table-layout-p038 markers at all related implementation
+sites: border-spacing field, border-spacing getter, table width calc,
+cell positioning, and empty-cells detection.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 90 ++++++++++++++++++++++++++++++++++++++--
+ 1 file changed, 86 insertions(+), 4 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..beffa127d 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -47,7 +47,7 @@ use azul_css::{
+             ColumnCount, LayoutBorderSpacing, LayoutClear, LayoutDisplay, LayoutFloat,
+             LayoutHeight, LayoutJustifyContent, LayoutOverflow, LayoutPosition, LayoutTableLayout,
+             LayoutTextJustify, LayoutWidth, LayoutWritingMode, ShapeInside, ShapeOutside,
+-            StyleBorderCollapse, StyleCaptionSide,
++            StyleBorderCollapse, StyleCaptionSide, StyleEmptyCells,
+         },
+         property::CssProperty,
+         style::{
+@@ -3421,6 +3421,7 @@ struct TableLayoutContext {
+     border_collapse: StyleBorderCollapse,
+     // +spec:box-model-p010 - §17.6.1: border-spacing distance between adjoining cell borders (separated model)
+     // +spec:box-model-p012 - §17.6.1: border-spacing h/v lengths; negative values not allowed
++    // +spec:table-layout-p038 - §17.6.1: each cell has individual border; border-spacing gives distance between them
+     /// Border spacing (only used when border_collapse is Separate)
+     border_spacing: LayoutBorderSpacing,
+     // +spec:block-formatting-context-p012 - caption boxes contained in table wrapper (CSS 2.2 § 17.4)
+@@ -3432,6 +3433,9 @@ struct TableLayoutContext {
+     /// CSS 2.2 Section 17.6: Columns with visibility:collapse (dynamic effects)
+     /// Set of column indices that have visibility:collapse
+     collapsed_columns: std::collections::HashSet<usize>,
++    // +spec:table-layout-p038 - §17.6.1.1: rows where all cells have empty-cells:hide and no visible content
++    /// Rows that are hidden-empty (zero height, border-spacing on only one side)
++    hidden_empty_rows: std::collections::HashSet<usize>,
+ }
+ 
+ impl TableLayoutContext {
+@@ -3447,6 +3451,7 @@ impl TableLayoutContext {
+             caption_index: None,
+             collapsed_rows: std::collections::HashSet::new(),
+             collapsed_columns: std::collections::HashSet::new(),
++            hidden_empty_rows: std::collections::HashSet::new(),
+         }
+     }
+ }
+@@ -3827,7 +3832,9 @@ fn get_border_collapse_property<T: ParsedFontTrait>(
+ }
+ 
+ // +spec:box-model-p010 - §17.6.1: border-spacing gives h/v distance between adjoining cell borders
+-// +spec:box-model-p012 - §17.6.1: one length = both h and v; two lengths = first h, second v/// Get the border-spacing property for a table node
++// +spec:box-model-p012 - §17.6.1: one length = both h and v; two lengths = first h, second v
++// +spec:table-layout-p038 - §17.6.1: border-spacing specifies distance between adjoining cell borders
++/// Get the border-spacing property for a table node
+ fn get_border_spacing_property<T: ParsedFontTrait>(
+     ctx: &LayoutContext<'_, T>,
+     node: &LayoutNode,
+@@ -3924,6 +3931,7 @@ fn is_visibility_collapsed<T: ParsedFontTrait>(
+ }
+ 
+ // +spec:box-model-p010 - §17.6.1.1: empty-cells controls rendering in separated border model
++// +spec:table-layout-p038 - §17.6.1.1: empty-cells property (show|hide) controls rendering in separated border model
+ /// CSS 2.2 Section 17.6.1.1 - Borders and Backgrounds around empty cells
+ ///
+ /// In the separated borders model, the 'empty-cells' property controls the rendering of
+@@ -3971,6 +3979,32 @@ fn is_cell_empty(tree: &LayoutTree, cell_index: usize) -> bool {
+     false
+ }
+ 
++// +spec:table-layout-p038 - §17.6.1.1: get computed value of empty-cells property for a table-cell
++/// Get the empty-cells property for a table-cell node.
++/// Returns Show (default) or Hide.
++fn get_empty_cells_property<T: ParsedFontTrait>(
++    ctx: &LayoutContext<'_, T>,
++    node: &LayoutNode,
++) -> StyleEmptyCells {
++    if let Some(dom_id) = node.dom_node_id {
++        let node_data = &ctx.styled_dom.node_data.as_container()[dom_id];
++        let node_state = StyledNodeState::default();
++
++        if let Some(prop) = ctx
++            .styled_dom
++            .css_property_cache
++            .ptr
++            .get_empty_cells(node_data, &dom_id, &node_state)
++        {
++            if let Some(value) = prop.get_property() {
++                return *value;
++            }
++        }
++    }
++
++    StyleEmptyCells::Show // Default per CSS 2.2
++}
++
+ /// Main function to layout a table formatting context
+ pub fn layout_table_fc<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+@@ -4145,6 +4179,7 @@ pub fn layout_table_fc<T: ParsedFontTrait>(
+     // +spec:box-model-p010 - §17.6.1: table width includes border-spacing (separated model)
+     // +spec:box-model-p012 - §17.6.1: table width = left inner padding edge to right inner padding edge
+     // +spec:box-model-p013 - §17.6.1: table width includes border-spacing but excludes padding and border
++    // +spec:table-layout-p038 - §17.6.1: table width = left inner padding edge to right inner padding edge
+     //   (includes border-spacing but excludes padding and border)
+     // Add border-spacing to table size if border-collapse is separate
+     if table_ctx.border_collapse == StyleBorderCollapse::Separate {
+@@ -4186,8 +4221,12 @@ pub fn layout_table_fc<T: ParsedFontTrait>(
+         }
+ 
+         // Add spacing: top + (n-1 between rows) + bottom = n+1 spacings
++        // +spec:table-layout-p038 - §17.6.1.1: hidden-empty rows get border-spacing on only one side
+         if table_ctx.num_rows > 0 {
+-            table_height += v_spacing * (table_ctx.num_rows + 1) as f32;
++            let full_spacings = (table_ctx.num_rows + 1) as f32;
++            // Each hidden-empty row loses one side of border-spacing
++            let hidden_empty_count = table_ctx.hidden_empty_rows.len() as f32;
++            table_height += v_spacing * (full_spacings - hidden_empty_count);
+         }
+     }
+ 
+@@ -5193,6 +5232,41 @@ fn calculate_row_heights<T: ParsedFontTrait>(
+         }
+     }
+ 
++    // +spec:table-layout-p038 - §17.6.1.1: if all cells in a row have empty-cells:hide and
++    //   have no visible content, the row has zero height
++    if table_ctx.border_collapse == StyleBorderCollapse::Separate {
++        for row_idx in 0..table_ctx.num_rows {
++            if table_ctx.collapsed_rows.contains(&row_idx) {
++                continue;
++            }
++            // Collect all cells in this row (rowspan == 1 only, to match "cells in a row")
++            let row_cells: Vec<&TableCellInfo> = table_ctx
++                .cells
++                .iter()
++                .filter(|c| c.row == row_idx && c.rowspan == 1)
++                .collect();
++
++            if row_cells.is_empty() {
++                continue;
++            }
++
++            // Check: all cells must have empty-cells:hide AND be empty
++            let all_hidden_empty = row_cells.iter().all(|cell| {
++                let cell_node = match tree.get(cell.node_index) {
++                    Some(n) => n,
++                    None => return true,
++                };
++                let ec = get_empty_cells_property(ctx, cell_node);
++                matches!(ec, StyleEmptyCells::Hide) && is_cell_empty(tree, cell.node_index)
++            });
++
++            if all_hidden_empty {
++                table_ctx.row_heights[row_idx] = 0.0;
++                table_ctx.hidden_empty_rows.insert(row_idx);
++            }
++        }
++    }
++
+     Ok(())
+ }
+ 
+@@ -5211,6 +5285,7 @@ fn position_table_cells<T: ParsedFontTrait>(
+     // +spec:box-model-p010 - §17.6.1: cell positioning uses border-spacing in separated model
+     // +spec:box-model-p013 - §17.6.1: edge cell distance from table border = table padding + border-spacing
+     // +spec:box-model-p012 - §17.6.1: distance from table border to edge cell = table padding + border-spacing
++    // +spec:table-layout-p038 - §17.6.1: distance from table border to edge cells = table padding + border-spacing
+     // Get border spacing values if border-collapse is separate
+     let (h_spacing, v_spacing) = if table_ctx.border_collapse == StyleBorderCollapse::Separate {
+         let styled_dom = ctx.styled_dom;
+@@ -5264,11 +5339,18 @@ fn position_table_cells<T: ParsedFontTrait>(
+     }
+ 
+     // Calculate cumulative row positions (y-offsets) with spacing
++    // +spec:table-layout-p038 - §17.6.1.1: hidden-empty rows get border-spacing on only one side
+     let mut row_positions = vec![0.0; table_ctx.num_rows];
+     let mut y_offset = v_spacing; // Start with spacing on the top
+     for (i, &height) in table_ctx.row_heights.iter().enumerate() {
+         row_positions[i] = y_offset;
+-        y_offset += height + v_spacing; // Add spacing between rows
++        if table_ctx.hidden_empty_rows.contains(&i) {
++            // Hidden-empty row: zero height, only one side of spacing
++            // (we already added spacing before this row, so skip the spacing after)
++            y_offset += height; // height is 0.0
++        } else {
++            y_offset += height + v_spacing; // Add spacing between rows
++        }
+     }
+ 
+     // Position each cell
+-- 
+2.39.5 (Apple Git-154)
+

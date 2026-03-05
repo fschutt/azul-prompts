@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=54
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added marker noting that for inline-table baseline vertical alignment, the table box (not table wrapper box) should be used per CSS 2.2 §17.4. Existing markers already covered the core requirements: table wrapper establishes BFC, table box establishes table formatting context, caption boxes are block-level boxes inside the wrapper.

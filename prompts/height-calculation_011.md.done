@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=78
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:height-calculation-p011` markers at the auto height resolution site in sizing.rs (where abs-pos auto height resolves to content-based) and at the §10.6.7 content-based height computation in fc.rs. The existing implementation in positioning.rs (lines 308-316 and 362-370) already correctly handles rule 3 of §10.6.4: when height and bottom are auto and top is not auto, height is based on content per §10.6.7, auto margins are set to 0, and bottom is solved.

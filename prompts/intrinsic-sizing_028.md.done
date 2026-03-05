@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=126
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`, `layout/src/solver3/sizing.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added `+spec:intrinsic-sizing-p028` markers at all key implementation sites for the css-sizing-3 issues index terms: `IntrinsicSizes` struct fields (min-content/max-content inline/block sizes), `AvailableSpace::MinContent`/`MaxContent` enum variants, `calculate_intrinsic_sizes` entry point, `calculate_node_intrinsic_sizes` dispatch, `calculate_ifc_root_intrinsic_sizes` (min/max-content measurement), `calculate_block_intrinsic_sizes`, and `collect_inline_content_for_sizing`. The existing implementation correctly handles min-content and max-content sizing via two-pass layout measurement.

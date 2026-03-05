@@ -1,0 +1,30 @@
+From 11fb995370fe401ed46b158f285827110e9dab8f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:57:05 +0100
+Subject: [PATCH] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.5=20line=20b?=
+ =?UTF-8?q?ox=20shortening,=20shifting,=20and=20inline=20reflow=20around?=
+ =?UTF-8?q?=20floats=20(floats-p048)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..4a9b4950 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2922,6 +2922,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+     dom_id: NodeId,
+ ) -> UnifiedConstraints {
+     // +spec:floats-p027 - §9.5: content displaced by a float is reflowed; floats become exclusion zones so text reflows around them
++    // +spec:floats-p048 - §9.5: content in the current line before a floated box is reflowed on the other side of the float via exclusion zones
+     // Convert floats into exclusion zones for text3 to flow around.
+     let mut shape_exclusions = if let Some(ref bfc_state) = constraints.bfc_state {
+         debug_info!(
+-- 
+2.39.5 (Apple Git-154)
+

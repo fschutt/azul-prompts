@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=38
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:height-calculation-p046` marker at the flex/grid dispatch site in `fc.rs`. The spec paragraph describes Flexbox §1.1 overview behavior (equal-height items, `margin-top: auto` pushing buttons to bottom in column flex containers), which is delegated to Taffy. Existing markers already covered `taffy_bridge.rs` (auto margin preservation and CSS margin passing) and `geometry.rs` (the `UnresolvedMargin::Auto` variant).

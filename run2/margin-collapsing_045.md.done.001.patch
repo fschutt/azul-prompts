@@ -1,0 +1,30 @@
+From d6179cb41ba5480667c298ce94436bb2cc02c477 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 12:55:43 +0100
+Subject: [PATCH] =?UTF-8?q?spec(margin-collapsing):=20annotate=20=C2=A75?=
+ =?UTF-8?q?=20flex=20ordering/orientation=20-=20margins=20do=20not=20colla?=
+ =?UTF-8?q?pse=20in=20flex=20contexts=20(margin-collapsing-p045)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..f0ea2e4c 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -634,6 +634,7 @@ fn layout_flex_grid<T: ParsedFontTrait>(
+         // context for their contents (CSS Flexbox § 4)
+         // context for their contents (not a block formatting context)
+         // Flex and Grid containers establish a new BFC, preventing margin collapse.
++        // +spec:margin-collapsing-p045 - CSS Flexbox §5: flex containers lay out in any direction/order via flex-direction, flex-wrap, order; margins do not collapse inside flex formatting contexts
+         vertical_margins_are_collapsible: Line::FALSE,
+     };
+ 
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,59 @@
+From 038efa253cc798abdc706971d62c98060e60853b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:10:16 +0100
+Subject: [PATCH] =?UTF-8?q?spec(table-layout):=20annotate=20=C2=A79.7=20di?=
+ =?UTF-8?q?splay/position/float=20blockification=20table=20(table-layout-p?=
+ =?UTF-8?q?013)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668e..259a6eebc 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2198,11 +2198,13 @@ fn needs_table_parent_wrapper(
+ // +spec:display-property-p050 - property index: display property dispatches box generation by keyword (block, inline, run-in, etc.)
+ // +spec:floats-p017 - §9.7 Relationships between 'display', 'position', and 'float' (blockification)
+ // +spec:inline-block-p002 - §9.2.4 display property: resolves specified display value to computed value (blockification for float/abspos per §9.7)
++// +spec:table-layout-p013 - §9.7 blockification table: inline-table→table, table-row/cell/column/caption→block when floated or abs-positioned
+ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDisplay {
+     use crate::solver3::getters::get_display_property;
+     let specified = get_display_property(styled_dom, Some(node_id)).unwrap_or(LayoutDisplay::Inline);
+ 
+     // +spec:display-property-p008 - blockification has no effect on display:none
++    // +spec:table-layout-p013 - §9.7 rule 1: if display is none, position and float do not apply
+     if specified == LayoutDisplay::None {
+         return specified;
+     }
+@@ -2243,6 +2245,7 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+ 
+             if \!float.is_none() || position.is_absolute_or_fixed() {
+                 // +spec:floats-p039 - §9.7: when position is absolute/fixed, float computes to none and display is set per blockification table
++                // +spec:table-layout-p013 - §9.7 rules 2-3: abs/fixed position or float!=none triggers blockification
+                 return match specified {
+                     // +spec:display-property-p008 - inline-grid blockifies to grid
+                     // +spec:display-property-p047 - inline-grid floated/abs-positioned computes to grid (CSS Grid 5.1 table amendment)
+@@ -2251,12 +2254,14 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+                     // +spec:display-property-p008 - inline-flex blockifies to flex
+                     LayoutDisplay::InlineFlex => LayoutDisplay::Flex,
+                     // +spec:display-property-p008 - inline-table blockifies to table
++                    // +spec:table-layout-p013 - §9.7 table: inline-table computes to table
+                     LayoutDisplay::InlineTable => LayoutDisplay::Table,
+                     // +spec:display-property-p008 - inline/inline-block blockify to block
+                     // (inline-block loses its flow-root nature per spec)
+                     // +spec:inline-block-p002 - computed value for positioned/floated elements per §9.7 (CSS2§9.2.4)
+                     LayoutDisplay::Inline | LayoutDisplay::InlineBlock => LayoutDisplay::Block,
+                     // +spec:display-property-p008 - layout-internal boxes blockify to block (inner becomes flow)
++                    // +spec:table-layout-p013 - §9.7 table: table-row-group/column/column-group/header-group/footer-group/row/cell/caption all compute to block
+                     LayoutDisplay::TableRowGroup
+                     | LayoutDisplay::TableHeaderGroup
+                     | LayoutDisplay::TableFooterGroup
+-- 
+2.39.5 (Apple Git-154)
+

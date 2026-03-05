@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=48
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/getters.rs`
+- **DESCRIPTION**: Added `+spec:box-model-p046` markers to the margin, padding, and border property getter functions in getters.rs, complementing the existing markers in geometry.rs that already covered the cross-reference terms (content box, border box, margin/padding structures, intrinsic sizes) defined by css-sizing-3's index.

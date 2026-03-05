@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=4
+elapsed_secs=188
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Fixed two bugs: (1) `last_margin_bottom` was incorrectly zeroed when clearance was applied — per §9.5.2, clearance only inhibits margin collapsing *above* the cleared element, so the bottom margin must remain available for the next sibling. (2) Added missing `clear` property check for floated elements, so a float with `clear:left/right/both` is positioned below earlier floats of the cleared type. Added `+spec:floats-p006` markers at all 7 implementation sites: `clearance_offset()`, clear property lookup, empty-block exception, clearance introduction, parent-child inhibition, sibling inhibition, float clear check, and `get_clear_property()`.

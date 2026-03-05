@@ -1,0 +1,41 @@
+From 0d481e45c2ad5968ca8cc339680634dbe39a9c32 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:33:33 +0100
+Subject: [PATCH 032/205] =?UTF-8?q?spec(box-model):=20annotate=20=C2=A78.1?=
+ =?UTF-8?q?=20box=20dimensions=20and=20four-edge=20model?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:box-model-p002 markers at implementation sites for CSS 2.2 §8.1
+which defines the box model's four concentric areas (content, padding,
+border, margin) and their edges.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 9b393daab..92ad3098d 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -33,6 +33,7 @@ pub struct PositionedRectangle {
+ 
+ // +spec:box-model-p002 - §8.1: each box has four edges (content, padding, border, margin) with top/right/bottom/left
+ // +spec:box-model-p003 - each edge (margin, padding, border) broken down into top, right, bottom, left
++// +spec:box-model-p006 - §8.1: margin, border, padding broken into top, right, bottom, left segments
+ /// Represents the four edges of a box for properties like margin, padding, border.
+ #[derive(Debug, Clone, Copy, Default)]
+ pub struct EdgeSizes {
+@@ -122,6 +123,7 @@ impl UnresolvedMargin {
+             // +spec:block-formatting-context-p040 - §10.6.6: auto margin-top/margin-bottom used value is 0
+             // +spec:block-formatting-context-p045 - §10.6.2/10.6.3: auto margin-top/margin-bottom used value is 0
+             // +spec:block-formatting-context-p046 - §10.6.2/§10.6.3: auto vertical margins resolve to 0
++            // +spec:box-model-p004 - §10.6.2/§10.6.3: auto margin-top/margin-bottom used value is 0
+             UnresolvedMargin::Auto => 0.0, // Auto is handled separately in layout
+             UnresolvedMargin::Length(pv) => pv.resolve_with_context(ctx, PropertyContext::Margin),
+         }
+-- 
+2.39.5 (Apple Git-154)
+

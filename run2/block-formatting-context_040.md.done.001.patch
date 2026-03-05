@@ -1,0 +1,55 @@
+From 6b825e82728aebce23bcfe82bceed381413aa261 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:38:18 +0100
+Subject: [PATCH] =?UTF-8?q?spec(block-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A710.6.6=20complicated=20cases=20and=20=C2=A710.6.7=20auto?=
+ =?UTF-8?q?=20heights=20for=20BFC=20roots=20(block-formatting-context-p040?=
+ =?UTF-8?q?)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..1ff81aab 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2668,6 +2668,7 @@ fn layout_ifc<T: ParsedFontTrait>(
+         // Extract the overall size and baseline for the IFC root.
+         // +spec:height-calculation-p008 - §10.6: auto height for inline-level children (§10.6.7) uses line box extents
+         // +spec:block-formatting-context-p047 - §10.6.7: inline-level children auto height = top of topmost line box to bottom of bottommost line box
++        // +spec:block-formatting-context-p040 - §10.6.7: inline-level children auto height = topmost line box top to bottommost line box bottom
+         output.overflow_size = LogicalSize::new(frag_bounds.width, frag_bounds.height);
+         output.baseline = main_frag.last_baseline();
+         node.baseline = output.baseline;
+@@ -2834,6 +2835,7 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+         return true;
+     }
+ 
++    // +spec:block-formatting-context-p040 - §10.6.6: block-level non-replaced in normal flow with overflow != visible uses §10.6.7 auto height
+     // 5. Block boxes with overflow other than 'visible' or 'clip' establish BFC
+     // Note: 'clip' does NOT establish BFC per CSS Overflow Module Level 3
+     let overflow_x = get_overflow_x(ctx.styled_dom, dom_id, node_state);
+@@ -5746,6 +5748,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+                 // The margin-box size is used so text3 positions inline-blocks with proper spacing
+                 let margin = &box_props.margin;
+                 let margin_box_width = final_size.width + margin.left + margin.right;
++                // +spec:block-formatting-context-p040 - §10.6.6: for inline-block elements, the margin box is used when calculating the height of the line box
+                 let margin_box_height = final_size.height + margin.top + margin.bottom;
+ 
+                 // For inline-block shapes, text3 uses the content array index as run_index
+@@ -6205,6 +6208,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+             // so that text3 positions them correctly with spacing
+             let margin = &box_props.margin;
+             let margin_box_width = final_size.width + margin.left + margin.right;
++            // +spec:block-formatting-context-p040 - §10.6.6: for inline-block elements, the margin box is used when calculating the height of the line box
+             let margin_box_height = final_size.height + margin.top + margin.bottom;
+ 
+             // For inline-block shapes, text3 uses the content array index as run_index
+-- 
+2.39.5 (Apple Git-154)
+

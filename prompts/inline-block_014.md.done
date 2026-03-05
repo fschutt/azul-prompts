@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=52
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:inline-block-p014` markers at implementation sites for cross-reference terms from css-text-3 index: "atomic inline" (fc.rs inline-block dispatch), "block container" and "display" (layout_tree.rs box generation), and "inline formatting context" (layout_tree.rs IFC establishment).

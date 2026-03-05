@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=70
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Fixed formatting of existing `+spec:block-formatting-context-p039` marker comments that were incorrectly concatenated on single lines with other spec markers. The implementation already correctly handles all vertical-align keyword values (baseline, top, middle, bottom, sub, super, text-top, text-bottom, offset) per CSS 2.2 §10.8.1, inline-block baseline determination (last in-flow line box or bottom margin edge when overflow != visible), and per-item vertical-align for inline shapes.

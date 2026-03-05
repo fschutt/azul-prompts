@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=126
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:inline-block-p042` markers at the two implementation sites for §10.3.10 (inline-block replaced element width): the intrinsic size computation for replaced elements (images) and the auto-width resolution path for inline-block/inline display. The code correctly implements the spec — replaced elements store their intrinsic width during tree building, and the inline-block auto-width path uses that intrinsic width directly, which matches §10.3.2's rules as required by §10.3.10.

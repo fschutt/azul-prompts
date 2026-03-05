@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=50
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:margin-collapsing-p012` marker at line 636 where grid (and flex) containers set `vertical_margins_are_collapsible: Line::FALSE`, which implements the spec requirement that grid layout uses its own coordinate system rather than block-flow margin collapsing.

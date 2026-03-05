@@ -1,0 +1,64 @@
+From 3685d333efa3b575a425d56fab37c0607a0ca141 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:19:51 +0100
+Subject: [PATCH] spec(intrinsic-sizing): annotate css-sizing-3 index terms
+ (min-content, max-content, fit-content, intrinsic size)
+ (intrinsic-sizing-p038)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 1 +
+ layout/src/solver3/sizing.rs   | 4 ++++
+ 2 files changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2b..889909a1 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -356,6 +356,7 @@ pub type BoxProps = ResolvedBoxProps;
+ pub use azul_css::props::layout::{LayoutClear, LayoutFloat};
+ 
+ // +spec:box-model-p046 - css-sizing-3 references: intrinsic sizes (min-content, max-content) defined by css-sizing-3
++// +spec:intrinsic-sizing-p038 - css-sizing-3 index: min-content, max-content, fit-content(), intrinsic size terms defined here
+ /// Represents the intrinsic sizing information for an element, calculated
+ /// without knowledge of the final containing block size.
+ #[derive(Debug, Clone, Copy, Default)]
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..8b9a4580 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -114,6 +114,7 @@ pub fn resolve_percentage_with_box_model(
+     (containing_block_dimension * percentage).max(0.0)
+ }
+ 
++// +spec:intrinsic-sizing-p038 - css-sizing-3 §5.1/§5.2: entry point for intrinsic size calculation (min-content, max-content)
+ /// Phase 2a: Calculate intrinsic sizes (bottom-up pass)
+ pub fn calculate_intrinsic_sizes<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+@@ -176,6 +177,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+         // percentage-sized boxes — during bottom-up intrinsic sizing, children with percentage
+         // heights (e.g. "height: 50%") have their percentage treated as auto, so their
+         // intrinsic contribution is their content height, not a fraction of the parent.
++        // +spec:intrinsic-sizing-p038 - css-sizing-3 §5.2.1: percentage-sized boxes have percentage treated as auto during intrinsic sizing
+         // First, calculate children's intrinsic sizes
+         let mut child_intrinsics = BTreeMap::new();
+         let children = tree.children(node_index).to_vec();
+@@ -937,6 +939,7 @@ fn process_layout_children<T: ParsedFontTrait>(
+                         _ => intrinsic_sizes.max_content_width,
+                     }
+                 }
++                // +spec:intrinsic-sizing-p038 - css-sizing-3 §3.2: min-content and max-content sizing values
+                 MultiValue::Exact(LayoutWidth::MinContent) => intrinsic_sizes.min_content_width,
+                 MultiValue::Exact(LayoutWidth::MaxContent) => intrinsic_sizes.max_content_width,
+                 // For Auto or other values, use intrinsic size
+@@ -957,6 +960,7 @@ fn process_layout_children<T: ParsedFontTrait>(
+                         _ => intrinsic_sizes.max_content_height,
+                     }
+                 }
++                // +spec:intrinsic-sizing-p038 - css-sizing-3 §3.2: min-content and max-content sizing values for height
+                 MultiValue::Exact(LayoutHeight::MinContent) => intrinsic_sizes.min_content_height,
+                 MultiValue::Exact(LayoutHeight::MaxContent) => intrinsic_sizes.max_content_height,
+                 _ => intrinsic_sizes.max_content_height,
+-- 
+2.39.5 (Apple Git-154)
+

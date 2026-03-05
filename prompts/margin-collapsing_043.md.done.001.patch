@@ -1,0 +1,34 @@
+From 9de699b98e5446545f4e0be1e7fa5d4a0641aff9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 12:55:44 +0100
+Subject: [PATCH] spec(margin-collapsing): annotate collapse_margins with spec
+ marker (margin-collapsing-p043)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The spec paragraph (from css-grid-1.html clarifications) discusses
+fit-content(), minimum contribution, and collapsed track gutters.
+Grid-specific behavior is delegated to Taffy. The collapse_margins
+function implements the core CSS 2.2 §8.3.1 margin collapsing formula.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..c0acf3e1 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -6786,6 +6786,7 @@ pub fn check_scrollbar_necessity(
+ /// - If both margins are positive, the result is the larger of the two.
+ /// - If both margins are negative, the result is the more negative of the two.
+ /// - If the margins have mixed signs, they are effectively summed.
++// +spec:margin-collapsing-p043 - collapsed margin = max(positive,positive), min(negative,negative), or sum(mixed signs)
+ pub fn collapse_margins(a: f32, b: f32) -> f32 {
+     if a.is_sign_positive() && b.is_sign_positive() {
+         a.max(b)
+-- 
+2.39.5 (Apple Git-154)
+

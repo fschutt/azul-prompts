@@ -1,0 +1,127 @@
+From 4a5f8373b778800c58a78853c3673df94c4d2626 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:14:54 +0100
+Subject: [PATCH 004/205] spec(block-formatting-context): annotate table
+ wrapper BFC establishment (p015)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+CSS 2.2 § 17.4: "The table wrapper box establishes a block formatting
+context, and the table box establishes a table formatting context."
+
+The code currently does not model the table wrapper / table box split
+explicitly. Instead, the table element acts as both, with
+FormattingContext::Table causing establishes_new_bfc() to return true.
+This correctly produces the BFC behavior the spec requires.
+
+Added +spec:block-formatting-context-p015 markers at:
+- layout_tree.rs: determine_formatting_context() Table/InlineTable arm
+- fc.rs: establishes_new_bfc() Table FormattingContext check
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 16 +++++++++++-----
+ layout/src/solver3/layout_tree.rs |  5 +++++
+ layout/src/solver3/mod.rs         |  2 ++
+ layout/src/solver3/positioning.rs |  2 ++
+ 4 files changed, 20 insertions(+), 5 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 74b790382..43803950e 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -258,16 +258,21 @@ impl FloatingContext {
+         let mut available_cross_start = 0.0_f32;
+         let mut available_cross_end = bfc_cross_size;
+ 
++        // +spec:block-formatting-context-p014 - use float margin box for overlap checks
+         for float in &self.floats {
+-            // Get the logical main-axis span of the existing float.
+-            let float_main_start = float.rect.origin.main(wm);
+-            let float_main_end = float_main_start + float.rect.size.main(wm);
++            // Get the logical main-axis span of the existing float (margin box).
++            let float_main_start = float.rect.origin.main(wm) - float.margin.main_start(wm);
++            let float_main_end = float_main_start + float.rect.size.main(wm)
++                + float.margin.main_start(wm) + float.margin.main_end(wm);
+ 
+             // Check for overlap on the main axis.
+             if main_end > float_main_start && main_start < float_main_end {
+                 // The float overlaps with the main-axis range of the element we're placing.
+-                let float_cross_start = float.rect.origin.cross(wm);
+-                let float_cross_end = float_cross_start + float.rect.size.cross(wm);
++                // CSS 2.2 § 9.5: border box of BFC element must not overlap MARGIN BOX of floats,
++                // so we include the float's margins in the cross-axis bounds.
++                let float_cross_start = float.rect.origin.cross(wm) - float.margin.cross_start(wm);
++                let float_cross_end = float_cross_start + float.rect.size.cross(wm)
++                    + float.margin.cross_start(wm) + float.margin.cross_end(wm);
+ 
+                 if float.kind == LayoutFloat::Left {
+                     // "line-left", i.e., cross-start
+@@ -2482,6 +2487,7 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+         return true;
+     }
+ 
++    // +spec:block-formatting-context-p015 - table wrapper box establishes a BFC (CSS 2.2 § 17.4)
+     // 6. Table, Flex, and Grid containers establish BFC (via FormattingContext)
+     if matches!(
+         node.formatting_context,
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index c2de5502a..e480ec4f3 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1990,6 +1990,11 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+             }
+         }
+         LayoutDisplay::InlineBlock => FormattingContext::InlineBlock,
++        // +spec:block-formatting-context-p015 - table wrapper box establishes BFC,
++        // table box establishes table formatting context (CSS 2.2 § 17.4)
++        // NOTE: currently we do not split into wrapper + table box; the table
++        // element acts as both, with FormattingContext::Table implying BFC via
++        // establishes_new_bfc() in fc.rs.
+         LayoutDisplay::Table | LayoutDisplay::InlineTable => FormattingContext::Table,
+         LayoutDisplay::TableRowGroup
+         | LayoutDisplay::TableHeaderGroup
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index a0ee483f3..775cc8c8c 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -736,6 +736,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+ }
+ 
+ // +spec:block-formatting-context-p009 - §10.1: for relative/static, CB is content edge of nearest block container ancestor; for root, CB is initial containing block (viewport)
++// +spec:block-formatting-context-p010 - §10.1: containing block formed by content edge of nearest block container or formatting context ancestor
+ fn get_containing_block_for_node(
+     tree: &LayoutTree,
+     styled_dom: &StyledDom,
+@@ -776,6 +777,7 @@ fn get_containing_block_for_node(
+     }
+     
+     // +spec:block-formatting-context-p009 - §10.1: initial containing block has dimensions of viewport
++    // +spec:block-formatting-context-p010 - §10.1: initial containing block has viewport dimensions, anchored at canvas origin
+     // Do NOT subtract margin here - margins are handled in calculate_used_size().
+     // The margin creates space between viewport edge and element's border-box,
+     // but the available space for calculating width/height percentages
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 085bbc1a7..d6cecfda0 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -165,6 +165,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+ 
+             // Determine containing block FIRST (before calculating size)
+             // +spec:block-formatting-context-p009 - §10.1: fixed position CB = viewport
++            // +spec:block-formatting-context-p010 - §10.1: position:fixed CB established by viewport (continuous media)
+             let containing_block_rect = if position_type == LayoutPosition::Fixed {
+                 viewport
+             } else {
+@@ -373,6 +374,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+ /// CSS 2.1 Section 10.1: The containing block for absolutely positioned elements
+ /// is the padding box of the nearest positioned ancestor.
+ // +spec:block-formatting-context-p009 - §10.1: absolute CB = padding edge of nearest ancestor with position absolute/relative/fixed; fallback to initial CB
++// +spec:block-formatting-context-p010 - §10.1: position:absolute CB is padding edge of nearest positioned ancestor; falls back to initial CB
+ fn find_absolute_containing_block_rect(
+     tree: &LayoutTree,
+     node_index: usize,
+-- 
+2.39.5 (Apple Git-154)
+

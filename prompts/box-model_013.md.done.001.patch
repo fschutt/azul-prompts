@@ -1,0 +1,66 @@
+From d95c1e627685cc67e789f81aaa1f7c00ec42e9b3 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:40:26 +0100
+Subject: [PATCH] =?UTF-8?q?spec(box-model):=20clamp=20negative=20border-sp?=
+ =?UTF-8?q?acing=20to=20zero=20per=20=C2=A717.6.1=20(box-model-p013)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+§17.6.1 says "Lengths may not be negative" for border-spacing. Added
+.max(0.0) clamping at both resolution sites (table size calculation and
+cell positioning) to enforce this requirement.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 14 ++++++++++----
+ 1 file changed, 10 insertions(+), 4 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..590c2052 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -4169,14 +4169,17 @@ pub fn layout_table_fc<T: ParsedFontTrait>(
+             viewport_size: PhysicalSize::new(0.0, 0.0),
+         };
+ 
++        // +spec:box-model-p013 - §17.6.1: border-spacing lengths may not be negative
+         let h_spacing = table_ctx
+             .border_spacing
+             .horizontal
+-            .resolve_with_context(&spacing_context, PropertyContext::Other);
++            .resolve_with_context(&spacing_context, PropertyContext::Other)
++            .max(0.0);
+         let v_spacing = table_ctx
+             .border_spacing
+             .vertical
+-            .resolve_with_context(&spacing_context, PropertyContext::Other);
++            .resolve_with_context(&spacing_context, PropertyContext::Other)
++            .max(0.0);
+         // +spec:box-model-p013 - §17.6.1: border-spacing separates adjoining cell borders; (n+1) spacings for n columns
+ 
+         // Add spacing: left + (n-1 between columns) + right = n+1 spacings
+@@ -5226,15 +5229,18 @@ fn position_table_cells<T: ParsedFontTrait>(
+             viewport_size: PhysicalSize::new(0.0, 0.0), // TODO: Get actual DPI scale from ctx
+         };
+ 
++        // +spec:box-model-p013 - §17.6.1: border-spacing lengths may not be negative
+         let h = table_ctx
+             .border_spacing
+             .horizontal
+-            .resolve_with_context(&spacing_context, PropertyContext::Other);
++            .resolve_with_context(&spacing_context, PropertyContext::Other)
++            .max(0.0);
+ 
+         let v = table_ctx
+             .border_spacing
+             .vertical
+-            .resolve_with_context(&spacing_context, PropertyContext::Other);
++            .resolve_with_context(&spacing_context, PropertyContext::Other)
++            .max(0.0);
+ 
+         (h, v)
+     } else {
+-- 
+2.39.5 (Apple Git-154)
+

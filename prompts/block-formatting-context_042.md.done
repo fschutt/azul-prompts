@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=214
+
+--- AGENT OUTPUT ---
+Good, main repo is clean now. The commit is in the worktree branch.
+
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`, `layout/src/solver3/positioning.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added 7 `+spec:block-formatting-context-p042` markers across 3 files covering CSS 2.2 § 9.3 positioning schemes. The implementation correctly handles all three positioning schemes (normal flow, floats, absolute), the `position` property values (static/relative/absolute/fixed), out-of-flow element exclusion during normal flow, and relative positioning as a post-pass that doesn't affect sibling layout.

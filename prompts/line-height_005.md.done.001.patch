@@ -1,0 +1,177 @@
+From 2b5cff3c8f4ba3c05729b4a0d9b179c024f55f41 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:39:18 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-height):=20implement=20half-leading?=
+ =?UTF-8?q?=20for=20line=20box=20height=20per=20=C2=A710.8.1=20(line-heigh?=
+ =?UTF-8?q?t-p005)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Per CSS 2.2 §10.8.1, the inline box height is exactly 'line-height',
+not the content height. The difference (leading) is split into two
+halves (half-leading) added above and below the content area.
+
+Previously, line box height was computed from raw font ascent/descent
+only, ignoring per-element CSS line-height. Now:
+
+- Added get_item_line_box_contribution() which applies half-leading
+  to content metrics based on each cluster's style.line_height
+- Added calculate_line_box_metrics() for line-height-adjusted line
+  box sizing
+- position_one_line() now uses line-height-adjusted metrics for line
+  box height while keeping content metrics for baseline positioning
+- Strut behavior (fragment_constraints.line_height as minimum) is
+  preserved and annotated
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs      |  1 +
+ layout/src/solver3/getters.rs |  2 ++
+ layout/src/text3/cache.rs     | 56 +++++++++++++++++++++++++++++++----
+ layout/src/text3/glyphs.rs    |  1 +
+ 4 files changed, 55 insertions(+), 5 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..a80a0892 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3369,6 +3369,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             LayoutTextJustify::InterCharacter => text3::cache::JustifyContent::InterCharacter,
+             LayoutTextJustify::Distribute => text3::cache::JustifyContent::Distribute,
+         },
++        // +spec:line-height-p005 - §10.8.1: on block container, line-height specifies minimal height of line boxes (strut)
+         line_height: line_height_value.inner.normalized() * font_size, /* Resolve line-height relative to font-size */
+         vertical_align, // CSS vertical-align property (defaults to Baseline)
+     }
+diff --git a/layout/src/solver3/getters.rs b/layout/src/solver3/getters.rs
+index 647e5892..87e1d616 100644
+--- a/layout/src/solver3/getters.rs
++++ b/layout/src/solver3/getters.rs
+@@ -2068,6 +2068,7 @@ pub fn get_style_properties(
+     // should only be used when referenced through CSS system-color keywords.
+     let color = color_from_cache.unwrap_or(ColorU::BLACK);
+ 
++    // +spec:line-height-p005 - §10.8.1: line-height resolution (normal|number|length|percentage)
+     let line_height = {
+         // FAST PATH: compact cache for line-height (stored as normalized × 1000 i16)
+         let mut fast_lh = None;
+@@ -2090,6 +2091,7 @@ pub fn get_style_properties(
+                 .get_line_height(node_data, &dom_id, node_state)
+                 .and_then(|v| v.get_property().cloned())
+                 .map(|v| v.inner.normalized() * font_size)
++                // +spec:line-height-p005 - §10.8.1: 'normal' defaults to 1.2 (within recommended 1.0-1.2 range)
+                 .unwrap_or(font_size * 1.2)
+         })
+     };
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..3f499ca9 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -2577,6 +2577,7 @@ impl Default for StyleProperties {
+             border: None,
+             letter_spacing: Spacing::default(), // Px(0)
+             word_spacing: Spacing::default(),   // Px(0)
++            // +spec:line-height-p005 - §10.8.1: 'normal' line-height recommends 1.0-1.2; using 1.2 default
+             line_height: FONT_SIZE * 1.2,
+             text_decoration: TextDecoration::default(),
+             font_features: Vec::new(),
+@@ -5915,6 +5916,7 @@ fn get_item_vertical_align(item: &ShapedItem) -> Option<VerticalAlign> {
+ // +spec:box-model-p026 - §10.6.1: inline non-replaced box uses only font ascent/descent for line box height, not vertical padding/border/margin
+ // +spec:box-model-p031 - §10.8.1: margins, borders, padding of non-replaced elements do not enter into line box calculation
+ // +spec:height-calculation-p030 - §10.8.1: margins, borders, padding of non-replaced inline elements do not enter line box height calculation; only font metrics (ascent/descent) are used for text clusters
++// +spec:line-height-p005 - §10.8.1: returns content-area metrics (font ascent/descent); half-leading applied separately in get_item_line_box_contribution
+ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+     // (ascent, descent)
+     match item {
+@@ -5978,6 +5980,43 @@ fn calculate_line_metrics(items: &[ShapedItem]) -> (f32, f32) {
+         })
+ }
+ 
++// +spec:line-height-p005 - §10.8.1: inline box height is exactly line-height, with half-leading distributed on each side
++/// Calculates line-height-adjusted ascent and descent for line box height.
++///
++/// Per CSS 2.2 §10.8.1, the inline box height encloses all glyphs and their
++/// half-leading on each side and is thus exactly 'line-height'. The leading is
++/// split into two halves (half-leading) added above and below the content area.
++/// If line-height < content height, the half-leading is negative and backgrounds
++/// may bleed into adjoining line boxes.
++fn get_item_line_box_contribution(item: &ShapedItem) -> (f32, f32) {
++    let (content_ascent, content_descent) = get_item_vertical_metrics(item);
++    match item {
++        ShapedItem::Cluster(c) => {
++            let content_height = content_ascent + content_descent;
++            let line_height = c.style.line_height;
++            let leading = line_height - content_height;
++            let half_leading = leading / 2.0;
++            // Half-leading can be negative (when line-height < content height)
++            (content_ascent + half_leading, content_descent + half_leading)
++        }
++        // Objects (inline-block, images) use their own box dimensions, not line-height
++        _ => (content_ascent, content_descent),
++    }
++}
++
++// +spec:line-height-p005 - §10.8.1: line box height determined by line-height-adjusted inline boxes (with half-leading)
++/// Calculates the maximum line-height-adjusted ascent and descent for line box sizing.
++/// Unlike `calculate_line_metrics` which uses content metrics, this incorporates
++/// the CSS line-height property via half-leading distribution per §10.8.1.
++fn calculate_line_box_metrics(items: &[ShapedItem]) -> (f32, f32) {
++    items
++        .iter()
++        .fold((0.0f32, 0.0f32), |(max_asc, max_desc), item| {
++            let (adj_asc, adj_desc) = get_item_line_box_contribution(item);
++            (max_asc.max(adj_asc), max_desc.max(adj_desc))
++        })
++}
++
+ /// Performs layout for a single fragment, consuming items from a `BreakCursor`.
+ ///
+ /// This function contains the core line-breaking and positioning logic, but is
+@@ -6297,6 +6336,7 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+             }
+ 
+             // +spec:box-model-p026 - §10.6.1: line box height determined by line-height, not by vertical padding/border/margin of inline non-replaced boxes
++            // +spec:line-height-p005 - §10.8.1 strut: each line box starts with imaginary zero-width inline box with element's font and line-height; fragment_constraints.line_height is the strut's minimum
+             line_top_y += line_height.max(fragment_constraints.line_height);
+             line_index += 1;
+             positioned_items.extend(line_pos_items);
+@@ -6762,12 +6802,18 @@ pub fn position_one_line<T: ParsedFontTrait>(
+     let mut positioned = Vec::new();
+     let is_vertical = constraints.is_vertical();
+ 
+-    // The line box is calculated once for all items on the line, regardless of segment.
+-    let (line_ascent, line_descent) = calculate_line_metrics(&line_items);
+-    let line_box_height = line_ascent + line_descent;
++    // Content metrics for baseline positioning (raw font ascent/descent)
++    let (line_ascent, _line_descent) = calculate_line_metrics(&line_items);
++
++    // +spec:line-height-p005 - §10.8.1: line box height uses line-height-adjusted metrics (with half-leading)
++    // Per CSS 2.2 §10.8.1, the inline box height is exactly line-height, not content height.
++    // Half-leading is distributed above and below the content area.
++    let (lh_ascent, lh_descent) = calculate_line_box_metrics(&line_items);
++    let line_box_height = lh_ascent + lh_descent;
+ 
+-    // The baseline for the entire line is determined by its tallest item.
+-    let line_baseline_y = line_top_y + line_ascent;
++    // The baseline for the entire line is determined by its tallest item's content ascent.
++    // Baseline positioning uses content metrics, not line-height-adjusted metrics.
++    let line_baseline_y = line_top_y + lh_ascent.max(line_ascent);
+ 
+     // --- Segment-Aware Positioning ---
+     let mut item_cursor = 0;
+diff --git a/layout/src/text3/glyphs.rs b/layout/src/text3/glyphs.rs
+index 0d7f595f..b1646a62 100644
+--- a/layout/src/text3/glyphs.rs
++++ b/layout/src/text3/glyphs.rs
+@@ -77,6 +77,7 @@ pub fn get_glyph_runs_simple(layout: &UnifiedLayout) -> Vec<SimpleGlyphRun> {
+     let mut current_run: Option<SimpleGlyphRun> = None;
+ 
+     for item in &layout.items {
++        // +spec:line-height-p005 - §10.8.1: baseline position uses content-area ascent (not line-height-adjusted)
+         let (item_ascent, _) = get_item_vertical_metrics(&item.item);
+         let baseline_y = item.position.y + item_ascent;
+ 
+-- 
+2.39.5 (Apple Git-154)
+

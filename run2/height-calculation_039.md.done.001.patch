@@ -1,0 +1,43 @@
+From 3e8d7cad13ccbb0ef31d0a3d1b7f3116005919fc Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:02:44 +0100
+Subject: [PATCH] =?UTF-8?q?spec(height-calculation):=20annotate=20=C2=A710?=
+ =?UTF-8?q?=20TOC=20dispatch=20sites=20for=20visual=20formatting=20model?=
+ =?UTF-8?q?=20details=20(height-calculation-p039)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/cache.rs       | 1 +
+ layout/src/solver3/positioning.rs | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/cache.rs b/layout/src/solver3/cache.rs
+index 1d287b93..a78797f8 100644
+--- a/layout/src/solver3/cache.rs
++++ b/layout/src/solver3/cache.rs
+@@ -1099,6 +1099,7 @@ fn prepare_layout_context<'a, T: ParsedFontTrait>(
+     // This size is based on the node's CSS properties (width, height, etc.) and
+     // its containing block. If height is 'auto', this is a temporary value.
+     let intrinsic = node.intrinsic_sizes.clone().unwrap_or_default();
++    // +spec:height-calculation-p039 - §10: dispatch to visual formatting model details (width/height/margin calculation per §10.2-§10.7)
+     let final_used_size = calculate_used_size_for_node(
+         ctx.styled_dom,
+         dom_id, // Now Option<NodeId>
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..5ad39671 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -227,6 +227,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             } else {
+                 // Element hasn't been sized yet - calculate it now using containing block
+                 let intrinsic = node.intrinsic_sizes.unwrap_or_default();
++                // +spec:height-calculation-p039 - §10: abs-pos element sizing via §10.3.7/§10.6.4 width/height/margin calculation
+                 let size = crate::solver3::sizing::calculate_used_size_for_node(
+                     ctx.styled_dom,
+                     Some(dom_id),
+-- 
+2.39.5 (Apple Git-154)
+

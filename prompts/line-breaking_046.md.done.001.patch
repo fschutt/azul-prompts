@@ -1,0 +1,45 @@
+From 40ce972f06238220dcf0096c5410d032732b437d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:34:49 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-breaking):=20annotate=20=C2=A75.2=20w?=
+ =?UTF-8?q?ord-break:=20break-word=20deprecated=20keyword=20(line-breaking?=
+ =?UTF-8?q?-p046)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The spec says word-break: break-word (deprecated) has the same effect as
+word-break: normal and overflow-wrap: anywhere, regardless of the actual
+overflow-wrap value. Neither word-break nor overflow-wrap CSS properties
+are implemented yet. Added markers at:
+- Missing features doc comment noting the break-word → normal+anywhere mapping
+- Emergency breaking code path which is the closest existing behavior
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..07cee5d2 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6376,6 +6376,7 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+ ///
+ /// # Missing Features:
+ /// - \u274c word-break property (normal, break-all, keep-all)
++// +spec:line-breaking-p046 - word-break: break-word (deprecated) should act as word-break: normal + overflow-wrap: anywhere
+ /// - \u274c line-break property (auto, loose, normal, strict, anywhere)
+ /// - \u274c overflow-wrap: anywhere vs break-word distinction
+ /// - \u274c white-space: break-spaces handling
+@@ -6458,6 +6459,7 @@ pub fn break_one_line<T: ParsedFontTrait>(
+             }
+ 
+             // +spec:floats-p048 - §9.5: if shortened line box too small for any content, force one item (overflow) to prevent infinite loop; line will advance and recompute width
++            // +spec:line-breaking-p046 - emergency break here is overflow-wrap: break-word behavior; word-break: break-word (deprecated) maps to word-break: normal + overflow-wrap: anywhere (which also breaks here but affects intrinsic sizing)
+             // 4. Cannot hyphenate or fit. The line is finished.
+             // If the line is empty, we must force at least one item to avoid an infinite loop.
+             if line_items.is_empty() {
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,39 @@
+From f7dae2e2644c84dedbfeceb746db16dab61c81d7 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:17:04 +0100
+Subject: [PATCH 154/205] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.5.1?=
+ =?UTF-8?q?=20float=20property=20definition=20and=20absolutely-positioned?=
+ =?UTF-8?q?=20exclusion=20(floats-p038)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 107131c3d..9c1dd1725 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -811,7 +811,7 @@ fn position_float(
+         } else {
+             // +spec:block-formatting-context-p043 - no overlapping floats; clamp to containing block edges
+             // +spec:floats-p030 - §9.5.1: clamp float to containing block edges (fallback when no overlapping floats)
+-            if float_type == LayoutFloat::Left {
++            // +spec:floats-p040 - §9.5.1: float placed as far left/right as possible; allowed to overflow at opposite edge            if float_type == LayoutFloat::Left {
+                 break avail_start.max(0.0) + margin.cross_start(wm);
+             } else {
+                 break (avail_end.min(bfc_cross_size) - total_cross).max(0.0) + margin.cross_start(wm);
+@@ -1076,6 +1076,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         // +spec:floats-p003 - §9.5.1: "only applies to elements that generate boxes that are not absolutely positioned"
+         // +spec:block-formatting-context-p043 - float only applies to non-absolutely-positioned elements
+         // +spec:floats-p002 - §9.5.1: float only applies to elements that generate boxes that are not absolutely positioned
++        // +spec:floats-p038 - §9.5.1: float only applies to elements that generate boxes that are not absolutely positioned
+         // +spec:floats-p039 - §9.7: if position is absolute or fixed, computed value of float is none (enforced by skipping float processing for abs/fixed elements)
+         // +spec:block-formatting-context-p047 - §10.6.7: absolutely positioned children are ignored for auto height calculation
+         // +spec:block-formatting-context-p040 - §10.6.7: absolutely positioned children are ignored for auto height
+-- 
+2.39.5 (Apple Git-154)
+

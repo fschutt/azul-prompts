@@ -1,0 +1,73 @@
+From 3d8d90ca1291cbe77e4d78f0394322ceb9795456 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:25:58 +0100
+Subject: [PATCH 137/205] spec(floats): annotate clear property and absolute
+ positioning CB logic for p021
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:floats-p021 markers at implementation sites for §9.8.3 (clear:right
+causes sibling content to flow below float) and §9.8.4 (absolute positioning
+containing block is nearest positioned ancestor, or initial CB if none exists).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 3 +++
+ layout/src/solver3/positioning.rs | 3 +++
+ 2 files changed, 6 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 20dfb8f9e..874e3f369 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -320,6 +320,7 @@ impl FloatingContext {
+     // right floats, clear:both below all floats. Does not consider floats inside
+     // the element itself or in other BFCs (guaranteed by float context scoping).
+     // +spec:floats-p017 - §9.5.2 Controlling flow next to floats: the 'clear' property
++    // +spec:floats-p022 - §9.8.3: clear:right on sibling pushes it below float:right elements
+     /// Returns the main-axis offset needed to be clear of floats of the given type.
+     pub fn clearance_offset(
+         &self,
+@@ -1076,6 +1077,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+                     }
+                 };
+                 // Re-borrow after potential mutation
++                // +spec:floats-p021 - §9.8.3: clear property on floated element prevents accepting position next to floats of cleared type
+                 let child_node = tree.get(child_index).ok_or(LayoutError::InvalidTree)?;
+                 let float_margin = &child_node.box_props.margin;
+ 
+@@ -1307,6 +1309,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         // +spec:floats-p005 - §9.5.2: clearance introduction for block-level elements; negative clearance possible (spec example: clearance = 2em - 3em = -1em)
+         // +spec:floats-p009 - §9.5.2: clearance for non-floating blocks; uses simpler alternative
+         //   (clearance = amount to place border edge at float bottom outer edge; can be negative)
++        // +spec:floats-p022 - §9.8.3: non-float sibling with clear:right placed below right floats
+         // +spec:block-formatting-context-p003 - clearance introduction: if element's
+         // hypothetical position is not past relevant floats, introduce clearance.
+         // Uses the simpler alternative allowed by CSS 2.2 § 9.5.2: clearance is set
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2bbffbf4b..d76833bdb 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -527,8 +527,10 @@ fn find_absolute_containing_block_rect(
+     while let Some(parent_index) = current_parent_idx {
+         let parent_node = tree.get(parent_index).ok_or(LayoutError::InvalidTree)?;
+ 
++        // +spec:floats-p021 - §9.8.4: containing block for positioned box is nearest positioned ancestor (or initial CB if none exists)
+         // +spec:containing-block-p030 - §10.1 example: nearest positioned ancestor becomes CB for positioned descendant
+         if get_position_type(styled_dom, parent_node.dom_node_id) != LayoutPosition::Static {
++            // +spec:floats-p021 - §9.8.4: setting position:relative means the box may serve as CB for positioned descendants; if not positioned, CB is initial CB
+             // +spec:containing-block-p017 - §9.8.4: position:relative makes a box serve as CB for positioned descendants
+             // +spec:containing-block-p022 - §9.8.4: setting position:relative means the box may serve as the containing block for positioned descendants
+             // +spec:containing-block-p004 - §10.1: if ancestor is inline, CB is bounding box of
+@@ -570,6 +572,7 @@ fn find_absolute_containing_block_rect(
+         current_parent_idx = parent_node.parent;
+     }
+ 
++    // +spec:floats-p021 - §9.8.4: if outer box is not positioned, CB for inner becomes the initial containing block
+     // +spec:containing-block-p018 - §10.1: no positioned ancestor means abs-pos CB = initial containing block
+     // +spec:containing-block-p004 - §10.1: if no positioned ancestor, CB = initial containing block
+     // +spec:containing-block-p008 - §10.1: if there is no positioned ancestor, the containing block is the initial containing block
+-- 
+2.39.5 (Apple Git-154)
+

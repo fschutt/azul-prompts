@@ -1,0 +1,81 @@
+From b42b9f8c77c681c0efa6432f2bdadc7e5b2ec711 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:03:26 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A77.3=20shaping=20across=20element=20boundaries=20and=20?=
+ =?UTF-8?q?=C2=A78.1=20text-indent=20(inline-formatting-context-p025)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  |  1 +
+ layout/src/text3/cache.rs | 17 ++++++++++++++---
+ 2 files changed, 15 insertions(+), 3 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..f594cdff 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3158,6 +3158,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+     );
+ 
+     // +spec:floats-p029 - resolve text-indent property value for first-line indentation (CSS Text 3 §8.1)
++    // +spec:inline-formatting-context-p025 - §8.1: resolve text-indent for first line indentation
+     // Get text-indent
+     let text_indent = styled_dom
+         .css_property_cache
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..950d68ad 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -2614,8 +2614,12 @@ impl Hash for StyleProperties {
+ }
+ 
+ impl StyleProperties {
++    // +spec:inline-formatting-context-p025 - §7.3: text shaping must not be broken across inline box
++    // boundaries when there is no effective change in formatting; text_decoration is excluded because
++    // it does not affect glyphs (spec: "only formatting changes do not affect the glyphs (as in
++    // applying text decoration)")
+     /// Returns a hash that only includes properties that affect text layout.
+-    /// 
++    ///
+     /// Properties that DON'T affect layout (only rendering):
+     /// - color, background_color, background_content
+     /// - text_decoration (underline, etc.)
+@@ -5147,6 +5151,10 @@ pub fn reorder_logical_items(
+ /// This function does NOT load any fonts - all fonts must be pre-loaded and passed in.
+ /// If a required font is not in `loaded_fonts`, the text will be skipped with a warning.
+ ///
++// +spec:inline-formatting-context-p025 - §7.3: implements shaping across element boundaries;
++// text runs are coalesced when layout-affecting properties match (preserving shaping across
++// boundaries with no effective formatting change) and split when they differ (breaking shaping
++// at effective formatting boundaries)
+ /// **Optimization: Inline Run Coalescing**
+ ///
+ /// When consecutive text `VisualItem`s share the same layout-affecting properties
+@@ -5185,8 +5193,10 @@ pub fn shape_visual_items<T: ParsedFontTrait>(
+                 let bidi_level = item.bidi_level;
+                 let script = item.script;
+ 
+-                // Look ahead: find consecutive text items with the same layout-affecting
+-                // properties (font, size, spacing) that can be shaped as one merged run.
++                // +spec:inline-formatting-context-p025 - §7.3: coalesce consecutive text runs with
++                // same layout-affecting properties into a single shaping call; shaping is preserved
++                // across inline box boundaries when formatting does not change (same layout_hash),
++                // and broken at bidi isolation boundaries (different bidi_level) or script changes
+                 let mut coalesce_end = idx + 1;
+                 while coalesce_end < visual_items.len() {
+                     let next = &visual_items[coalesce_end];
+@@ -6872,6 +6882,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+         }
+ 
+         // +spec:floats-p029 - text-indent applied to first line; adds to start_x which already accounts for float exclusions
++        // +spec:inline-formatting-context-p025 - §8.1: text-indent applied to first line of block container
+         // Apply text-indent only to the very first segment of the first line.
+         if is_first_line_of_para && segment_idx == 0 {
+             main_axis_pen += constraints.text_indent;
+-- 
+2.39.5 (Apple Git-154)
+

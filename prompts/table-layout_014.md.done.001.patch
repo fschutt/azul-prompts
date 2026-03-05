@@ -1,0 +1,65 @@
+From 30ae293a4aa2cbb5a6a4e2074ba2cc8e0adf58aa Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:11:01 +0100
+Subject: [PATCH] =?UTF-8?q?spec(table-layout):=20annotate=20=C2=A79.3=20po?=
+ =?UTF-8?q?sitioning=20schemes=20for=20table=20elements=20(table-layout-p0?=
+ =?UTF-8?q?14)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Annotated the positioning code paths relevant to table layout:
+- fc.rs: out-of-flow skip for absolute/fixed in BFC layout
+- fc.rs: out-of-flow definition in establishes_bfc check
+- positioning.rs: absolute/fixed out-of-flow positioning
+- positioning.rs: position:relative on table elements is undefined per spec
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 2 ++
+ layout/src/solver3/positioning.rs | 2 ++
+ 2 files changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..cd0034cff 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1027,6 +1027,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+             // +spec:containing-block-p023 - §9.3: absolutely positioned boxes taken out of normal flow, have no impact on layout of later siblings
+             // +spec:block-formatting-context-p042 - § 9.3: out-of-flow elements (absolute/fixed) skipped during normal flow layout
+             // +spec:containing-block-p027 - §9.6: absolutely positioned box removed from normal flow entirely (no impact on later siblings)
++            // +spec:table-layout-p014 - §9.3: absolute/fixed elements are out-of-flow, no impact on later siblings, margins don't collapse
+             // Skip absolutely/fixed positioned children — they're laid out separately
+             let position_type = get_position_type(ctx.styled_dom, child_dom_id);
+             if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+@@ -2811,6 +2812,7 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+     }
+ 
+     // +spec:block-formatting-context-p026 - out-of-flow: absolutely positioned boxes (via position) are out-of-flow and establish BFC
++    // +spec:table-layout-p014 - §9.3: out-of-flow = floated, absolutely positioned, or root element
+     // 2. Absolutely positioned elements establish BFC
+     let position = crate::solver3::positioning::get_position_type(ctx.styled_dom, Some(dom_id));
+     if matches!(position, LayoutPosition::Absolute | LayoutPosition::Fixed) {
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e033..2b518074e 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -151,6 +151,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+ 
+             // +spec:containing-block-p023 - §9.3: position:absolute/fixed boxes are out of normal flow, no impact on later siblings
+         // +spec:containing-block-p013 - §9.6.1: fixed positioning is a subcategory of absolute positioning
++        // +spec:table-layout-p014 - §9.3: absolute positioning takes box out of normal flow, margins don't collapse with any other margins
+         if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+             // Get parent info before any mutable borrows
+             let parent_info: Option<(usize, LogicalPosition, f32, f32, f32, f32)> = {
+@@ -442,6 +443,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+         // +spec:floats-p022 - §9.8.4: relative positioning shifts box from normal flow position (used with absolute for change bars example)
+         // +spec:floats-p044 - §9.8.4: relative positioning offsets paragraph from left edge of CB (e.g. left:10px shifts it right, reserving margin)
+         // +spec:containing-block-p023 - §9.3: position:static is normal flow, top/right/bottom/left do not apply (skipped here)
++        // +spec:table-layout-p014 - §9.3: position:relative on table-row-group, table-header-group, table-footer-group, table-row, table-column-group, table-column, table-cell, table-caption is undefined per spec
+         // Early continue for non-relative positioning
+         if position_type != LayoutPosition::Relative {
+             continue;
+-- 
+2.39.5 (Apple Git-154)
+

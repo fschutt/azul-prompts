@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=88
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:inline-formatting-context-p036` markers at three implementation sites: vertical-align handling for table cells (line ~5367), text-align retrieval for inline formatting (line ~3093), and the vertical alignment factor calculation (line ~5401). The code correctly handles the §17.1 requirements for vertical and horizontal alignment within table cells, with a noted approximation for baseline alignment.

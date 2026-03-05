@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=6
+elapsed_secs=176
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/positioning.rs`, `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Implemented the §10.3.8 horizontal constraint equation for absolutely positioned elements, which was previously missing. The code now properly resolves auto margin-left/margin-right (including centering when both are auto) using the constraint `left + margin-left + border-box-width + margin-right + right = CB width`. Also annotated the replaced element intrinsic width calculation sites in sizing.rs.

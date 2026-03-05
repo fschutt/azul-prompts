@@ -1,0 +1,213 @@
+From bd2315c0b6e3ec2b11a6df1b1c8686321912669b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:31:38 +0100
+Subject: [PATCH] =?UTF-8?q?spec(white-space-processing):=20implement=20?=
+ =?UTF-8?q?=C2=A74.1.3=20segment=20break=20transformation=20rules=20(white?=
+ =?UTF-8?q?-space-processing-p045)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Implement the CSS Text Level 3 §4.1.3 segment break transformation rules
+in split_text_for_whitespace() for white-space: normal/nowrap modes.
+
+Previously, all newlines were simply mapped to spaces. Now the code applies
+the three-rule transformation:
+1. If adjacent to U+200B (zero-width space), the segment break is removed
+2. If both adjacent characters are East Asian Wide/Fullwidth/Halfwidth
+   (excluding Hangul), the segment break is removed entirely
+3. Otherwise, the segment break is converted to a space
+
+Also handles §4.1.1 requirement that collapsible whitespace immediately
+before/after a segment break is removed.
+
+Added helper functions:
+- apply_segment_break_transform() - core transformation logic
+- is_east_asian_fullwidth_or_wide() - East Asian Width classification
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 156 +++++++++++++++++++++++++++++++++++++--
+ 1 file changed, 150 insertions(+), 6 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..dc618143e 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -7105,6 +7105,144 @@ fn generate_list_marker_segments(
+     }]
+ }
+ 
++// +spec:white-space-processing-p045 - §4.1.3 segment break transformation rules
++/// Applies CSS Text Level 3 §4.1.3 segment break transformation rules.
++///
++/// For `white-space: normal` and `nowrap`, segment breaks (newlines) in the source
++/// are transformed based on adjacent context:
++/// 1. If adjacent to a zero-width space (U+200B), the segment break is removed
++///    (leaving the zero-width space intact).
++/// 2. If both the character before and after the segment break have East Asian Width
++///    of Fullwidth (F), Wide (W), or Halfwidth (H), and neither is Hangul, the
++///    segment break is removed entirely.
++/// 3. Otherwise, the segment break is converted to a space (U+0020).
++///
++/// Additionally, any whitespace immediately before or after a segment break
++/// (i.e. trailing/leading spaces around newlines) is removed per §4.1.1.
++fn apply_segment_break_transform(text: &str) -> String {
++    let chars: Vec<char> = text.chars().collect();
++    let mut result = String::with_capacity(text.len());
++    let mut i = 0;
++
++    while i < chars.len() {
++        let ch = chars[i];
++
++        // Check for segment breaks (newline characters: \n, \r\n, \r)
++        if ch == '\n' || ch == '\r' {
++            // Handle \r\n as a single segment break
++            let break_len = if ch == '\r' && i + 1 < chars.len() && chars[i + 1] == '\n' {
++                2
++            } else {
++                1
++            };
++
++            // Per §4.1.1: Any collapsible space immediately before a segment break is removed
++            // (trim trailing spaces before the break in the result)
++            while result.ends_with(' ') || result.ends_with('\t') {
++                result.pop();
++            }
++
++            // Per §4.1.1: Any collapsible space immediately after a segment break is removed
++            // (skip leading spaces after the break)
++            let mut after_idx = i + break_len;
++            while after_idx < chars.len() && (chars[after_idx] == ' ' || chars[after_idx] == '\t') {
++                after_idx += 1;
++            }
++
++            // Find the character immediately before the segment break (non-whitespace)
++            let char_before = result.chars().last();
++            // Find the character immediately after the segment break (non-whitespace)
++            let char_after = if after_idx < chars.len() {
++                Some(chars[after_idx])
++            } else {
++                None
++            };
++
++            // Rule 1: If adjacent to a zero-width space, remove the segment break
++            if char_before == Some('\u{200B}') || char_after == Some('\u{200B}') {
++                // Remove the segment break, keep the zero-width space
++            }
++            // Rule 2: If both sides are East Asian F/W/H (not Hangul), remove the break
++            else if let (Some(before), Some(after)) = (char_before, char_after) {
++                if is_east_asian_fullwidth_or_wide(before) && is_east_asian_fullwidth_or_wide(after) {
++                    // Remove the segment break entirely between CJK characters
++                }
++                else {
++                    // Rule 3: Otherwise, convert to a space
++                    result.push(' ');
++                }
++            } else {
++                // At start/end of text, convert to space
++                result.push(' ');
++            }
++
++            i = after_idx;
++        } else {
++            result.push(ch);
++            i += 1;
++        }
++    }
++
++    result
++}
++
++// +spec:white-space-processing-p045 - East Asian Width check for segment break transformation
++/// Returns true if the character has East Asian Width of Fullwidth (F), Wide (W),
++/// or Halfwidth (H), excluding Hangul syllables and jamo.
++///
++/// This is used by the segment break transformation rules (§4.1.3) to determine
++/// whether a segment break between two characters should be removed.
++fn is_east_asian_fullwidth_or_wide(ch: char) -> bool {
++    // Hangul syllables and jamo are excluded from this rule
++    let cp = ch as u32;
++
++    // Hangul Jamo (U+1100..U+11FF)
++    if (0x1100..=0x11FF).contains(&cp) { return false; }
++    // Hangul Compatibility Jamo (U+3130..U+318F)
++    if (0x3130..=0x318F).contains(&cp) { return false; }
++    // Hangul Syllables (U+AC00..U+D7AF)
++    if (0xAC00..=0xD7AF).contains(&cp) { return false; }
++    // Hangul Jamo Extended-A (U+A960..U+A97F)
++    if (0xA960..=0xA97F).contains(&cp) { return false; }
++    // Hangul Jamo Extended-B (U+D7B0..U+D7FF)
++    if (0xD7B0..=0xD7FF).contains(&cp) { return false; }
++
++    // CJK Unified Ideographs (U+4E00..U+9FFF) - Wide
++    if (0x4E00..=0x9FFF).contains(&cp) { return true; }
++    // CJK Unified Ideographs Extension A (U+3400..U+4DBF) - Wide
++    if (0x3400..=0x4DBF).contains(&cp) { return true; }
++    // CJK Unified Ideographs Extension B (U+20000..U+2A6DF) - Wide
++    if (0x20000..=0x2A6DF).contains(&cp) { return true; }
++    // CJK Compatibility Ideographs (U+F900..U+FAFF) - Wide
++    if (0xF900..=0xFAFF).contains(&cp) { return true; }
++    // CJK Radicals Supplement (U+2E80..U+2EFF) - Wide
++    if (0x2E80..=0x2EFF).contains(&cp) { return true; }
++    // Kangxi Radicals (U+2F00..U+2FDF) - Wide
++    if (0x2F00..=0x2FDF).contains(&cp) { return true; }
++    // CJK Symbols and Punctuation (U+3000..U+303F) - Wide/Fullwidth
++    if (0x3000..=0x303F).contains(&cp) { return true; }
++    // Hiragana (U+3040..U+309F) - Wide
++    if (0x3040..=0x309F).contains(&cp) { return true; }
++    // Katakana (U+30A0..U+30FF) - Wide
++    if (0x30A0..=0x30FF).contains(&cp) { return true; }
++    // Bopomofo (U+3100..U+312F) - Wide
++    if (0x3100..=0x312F).contains(&cp) { return true; }
++    // Enclosed CJK Letters and Months (U+3200..U+32FF) - Wide
++    if (0x3200..=0x32FF).contains(&cp) { return true; }
++    // CJK Compatibility (U+3300..U+33FF) - Wide
++    if (0x3300..=0x33FF).contains(&cp) { return true; }
++    // Fullwidth Forms (U+FF01..U+FF60, U+FFE0..U+FFE6) - Fullwidth
++    if (0xFF01..=0xFF60).contains(&cp) { return true; }
++    if (0xFFE0..=0xFFE6).contains(&cp) { return true; }
++    // Halfwidth Forms (U+FF61..U+FFDC, U+FFE8..U+FFEE) - Halfwidth
++    if (0xFF61..=0xFFDC).contains(&cp) { return true; }
++    if (0xFFE8..=0xFFEE).contains(&cp) { return true; }
++    // Yi Syllables + Radicals (U+A000..U+A4CF) - Wide
++    if (0xA000..=0xA4CF).contains(&cp) { return true; }
++
++    false
++}
++
+ /// Splits text content into InlineContent items based on white-space CSS property.
+ ///
+ /// For `white-space: pre`, `pre-wrap`, and `pre-line`, newlines (`\n`) are treated as
+@@ -7223,16 +7361,22 @@ pub fn split_text_for_whitespace(
+             // https://www.w3.org/TR/css-text-3/#white-space-phase-1
+             //
+             // For `white-space: normal` and `nowrap`:
+-            // 1. All newlines are converted to spaces
++            // 1. Segment breaks are transformed per §4.1.3 rules (space or removed)
+             // 2. Any sequence of consecutive spaces/tabs is collapsed to a single space
+             // 3. Leading/trailing spaces at line boundaries are handled during line layout
+             //
+-            // Note: We perform basic collapsing here. Full inter-element collapsing 
++            // Note: We perform basic collapsing here. Full inter-element collapsing
+             // (removing spaces at start/end of lines) happens during line breaking.
+-            
+-            // Step 1: Replace all whitespace (including newlines, tabs) with spaces
+-            // Step 2: Collapse consecutive spaces to a single space
+-            let collapsed: String = text
++
++            // +spec:white-space-processing-p045 - §4.1.3 segment break transformation rules
++            // Step 1: Apply segment break transformation rules.
++            // Segment breaks (newlines) are either converted to a space or removed
++            // based on adjacent character context.
++            let after_segment_breaks = apply_segment_break_transform(text);
++
++            // Step 2: Replace remaining whitespace (tabs etc.) with spaces
++            // Step 3: Collapse consecutive spaces to a single space
++            let collapsed: String = after_segment_breaks
+                 .chars()
+                 .map(|c| if c.is_whitespace() { ' ' } else { c })
+                 .collect::<String>()
+-- 
+2.39.5 (Apple Git-154)
+

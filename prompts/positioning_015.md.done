@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=104
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`, `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:positioning-p015` markers at all implementation sites for §9.6.1 (fixed positioning uses viewport as CB) and §9.7 (display/position/float interaction rules including the blockification table: display:none skips position/float, absolute/fixed forces float:none and blockifies display per the specified→computed table).

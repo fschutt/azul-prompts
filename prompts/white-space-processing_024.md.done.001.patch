@@ -1,0 +1,322 @@
+From 5f2ff5d1d8f939dc5b759d38fd4609db2dbc453c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:27:59 +0100
+Subject: [PATCH] =?UTF-8?q?spec(white-space-processing):=20implement=20?=
+ =?UTF-8?q?=C2=A75.1=20forced=20line=20breaks=20for=20BK/NL=20class=20char?=
+ =?UTF-8?q?s?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Add is_bk_or_nl_class() to identify Unicode BK/NL line breaking class
+  characters (VT, FF, NEL, LS, PS) that must always be forced breaks
+- Update split_text_for_whitespace() to handle BK/NL chars as forced breaks
+  in ALL white-space modes (not just pre/pre-line)
+- Add split_at_forced_breaks() for pre modes (splits on \n, \r\n, \r, and BK/NL)
+- Add split_at_bk_nl_chars() for normal/nowrap (only BK/NL, not \n)
+- Update is_break_opportunity() to honor WJ, ZW, GL, ZWJ line breaking classes:
+  ZW (U+200B) always allows break, WJ/ZWJ/NBSP suppress breaks
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 196 ++++++++++++++++++++++++++------------
+ layout/src/text3/cache.rs |  13 ++-
+ 2 files changed, 146 insertions(+), 63 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..655ee640b 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -7105,16 +7105,75 @@ fn generate_list_marker_segments(
+     }]
+ }
+ 
++// +spec:white-space-processing-p024 - §5.1: Unicode BK/NL line breaking class chars are always forced breaks
++/// Returns true if a character has Unicode line breaking class BK (mandatory break)
++/// or NL (next line). Per CSS Text 3 §5.1, these must be treated as forced line
++/// breaks regardless of the white-space property value.
++/// BK: U+000B (VT), U+000C (FF), U+2028 (LS), U+2029 (PS)
++/// NL: U+0085 (NEL)
++/// Note: U+000A (LF) and U+000D (CR) are also BK but handled separately as segment breaks.
++#[inline]
++fn is_bk_or_nl_class(c: char) -> bool {
++    matches!(c, '\u{000B}' | '\u{000C}' | '\u{0085}' | '\u{2028}' | '\u{2029}')
++}
++
++/// Splits text at all forced break points: newlines (\n, \r\n, \r) and BK/NL class chars.
++/// Used for white-space modes that preserve segment breaks (pre, pre-wrap, pre-line, break-spaces).
++fn split_at_forced_breaks(text: &str) -> Vec<String> {
++    let mut segments = Vec::new();
++    let mut current = String::new();
++    let mut chars = text.chars().peekable();
++    while let Some(c) = chars.next() {
++        if c == '\n' {
++            segments.push(std::mem::take(&mut current));
++        } else if c == '\r' {
++            segments.push(std::mem::take(&mut current));
++            // \r\n is a single segment break
++            if chars.peek() == Some(&'\n') {
++                chars.next();
++            }
++        } else if is_bk_or_nl_class(c) {
++            segments.push(std::mem::take(&mut current));
++        } else {
++            current.push(c);
++        }
++    }
++    segments.push(current);
++    segments
++}
++
++/// Splits text only at BK/NL class characters (not \n which is collapsed in normal/nowrap).
++/// Used for white-space: normal/nowrap where \n is collapsed to space but BK/NL chars
++/// still produce forced breaks per CSS Text 3 §5.1.
++fn split_at_bk_nl_chars(text: &str) -> Vec<String> {
++    let mut segments = Vec::new();
++    let mut current = String::new();
++    for c in text.chars() {
++        if is_bk_or_nl_class(c) {
++            segments.push(std::mem::take(&mut current));
++        } else {
++            current.push(c);
++        }
++    }
++    segments.push(current);
++    segments
++}
++
+ /// Splits text content into InlineContent items based on white-space CSS property.
+ ///
+ /// For `white-space: pre`, `pre-wrap`, and `pre-line`, newlines (`\n`) are treated as
+ /// forced line breaks per CSS Text Level 3 specification:
+ /// https://www.w3.org/TR/css-text-3/#white-space-property
+ ///
++/// // +spec:white-space-processing-p024 - §5.1: BK/NL class characters are forced breaks regardless of white-space
++/// Additionally, Unicode characters with BK or NL line breaking class (VT, FF, NEL, LS, PS)
++/// are always treated as forced line breaks regardless of the white-space value.
++///
+ /// This function:
+ /// 1. Checks the white-space property of the node (or its parent for text nodes)
+ /// 2. If `pre`, `pre-wrap`, or `pre-line`: splits text by `\n` and inserts `InlineContent::LineBreak`
+ /// 3. Otherwise: returns the text as a single `InlineContent::Text`
++/// 4. In ALL modes: BK/NL class chars (VT, FF, NEL, LS, PS) produce forced breaks
+ ///
+ /// Returns a Vec of InlineContent items that correctly represent line breaks.
+ pub fn split_text_for_whitespace(
+@@ -7153,14 +7212,16 @@ pub fn split_text_for_whitespace(
+     match white_space {
+         StyleWhiteSpace::Pre | StyleWhiteSpace::PreWrap | StyleWhiteSpace::BreakSpaces => {
+             // Pre, pre-wrap, break-spaces: preserve whitespace and honor newlines
+-            // Split by newlines and insert LineBreak between parts
++            // Split by newlines and BK/NL class chars, insert LineBreak between parts
+             // Also handle tab characters (\t) by inserting InlineContent::Tab
+-            let mut lines = text.split('\n').peekable();
++            // +spec:white-space-processing-p024 - §5.1: preserved segment breaks + BK/NL always forced
++            let segments = split_at_forced_breaks(text);
++            let segment_count = segments.len();
+             let mut content_index = 0;
+-            
+-            while let Some(line) = lines.next() {
+-                // Split the line by tab characters and insert Tab elements
+-                let mut tab_parts = line.split('\t').peekable();
++
++            for (seg_idx, segment) in segments.into_iter().enumerate() {
++                // Split the segment by tab characters and insert Tab elements
++                let mut tab_parts = segment.split('\t').peekable();
+                 while let Some(part) = tab_parts.next() {
+                     // Add the text part if not empty
+                     if !part.is_empty() {
+@@ -7171,15 +7232,15 @@ pub fn split_text_for_whitespace(
+                             source_node_id: Some(dom_id),
+                         }));
+                     }
+-                    
++
+                     // If there's more content after this part, insert a Tab
+                     if tab_parts.peek().is_some() {
+                         result.push(InlineContent::Tab { style: Arc::clone(&style) });
+                     }
+                 }
+-                
++
+                 // If there's more content, insert a forced line break
+-                if lines.peek().is_some() {
++                if seg_idx + 1 < segment_count {
+                     result.push(InlineContent::LineBreak(InlineBreak {
+                         break_type: BreakType::Hard,
+                         clear: ClearType::None,
+@@ -7190,14 +7251,16 @@ pub fn split_text_for_whitespace(
+             }
+         }
+         StyleWhiteSpace::PreLine => {
+-            // Pre-line: collapse whitespace but honor newlines
+-            let mut lines = text.split('\n').peekable();
++            // Pre-line: collapse whitespace but honor newlines and BK/NL class chars
++            // +spec:white-space-processing-p024 - §5.1: preserved segment breaks + BK/NL always forced
++            let segments = split_at_forced_breaks(text);
++            let segment_count = segments.len();
+             let mut content_index = 0;
+-            
+-            while let Some(line) = lines.next() {
+-                // Collapse whitespace within the line
+-                let collapsed: String = line.split_whitespace().collect::<Vec<_>>().join(" ");
+-                
++
++            for (seg_idx, segment) in segments.into_iter().enumerate() {
++                // Collapse whitespace within the segment
++                let collapsed: String = segment.split_whitespace().collect::<Vec<_>>().join(" ");
++
+                 if !collapsed.is_empty() {
+                     result.push(InlineContent::Text(StyledRun {
+                         text: collapsed,
+@@ -7206,9 +7269,9 @@ pub fn split_text_for_whitespace(
+                         source_node_id: Some(dom_id),
+                     }));
+                 }
+-                
++
+                 // If there's more content, insert a forced line break
+-                if lines.peek().is_some() {
++                if seg_idx + 1 < segment_count {
+                     result.push(InlineContent::LineBreak(InlineBreak {
+                         break_type: BreakType::Hard,
+                         clear: ClearType::None,
+@@ -7227,50 +7290,59 @@ pub fn split_text_for_whitespace(
+             // 2. Any sequence of consecutive spaces/tabs is collapsed to a single space
+             // 3. Leading/trailing spaces at line boundaries are handled during line layout
+             //
+-            // Note: We perform basic collapsing here. Full inter-element collapsing 
+-            // (removing spaces at start/end of lines) happens during line breaking.
+-            
+-            // Step 1: Replace all whitespace (including newlines, tabs) with spaces
+-            // Step 2: Collapse consecutive spaces to a single space
+-            let collapsed: String = text
+-                .chars()
+-                .map(|c| if c.is_whitespace() { ' ' } else { c })
+-                .collect::<String>()
+-                .split(' ')
+-                .filter(|s| !s.is_empty())
+-                .collect::<Vec<_>>()
+-                .join(" ");
+-            
+-            // Preserve a single space if the original text was whitespace-only
+-            // This is important for inter-element spacing: "<span>Hello</span> <span>World</span>"
+-            // The space between the spans should be preserved as a single space
+-            let final_text = if collapsed.is_empty() && !text.is_empty() {
+-                // Original had whitespace but collapsed to empty - preserve one space
+-                // This handles cases like "<span> </span>" which should render as " "
+-                " ".to_string()
+-            } else if !collapsed.is_empty() {
+-                // Check if original had leading/trailing whitespace and preserve them
+-                let had_leading = text.chars().next().map(|c| c.is_whitespace()).unwrap_or(false);
+-                let had_trailing = text.chars().last().map(|c| c.is_whitespace()).unwrap_or(false);
+-                
+-                let mut result = String::new();
+-                if had_leading { result.push(' '); }
+-                result.push_str(&collapsed);
+-                if had_trailing && !had_leading { result.push(' '); }
+-                else if had_trailing && had_leading && collapsed.is_empty() { /* already have one space */ }
+-                else if had_trailing { result.push(' '); }
+-                result
+-            } else {
+-                collapsed
+-            };
+-            
+-            if !final_text.is_empty() {
+-                result.push(InlineContent::Text(StyledRun {
+-                    text: final_text,
+-                    style,
+-                    logical_start_byte: 0,
+-                    source_node_id: Some(dom_id),
+-                }));
++            // +spec:white-space-processing-p024 - §5.1: BK/NL class chars (VT, FF, NEL, LS, PS)
++            // are forced breaks regardless of white-space value. Split on them first,
++            // then collapse whitespace within each segment.
++            let segments = split_at_bk_nl_chars(text);
++            let segment_count = segments.len();
++            let mut content_index = 0;
++
++            for (seg_idx, segment) in segments.into_iter().enumerate() {
++                // Collapse whitespace within this segment (normal/nowrap rules)
++                let collapsed: String = segment
++                    .chars()
++                    .map(|c| if c.is_whitespace() { ' ' } else { c })
++                    .collect::<String>()
++                    .split(' ')
++                    .filter(|s| !s.is_empty())
++                    .collect::<Vec<_>>()
++                    .join(" ");
++
++                let final_text = if collapsed.is_empty() && !segment.is_empty() {
++                    " ".to_string()
++                } else if !collapsed.is_empty() {
++                    let had_leading = segment.chars().next().map(|c| c.is_whitespace()).unwrap_or(false);
++                    let had_trailing = segment.chars().last().map(|c| c.is_whitespace()).unwrap_or(false);
++
++                    let mut r = String::new();
++                    if had_leading { r.push(' '); }
++                    r.push_str(&collapsed);
++                    if had_trailing && !had_leading { r.push(' '); }
++                    else if had_trailing && had_leading && collapsed.is_empty() { /* already have one space */ }
++                    else if had_trailing { r.push(' '); }
++                    r
++                } else {
++                    collapsed
++                };
++
++                if !final_text.is_empty() {
++                    result.push(InlineContent::Text(StyledRun {
++                        text: final_text,
++                        style: Arc::clone(&style),
++                        logical_start_byte: 0,
++                        source_node_id: Some(dom_id),
++                    }));
++                }
++
++                // Insert forced break between segments (for BK/NL chars)
++                if seg_idx + 1 < segment_count {
++                    result.push(InlineContent::LineBreak(InlineBreak {
++                        break_type: BreakType::Hard,
++                        clear: ClearType::None,
++                        content_index,
++                    }));
++                    content_index += 1;
++                }
+             }
+         }
+     }
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 664036436..61910249e 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6417,7 +6417,7 @@ pub fn break_one_line<T: ParsedFontTrait>(
+             break; // End of content
+         }
+ 
+-        // Handle hard breaks immediately.
++        // +spec:white-space-processing-p024 - §5.1: preserved segment breaks and BK/NL class treated as forced line breaks
+         if let Some(ShapedItem::Break { .. }) = next_unit.first() {
+             line_items.push(next_unit[0].clone());
+             cursor.consume(1);
+@@ -7721,7 +7721,18 @@ fn get_hyphenator(_language: Language) -> Result<Standard, LayoutError> {
+     Err(LayoutError::HyphenationError("Hyphenation feature not enabled".to_string()))
+ }
+ 
++// +spec:white-space-processing-p024 - §5.1: WJ, ZW, GL, ZWJ line breaking classes honored
+ fn is_break_opportunity(item: &ShapedItem) -> bool {
++    if let ShapedItem::Cluster(c) = item {
++        // ZW (zero-width space U+200B) is always a break opportunity
++        if c.text.contains('\u{200B}') {
++            return true;
++        }
++        // WJ (word joiner U+2060), ZWJ (U+200D), and GL (NBSP U+00A0) suppress breaks
++        if c.text.chars().any(|ch| matches!(ch, '\u{2060}' | '\u{200D}' | '\u{00A0}')) {
++            return false;
++        }
++    }
+     // Break after spaces or explicit break items.
+     if is_word_separator(item) {
+         return true;
+-- 
+2.39.5 (Apple Git-154)
+

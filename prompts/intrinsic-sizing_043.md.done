@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=136
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:intrinsic-sizing-p043` marker comments at 7 implementation sites covering all key terms from the css-sizing-3 "index of defined terms": intrinsic sizes (§5.1), min-content/max-content values (§3.4), preferred/minimum/maximum size properties (§3.1.1–3.1.3), box-sizing (§3.3), auto box sizes (§2.1), and intrinsic contributions of percentage-sized boxes (§5.2.1).

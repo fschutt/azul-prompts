@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=58
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added p028 marker to `establishes_new_bfc()` function documenting §9.4.1's BFC establishment rules. Three existing markers at lines 1061, 1665, and 1772 already correctly cover the three behavioral requirements (vertical layout, margin collapsing, left-edge touching).

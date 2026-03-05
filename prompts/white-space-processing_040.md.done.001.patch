@@ -1,0 +1,58 @@
+From c68e712d7e342f129e880cf1c7ba34979c6174f7 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:31:11 +0100
+Subject: [PATCH] =?UTF-8?q?spec(white-space-processing):=20annotate=20?=
+ =?UTF-8?q?=C2=A74.1.3=20segment=20break=20transformation=20rules=20(white?=
+ =?UTF-8?q?-space-processing-p040)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Annotated the segment break transformation implementation in split_text_for_whitespace():
+- Normal/Nowrap branch: consecutive collapsible segment breaks are deduplicated
+  and remaining ones transformed to U+0020 (UA-default behavior per spec)
+- PreLine branch: segment breaks are non-collapsible (preserved as forced breaks),
+  so transformation rules do not apply
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 15 +++++++++++++--
+ 1 file changed, 13 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..1f1df2288 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -7190,6 +7190,9 @@ pub fn split_text_for_whitespace(
+             }
+         }
+         StyleWhiteSpace::PreLine => {
++            // +spec:white-space-processing-p040 - §4.1.3: for pre-line, segment breaks
++            // are NOT collapsible (they are preserved as forced line breaks), so the
++            // segment break transformation rules do not apply to them.
+             // Pre-line: collapse whitespace but honor newlines
+             let mut lines = text.split('\n').peekable();
+             let mut content_index = 0;
+@@ -7227,9 +7230,17 @@ pub fn split_text_for_whitespace(
+             // 2. Any sequence of consecutive spaces/tabs is collapsed to a single space
+             // 3. Leading/trailing spaces at line boundaries are handled during line layout
+             //
+-            // Note: We perform basic collapsing here. Full inter-element collapsing 
++            // Note: We perform basic collapsing here. Full inter-element collapsing
+             // (removing spaces at start/end of lines) happens during line breaking.
+-            
++
++            // +spec:white-space-processing-p040 - §4.1.3 segment break transformation:
++            // Collapsible segment breaks (newlines) are first deduplicated (consecutive
++            // segment breaks after the first are removed), then remaining segment breaks
++            // are transformed into spaces (U+0020). This is the UA-default behavior
++            // (always convert to space), which is correct for word-separator languages
++            // like English. The spec notes CJK languages may want removal instead, but
++            // the rules are UA-defined at this level.
++            //
+             // Step 1: Replace all whitespace (including newlines, tabs) with spaces
+             // Step 2: Collapse consecutive spaces to a single space
+             let collapsed: String = text
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,29 @@
+From 621389d17e40f3d1580a3e68b756b89ac5224d95 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:57:10 +0100
+Subject: [PATCH] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.4.2=20line?=
+ =?UTF-8?q?=20box=20height=20variation=20within=20IFC=20(floats-p045)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..55ee6fcf 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3099,6 +3099,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         .and_then(|s| s.get_property().copied())
+         .unwrap_or_default();
+ 
++    // +spec:floats-p045 - §9.4.2: line boxes in same IFC generally vary in height (e.g. tall image vs text-only lines)
+     // +spec:height-calculation-p039 - §10.8: line height calculation (line-height and vertical-align properties)
+     // Get font-size for resolving line-height
+     // Use helper function which checks dependency chain first
+-- 
+2.39.5 (Apple Git-154)
+

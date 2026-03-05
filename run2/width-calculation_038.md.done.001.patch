@@ -1,0 +1,64 @@
+From 19cbd97cd7b34bc76641881bb5df541ae7237541 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:43:51 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20annotate=20=C2=A79.8?=
+ =?UTF-8?q?=20definite=20sizes=20in=20flex=20layout=20and=20=C2=A79.9=20fl?=
+ =?UTF-8?q?ex=20intrinsic=20sizing=20(width-calculation-p038)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs           | 1 +
+ layout/src/solver3/sizing.rs       | 1 +
+ layout/src/solver3/taffy_bridge.rs | 2 ++
+ 3 files changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..f6a24851a 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -519,6 +519,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+ /// - Resolves explicit CSS dimensions to pixel values for `known_dimensions`
+ /// - Uses `InherentSize` mode when explicit dimensions are set
+ /// - Uses `ContentSize` mode for auto-sizing (shrink-to-fit)
++// +spec:width-calculation-p038 - Flexbox §9.9: intrinsic sizing of flex container (shrink-to-fit uses fit-content, content-based heights use max-content); auto margins on flex items treated as 0 for these computations (handled by Taffy)
+ fn layout_flex_grid<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     tree: &mut LayoutTree,
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6fd..b651981e3 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -424,6 +424,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             FormattingContext::Table => {
+                 self.calculate_table_intrinsic_sizes(tree, node_index, child_intrinsics)
+             }
++            // +spec:width-calculation-p038 - Flexbox §9.9: intrinsic sizing of flex containers uses fit-content for shrink-to-fit widths and max-content for content-based heights; delegated to Taffy for actual flex layout
+             _ => self.calculate_block_intrinsic_sizes(tree, node_index, child_intrinsics),
+         }
+     }
+diff --git a/layout/src/solver3/taffy_bridge.rs b/layout/src/solver3/taffy_bridge.rs
+index 64a712341..eb9a03314 100644
+--- a/layout/src/solver3/taffy_bridge.rs
++++ b/layout/src/solver3/taffy_bridge.rs
+@@ -467,6 +467,7 @@ fn multi_value_to_lpa(mv: MultiValue<PixelValue>) -> taffy::LengthPercentageAuto
+ // +spec:box-model-p036 - Flexbox §8.1: auto margins preserved so Taffy distributes positive free space to them prior to justify-content/align-self; overflowing boxes ignore auto margins
+ // +spec:box-model-p038 - CSS Flexbox §8.1: auto margins absorb free space before alignment; if free space goes to auto margins, alignment properties have no effect
+ // +spec:box-model-p040 - Flexbox §8.1: auto margins steal all free space left after flexing, so alignment properties have no effect in that dimension
++// +spec:width-calculation-p038 - Flexbox §9.9: auto margins on flex items are treated as 0 for intrinsic size computations (Taffy handles this internally)
+ // Helper function to convert MultiValue<PixelValue> to LengthPercentageAuto for margins
+ // CSS spec: margin initial value is 0, but `auto` has special centering meaning in flexbox
+ fn multi_value_to_lpa_margin(mv: MultiValue<PixelValue>) -> taffy::LengthPercentageAuto {
+@@ -1619,6 +1620,7 @@ impl<'a, 'b, T: ParsedFontTrait> TaffyBridge<'a, 'b, T> {
+             text_align: fc_text_align,
+             containing_block_size: available_size,
+             available_width_type,
++            // +spec:width-calculation-p038 - Flexbox §9.8: within flex layout, sizes are definite (can require performing layout); percentages inside flex items resolve against definite sizes
+             containing_block_height_definite: true, // Taffy containers have definite sizes
+         };
+ 
+-- 
+2.39.5 (Apple Git-154)
+

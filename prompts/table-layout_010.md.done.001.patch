@@ -1,0 +1,70 @@
+From 7bd01fcc1ad4298091a02580238ffa9813f9b037 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:10:02 +0100
+Subject: [PATCH] =?UTF-8?q?spec(table-layout):=20annotate=20table=20displa?=
+ =?UTF-8?q?y=20types=20and=20internal=20table=20elements=20from=20css-disp?=
+ =?UTF-8?q?lay-3=20=C2=A72.2/=C2=A72.4=20(table-layout-p010)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ core/src/dom.rs                   | 1 +
+ css/src/props/layout/display.rs   | 2 ++
+ layout/src/solver3/layout_tree.rs | 3 +++
+ 3 files changed, 6 insertions(+)
+
+diff --git a/core/src/dom.rs b/core/src/dom.rs
+index 43e7164dd..c74a4f575 100644
+--- a/core/src/dom.rs
++++ b/core/src/dom.rs
+@@ -804,6 +804,7 @@ pub enum FormattingContext {
+     Float(LayoutFloat),
+     /// Absolutely positioned (out of flow)
+     OutOfFlow(LayoutPosition),
++    // +spec:table-layout-p010 - table FC and internal table box FCs (css-display-3 §2.2, §2.4)
+     /// Table formatting context (container)
+     Table,
+     /// Table row group formatting context (thead, tbody, tfoot)
+diff --git a/css/src/props/layout/display.rs b/css/src/props/layout/display.rs
+index 909a424f6..be3cc7a32 100644
+--- a/css/src/props/layout/display.rs
++++ b/css/src/props/layout/display.rs
+@@ -21,9 +21,11 @@ pub enum LayoutDisplay {
+     Flex,
+     InlineFlex,
+ 
++    // +spec:table-layout-p010 - table display types defined in css-display-3 §2.2 and §2.4
+     // Table layout
+     Table,
+     InlineTable,
++    // +spec:table-layout-p010 - internal table elements (layout-internal, css-display-3 §2.4)
+     TableRowGroup,
+     TableHeaderGroup,
+     TableFooterGroup,
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668e..c23ee5d30 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2385,7 +2385,9 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         // NOTE: currently we do not split into wrapper + table box; the table
+         // element acts as both, with FormattingContext::Table implying BFC via
+         // establishes_new_bfc() in fc.rs.
++        // +spec:table-layout-p010 - table/inline-table map to Table FC (css-display-3 §2.2)
+         LayoutDisplay::Table | LayoutDisplay::InlineTable => FormattingContext::Table,
++        // +spec:table-layout-p010 - internal table elements map to their respective FCs (css-display-3 §2.4)
+         LayoutDisplay::TableRowGroup
+         | LayoutDisplay::TableHeaderGroup
+         | LayoutDisplay::TableFooterGroup => FormattingContext::TableRowGroup,
+@@ -2395,6 +2397,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         // +spec:inline-block-p002 - display:none creates no box at all; descendants do not generate boxes either (CSS2§9.2.4)
+         LayoutDisplay::None => FormattingContext::None,
+         LayoutDisplay::Flex | LayoutDisplay::InlineFlex => FormattingContext::Flex,
++        // +spec:table-layout-p010 - table-column-group and table-caption are layout-internal (css-display-3 §2.4)
+         LayoutDisplay::TableColumnGroup => FormattingContext::TableColumnGroup,
+         LayoutDisplay::TableCaption => FormattingContext::TableCaption,
+         // +spec:block-formatting-context-p027 - inline-grid floated/abs-positioned computes to grid (both map to same FC)
+-- 
+2.39.5 (Apple Git-154)
+

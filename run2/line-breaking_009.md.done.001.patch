@@ -1,0 +1,70 @@
+From d648a03cfb115a3d2396ee30915554a70205545e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:24:31 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-breaking):=20annotate=20=C2=A75-?=
+ =?UTF-8?q?=C2=A76=20line=20breaking,=20hyphenation,=20justification,=20an?=
+ =?UTF-8?q?d=20alignment=20in=20knuth=5Fplass.rs=20(line-breaking-p009)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/knuth_plass.rs | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..10b5b6c9 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -93,6 +93,7 @@ pub(crate) fn kp_layout<T: ParsedFontTrait>(
+     Ok(final_layout)
+ }
+ 
++// +spec:line-breaking-p009 - §5 Line Breaking: converts items into Box/Glue/Penalty model for soft wrap opportunity detection
+ /// Converts a slice of ShapedItems into the Box/Glue/Penalty model.
+ fn convert_items_to_nodes<T: ParsedFontTrait>(
+     items: &[ShapedItem],
+@@ -105,6 +106,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+ 
+     while let Some(item) = item_iter.next() {
+         match item {
++            // +spec:line-breaking-p009 - §5.1 Line Breaking Details: word separators create soft wrap opportunities (Glue + zero-width Penalty)
+             item if is_word_separator(item) => {
+                 let width = get_item_measure(item, is_vertical);
+                 nodes.push(LayoutNode::Glue {
+@@ -132,6 +134,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     }
+                 }
+ 
++                // +spec:line-breaking-p009 - §5.4 Hyphenation: find hyphenation break opportunities within words
+                 // 2. Try to find all hyphenation opportunities for this word.
+                 let hyphenation_breaks = hyphenator.and_then(|h| {
+                     crate::text3::cache::find_all_hyphenation_breaks(
+@@ -204,6 +207,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     shrink: bounds.width * 0.33,
+                 });
+             }
++            // +spec:line-breaking-p009 - §5 Line Breaking: forced line breaks (e.g. \n in pre, <br>) use -infinity penalty
+             ShapedItem::Break { .. } => {
+                 nodes.push(LayoutNode::Penalty {
+                     item: None,
+@@ -374,6 +378,7 @@ fn position_lines_from_breaks(
+         let mut extra_per_space = 0.0;
+         let line_width: f32 = line_items.iter().map(|i| get_item_measure(i, false)).sum();
+ 
++        // +spec:line-breaking-p009 - §6.4 Justification: text-justify controls inter-word spacing; last line excluded unless text-align: justify-all
+         let should_justify = constraints.text_justify != JustifyContent::None
+             && (!is_last_line || constraints.text_align == TextAlign::JustifyAll);
+ 
+@@ -422,6 +427,7 @@ fn position_lines_from_breaks(
+                             .count() as f32)
+         };
+ 
++        // +spec:line-breaking-p009 - §6.1 Text Alignment: resolve logical start/end to physical left/right based on base direction
+         // +spec:containing-block-p037 - §6.1 text-align: alignment is w.r.t. line box start/end sides, NOT viewport or containing block
+         // Resolve the physical alignment here, inside the function,
+         // just like in position_one_line
+-- 
+2.39.5 (Apple Git-154)
+

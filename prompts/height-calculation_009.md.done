@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=2
+elapsed_secs=112
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Fixed a bug where `calculate_used_size_for_node()` was called without the `containing_block_height_definite` parameter for absolutely positioned elements. Per §10.6.4, the CB height for abs-pos elements is always definite, so `true` must be passed — without it, percentage heights on abs-pos children could incorrectly resolve to `auto`.

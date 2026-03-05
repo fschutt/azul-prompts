@@ -1,0 +1,40 @@
+From 87fb6dbbef076cc010b5655d2edef24c2d852050 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:50:40 +0100
+Subject: [PATCH] =?UTF-8?q?spec(margin-collapsing):=20annotate=20=C2=A75.1?=
+ =?UTF-8?q?=20aspect=20ratio=20constraint=20transfer=20note=20(margin-coll?=
+ =?UTF-8?q?apsing-p007)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..83f3a2a8 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -233,6 +233,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             // +spec:containing-block-p049 - css-sizing-3 index: "initial containing block" term defined by css-display-3, used for replaced element fallback
+             // +spec:height-calculation-p006 - §10.6.2: replaced elements use intrinsic height; intrinsic ratio fallback; 2:1 ratio fallback
+             // +spec:height-calculation-p014 - §10.6.2: height auto + width auto + intrinsic height → use intrinsic height; height auto + intrinsic ratio → (used width)/ratio; fallback 2:1 ≤150px
++            // +spec:margin-collapsing-p007 - css-sizing-3 §5.1 note: when a replaced element has a preferred aspect ratio, size constraints in the opposite dimension transfer through and can affect the auto size (see CSS2§10)
+             // Images are replaced elements - get intrinsic size from the ImageRef
+             if let NodeType::Image(image_ref) = node_data.get_node_type() {
+                 let size = image_ref.get_size();
+@@ -1473,6 +1474,9 @@ pub fn calculate_used_size_for_node(
+ // intrinsic ratios (10 cases coordinating width+height while preserving aspect ratio);
+ // currently only simple clamping is implemented — the full table (w>max-width && h>max-height,
+ // w<min-width && h<min-height, mixed cases) with ratio-preserving resolution is TODO
++// +spec:margin-collapsing-p007 - css-sizing-3 §5.1 note: preferred aspect ratio causes size constraints
++// to transfer across dimensions (e.g. max-width can affect auto height via aspect ratio); the full
++// §10.4 constraint violation table implements this transfer — currently only simple clamping is done
+ // TODO: implement the §10.4 constraint violation table for replaced elements with intrinsic ratios
+ fn apply_width_constraints(
+     styled_dom: &StyledDom,
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,44 @@
+From c6432c98d981076042ead7b5e95a3f1220cb6b15 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 12:53:53 +0100
+Subject: [PATCH] =?UTF-8?q?spec(margin-collapsing):=20annotate=20=C2=A74.4?=
+ =?UTF-8?q?=20visibility:collapse=20on=20flex=20items=20note=20(margin-col?=
+ =?UTF-8?q?lapsing-p030)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs           | 1 +
+ layout/src/solver3/taffy_bridge.rs | 2 ++
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..6f71996b 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -482,6 +482,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:floats-p050 - float and clear have no effect on a flex item; do not create floating or clearance (Flexbox §3 clarification change-201603)
+         // they participate in their container's flex formatting context, not a BFC
+         // +spec:height-calculation-p035 - Flexbox §1.1: flex layout dispatch; items get equal height, margin-top:auto absorbs free space (via Taffy)
++        // +spec:margin-collapsing-p030 - Flexbox §4.4 note: visibility:collapse on flex items causes partial re-run of flex algorithm; display:none preferred for static hiding (delegated to Taffy)
+         FormattingContext::Flex | FormattingContext::Grid => {
+             layout_flex_grid(ctx, tree, text_cache, node_index, constraints)
+         }
+diff --git a/layout/src/solver3/taffy_bridge.rs b/layout/src/solver3/taffy_bridge.rs
+index 64a71234..e8448343 100644
+--- a/layout/src/solver3/taffy_bridge.rs
++++ b/layout/src/solver3/taffy_bridge.rs
+@@ -294,6 +294,8 @@ pub fn layout_justify_items_to_taffy(
+     }
+ }
+ 
++// +spec:margin-collapsing-p030 - Flexbox §4.4: visibility:collapse on flex items not yet translated to Taffy;
++// collapsed flex items should affect cross size but not be rendered (TODO: implement visibility mapping)
+ // TODO: gap, grid, visibility, z_index, flex_basis, etc. analog ergänzen
+ // --- CSS <-> Taffy Übersetzungsfunktionen ---
+ 
+-- 
+2.39.5 (Apple Git-154)
+

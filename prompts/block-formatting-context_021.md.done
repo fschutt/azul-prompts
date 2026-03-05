@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=186
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:block-formatting-context-p021` markers at three sites where the code correctly implements the spec: (1) flex/grid dispatch establishing a flex formatting context, (2) `vertical_margins_are_collapsible: Line::FALSE` preventing margin collapse between flex container and contents, and (3) `establishes_bfc()` returning true for flex containers so floats don't intrude and overflow applies. The implementation is correct — flex containers are routed to Taffy's flex layout engine while still establishing BFC-like isolation properties.

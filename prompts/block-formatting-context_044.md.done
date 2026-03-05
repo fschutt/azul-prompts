@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=68
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added a `+spec:block-formatting-context-p044` marker at `apply_width_constraints()` documenting the §10.7 cross-reference for replaced elements with both width and height computed as 'auto'. The existing implementation already had comprehensive markers across 4 files (sizing.rs, fc.rs, cache.rs) covering the min/max height clamping algorithm, margin collapsing using computed (not used) values, and auto height resolution before clamping.

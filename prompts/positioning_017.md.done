@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=74
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `geometry.rs`, `sizing.rs`, `fc.rs`, `positioning.rs`, `cache.rs`
+- **DESCRIPTION**: Added `+spec:positioning-p017` markers at 6 implementation sites covering §10.6.2 (auto margins = 0, intrinsic height chain for inline replaced elements), §10.6.3 (block non-replaced auto height from content), and §10.6.4 (abs-pos static position definition and vertical constraint equation). All implementations match the spec correctly.

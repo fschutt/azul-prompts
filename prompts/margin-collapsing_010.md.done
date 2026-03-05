@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=72
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The spec paragraph (CSS Text 3 §7.3) describes how ligatures cannot form across element boundaries when font properties change. The codebase correctly implements this: `shape_visual_items()` only coalesces consecutive text runs when `layout_hash()` matches, and `layout_hash()` includes `font_stack` (family, weight, style), so shaping runs naturally break at boundaries where font properties differ. Added `+spec:margin-collapsing-p010` markers at both the coalescing logic and the `layout_hash()` function.

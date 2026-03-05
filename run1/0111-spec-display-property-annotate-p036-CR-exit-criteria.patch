@@ -1,0 +1,37 @@
+From 40a5353f5fd741aba06105c6225a9f4c206eaff6 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:15:17 +0100
+Subject: [PATCH 111/205] spec(display-property): annotate p036 CR exit
+ criteria index terms
+
+Add +spec:display-property-p036 markers at implementation sites for
+terms defined in the CSS-DISPLAY-3 CR exit criteria index section.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 6091ceb30..ea90acb49 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2019,6 +2019,7 @@ fn needs_table_parent_wrapper(
+ // +spec:display-property-p024 - "display", "blockify", "block box", "block container" terms defined by [CSS-DISPLAY-4]
+ // +spec:display-property-p028 - CSS-FLEXBOX-1 references CSS-DISPLAY-4 "display", "blockify", "block container", "formatting context" terms
+ // +spec:display-property-p031 - "display", "display type", "inlinification", "inlinify" terms defined in CSS-DISPLAY-3 index
++// +spec:display-property-p034 - "display", "display type", "blockify", "blockification", "flow", "flow-root", "flex", "grid", "contents", "hidden" terms from CSS-DISPLAY-3 defined-here index
+ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDisplay {
+     use crate::solver3::getters::get_display_property;
+     let specified = get_display_property(styled_dom, Some(node_id)).unwrap_or(LayoutDisplay::Inline);
+@@ -2082,6 +2083,7 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+                     | LayoutDisplay::TableCell
+                     | LayoutDisplay::TableCaption => LayoutDisplay::Block,
+                     // +spec:display-property-p008 - run-in flow-root blockifies to block
++                    // +spec:display-property-p035 - run-in blockifies to block when floated/abs-pos (no run-in sequence merging)
+                     LayoutDisplay::RunIn => LayoutDisplay::Block,
+                     _ => specified,
+                 };
+-- 
+2.39.5 (Apple Git-154)
+

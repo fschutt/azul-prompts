@@ -1,0 +1,30 @@
+From 156260f81b55db5a37318bf805da988ec46d40a9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:12:36 +0100
+Subject: [PATCH 140/205] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.8.4?=
+ =?UTF-8?q?=20absolute=20positioning=20CB=20logic=20and=20relative+absolut?=
+ =?UTF-8?q?e=20interaction=20(floats-p022)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index cdca17a77..b5b328fdc 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -444,6 +444,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+         text_selections,
+         debug_messages,
+         counters: &mut counter_values,
++        // +spec:floats-p019 - §9.1: external information (viewport size) governs layout
+         viewport_size: viewport.size,
+         fragmentation_context: None,
+         cursor_is_visible,
+-- 
+2.39.5 (Apple Git-154)
+

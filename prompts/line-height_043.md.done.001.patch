@@ -1,0 +1,34 @@
+From 2850d091af53373c266f1f37564c6a94cb3a5ba1 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:47:39 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-height):=20annotate=20=C2=A79.4=20fle?=
+ =?UTF-8?q?x=20cross-size=20determination=20(align-self:stretch,=20visibil?=
+ =?UTF-8?q?ity:collapse=20strut)=20(line-height-p043)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..d798d9e7 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -537,6 +537,11 @@ fn layout_flex_grid<T: ParsedFontTrait>(
+ 
+     let node = tree.get(node_index).ok_or(LayoutError::InvalidTree)?;
+ 
++    // +spec:line-height-p043 - §9.4 align-self:stretch cross size: Taffy determines used cross size
++    // from flex line's cross size (clamped by min/max) when align-self:stretch, cross-size:auto,
++    // and neither cross-axis margin is auto. Otherwise uses hypothetical cross size.
++    // NOTE: visibility:collapse strut size for flex items is handled internally by Taffy.
++    //
+     // Resolve explicit CSS dimensions to pixel values.
+     // This is CRITICAL for align-items: stretch to work correctly!
+     // Taffy uses known_dimensions to calculate cross_axis_available_space for children.
+-- 
+2.39.5 (Apple Git-154)
+

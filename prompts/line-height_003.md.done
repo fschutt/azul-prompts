@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=368
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/text3/glyphs.rs`, `layout/src/solver3/fc.rs`, `layout/src/solver3/getters.rs`
+- **DESCRIPTION**: Added `+spec:line-height-p003` markers at all implementation sites for CSS 2.2 §10.8.1 vertical-align values (baseline, middle, sub, super, text-top, text-bottom, top, bottom, length/percentage) and inline-block baseline determination. Noted that text-top/text-bottom currently approximate the parent's content area using line box dimensions rather than the parent's font metrics (strut), which is a known deviation from the spec.

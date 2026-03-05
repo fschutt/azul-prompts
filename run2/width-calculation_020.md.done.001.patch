@@ -1,0 +1,224 @@
+From f93c718bccb2cede1b0cf15ff9b12ffaf7c42d9d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:41:11 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20implement=20=C2=A717?=
+ =?UTF-8?q?.5.2.1=20fixed=20table=20layout=20column=20width=20algorithm=20?=
+ =?UTF-8?q?(width-calculation-p020)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Previously calculate_column_widths_fixed just distributed available width
+equally among all visible columns (with a TODO comment).
+
+Now implements the spec algorithm:
+1. First-row cells with explicit CSS width set their column widths
+2. Multi-column cells (colspan > 1) divide width across spanned columns
+3. Remaining columns equally divide the leftover horizontal space
+4. If table is wider than sum of columns, extra space is distributed
+
+Also annotates the auto table layout (§17.5.2.2) MCW/max-content
+measurement functions and the fixed-vs-auto dispatch site.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 124 ++++++++++++++++++++++++++++++++++-----
+ 1 file changed, 110 insertions(+), 14 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..24ddddf3a 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -4082,6 +4082,7 @@ pub fn layout_table_fc<T: ParsedFontTrait>(
+         table_ctx.border_spacing
+     );
+ 
++    // +spec:width-calculation-p020 - §17.5.2.1/§17.5.2.2: dispatch fixed vs auto table layout
+     // Phase 3: Calculate column widths
+     if table_ctx.use_fixed_layout {
+         // DEBUG: Log available width passed into fixed column calculation
+@@ -4090,7 +4091,7 @@ pub fn layout_table_fc<T: ParsedFontTrait>(
+             "FIXED layout: table_content_box_width={:.2}",
+             table_content_box_width
+         );
+-        calculate_column_widths_fixed(ctx, &mut table_ctx, table_content_box_width);
++        calculate_column_widths_fixed(ctx, tree, &mut table_ctx, table_content_box_width);
+     } else {
+         // Pass table_content_box_width for column distribution in auto layout
+         calculate_column_widths_auto_with_width(
+@@ -4462,15 +4463,18 @@ fn analyze_table_row<T: ParsedFontTrait>(
+     Ok(())
+ }
+ 
++// +spec:width-calculation-p020 - §17.5.2.1 fixed table layout algorithm
+ /// Calculate column widths using the fixed table layout algorithm
+ ///
+-/// CSS 2.2 Section 17.5.2.1: In fixed table layout, the table width is
+-/// not dependent on cell contents
+-///
+-/// CSS 2.2 Section 17.6: Columns with visibility:collapse are excluded
+-/// from width calculations
++/// CSS 2.2 Section 17.5.2.1: Column widths are determined by:
++/// 1. Column elements with explicit width (not yet supported - no <col> elements)
++/// 2. First-row cells with explicit width; if colspan > 1, width is divided
++/// 3. Remaining columns equally divide the remaining horizontal space
++/// 4. Table width = max(width property, sum of column widths + spacing)
++/// 5. If table wider than columns, extra space distributed over columns
+ fn calculate_column_widths_fixed<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
++    tree: &LayoutTree,
+     table_ctx: &mut TableLayoutContext,
+     available_width: f32,
+ ) {
+@@ -4481,34 +4485,124 @@ fn calculate_column_widths_fixed<T: ParsedFontTrait>(
+         available_width
+     );
+ 
+-    // Fixed layout: distribute width equally among non-collapsed columns
+-    // TODO: Respect column width properties and first-row cell widths
+     let num_cols = table_ctx.columns.len();
+     if num_cols == 0 {
+         return;
+     }
+ 
+-    // Count non-collapsed columns
+     let num_visible_cols = num_cols - table_ctx.collapsed_columns.len();
+     if num_visible_cols == 0 {
+-        // All columns collapsed - set all to zero width
+         for col in &mut table_ctx.columns {
+             col.computed_width = Some(0.0);
+         }
+         return;
+     }
+ 
+-    // Distribute width only among visible columns
+-    let col_width = available_width / num_visible_cols as f32;
++    // +spec:width-calculation-p020 - §17.5.2.1: first-row cells with non-auto width set column width
++    // "A cell in the first row with a value other than 'auto' for the 'width' property
++    //  determines the width for that column. If the cell spans more than one column,
++    //  the width is divided over the columns."
++    let mut col_has_width = vec![false; num_cols];
++    let first_row_cells: Vec<_> = table_ctx.cells.iter()
++        .filter(|c| c.row == 0)
++        .cloned()
++        .collect();
++
++    for cell_info in &first_row_cells {
++        // Skip collapsed columns
++        if table_ctx.collapsed_columns.contains(&cell_info.column) {
++            continue;
++        }
++
++        // Look up the cell's CSS width via its dom_node_id
++        let dom_id = match tree.get(cell_info.node_index).and_then(|n| n.dom_node_id) {
++            Some(id) => id,
++            None => continue,
++        };
++
++        let node_state = &ctx.styled_dom.styled_nodes.as_container()[dom_id].styled_node_state;
++        let css_width = get_css_width(ctx.styled_dom, dom_id, node_state);
++
++        let explicit_px = match css_width.unwrap_or_default() {
++            LayoutWidth::Px(px) => {
++                let pixels = resolve_size_metric(
++                    px.metric,
++                    px.number.get(),
++                    available_width,
++                    ctx.viewport_size,
++                );
++                Some(pixels)
++            }
++            LayoutWidth::Auto | LayoutWidth::MinContent | LayoutWidth::MaxContent
++            | LayoutWidth::Calc(_) => None,
++        };
++
++        if let Some(width_px) = explicit_px {
++            if cell_info.colspan == 1 {
++                // Single-column cell: set column width directly
++                table_ctx.columns[cell_info.column].computed_width = Some(width_px);
++                col_has_width[cell_info.column] = true;
++            } else {
++                // +spec:width-calculation-p020 - §17.5.2.1: multi-column cell width divided over columns
++                let width_per_col = width_px / cell_info.colspan as f32;
++                for offset in 0..cell_info.colspan {
++                    let col_idx = cell_info.column + offset;
++                    if col_idx < num_cols && !table_ctx.collapsed_columns.contains(&col_idx) {
++                        table_ctx.columns[col_idx].computed_width = Some(width_per_col);
++                        col_has_width[col_idx] = true;
++                    }
++                }
++            }
++        }
++    }
++
++    // +spec:width-calculation-p020 - §17.5.2.1: remaining columns equally divide remaining space
++    // "Any remaining columns equally divide the remaining horizontal table space"
++    let used_width: f32 = table_ctx.columns.iter().enumerate()
++        .filter(|(idx, _)| col_has_width[*idx] && !table_ctx.collapsed_columns.contains(idx))
++        .filter_map(|(_, c)| c.computed_width)
++        .sum();
++    let remaining_width = (available_width - used_width).max(0.0);
++    let num_remaining = table_ctx.columns.iter().enumerate()
++        .filter(|(idx, _)| !col_has_width[*idx] && !table_ctx.collapsed_columns.contains(idx))
++        .count();
++
++    if num_remaining > 0 {
++        let width_per_remaining = remaining_width / num_remaining as f32;
++        for (col_idx, col) in table_ctx.columns.iter_mut().enumerate() {
++            if table_ctx.collapsed_columns.contains(&col_idx) {
++                col.computed_width = Some(0.0);
++            } else if !col_has_width[col_idx] {
++                col.computed_width = Some(width_per_remaining);
++            }
++        }
++    }
++
++    // Set collapsed columns to zero
+     for (col_idx, col) in table_ctx.columns.iter_mut().enumerate() {
+         if table_ctx.collapsed_columns.contains(&col_idx) {
+             col.computed_width = Some(0.0);
+-        } else {
+-            col.computed_width = Some(col_width);
++        }
++    }
++
++    // +spec:width-calculation-p020 - §17.5.2.1: if table wider than columns, distribute extra space
++    let total_col_width: f32 = table_ctx.columns.iter()
++        .filter_map(|c| c.computed_width)
++        .sum();
++    if available_width > total_col_width && num_visible_cols > 0 {
++        let extra = available_width - total_col_width;
++        let extra_per_col = extra / num_visible_cols as f32;
++        for (col_idx, col) in table_ctx.columns.iter_mut().enumerate() {
++            if !table_ctx.collapsed_columns.contains(&col_idx) {
++                if let Some(ref mut w) = col.computed_width {
++                    *w += extra_per_col;
++                }
++            }
+         }
+     }
+ }
+ 
++// +spec:width-calculation-p020 - §17.5.2.2: calculate minimum content width (MCW) of each cell
+ /// Measure a cell's minimum content width (with maximum wrapping)
+ fn measure_cell_min_content_width<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+@@ -4573,6 +4667,7 @@ fn measure_cell_min_content_width<T: ParsedFontTrait>(
+     Ok(min_width)
+ }
+ 
++// +spec:width-calculation-p020 - §17.5.2.2: calculate "maximum" cell width (no wrapping except explicit breaks)
+ /// Measure a cell's maximum content width (without wrapping)
+ fn measure_cell_max_content_width<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+@@ -4637,6 +4732,7 @@ fn measure_cell_max_content_width<T: ParsedFontTrait>(
+     Ok(max_width)
+ }
+ 
++// +spec:width-calculation-p020 - §17.5.2.2: automatic table layout algorithm
+ /// Calculate column widths using the auto table layout algorithm
+ fn calculate_column_widths_auto<T: ParsedFontTrait>(
+     table_ctx: &mut TableLayoutContext,
+-- 
+2.39.5 (Apple Git-154)
+

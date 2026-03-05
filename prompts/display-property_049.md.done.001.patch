@@ -1,0 +1,34 @@
+From 4e24ce14bfc652c61087f4abd6ffd20733266c45 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:51:51 +0100
+Subject: [PATCH] spec(display-property): annotate flex items as flex-level
+ boxes, not block-level (display-property-p049)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..a36f3fd6 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -476,6 +476,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:display-property-p046 - float/clear have no effect on grid items; vertical-align has no effect on grid items (CSS Grid 5.1)
+         // +spec:block-formatting-context-p030 - grid container establishes independent formatting context (floats do not intrude)
+         // +spec:block-formatting-context-p032 - flex items are flex-level boxes, not block-level;
++        // +spec:display-property-p049 - flex items are flex-level boxes, not block-level boxes (CSS-FLEXBOX-1 §4)
+         // +spec:display-property-p042 - float and clear have no effect on a flex item (do not take it out-of-flow)
+         // +spec:floats-p049 - float and clear do not create floating or clearance of flex item, do not take it out-of-flow (Flexbox §3)
+         // +spec:floats-p016 - float and clear do not create floating or clearance of flex item (Flexbox §3)
+@@ -2860,6 +2861,7 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+     // grid items are grid-level boxes, not block-level boxes
+     // 6. Table, Flex, and Grid containers establish BFC (via FormattingContext)
+     // +spec:block-formatting-context-p032 - flex containers establish independent FC;
++    // +spec:display-property-p049 - flex items are flex-level, not block-level (CSS Flexbox § 4)
+     // flex items are flex-level, not block-level (CSS Flexbox § 4)
+     if matches!(
+         node.formatting_context,
+-- 
+2.39.5 (Apple Git-154)
+

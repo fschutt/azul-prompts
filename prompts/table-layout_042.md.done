@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=86
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added explicit `FormattingContext::TableCell | FormattingContext::TableCaption` match arms in `layout_formatting_context()` (previously fell through to wildcard) and added `+spec:table-layout-p042` markers at both the dispatch site and the `establishes_new_bfc()` check, confirming the code correctly implements §9.4.1's requirement that table-cells and table-captions establish new BFCs.

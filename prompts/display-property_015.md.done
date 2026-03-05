@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=76
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:display-property-p015` markers at `get_display_type()` (display property initial value `inline`, applies to all elements) and at the `InlineBlock => FormattingContext::InlineBlock` match arm (atomic inline-level box participates in IFC as single opaque box per CSS2§9.2.2). Existing markers already covered anonymous block box percentage skip, anonymous inline boxes for text nodes, and inline-level element classification.

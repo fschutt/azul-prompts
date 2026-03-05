@@ -1,0 +1,39 @@
+From bed228381855728d3442f2281a9cacd359a47802 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 12:54:55 +0100
+Subject: [PATCH] =?UTF-8?q?spec(margin-collapsing):=20annotate=20=C2=A71?=
+ =?UTF-8?q?=20box=20style=20assignment=20-=20principal=20box=20gets=20elem?=
+ =?UTF-8?q?ent=20styles,=20inherited=20props=20flow=20through=20box=20tree?=
+ =?UTF-8?q?=20(margin-collapsing-p038)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..fd06543f 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1399,6 +1399,7 @@ impl LayoutTreeBuilder {
+     // +spec:display-property-p004 - anonymous box properties: inherited from enclosing non-anonymous box; non-inherited properties get initial value (CSS2§9.2.1.1)
+     // +spec:display-property-p018 - anonymous box properties: inherited from enclosing non-anonymous box; non-inherited have initial value (CSS2§9.2.1.1)
+     // +spec:display-property-p017 - properties of anonymous boxes inherited from enclosing non-anonymous box; non-inherited properties (e.g. margins) have initial value (CSS2§9.2.1.1)
++    // +spec:margin-collapsing-p038 - inherited properties flow through box tree; non-inherited default to initial value for non-principal boxes (css-display-3 §1)
+         // CSS 2.2 Section 17.2.1: Anonymous boxes inherit properties from their
+         // enclosing non-anonymous box
+         let parent_fc = self.nodes.get(parent).map(|n| n.formatting_context.clone());
+@@ -1505,6 +1506,7 @@ impl LayoutTreeBuilder {
+         index
+     }
+ 
++    // +spec:margin-collapsing-p038 - principal box assigned same styles as generating element (css-display-3 §1)
+     pub fn create_node_from_dom(
+         &mut self,
+         styled_dom: &StyledDom,
+-- 
+2.39.5 (Apple Git-154)
+

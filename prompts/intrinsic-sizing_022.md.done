@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=128
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/taffy_bridge.rs`, `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: Added `+spec:intrinsic-sizing-p022` markers at three implementation sites: the `IntrinsicSizes` struct (which holds min/max-content values used as grid item contributions), the `calculate_node_intrinsic_sizes_stub` function (which computes those contributions bottom-up), and the Taffy measure function (which returns min/max-content contributions to Taffy's grid track sizing algorithm). The actual §11.5 track sizing algorithm is implemented by Taffy internally; this codebase correctly provides the item-level min-content and max-content contributions that feed into it.

@@ -1,0 +1,59 @@
+From 98d196f208ac088b2ba159c8256630020e5b98e8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:06:55 +0100
+Subject: [PATCH] spec(inline-block): annotate CSS-DISPLAY-3 term
+ cross-references for atomic inline, block container, inline box, IFC
+ (inline-block-p016)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..b8c2ee17 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -459,6 +459,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:inline-block-p003 - inside of inline-block is formatted as a block box (CSS2§9.2.4)
+         // +spec:inline-block-p004 - inside of inline-block formatted as block box; element itself is atomic inline-level box (CSS2§9.2.2/9.2.4)
+         // +spec:inline-block-p006 - atomic inline: inline-block establishes new formatting context and cannot split across lines (CSS-DISPLAY-3 glossary)
++        // +spec:inline-block-p016 - atomic inline (CSS-DISPLAY-3): inline-block is an atomic inline-level box, block container inside
+         FormattingContext::InlineBlock => {
+             // CSS 2.2 § 9.4.1: "inline-blocks... establish new block formatting contexts"
+             // InlineBlock ALWAYS establishes a BFC for its contents.
+@@ -2818,6 +2819,7 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+     }
+ 
+     // +spec:inline-block-p004 - inline-blocks are block containers that are not block boxes, so they establish BFC (CSS2§9.4.1/9.2.2)
++    // +spec:inline-block-p016 - block container (CSS-DISPLAY-3): inline-block is a block container establishing BFC
+     // 3. Inline-blocks, table-cells, table-captions establish BFC
+     let display = get_display_property(ctx.styled_dom, Some(dom_id));
+     if matches!(
+@@ -5638,6 +5640,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+ 
+             if display != LayoutDisplay::Inline {
+                 // +spec:inline-block-p004 - atomic inline-level boxes (inline-block, replaced inline-level) participate in IFC as single opaque box (CSS2§9.2.2)
++                // +spec:inline-block-p016 - atomic inline (CSS-DISPLAY-3): non-inline display participates as atomic inline-level box in IFC
+                 // This is an atomic inline-level box (e.g., inline-block, image).
+                 // We must determine its size and baseline before passing it to text3.
+ 
+@@ -5927,6 +5930,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+ 
+     // IMPORTANT: We need to traverse the DOM, not just the layout tree!
+     //
++    // +spec:inline-block-p016 - inline formatting context (CSS-DISPLAY-3): block container with inline-level children establishes IFC
+     // According to CSS spec, a block container with inline-level children establishes
+     // an IFC and should collect ALL inline content, including text nodes.
+     // Text nodes exist in the DOM but might not have their own layout tree nodes.
+@@ -6316,6 +6320,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+             child_map.insert(image_content_index, child_index);
+         } else {
+             // +spec:block-formatting-context-p031 - inline box: non-replaced inline-level box with inner display type flow, contents participate in same IFC
++            // +spec:inline-block-p016 - inline box (CSS-DISPLAY-3): display:inline is an inline box, distinct from atomic inline (inline-block)
+             // This is a regular inline box (display: inline) - e.g., <span>, <em>, <strong>
+             //
+             // According to CSS Inline-3 spec §2, inline boxes are "transparent" wrappers
+-- 
+2.39.5 (Apple Git-154)
+

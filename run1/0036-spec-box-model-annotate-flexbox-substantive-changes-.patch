@@ -1,0 +1,167 @@
+From 628687b362ad7c7b07999d5027912e25a5b03ae8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:35:58 +0100
+Subject: [PATCH 036/205] spec(box-model): annotate flexbox substantive changes
+ (p007)
+
+Mark implementation sites for CSS Flexbox substantive changes paragraph:
+- Table wrapper box as flex item (layout_tree.rs)
+- Auto margins treated as zero for abs-pos flex child static position
+  (geometry.rs, cache.rs, positioning.rs)
+- Min/max main size clamping in intrinsic size delegated to Taffy (fc.rs)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/cache.rs       |  1 +
+ layout/src/solver3/fc.rs          | 10 ++++++++++
+ layout/src/solver3/geometry.rs    |  2 ++
+ layout/src/solver3/getters.rs     |  2 ++
+ layout/src/solver3/layout_tree.rs |  1 +
+ layout/src/solver3/positioning.rs |  2 +-
+ 6 files changed, 17 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/cache.rs b/layout/src/solver3/cache.rs
+index 5a6eead2d..35b1e37cc 100644
+--- a/layout/src/solver3/cache.rs
++++ b/layout/src/solver3/cache.rs
+@@ -1538,6 +1538,7 @@ fn process_out_of_flow_children<T: ParsedFontTrait>(
+         }
+ 
+         // +spec:box-model-p004 - §10.6.4: static position for abspos = position element would have in normal flow
++        // +spec:box-model-p007 - CSS Flexbox §9: auto margins on abs-pos flex children treated as zero for static position
+         // Set static position to parent's content-box origin
+         super::pos_set(calculated_positions, child_index, self_content_box_pos);
+ 
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 9294643a8..358e1d7b4 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -429,6 +429,9 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+ 
+ // Flex / grid layout (taffy Bridge)
+ 
++// +spec:box-model-p007 - CSS Flexbox substantive changes: flex layout delegated to Taffy
++// (handles table-as-flex-item wrapper, auto margins as zero for abspos static position,
++// intrinsic size clamping by min/max main size)
+ /// Lays out a Flex or Grid formatting context using the Taffy layout engine.
+ ///
+ /// # CSS Spec References
+@@ -3181,8 +3184,10 @@ struct TableLayoutContext {
+     use_fixed_layout: bool,
+     /// Computed height for each row
+     row_heights: Vec<f32>,
++    // +spec:box-model-p010 - §17.6: border-collapse selects separated vs collapsing border model
+     /// Border collapse mode
+     border_collapse: StyleBorderCollapse,
++    // +spec:box-model-p010 - §17.6.1: border-spacing distance between adjoining cell borders (separated model)
+     /// Border spacing (only used when border_collapse is Separate)
+     border_spacing: LayoutBorderSpacing,
+     // +spec:block-formatting-context-p012 - caption boxes contained in table wrapper (CSS 2.2 § 17.4)
+@@ -3562,6 +3567,7 @@ fn get_table_layout_property<T: ParsedFontTrait>(
+         .unwrap_or(LayoutTableLayout::Auto)
+ }
+ 
++// +spec:box-model-p010 - §17.6: 'border-collapse' selects table border model (separate/collapse)
+ /// Get the border-collapse property for a table node
+ fn get_border_collapse_property<T: ParsedFontTrait>(
+     ctx: &LayoutContext<'_, T>,
+@@ -3587,6 +3593,7 @@ fn get_border_collapse_property<T: ParsedFontTrait>(
+         .unwrap_or(StyleBorderCollapse::Separate)
+ }
+ 
++// +spec:box-model-p010 - §17.6.1: border-spacing gives h/v distance between adjoining cell borders
+ /// Get the border-spacing property for a table node
+ fn get_border_spacing_property<T: ParsedFontTrait>(
+     ctx: &LayoutContext<'_, T>,
+@@ -3683,6 +3690,7 @@ fn is_visibility_collapsed<T: ParsedFontTrait>(
+     false
+ }
+ 
++// +spec:box-model-p010 - §17.6.1.1: empty-cells controls rendering in separated border model
+ /// CSS 2.2 Section 17.6.1.1 - Borders and Backgrounds around empty cells
+ ///
+ /// In the separated borders model, the 'empty-cells' property controls the rendering of
+@@ -3900,6 +3908,7 @@ pub fn layout_table_fc<T: ParsedFontTrait>(
+         table_ctx.row_heights
+     );
+ 
++    // +spec:box-model-p010 - §17.6.1: table width includes border-spacing (separated model)
+     // Add border-spacing to table size if border-collapse is separate
+     if table_ctx.border_collapse == StyleBorderCollapse::Separate {
+         use get_element_font_size;
+@@ -4956,6 +4965,7 @@ fn position_table_cells<T: ParsedFontTrait>(
+ 
+     let mut positions = BTreeMap::new();
+ 
++    // +spec:box-model-p010 - §17.6.1: cell positioning uses border-spacing in separated model
+     // Get border spacing values if border-collapse is separate
+     let (h_spacing, v_spacing) = if table_ctx.border_collapse == StyleBorderCollapse::Separate {
+         let styled_dom = ctx.styled_dom;
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index df1597893..700cebef4 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -125,6 +125,7 @@ impl UnresolvedMargin {
+             // +spec:block-formatting-context-p045 - §10.6.2/10.6.3: auto margin-top/margin-bottom used value is 0
+             // +spec:block-formatting-context-p046 - §10.6.2/§10.6.3: auto vertical margins resolve to 0
+             // +spec:box-model-p004 - §10.6.2/§10.6.3: auto margin-top/margin-bottom used value is 0
++            // +spec:box-model-p007 - CSS Flexbox: auto margins treated as zero for abspos flex child static position
+             UnresolvedMargin::Auto => 0.0, // Auto is handled separately in layout
+             UnresolvedMargin::Length(pv) => pv.resolve_with_context(ctx, PropertyContext::Margin),
+         }
+@@ -278,6 +279,7 @@ pub struct ResolvedBoxProps {
+ }
+ 
+ impl ResolvedBoxProps {
++    // +spec:box-model-p009 - §10.1: content edge used for containing block of relative/static elements
+     // +spec:box-model-p002 - §8.1: content edge defined by width/height; padding edge = content edge if padding is 0
+     // +spec:box-model-p003 - content edge = border-box minus padding and border; if padding/border is 0, edges coincide
+     // +spec:box-model-p006 - §8.1: content edge (inner edge) = perimeter of content area
+diff --git a/layout/src/solver3/getters.rs b/layout/src/solver3/getters.rs
+index 8e664760e..c7d8dc169 100644
+--- a/layout/src/solver3/getters.rs
++++ b/layout/src/solver3/getters.rs
+@@ -3631,6 +3631,7 @@ get_css_property!(
+     CssPropertyType::TableLayout
+ );
+ 
++// +spec:box-model-p010 - §17.6: border-collapse getter (separate vs collapse model)
+ get_css_property!(
+     get_border_collapse,
+     get_border_collapse,
+@@ -3827,6 +3828,7 @@ pub fn get_hyphenation_language(
+         .cloned()
+ }
+ 
++// +spec:box-model-p010 - §17.6.1: border-spacing getter (h/v distance between cell borders)
+ /// Get border-spacing property.
+ pub fn get_border_spacing(
+     styled_dom: &StyledDom,
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 4948928eb..ad593453d 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -626,6 +626,7 @@ pub enum AnonymousBoxType {
+     /// Anonymous box for a list item marker (bullet or number)
+     /// DEPRECATED: Use PseudoElement::Marker instead
+     ListItemMarker,
++    // +spec:box-model-p007 - CSS Flexbox §3: for flex items with display:table, the table wrapper box becomes the flex item
+     /// Anonymous table wrapper
+     TableWrapper,
+     /// Anonymous table row group (tbody)
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index d5c1349f5..d6a8e4266 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -258,7 +258,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             let bottom_is_auto = bottom_val.is_none();
+ 
+             // +spec:block-formatting-context-p050 - §10.6.4: if all three of top, height, bottom are auto, set top to static position
+-            // +spec:box-model-p008 - CSS Flexbox: auto margins treated as zero when computing abspos static position
++            // +spec:box-model-p007 - CSS Flexbox: auto margins treated as zero when computing abspos static position
+             if top_is_auto && height_is_auto && bottom_is_auto {
+                 // Rule 3 (top and bottom auto, height not auto) applies after setting top to static,
+                 // but height is also auto here so height is content-based (already resolved).
+-- 
+2.39.5 (Apple Git-154)
+

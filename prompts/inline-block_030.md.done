@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=94
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`, `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added `+spec:inline-block-p030` markers at the containing block determination logic in `get_containing_block_for_node()` (mod.rs) and the fixed-position CB logic (positioning.rs). The code correctly implements §10.1: inline-block elements are block containers and thus establish containing blocks for descendants (they pass the `!Inline && !None` check), while position:fixed elements use the viewport as their CB regardless of ancestors.

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=96
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:floats-p017` markers at 4 additional implementation sites covering the §9 TOC subsections: float dispatch in BFC layout (§9.5), positioning scheme dispatch (§9.3), `get_float_property` getter (§9.5.1), and `get_clear_property` getter (§9.5.2). Total of 8 markers now across `fc.rs` and `layout_tree.rs`.

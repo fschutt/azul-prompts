@@ -1,0 +1,63 @@
+From 7827d43a9cc3f687b1de311b2d8f0cb62e725736 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:18:57 +0100
+Subject: [PATCH] spec(table-layout): annotate visibility:collapse on
+ table-row/table-column (table-layout-p044)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Annotates the existing visibility:collapse implementation for table rows
+and columns, which CSS Flexbox §4.4 references as analogous behavior for
+collapsed flex items.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..24331d3c9 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3426,9 +3426,11 @@ struct TableLayoutContext {
+     // +spec:block-formatting-context-p012 - caption boxes contained in table wrapper (CSS 2.2 § 17.4)
+     /// CSS 2.2 Section 17.4: Index of table-caption child, if any
+     caption_index: Option<usize>,
++    // +spec:table-layout-p044 - collapsed_rows tracks table rows with visibility:collapse (CSS 2.2 §17.6)
+     /// CSS 2.2 Section 17.6: Rows with visibility:collapse (dynamic effects)
+     /// Set of row indices that have visibility:collapse
+     collapsed_rows: std::collections::HashSet<usize>,
++    // +spec:table-layout-p044 - collapsed_columns tracks table columns with visibility:collapse (CSS 2.2 §17.6)
+     /// CSS 2.2 Section 17.6: Columns with visibility:collapse (dynamic effects)
+     /// Set of column indices that have visibility:collapse
+     collapsed_columns: std::collections::HashSet<usize>,
+@@ -3898,6 +3900,7 @@ fn get_caption_side_property<T: ParsedFontTrait>(
+     StyleCaptionSide::Top // Default per CSS 2.2
+ }
+ 
++// +spec:table-layout-p044 - visibility:collapse on table-row/table-column removes row/column from rendering (referenced by CSS Flexbox §4.4 as analogous behavior for collapsed flex items)
+ /// CSS 2.2 Section 17.6 - Dynamic row and column effects:
+ ///
+ /// "The 'visibility' value 'collapse' removes a row or column from display,
+@@ -4380,7 +4383,7 @@ fn analyze_table_colgroup<T: ParsedFontTrait>(
+ ) -> Result<()> {
+     let colgroup_node = tree.get(colgroup_index).ok_or(LayoutError::InvalidTree)?;
+ 
+-    // Check if the colgroup itself has visibility:collapse
++    // +spec:table-layout-p044 - detect visibility:collapse on table column groups (CSS 2.2 §17.6)
+     if is_visibility_collapsed(ctx, colgroup_node) {
+         // All columns in this group should be collapsed
+         // TODO: For now, just mark the group (actual column indices will be determined later)
+@@ -4419,7 +4422,7 @@ fn analyze_table_row<T: ParsedFontTrait>(
+     let row_num = table_ctx.num_rows;
+     table_ctx.num_rows += 1;
+ 
+-    // CSS 2.2 Section 17.6: Check if this row has visibility:collapse
++    // +spec:table-layout-p044 - detect visibility:collapse on table rows (CSS 2.2 §17.6)
+     if is_visibility_collapsed(ctx, row_node) {
+         debug_log!(ctx, "Row {} has visibility:collapse", row_num);
+         table_ctx.collapsed_rows.insert(row_num);
+-- 
+2.39.5 (Apple Git-154)
+

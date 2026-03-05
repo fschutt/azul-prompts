@@ -1,0 +1,70 @@
+From f810b6e88e6f04dbe250d68f540f7277e4cc191e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:56:39 +0100
+Subject: [PATCH 071/205] =?UTF-8?q?spec(containing-block):=20annotate=20?=
+ =?UTF-8?q?=C2=A79.8.4=20absolute=20positioning=20CB=20resolution?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:containing-block-p022 markers at all implementation sites for
+CSS 2.2 §9.8.4: the containing block for a positioned box is established
+by the nearest positioned ancestor, or the initial containing block if
+none exists. position:relative makes a box serve as CB for positioned
+descendants. Relative positioning is applied before absolute positioning
+to ensure correct CB resolution.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs         | 1 +
+ layout/src/solver3/positioning.rs | 1 +
+ layout/src/solver3/sizing.rs      | 2 ++
+ 3 files changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index ee7e13c35..7ac298805 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -681,6 +681,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+     }
+ 
+     // +spec:block-formatting-context-p017 - normal flow includes relative positioning of block-level and inline-level boxes
++    // +spec:containing-block-p022 - §9.8.4: relative positioning applied first so relatively positioned boxes serve as CB for absolutely positioned descendants
+     // --- Step 3: Adjust Relatively Positioned Elements ---
+     // This must be done BEFORE positioning out-of-flow elements, because
+     // relatively positioned elements establish containing blocks for their
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 3f5c08984..38eeb1c54 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -541,6 +541,7 @@ fn find_absolute_containing_block_rect(
+         current_parent_idx = parent_node.parent;
+     }
+ 
++    // +spec:containing-block-p018 - §10.1: no positioned ancestor means abs-pos CB = initial containing block
+     // +spec:containing-block-p004 - §10.1: if no positioned ancestor, CB = initial containing block
+     // +spec:containing-block-p008 - §10.1: if there is no positioned ancestor, the containing block is the initial containing block
+     // +spec:containing-block-p009 - §10.1: when no positioned ancestor boxes exist, CB becomes the initial containing block
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index ae31de2e1..9ade2dda6 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -98,6 +98,7 @@ use crate::{
+ /// Margins, borders, and padding are NOT subtracted from the base for percentage
+ /// resolution in content-box sizing. They may cause overflow if the total exceeds
+ /// the containing block width.
++// +spec:containing-block-p018 - §10.2: percentage width calculated with respect to width of generated box's containing block
+ pub fn resolve_percentage_with_box_model(
+     containing_block_dimension: f32,
+     percentage: f32,
+@@ -1078,6 +1079,7 @@ pub fn calculate_used_size_for_node(
+     let display = get_display_property(styled_dom, Some(id));
+     let float_prop = get_float(styled_dom, id, node_state).unwrap_or(LayoutFloat::None);
+ 
++    // +spec:containing-block-p018 - §10.2: width property specifies content width; percentages refer to containing block width (padding box for abs-pos per §10.3 note)
+     // Step 1: Resolve the CSS `width` property into a concrete pixel value.
+     // Percentage values for `width` are resolved against the containing block's width.
+     let resolved_width = match css_width.unwrap_or_default() {
+-- 
+2.39.5 (Apple Git-154)
+

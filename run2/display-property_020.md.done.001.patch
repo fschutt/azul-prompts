@@ -1,0 +1,86 @@
+From 02d282855848bde991103443fa589b022d7f667d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:10:19 +0100
+Subject: [PATCH] spec(display-property): annotate CSS-DISPLAY-4 term
+ implementations (p020)
+
+Mark implementation sites for CSS Display terms referenced in css-grid-1
+index-defined-elsewhere: block-level, inline-level, display, anonymous,
+block formatting context, inline formatting context, text node,
+establishes independent formatting context, block box, block container,
+and flow layout.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index c2de5502..36da303a 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -618,6 +618,7 @@ pub enum PseudoElement {
+     After,
+ }
+ 
++// +spec:display-property-p020 - "anonymous" box types (CSS-DISPLAY-4 term)
+ /// Types of anonymous boxes that can be generated
+ #[derive(Debug, Clone, Copy, PartialEq)]
+ pub enum AnonymousBoxType {
+@@ -914,6 +915,7 @@ impl LayoutTreeBuilder {
+         Ok(node_idx)
+     }
+ 
++    // +spec:display-property-p020 - "anonymous", "block box", "block container" generation (CSS-DISPLAY-4 terms)
+     /// Handles children of a block-level element, creating anonymous block
+     /// wrappers for consecutive runs of inline-level children if necessary.
+     fn process_block_children(
+@@ -1217,6 +1219,7 @@ impl LayoutTreeBuilder {
+     ///
+     /// Helper to create an anonymous node in the tree.
+     /// Anonymous boxes don't have a corresponding DOM node and are used to enforce
++    // +spec:display-property-p020 - "anonymous" box creation (CSS-DISPLAY-4 term)
+     /// the CSS box model structure (e.g., wrapping inline content in blocks,
+     /// or creating missing table structural elements).
+     pub fn create_anonymous_node(
+@@ -1431,6 +1434,7 @@ impl LayoutTreeBuilder {
+     }
+ }
+ 
++// +spec:display-property-p020 - "block-level" classification (CSS-DISPLAY-4 term)
+ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     matches!(
+         get_display_type(styled_dom, node_id),
+@@ -1446,6 +1450,7 @@ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     )
+ }
+ 
++// +spec:display-property-p020 - "inline-level" and "text node" classification (CSS-DISPLAY-4 terms)
+ /// Checks if a node is inline-level (including text nodes).
+ /// According to CSS spec, inline-level content includes:
+ ///
+@@ -1906,11 +1911,13 @@ fn needs_table_parent_wrapper(
+ 
+ // Determines the display type of a node based on its tag and CSS properties.
+ // Delegates to getters::get_display_property which uses the compact cache fast path.
++// +spec:display-property-p020 - "display" property resolution (CSS-DISPLAY-4 term)
+ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDisplay {
+     use crate::solver3::getters::get_display_property;
+     get_display_property(styled_dom, Some(node_id)).unwrap_or(LayoutDisplay::Inline)
+ }
+ 
++// +spec:display-property-p020 - "establishes an independent formatting context" (CSS-DISPLAY-4 term)
+ /// **Corrected:** Checks for all conditions that create a new Block Formatting Context.
+ /// A BFC contains floats and prevents margin collapse.
+ fn establishes_new_block_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+@@ -1957,6 +1964,7 @@ fn establishes_new_block_formatting_context(styled_dom: &StyledDom, node_id: Nod
+     false
+ }
+ 
++// +spec:display-property-p020 - "block formatting context", "inline formatting context", "flow layout" (CSS-DISPLAY-4 terms)
+ /// The logic now correctly identifies all BFC roots.
+ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> FormattingContext {
+     // Special case: Text nodes should be treated as inline content.
+-- 
+2.39.5 (Apple Git-154)
+

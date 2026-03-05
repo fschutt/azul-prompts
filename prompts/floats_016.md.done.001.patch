@@ -1,0 +1,35 @@
+From 195e37fd7f83b0937bb46994a98d17c3bcd6dfe5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:24:46 +0100
+Subject: [PATCH] spec(floats): annotate flex container float/clear immunity
+ (floats-p016)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Flexbox §3 states that float and clear do not create floating or
+clearance of flex items. This is correctly handled: flex containers
+use FormattingContext::Flex which dispatches to Taffy via
+layout_flex_grid, bypassing BFC float logic entirely.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 74b79038..70844d57 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -378,6 +378,8 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         }
+         FormattingContext::Table => layout_table_fc(ctx, tree, text_cache, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
++        // +spec:floats-p016 - float and clear do not create floating or clearance of flex item (Flexbox §3);
++        // flex containers dispatch to Taffy via layout_flex_grid, bypassing BFC float logic entirely
+         FormattingContext::Flex | FormattingContext::Grid => {
+             layout_flex_grid(ctx, tree, text_cache, node_index, constraints)
+         }
+-- 
+2.39.5 (Apple Git-154)
+

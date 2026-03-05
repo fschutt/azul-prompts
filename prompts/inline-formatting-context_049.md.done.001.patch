@@ -1,0 +1,48 @@
+From 5da427dca42aa6e71a1423182d4e5bd863a0e3a5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:07:53 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A79.4=20formatting=20context=20dispatch=20(inline-formattin?=
+ =?UTF-8?q?g-context-p049)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..71fc1897 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -443,14 +443,17 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+     // +spec:block-formatting-context-p035 - § 9.1: box type determines formatting context dispatch (BFC, IFC, table, flex, grid)
+     // +spec:block-formatting-context-p023 - dispatches "block formatting context", "inline formatting context", "flow layout" terms
+     // +spec:floats-p020 - §9.1: layout governed by positioning scheme including float; float is one of three schemes (normal flow, float, absolute)
++    // +spec:inline-formatting-context-p049 - §9.4: boxes in normal flow belong to a formatting context (table, block, or inline); dispatch by FC type
+     match node.formatting_context {
+         // +spec:block-formatting-context-p017 - normal flow includes block formatting of block-level boxes
++        // +spec:inline-formatting-context-p049 - §9.4: block-level boxes participate in a block formatting context
+         FormattingContext::Block { .. } => {
+             layout_bfc(ctx, tree, text_cache, node_index, constraints, float_cache)
+         }
+         // +spec:block-formatting-context-p017 - normal flow includes inline formatting of inline-level boxes
+         // +spec:block-formatting-context-p019 - IFC: boxes laid out horizontally from top of containing block
+         // +spec:box-model-p033 - §9.4.2: IFC established by block container with no block-level boxes; boxes laid out horizontally
++        // +spec:inline-formatting-context-p049 - §9.4: inline-level boxes participate in an inline formatting context
+         FormattingContext::Inline => layout_ifc(ctx, text_cache, tree, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
+         // +spec:block-formatting-context-p031 - atomic inline: inline-level box that establishes new formatting context, cannot split across lines
+@@ -468,6 +471,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+             layout_bfc(ctx, tree, text_cache, node_index, constraints, &mut temp_float_cache)
+         }
+         // +spec:block-formatting-context-p012 - table box establishes a table formatting context (CSS 2.2 § 17.4)
++        // +spec:inline-formatting-context-p049 - §9.4: CSS 2.2 formatting contexts may be table, block, or inline
+         FormattingContext::Table => layout_table_fc(ctx, tree, text_cache, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
+         // +spec:block-formatting-context-p018 - grid items are grid-level boxes, not block-level;
+-- 
+2.39.5 (Apple Git-154)
+

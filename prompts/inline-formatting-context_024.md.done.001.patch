@@ -1,0 +1,64 @@
+From 79b68a8e899dc4d506edb1d3aa21e3387a3604f9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:02:17 +0100
+Subject: [PATCH] spec(inline-formatting-context): annotate block container /
+ IFC establishment and anonymous block box generation
+ (inline-formatting-context-p024)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 3 +++
+ layout/src/solver3/layout_tree.rs | 2 ++
+ 2 files changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..6d1975b3 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -451,6 +451,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:block-formatting-context-p017 - normal flow includes inline formatting of inline-level boxes
+         // +spec:block-formatting-context-p019 - IFC: boxes laid out horizontally from top of containing block
+         // +spec:box-model-p033 - §9.4.2: IFC established by block container with no block-level boxes; boxes laid out horizontally
++        // +spec:inline-formatting-context-p024 - block container with only inline-level content dispatches to IFC layout
+         FormattingContext::Inline => layout_ifc(ctx, text_cache, tree, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
+         // +spec:block-formatting-context-p031 - atomic inline: inline-level box that establishes new formatting context, cannot split across lines
+@@ -2771,6 +2772,7 @@ pub fn translate_taffy_point_back(point: taffy::Point<f32>) -> LogicalPosition {
+ // +spec:block-formatting-context-p026 - block box establishing a new BFC (glossary definition)
+ // +spec:block-formatting-context-p033 - block container establishes new BFC if parent FC is not BFC,
+ // or based on overflow/align-content properties (CSS-DISPLAY-3 glossary)
++// +spec:inline-formatting-context-p024 - block container establishes new BFC based on overflow/properties; otherwise continues parent BFC (CSS-DISPLAY-3 glossary)
+ /// Per CSS 2.2 § 9.4.1, a BFC is established by:
+ /// - Floats (elements with float other than 'none')
+ /// - Absolutely positioned elements (position: absolute or fixed)
+@@ -5514,6 +5516,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+         ifc_root_index
+     );
+ 
++    // +spec:inline-formatting-context-p024 - root inline box wraps all inline content of the block container (replaces CSS2§9.2.2.1 anonymous inline element)
+     // Generate a unique IFC ID for this inline formatting context
+     let ifc_id = IfcId::unique();
+ 
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..143ed275 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1003,6 +1003,7 @@ impl LayoutTreeBuilder {
+ 
+         // +spec:block-formatting-context-p033 - block container with only inline-level content
+         // +spec:display-property-p011 - block container with only inline-level content establishes new IFC; root inline box wraps all inline content
++        // +spec:inline-formatting-context-p024 - block container with only inline-level boxes establishes new IFC (CSS-DISPLAY-3 glossary)
+         if !has_block_child {
+             // All children are inline, no anonymous boxes needed.
+             if let Some(msgs) = debug_messages.as_mut() {
+@@ -1019,6 +1020,7 @@ impl LayoutTreeBuilder {
+ 
+         // +spec:block-formatting-context-p033 - mixed content: generate anonymous block boxes around inline runs
+         // +spec:display-property-p011 - block container generates anonymous block boxes to ensure only-inline or only-block constraint
++        // +spec:inline-formatting-context-p024 - anonymous block boxes generated to ensure block container has only block-level or only inline-level children (CSS2§9.2.1.1)
+         // Mixed block and inline content requires anonymous wrappers.
+         let mut inline_run = Vec::new();
+ 
+-- 
+2.39.5 (Apple Git-154)
+

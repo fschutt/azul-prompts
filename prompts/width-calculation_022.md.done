@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=40
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:width-calculation-p022` marker at the float auto-width shrink-to-fit code path (line 1164). The implementation correctly computes shrink-to-fit as `min(max(preferred_minimum, available), preferred)` per CSS 2.2 §10.3.5.

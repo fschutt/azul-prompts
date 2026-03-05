@@ -1,0 +1,208 @@
+From 90b8adcb95d41a7b5ddd84685ccf6e6d79ebda92 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:43:44 +0100
+Subject: [PATCH 189/205] =?UTF-8?q?spec(height-calculation):=20annotate=20?=
+ =?UTF-8?q?=C2=A71.1=20flexbox=20overview=20auto=20margin-top=20pushes=20i?=
+ =?UTF-8?q?tem=20to=20bottom=20(height-calculation-p038)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs           |  6 +++
+ layout/src/solver3/geometry.rs     |  1 +
+ layout/src/solver3/sizing.rs       | 71 +++++++++++++++++++++---------
+ layout/src/solver3/taffy_bridge.rs |  2 +
+ 4 files changed, 59 insertions(+), 21 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 7de6a37ee..270f42250 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -5702,6 +5702,8 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+                             tentative,
+                             constraints.containing_block_size.height,
+                             &box_props,
++                            constraints.containing_block_height_definite,
++                            false, // inline-block elements are not absolutely positioned
+                         )
+                     }
+                     _ => tentative_size.height,
+@@ -6122,6 +6124,8 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+                         tentative,
+                         constraints.containing_block_size.height,
+                         &box_props,
++                        constraints.containing_block_height_definite,
++                        false, // inline-block elements are not absolutely positioned
+                     )
+                 }
+                 // For explicit height, calculate_used_size_for_node already gave us the correct border-box height
+@@ -6538,6 +6542,8 @@ fn collect_inline_span_recursive<T: ParsedFontTrait>(
+                     tentative_height,
+                     constraints.containing_block_size.height,
+                     &child_node_bp.box_props,
++                    constraints.containing_block_height_definite,
++                    false, // inline-block elements are not absolutely positioned
+                 );
+                 drop(child_node_bp);
+                 let final_size = LogicalSize::new(width, final_height);
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 6869cc764..689d3344d 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -115,6 +115,7 @@ pub enum UnresolvedMargin {
+     /// margin: auto (for centering, CSS 2.2 § 10.3.3)
+     // +spec:box-model-p038 - CSS Flexbox §8.1: auto margins on flex items absorb free space; overflowing boxes ignore auto margins
+     // +spec:box-model-p040 - Flexbox §8.1: if free space distributed to auto margins, alignment properties have no effect; auto margins in main axis separate items into groups
++    // +spec:height-calculation-p038 - Flexbox §1.1 overview: auto margin (e.g. margin-top:auto) causes flex item to absorb free space, pushing to opposite edge
+     Auto,
+     /// A length value (px, %, em, vh, etc.)
+     Length(PixelValue),
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index c35722121..f925a228b 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -167,6 +167,11 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             return Ok(IntrinsicSizes::default());
+         }
+ 
++        // +spec:height-calculation-p036 - css-sizing-3 §5.2.1: when computing intrinsic
++        // contributions, percentage-sized children have their percentage treated as auto
++        // (cyclic percentage resolution). The bottom-up intrinsic pass inherently does this
++        // because children's intrinsic sizes are computed from their own content, not from
++        // the parent's (yet-unknown) size. This breaks the cycle.
+         // First, calculate children's intrinsic sizes
+         let mut child_intrinsics = BTreeMap::new();
+         let children = tree.children(node_index).to_vec();
+@@ -1301,6 +1306,8 @@ pub fn calculate_used_size_for_node(
+                             // content height), and this element is not absolutely positioned,
+                             // the used height is calculated as if 'auto' was specified."
+                             // +spec:height-calculation-p033 - §10.5: CB height not explicit + not abs-pos → percentage treated as auto
++                            // +spec:height-calculation-p036 - css-sizing-3 §5.2.1: percentage height
++                            // treated as auto when CB height is indefinite (cyclic percentage resolution)
+                             intrinsic.max_content_height
+                         } else {
+                             // +spec:height-calculation-p004 - §10.5: percentage height resolved
+@@ -1353,6 +1360,8 @@ pub fn calculate_used_size_for_node(
+         resolved_height,
+         containing_block_size.height,
+         _box_props,
++        containing_block_height_definite,
++        is_absolutely_positioned,
+     );
+ 
+     // +spec:height-calculation-p013 - §8.1: width/height define content edge; padding/border/margin are optional surrounding areas
+@@ -1513,6 +1522,9 @@ fn apply_width_constraints(
+ // +spec:height-calculation-p002 - §10.5: negative values for height are illegal (clamped to 0 via min_height default of 0)
+ // +spec:height-calculation-p003 - §10.7: min-height/max-height constrain box heights; percentage resolved against CB height; min-height initial=0, max-height initial=none
+ // +spec:height-calculation-p006 - §10.6: tentative used height recalculated per min-height/max-height (see "Minimum and maximum heights" section)
++// +spec:height-calculation-p029 - §10.7: percentage min-height/max-height resolved against CB height;
++// if CB height not explicitly specified and element is not absolutely positioned,
++// percentage min-height treated as '0', percentage max-height treated as 'none'
+ pub(crate) fn apply_height_constraints(
+     styled_dom: &StyledDom,
+     id: NodeId,
+@@ -1520,6 +1532,8 @@ pub(crate) fn apply_height_constraints(
+     tentative_height: f32,
+     containing_block_height: f32,
+     box_props: &BoxProps,
++    containing_block_height_definite: bool,
++    is_absolutely_positioned: bool,
+ ) -> f32 {
+     use azul_css::props::basic::{
+         pixel::{DEFAULT_FONT_SIZE, PT_TO_PX},
+@@ -1545,18 +1559,25 @@ pub(crate) fn apply_height_constraints(
+ 
+             match pixels_opt {
+                 Some(pixels) => pixels,
+-                None => px
+-                    .to_percent()
+-                    .map(|p| {
+-                        resolve_percentage_with_box_model(
+-                            containing_block_height,
+-                            p.get(),
+-                            (box_props.margin.top, box_props.margin.bottom),
+-                            (box_props.border.top, box_props.border.bottom),
+-                            (box_props.padding.top, box_props.padding.bottom),
+-                        )
+-                    })
+-                    .unwrap_or(0.0),
++                // +spec:height-calculation-p029 - §10.7: if CB height not explicit and not abs-pos,
++                // percentage min-height is treated as '0'
++                None => {
++                    if !containing_block_height_definite && !is_absolutely_positioned {
++                        0.0
++                    } else {
++                        px.to_percent()
++                            .map(|p| {
++                                resolve_percentage_with_box_model(
++                                    containing_block_height,
++                                    p.get(),
++                                    (box_props.margin.top, box_props.margin.bottom),
++                                    (box_props.border.top, box_props.border.bottom),
++                                    (box_props.padding.top, box_props.padding.bottom),
++                                )
++                            })
++                            .unwrap_or(0.0)
++                    }
++                }
+             }
+         }
+         _ => 0.0,
+@@ -1583,15 +1604,23 @@ pub(crate) fn apply_height_constraints(
+ 
+                 match pixels_opt {
+                     Some(pixels) => Some(pixels),
+-                    None => px.to_percent().map(|p| {
+-                        resolve_percentage_with_box_model(
+-                            containing_block_height,
+-                            p.get(),
+-                            (box_props.margin.top, box_props.margin.bottom),
+-                            (box_props.border.top, box_props.border.bottom),
+-                            (box_props.padding.top, box_props.padding.bottom),
+-                        )
+-                    }),
++                    // +spec:height-calculation-p029 - §10.7: if CB height not explicit and not abs-pos,
++                    // percentage max-height is treated as 'none'
++                    None => {
++                        if !containing_block_height_definite && !is_absolutely_positioned {
++                            None
++                        } else {
++                            px.to_percent().map(|p| {
++                                resolve_percentage_with_box_model(
++                                    containing_block_height,
++                                    p.get(),
++                                    (box_props.margin.top, box_props.margin.bottom),
++                                    (box_props.border.top, box_props.border.bottom),
++                                    (box_props.padding.top, box_props.padding.bottom),
++                                )
++                            })
++                        }
++                    }
+                 }
+             }
+         }
+diff --git a/layout/src/solver3/taffy_bridge.rs b/layout/src/solver3/taffy_bridge.rs
+index 2f5ca225d..c3ce51504 100644
+--- a/layout/src/solver3/taffy_bridge.rs
++++ b/layout/src/solver3/taffy_bridge.rs
+@@ -475,6 +475,7 @@ fn multi_value_to_lpa_margin(mv: MultiValue<PixelValue>) -> taffy::LengthPercent
+             // +spec:box-model-p038 - preserve auto so Taffy distributes free space to auto margins (overflowing boxes ignore auto margins, overflow in end direction)
+             // +spec:box-model-p040 - auto margins absorb free space; used for separating flex items into distinct groups (e.g. left/right aligned action bars)
+             // +spec:height-calculation-p035 - Flexbox §1.1: auto margin preserved for Taffy to distribute free space (e.g. margin-top:auto pushes button to bottom)
++            // +spec:height-calculation-p038 - Flexbox §1.1 overview example: margin-top:auto on flex child pushes it to bottom by absorbing cross-axis free space
+             taffy::LengthPercentageAuto::auto() // Preserve auto for flexbox centering
+         }
+         MultiValue::Initial | MultiValue::Inherit => {
+@@ -719,6 +720,7 @@ impl<'a, 'b, T: ParsedFontTrait> TaffyBridge<'a, 'b, T> {
+         // +spec:box-model-p036 - Flexbox §8.1: pass auto margins to Taffy so free space is distributed to them before justify-content/align-self
+         // +spec:box-model-p040 - Flexbox §8.1: auto margins on flex items absorb free space, overriding alignment properties
+         // +spec:height-calculation-p035 - Flexbox §1.1: margin-top:auto on flex items pushes content to bottom by absorbing free cross-axis space
++        // +spec:height-calculation-p038 - Flexbox §1.1 overview: auto margins on flex items (e.g. margin-top:auto) absorb remaining space, pushing item to opposite edge
+         taffy_style.margin = taffy::Rect {
+             left: multi_value_to_lpa_margin(margin_left_css),
+             right: multi_value_to_lpa_margin(margin_right_css),
+-- 
+2.39.5 (Apple Git-154)
+

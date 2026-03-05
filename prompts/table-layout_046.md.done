@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=80
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:table-layout-p046` markers at all sites where `<display-internal>` table values (table-row-group, table-header-group, table-footer-group, table-row, table-cell, table-column-group, table-caption) are mapped to their formatting contexts, where they are blockified when floated/abs-positioned, and where `<display-inside>: table` dispatches to the table formatting context. The existing implementation correctly handles all display values listed in the spec paragraph.

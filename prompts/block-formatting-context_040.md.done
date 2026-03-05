@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=100
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:block-formatting-context-p040` markers at 4 additional implementation sites: the `establishes_new_bfc` overflow check (§10.6.6 block-level with overflow != visible), two inline-block margin-box height calculations (§10.6.6 margin box used for line box height), and the IFC auto height computation (§10.6.7 inline-level children). The existing implementation already correctly handles all requirements of this spec paragraph — auto margins resolve to 0, auto height uses §10.6.7 rules, absolutely positioned children are ignored, and BFC roots expand to enclose floats.

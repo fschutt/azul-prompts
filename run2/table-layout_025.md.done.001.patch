@@ -1,0 +1,26 @@
+From 2b9e67cd19f3b371f6c7b6c61f2e281afe18eb89 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:13:00 +0100
+Subject: [PATCH] spec(table-layout): annotate table display types and
+ border-spacing support (table-layout-p025)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..9e0ebe8f6 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3971,6 +3971,7 @@ fn is_cell_empty(tree: &LayoutTree, cell_index: usize) -> bool {
+     false
+ }
+ 
++// +spec:table-layout-p025 - display:table/table-cell/table-row/table-column and border-spacing supported in table FC
+ /// Main function to layout a table formatting context
+ pub fn layout_table_fc<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+-- 
+2.39.5 (Apple Git-154)
+

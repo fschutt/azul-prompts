@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=391
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/basic/pixel.rs`, `layout/src/solver3/fc.rs`, `layout/src/solver3/geometry.rs`, `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:height-calculation-p001` markers at all implementation sites for §8.3 margin properties: margin box height computation (fc.rs, sizing.rs), margin percentage resolution against containing block width even for vertical margins (pixel.rs), auto margin resolution (geometry.rs), and the UnresolvedMargin type definition noting negative values are allowed and applicability rules (geometry.rs). The existing implementation correctly handles all spec requirements.

@@ -1,0 +1,67 @@
+From c0322dc4f1638ab402555434e66b51c5cb700dfb Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 07:57:55 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A79.4.2=20line=20box=20height,=20vertical-align,=20and=20li?=
+ =?UTF-8?q?ne=20stacking=20(inline-formatting-context-p001)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 1 +
+ layout/src/text3/cache.rs | 4 ++++
+ 2 files changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..bdc3caa8 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -448,6 +448,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         FormattingContext::Block { .. } => {
+             layout_bfc(ctx, tree, text_cache, node_index, constraints, float_cache)
+         }
++        // +spec:inline-formatting-context-p001 - §9.4.2: inline-level boxes distributed among vertically-stacked line boxes when they cannot fit horizontally
+         // +spec:block-formatting-context-p017 - normal flow includes inline formatting of inline-level boxes
+         // +spec:block-formatting-context-p019 - IFC: boxes laid out horizontally from top of containing block
+         // +spec:box-model-p033 - §9.4.2: IFC established by block container with no block-level boxes; boxes laid out horizontally
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..f2291936 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5968,6 +5968,7 @@ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+ /// This determines the "line box" used for vertical alignment.
+ // +spec:box-model-p026 - §10.6.1: only line-height (via font metrics) used for line box height, not vertical padding/border/margin of inline non-replaced boxes
+ // +spec:height-calculation-p030 - §10.8.1: line box height derived from item vertical metrics which exclude inline non-replaced margin/border/padding; if line-height < content height, backgrounds may bleed into adjoining line boxes
++// +spec:inline-formatting-context-p001 - §9.4.2: line box is always tall enough for all boxes it contains
+ fn calculate_line_metrics(items: &[ShapedItem]) -> (f32, f32) {
+     // (max_ascent, max_descent)
+     items
+@@ -6296,6 +6297,7 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+                 item.position.x += column_start_x;
+             }
+ 
++            // +spec:inline-formatting-context-p001 - §9.4.2: paragraph is vertical stack of line boxes, stacked with no vertical separation and never overlapping
+             // +spec:box-model-p026 - §10.6.1: line box height determined by line-height, not by vertical padding/border/margin of inline non-replaced boxes
+             line_top_y += line_height.max(fragment_constraints.line_height);
+             line_index += 1;
+@@ -6762,6 +6764,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+     let mut positioned = Vec::new();
+     let is_vertical = constraints.is_vertical();
+ 
++    // +spec:inline-formatting-context-p001 - §9.4.2: line box may be taller than tallest box (e.g. baseline alignment raises total height)
+     // The line box is calculated once for all items on the line, regardless of segment.
+     let (line_ascent, line_descent) = calculate_line_metrics(&line_items);
+     let line_box_height = line_ascent + line_descent;
+@@ -6899,6 +6902,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             0.0
+         };
+ 
++        // +spec:inline-formatting-context-p001 - §9.4.2: vertical alignment of B within line box determined by vertical-align
+         // +spec:block-formatting-context-p039 - vertical-align positioning per CSS 2.2 § 10.8.1
+         // 4. Position the items belonging to this segment.
+         //
+-- 
+2.39.5 (Apple Git-154)
+

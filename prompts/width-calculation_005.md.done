@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=0
+elapsed_secs=196
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Fixed block-level replaced elements (images) with `width:auto` to use intrinsic width per §10.3.4 instead of filling the containing block like non-replaced blocks. Added `+spec:width-calculation-p005` markers at all implementation sites: §10.3.2 replaced 300px fallback, §10.3.3 block non-replaced constraint equation and auto margin centering, §10.3.4 block replaced → inline replaced width rules, and §10.3.5 float shrink-to-fit.

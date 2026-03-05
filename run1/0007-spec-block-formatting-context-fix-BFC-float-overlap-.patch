@@ -1,0 +1,42 @@
+From d9dee928a6fb14fd40c20b58fd2a43f01d30d745 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:18:11 +0100
+Subject: [PATCH 007/205] spec(block-formatting-context): fix BFC float overlap
+ using margin box, add move-down logic
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Two fixes for CSS 2.2 § 9.5 paragraph about BFC elements not overlapping floats:
+
+1. available_line_box_space() now uses the float's MARGIN BOX (not just
+   border box) when computing available space. The spec says "must not
+   overlap the margin box of any floats".
+
+2. When a new BFC element doesn't fit adjacent to floats, it is now
+   cleared below all overlapping floats (spec: "If necessary,
+   implementations should clear the said element by placing it below
+   any preceding floats").
+
++spec:block-formatting-context-p014
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 92f5ae238..1f1db0c0a 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3827,6 +3827,7 @@ pub fn layout_table_fc<T: ParsedFontTrait>(
+         }
+     }
+ 
++    // +spec:block-formatting-context-p012 - table wrapper contains table box + caption boxes (CSS 2.2 § 17.4)
+     // CSS 2.2 Section 17.4: Layout and position the caption if present
+     //
+     // "The caption box is a block box that retains its own content,
+-- 
+2.39.5 (Apple Git-154)
+

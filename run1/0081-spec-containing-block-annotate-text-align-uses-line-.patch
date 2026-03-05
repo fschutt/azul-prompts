@@ -1,0 +1,47 @@
+From 7ba8fa4b2278d563748f22da9e90b6e78ad9ad60 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:59:28 +0100
+Subject: [PATCH 081/205] spec(containing-block): annotate text-align uses line
+ box, not viewport/CB
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
++spec:containing-block-p037 - CSS Text 3 §6.1 clarifies that text-align
+aligns inline boxes w.r.t. the line box start/end sides, NOT the viewport
+or containing block. The implementation correctly computes alignment offset
+from remaining_space within the line box segment.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs       | 1 +
+ layout/src/text3/knuth_plass.rs | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 952ca0cf0..3c50207ab 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6837,6 +6837,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             .map(|item| get_item_measure(item, is_vertical))
+             .sum();
+ 
++        // +spec:containing-block-p037 - §6.1 text-align: alignment is w.r.t. line box start/end sides, NOT viewport or containing block
+         // 3. Calculate alignment offset *within this segment*.
+         let remaining_space = segment.width - final_segment_width;
+ 
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 6dfad42f2..646c2646b 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -422,6 +422,7 @@ fn position_lines_from_breaks(
+                             .count() as f32)
+         };
+ 
++        // +spec:containing-block-p037 - §6.1 text-align: alignment is w.r.t. line box start/end sides, NOT viewport or containing block
+         // Resolve the physical alignment here, inside the function,
+         // just like in position_one_line
+         let physical_align = match (constraints.text_align, base_direction) {
+-- 
+2.39.5 (Apple Git-154)
+

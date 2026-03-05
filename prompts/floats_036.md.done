@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=64
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added a third `+spec:floats-p036` marker at the `current_main_offset` usage site (line 772) to document that the float's outer top is aligned with the top of the current line box, as required by §9.5. The existing two markers (lines 756, 796) already covered the "shifted until outer edge touches containing block or another float" requirement; this new marker covers the line-box alignment requirement.

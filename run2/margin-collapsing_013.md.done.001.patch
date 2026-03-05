@@ -1,0 +1,75 @@
+From cfd20d3cc13fd22902cfdacf09664eb698d3ded5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:51:42 +0100
+Subject: [PATCH] =?UTF-8?q?spec(margin-collapsing):=20fix=20is=5Fword=5Fse?=
+ =?UTF-8?q?parator=20to=20exclude=20fixed-width=20spaces=20per=20CSS=20Tex?=
+ =?UTF-8?q?t=20=C2=A77.1=20(margin-collapsing-p013)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The is_word_separator() function used Rust's char::is_whitespace() which
+incorrectly treated U+3000 (IDEOGRAPHIC SPACE) and U+2000 through U+200A
+(fixed-width spaces like EN QUAD, EM SPACE, etc.) as word separators.
+
+Per CSS Text §7.1, these are NOT word-separator characters because their
+primary purpose is not to separate words. Replaced with an explicit
+is_word_separator_char() that only returns true for actual word separators
+(U+0020, U+00A0, U+1680, U+202F, U+205F).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 30 +++++++++++++++++++++++++++---
+ 1 file changed, 27 insertions(+), 3 deletions(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..3fbf6157 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7371,16 +7371,40 @@ fn is_arabic_cluster(cluster: &ShapedCluster) -> bool {
+ }
+ 
+ /// Helper to identify if an item is a word separator (like a space).
++// +spec:margin-collapsing-p013 - CSS Text §7.1: word-separator characters
++// exclude punctuation and fixed-width spaces (U+3000, U+2000..U+200A)
+ pub fn is_word_separator(item: &ShapedItem) -> bool {
+     if let ShapedItem::Cluster(c) = item {
+-        // A cluster is a word separator if its text is whitespace.
+-        // This is a simplification; a single glyph might be whitespace.
+-        c.text.chars().any(|g| g.is_whitespace())
++        c.text.chars().any(|g| is_word_separator_char(g))
+     } else {
+         false
+     }
+ }
+ 
++/// Returns true if the character is a word-separator character per CSS Text §7.1.
++/// Punctuation and fixed-width spaces (U+3000, U+2000 through U+200A) are NOT
++/// word-separator characters even though they may visually separate words.
++fn is_word_separator_char(c: char) -> bool {
++    match c {
++        // Standard ASCII space
++        '\u{0020}' => true,
++        // NO-BREAK SPACE
++        '\u{00A0}' => true,
++        // OGHAM SPACE MARK
++        '\u{1680}' => true,
++        // Fixed-width spaces: NOT word separators per spec
++        '\u{2000}'..='\u{200A}' => false,
++        // NARROW NO-BREAK SPACE
++        '\u{202F}' => true,
++        // MEDIUM MATHEMATICAL SPACE
++        '\u{205F}' => true,
++        // IDEOGRAPHIC SPACE: NOT a word separator per spec
++        '\u{3000}' => false,
++        // Other Unicode whitespace not listed above
++        _ => false,
++    }
++}
++
+ /// Helper to identify if space can be added after an item.
+ fn can_justify_after(item: &ShapedItem) -> bool {
+     if let ShapedItem::Cluster(c) = item {
+-- 
+2.39.5 (Apple Git-154)
+

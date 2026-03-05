@@ -1,0 +1,30 @@
+From c3e6866de59bdb7cd5f83991cb872114ca6b8a75 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:34:27 +0100
+Subject: [PATCH] =?UTF-8?q?spec(block-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A717.4=20table=20wrapper=20BFC=20and=20table=20formatting?=
+ =?UTF-8?q?=20context=20(block-formatting-context-p012)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..44530e7e 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -468,6 +468,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+             layout_bfc(ctx, tree, text_cache, node_index, constraints, &mut temp_float_cache)
+         }
+         // +spec:block-formatting-context-p012 - table box establishes a table formatting context (CSS 2.2 § 17.4)
++        // +spec:block-formatting-context-p012 - for inline-table baseline alignment, use table box not wrapper (CSS 2.2 § 17.4)
+         FormattingContext::Table => layout_table_fc(ctx, tree, text_cache, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
+         // +spec:block-formatting-context-p018 - grid items are grid-level boxes, not block-level;
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,43 @@
+From eab2f250229a8db7cb003ef53e9ac1a651f83f91 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:39:07 +0100
+Subject: [PATCH] =?UTF-8?q?spec(box-model):=20annotate=20=C2=A78.1=20box?=
+ =?UTF-8?q?=20dimensions=20-=20content/padding/border/margin=20edges=20(bo?=
+ =?UTF-8?q?x-model-p006)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/cache.rs        | 1 +
+ layout/src/solver3/display_list.rs | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/cache.rs b/layout/src/solver3/cache.rs
+index 1d287b93..ef8abc9f 100644
+--- a/layout/src/solver3/cache.rs
++++ b/layout/src/solver3/cache.rs
+@@ -1278,6 +1278,7 @@ fn merge_scrollbar_info(
+     new_info.clone()
+ }
+ 
++// +spec:box-model-p006 - §8.1: content edge offset from border edge by padding; border edge offset from margin edge by border
+ /// Calculates the content-box position from a margin-box position.
+ ///
+ /// The content-box is offset from the margin-box by border + padding.
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 276c5650..b36ab0ce 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -240,6 +240,7 @@ pub struct ScrollbarDrawInfo {
+ impl BorderBoxRect {
+     // +spec:box-model-p002 - §8.1: border edge surrounds border; if border is 0, border edge = padding edge
+     // +spec:box-model-p003 - content edge from border edge: subtract padding and border; if both are 0, content edge = border edge
++    // +spec:box-model-p006 - §8.1: four edges (content, padding, border, margin) define four concentric boxes
+     /// Convert border-box to content-box by subtracting padding and border.
+     /// Content-box is where inline layout and text actually render.
+     pub fn to_content_box(
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,111 @@
+From 8c2a88dfb412cbf01772cced3f492fe734cc252e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 12:58:10 +0100
+Subject: [PATCH] =?UTF-8?q?spec(positioning):=20annotate=20=C2=A79.3=20pos?=
+ =?UTF-8?q?itioning=20schemes=20and=20=C2=A79.3.1=20position=20property=20?=
+ =?UTF-8?q?(positioning-p006)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/layout/position.rs  | 2 ++
+ layout/src/solver3/getters.rs     | 2 +-
+ layout/src/solver3/layout_tree.rs | 3 ++-
+ layout/src/solver3/positioning.rs | 4 ++++
+ 4 files changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/css/src/props/layout/position.rs b/css/src/props/layout/position.rs
+index 0fdd71c1..6296577a 100644
+--- a/css/src/props/layout/position.rs
++++ b/css/src/props/layout/position.rs
+@@ -13,6 +13,7 @@ use crate::props::{
+ 
+ // --- LayoutPosition ---
+ 
++// +spec:positioning-p006 - §9.3.1: position property values (static|relative|absolute|fixed); computed value = as specified
+ /// Represents a `position` attribute - default: `Static`
+ #[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+ #[repr(C)]
+@@ -25,6 +26,7 @@ pub enum LayoutPosition {
+ }
+ 
+ impl LayoutPosition {
++    // +spec:positioning-p006 - §9.3.1: static is normal flow; relative/absolute/fixed are "positioned"
+     pub fn is_positioned(&self) -> bool {
+         *self != LayoutPosition::Static
+     }
+diff --git a/layout/src/solver3/getters.rs b/layout/src/solver3/getters.rs
+index 647e5892..43154355 100644
+--- a/layout/src/solver3/getters.rs
++++ b/layout/src/solver3/getters.rs
+@@ -263,7 +263,7 @@ impl MultiValue<LayoutOverflow> {
+     }
+ }
+ 
+-// Implement helper methods for LayoutPosition
++// +spec:positioning-p006 - §9.3: absolute positioning removes box from flow; §9.3.1: absolute/fixed are out-of-flow positioning schemes
+ impl MultiValue<LayoutPosition> {
+     pub fn is_absolute_or_fixed(&self) -> bool {
+         matches!(
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..5cabaadc 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2308,7 +2308,7 @@ fn establishes_new_block_formatting_context(styled_dom: &StyledDom, node_id: Nod
+             return true;
+         }
+ 
+-        // `position: absolute` or `position: fixed`
++        // +spec:positioning-p006 - §9.3: element is out-of-flow if absolutely positioned; absolute positioning model removes box from normal flow entirely
+         let position = get_position(styled_dom, node_id, &styled_node.styled_node_state);
+ 
+         if position.is_absolute_or_fixed() {
+@@ -2332,6 +2332,7 @@ fn establishes_new_block_formatting_context(styled_dom: &StyledDom, node_id: Nod
+ }
+ 
+ /// The logic now correctly identifies all BFC roots.
++// +spec:positioning-p006 - §9.3: three positioning schemes (normal flow, floats, absolute positioning) govern box layout
+ // +spec:display-property-p007 - CSS2§9.1: positioning scheme (normal flow, floats, absolute) governs box layout
+ // +spec:containing-block-p046 - css-display-3 glossary: "formatting context" = layout system (BFC, IFC, table, flex, grid) in which boxes are laid out
+ // +spec:display-property-p022 - CSS-DISPLAY-4 defines "block formatting context", "inline formatting context", "flow layout", "text node"
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..ac3b111c 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -42,6 +42,7 @@ struct PositionOffsets {
+     left: Option<f32>,
+ }
+ 
++// +spec:positioning-p006 - §9.3.1: position property determines positioning algorithm; initial value = static
+ /// Looks up the `position` property using the compact-cache-aware getter.
+ pub fn get_position_type(styled_dom: &StyledDom, dom_id: Option<NodeId>) -> LayoutPosition {
+     let Some(id) = dom_id else {
+@@ -151,6 +152,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+ 
+             // +spec:containing-block-p023 - §9.3: position:absolute/fixed boxes are out of normal flow, no impact on later siblings
+         // +spec:containing-block-p013 - §9.6.1: fixed positioning is a subcategory of absolute positioning
++        // +spec:positioning-p006 - §9.3.1: absolute box position/size specified by top/right/bottom/left w.r.t. containing block; removed from normal flow
+         if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+             // Get parent info before any mutable borrows
+             let parent_info: Option<(usize, LogicalPosition, f32, f32, f32, f32)> = {
+@@ -423,6 +425,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+     Ok(())
+ }
+ 
++// +spec:positioning-p006 - §9.3.1: relative box laid out in normal flow then offset; following boxes calculated as though B were not offset
+ /// Final pass to shift relatively positioned elements from their static flow position.
+ ///
+ /// This function now correctly resolves percentage-based offsets for `top`, `left`, etc.
+@@ -441,6 +444,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+ 
+         // +spec:floats-p022 - §9.8.4: relative positioning shifts box from normal flow position (used with absolute for change bars example)
+         // +spec:floats-p044 - §9.8.4: relative positioning offsets paragraph from left edge of CB (e.g. left:10px shifts it right, reserving margin)
++        // +spec:positioning-p006 - §9.3.1: for position:static, top/right/bottom/left do not apply
+         // +spec:containing-block-p023 - §9.3: position:static is normal flow, top/right/bottom/left do not apply (skipped here)
+         // Early continue for non-relative positioning
+         if position_type != LayoutPosition::Relative {
+-- 
+2.39.5 (Apple Git-154)
+

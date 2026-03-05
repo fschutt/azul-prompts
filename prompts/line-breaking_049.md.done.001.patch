@@ -1,0 +1,72 @@
+From b41d876d64171ebbd9033980176bda5ad663f2a3 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:35:56 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-breaking):=20annotate=20=C2=A71.3=20l?=
+ =?UTF-8?q?anguage-dependent=20typographic=20tailorings=20(line-breaking-p?=
+ =?UTF-8?q?049)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark code paths where language-specific hyphenation is only applied when
+the content language is known (declared), matching CSS Text §1.3 requirement
+that "language-specific typographic tailorings are only applied when the
+content language is known".
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs       | 3 +++
+ layout/src/text3/knuth_plass.rs | 2 ++
+ 2 files changed, 5 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..710e0b1d 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6046,6 +6046,7 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+         // Get the shaped items from the cursor
+         let shaped_items: Vec<ShapedItem> = cursor.drain_remaining();
+ 
++        // +spec:line-breaking-p049 - language-specific hyphenation only applied when content language is declared (hyphenation_language is Some)
+         let hyphenator = if fragment_constraints.hyphenation {
+             fragment_constraints
+                 .hyphenation_language
+@@ -6064,6 +6065,7 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+         );
+     }
+ 
++    // +spec:line-breaking-p049 - language-specific hyphenation only applied when content language is declared (greedy path)
+     let hyphenator = if fragment_constraints.hyphenation {
+         fragment_constraints
+             .hyphenation_language
+@@ -7708,6 +7710,7 @@ fn polygon_line_intersection(
+ }
+ 
+ // ADDITION: A helper function to get a hyphenator.
++// +spec:line-breaking-p049 - loads language-specific hyphenation dictionary; requires declared content language
+ /// Helper to get a hyphenator for a given language.
+ /// TODO: In a real app, this would be cached.
+ #[cfg(feature = "text_layout_hyphenation")]
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..10f389e0 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -66,6 +66,7 @@ struct Breakpoint {
+ /// - Only supports horizontal text (vertical writing modes use greedy algorithm)
+ /// - Higher computational cost than greedy breaking
+ /// - May produce different results than browsers for edge cases
++// +spec:line-breaking-p049 - language-specific typographic tailorings (hyphenation) only applied when content language is known (hyphenator is Some)
+ pub(crate) fn kp_layout<T: ParsedFontTrait>(
+     items: &[ShapedItem],
+     logical_items: &[LogicalItem],
+@@ -132,6 +133,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     }
+                 }
+ 
++                // +spec:line-breaking-p049 - hyphenation is language-dependent; only attempted when hyphenator (language-specific dictionary) is available
+                 // 2. Try to find all hyphenation opportunities for this word.
+                 let hyphenation_breaks = hyphenator.and_then(|h| {
+                     crate::text3::cache::find_all_hyphenation_breaks(
+-- 
+2.39.5 (Apple Git-154)
+

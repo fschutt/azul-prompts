@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=60
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:inline-block-p016` markers at 5 sites where CSS-DISPLAY-3 cross-referenced terms (atomic inline, block container, inline box, inline formatting context) are correctly distinguished in the inline-block layout implementation.

@@ -1,0 +1,68 @@
+From e632ee5d574d49e67f771c2f3d806d00d84a4dd2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 11:20:51 +0100
+Subject: [PATCH] =?UTF-8?q?spec(block-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A710=20TOC=20dispatch=20sites=20(p006)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Paragraph 6 is the table of contents for CSS 2.2 Section 10 (Visual
+formatting model details), covering §10.1-10.8 (widths, heights,
+margins, min/max constraints, line height). Added marker comments at
+the main implementation sites:
+
+- calculate_used_size_for_node: §10.2/10.3/10.5/10.6 dispatch
+- apply_width_constraints: §10.4 min/max width
+- apply_height_constraints: §10.7 min/max height
+- layout_bfc: §10.1 containing block, §10.6.7 auto heights for BFC
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs     | 1 +
+ layout/src/solver3/sizing.rs | 3 +++
+ 2 files changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 74b79038..216b5fe7 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -743,6 +743,7 @@ fn position_float(
+ ///
+ /// This approach is compliant with the CSS visual formatting model and works within
+ /// the constraints of the existing layout engine architecture.
++// +spec:block-formatting-context-p006 - CSS 2.2 §10 BFC layout: containing block (§10.1), auto heights (§10.6.7)
+ fn layout_bfc<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     tree: &mut LayoutTree,
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index aae768c6..641143c5 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1043,6 +1043,7 @@ fn calculate_node_intrinsic_sizes_stub<T: ParsedFontTrait>(
+ /// 2. The resolved physical `width` is then mapped to the node's logical CROSS size.
+ /// 3. The resolved physical `height` is then mapped to the node's logical MAIN size.
+ /// 4. A final `LogicalSize` is constructed from these logical dimensions.
++// +spec:block-formatting-context-p006 - CSS 2.2 §10 dispatch: width (§10.2/10.3), height (§10.5/10.6), min/max (§10.4/10.7)
+ pub fn calculate_used_size_for_node(
+     styled_dom: &StyledDom,
+     dom_id: Option<NodeId>,
+@@ -1277,6 +1278,7 @@ pub fn calculate_used_size_for_node(
+     Ok(result)
+ }
+ 
++// +spec:block-formatting-context-p006 - CSS 2.2 §10.4 min/max width constraints
+ /// Apply min-width and max-width constraints to tentative width
+ /// Per CSS 2.2 § 10.4: min-width overrides max-width if min > max
+ fn apply_width_constraints(
+@@ -1377,6 +1379,7 @@ fn apply_width_constraints(
+     result
+ }
+ 
++// +spec:block-formatting-context-p006 - CSS 2.2 §10.7 min/max height constraints
+ /// Apply min-height and max-height constraints to tentative height
+ /// Per CSS 2.2 § 10.7: min-height overrides max-height if min > max
+ fn apply_height_constraints(
+-- 
+2.39.5 (Apple Git-154)
+

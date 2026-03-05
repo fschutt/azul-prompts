@@ -1,0 +1,228 @@
+From 9fba59dca3e2e1c9b72f9c7ebe920ba993f5cbad Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:05:24 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-formatting-context):=20implement=20?=
+ =?UTF-8?q?vertical-align=20<percentage>/<length>=20and=20annotate=20?=
+ =?UTF-8?q?=C2=A710.8.1=20leading/half-leading=20(inline-formatting-contex?=
+ =?UTF-8?q?t-p027)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add Percentage(PercentageValue) and Length(PixelValue) variants to
+StyleVerticalAlign enum per CSS 2.2 §10.8.1. The spec requires
+vertical-align to accept <percentage> (referring to line-height) and
+<length> values in addition to keyword values.
+
+- Add new enum variants with parsing support
+- Wire through fc.rs and getters.rs conversion to VerticalAlign::Offset
+- Handle new variants in compact_cache.rs (fallback to Baseline)
+- Handle new variants in table cell alignment match
+- Annotate line-height resolution sites (normal default 1.2, number/percentage × font-size)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/compact_cache.rs      |  2 ++
+ css/src/props/style/text.rs   | 42 +++++++++++++++++++++++++----------
+ layout/src/solver3/fc.rs      | 19 ++++++++++++++--
+ layout/src/solver3/getters.rs | 16 +++++++++++++
+ 4 files changed, 65 insertions(+), 14 deletions(-)
+
+diff --git a/css/src/compact_cache.rs b/css/src/compact_cache.rs
+index cb8f6469..92be9942 100644
+--- a/css/src/compact_cache.rs
++++ b/css/src/compact_cache.rs
+@@ -616,6 +616,8 @@ pub fn style_vertical_align_to_u8(v: StyleVerticalAlign) -> u8 {
+         StyleVerticalAlign::Superscript => 5,
+         StyleVerticalAlign::TextTop => 6,
+         StyleVerticalAlign::TextBottom => 7,
++        // Percentage/Length cannot be stored in compact cache; fall back to 0 (Baseline)
++        StyleVerticalAlign::Percentage(_) | StyleVerticalAlign::Length(_) => 0,
+     }
+ }
+ 
+diff --git a/css/src/props/style/text.rs b/css/src/props/style/text.rs
+index bd48a448..0e549ebd 100644
+--- a/css/src/props/style/text.rs
++++ b/css/src/props/style/text.rs
+@@ -157,6 +157,7 @@ impl PrintAsCssValue for StyleWordSpacing {
+ pub struct StyleLineHeight {
+     pub inner: PercentageValue,
+ }
++// +spec:inline-formatting-context-p027 - §10.8.1 line-height normal: recommended 1.0-1.2, default 1.2
+ impl Default for StyleLineHeight {
+     fn default() -> Self {
+         Self {
+@@ -379,9 +380,10 @@ impl PrintAsCssValue for StyleTextDecoration {
+ 
+ // -- StyleVerticalAlign --
+ 
++// +spec:inline-formatting-context-p027 - §10.8.1 vertical-align: baseline|sub|super|top|text-top|middle|bottom|text-bottom|<percentage>|<length>
+ /// Vertical text alignment enum (top, center, bottom) - default: `Top`
+ #[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+-#[repr(C)]
++#[repr(C, u8)]
+ pub enum StyleVerticalAlign {
+     /// CSS default - align baselines
+     Baseline,
+@@ -399,6 +401,10 @@ pub enum StyleVerticalAlign {
+     TextTop,
+     /// Align bottom with bottom of parent's font
+     TextBottom,
++    /// +spec:inline-formatting-context-p027 - <percentage> refers to line-height of the element itself
++    Percentage(PercentageValue),
++    /// +spec:inline-formatting-context-p027 - <length> offset from baseline
++    Length(PixelValue),
+ }
+ 
+ impl_option!(
+@@ -414,16 +420,18 @@ impl Default for StyleVerticalAlign {
+ }
+ impl PrintAsCssValue for StyleVerticalAlign {
+     fn print_as_css_value(&self) -> String {
+-        String::from(match self {
+-            StyleVerticalAlign::Baseline => "baseline",
+-            StyleVerticalAlign::Top => "top",
+-            StyleVerticalAlign::Middle => "middle",
+-            StyleVerticalAlign::Bottom => "bottom",
+-            StyleVerticalAlign::Sub => "sub",
+-            StyleVerticalAlign::Superscript => "super",
+-            StyleVerticalAlign::TextTop => "text-top",
+-            StyleVerticalAlign::TextBottom => "text-bottom",
+-        })
++        match self {
++            StyleVerticalAlign::Baseline => String::from("baseline"),
++            StyleVerticalAlign::Top => String::from("top"),
++            StyleVerticalAlign::Middle => String::from("middle"),
++            StyleVerticalAlign::Bottom => String::from("bottom"),
++            StyleVerticalAlign::Sub => String::from("sub"),
++            StyleVerticalAlign::Superscript => String::from("super"),
++            StyleVerticalAlign::TextTop => String::from("text-top"),
++            StyleVerticalAlign::TextBottom => String::from("text-bottom"),
++            StyleVerticalAlign::Percentage(p) => format!("{}%", p.number.get()),
++            StyleVerticalAlign::Length(l) => format!("{}", l),
++        }
+     }
+ }
+ 
+@@ -1595,7 +1603,17 @@ pub fn parse_style_vertical_align(
+         "super" => Ok(StyleVerticalAlign::Superscript),
+         "text-top" => Ok(StyleVerticalAlign::TextTop),
+         "text-bottom" => Ok(StyleVerticalAlign::TextBottom),
+-        other => Err(StyleVerticalAlignParseError::InvalidValue(InvalidValueErr(
++        // +spec:inline-formatting-context-p027 - parse <percentage> and <length> values for vertical-align
++        other if other.ends_with('%') => {
++            let num_str = other.trim_end_matches('%').trim();
++            match num_str.parse::<f32>() {
++                Ok(val) => Ok(StyleVerticalAlign::Percentage(PercentageValue::new(val))),
++                Err(_) => Err(StyleVerticalAlignParseError::InvalidValue(InvalidValueErr(other))),
++            }
++        }
++        other => match crate::props::basic::pixel::parse_pixel_value(other) {
++            Ok(pv) => Ok(StyleVerticalAlign::Length(pv)),
++            Err(_) => Err(StyleVerticalAlignParseError::InvalidValue(InvalidValueErr(
+             other,
+         ))),
+     }
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..c58de822 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3127,6 +3127,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         _ => StyleVerticalAlign::default(),
+     };
+ 
++    // +spec:inline-formatting-context-p027 - §10.8.1 vertical-align conversion including <percentage> and <length>
+     let vertical_align = match vertical_align {
+         StyleVerticalAlign::Baseline => text3::cache::VerticalAlign::Baseline,
+         StyleVerticalAlign::Top => text3::cache::VerticalAlign::Top,
+@@ -3136,6 +3137,16 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         StyleVerticalAlign::Superscript => text3::cache::VerticalAlign::Super,
+         StyleVerticalAlign::TextTop => text3::cache::VerticalAlign::TextTop,
+         StyleVerticalAlign::TextBottom => text3::cache::VerticalAlign::TextBottom,
++        // +spec:inline-formatting-context-p027 - <percentage> refers to line-height of element itself
++        StyleVerticalAlign::Percentage(p) => {
++            let offset = p.normalized() * line_height_value.inner.normalized() * font_size;
++            text3::cache::VerticalAlign::Offset(offset)
++        }
++        // +spec:inline-formatting-context-p027 - <length> is absolute offset from baseline
++        StyleVerticalAlign::Length(l) => {
++            let offset = l.to_pixels_internal(0.0, font_size);
++            text3::cache::VerticalAlign::Offset(offset)
++        }
+     };
+     let text_orientation = text3::cache::TextOrientation::default();
+ 
+@@ -3369,7 +3380,8 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             LayoutTextJustify::InterCharacter => text3::cache::JustifyContent::InterCharacter,
+             LayoutTextJustify::Distribute => text3::cache::JustifyContent::Distribute,
+         },
+-        line_height: line_height_value.inner.normalized() * font_size, /* Resolve line-height relative to font-size */
++        // +spec:inline-formatting-context-p027 - §10.8.1 line-height: <number>/<percentage> resolved as multiplier × font-size
++        line_height: line_height_value.inner.normalized() * font_size,
+         vertical_align, // CSS vertical-align property (defaults to Baseline)
+     }
+ }
+@@ -5405,7 +5417,9 @@ fn position_table_cells<T: ParsedFontTrait>(
+                 | StyleVerticalAlign::Sub
+                 | StyleVerticalAlign::Superscript
+                 | StyleVerticalAlign::TextTop
+-                | StyleVerticalAlign::TextBottom => 0.5,
++                | StyleVerticalAlign::TextBottom
++                | StyleVerticalAlign::Percentage(_)
++                | StyleVerticalAlign::Length(_) => 0.5,
+             };
+             let y_offset = (content_box_height - content_height) * align_factor;
+ 
+@@ -6397,6 +6411,7 @@ fn collect_inline_span_recursive<T: ParsedFontTrait>(
+             .and_then(|v| v.get_property().cloned())
+             .map(|v| v.inner.get().to_pixels(DEFAULT_FONT_SIZE))
+             .unwrap_or(DEFAULT_FONT_SIZE);
++        // +spec:inline-formatting-context-p027 - §10.8.1 line-height on non-replaced inline: normal defaults to 1.2
+         let line_height = crate::solver3::getters::get_line_height_value(ctx.styled_dom, span_dom_id, &node_state)
+             .map(|lh| lh.inner.normalized() * font_size)
+             .unwrap_or(font_size * 1.2);
+diff --git a/layout/src/solver3/getters.rs b/layout/src/solver3/getters.rs
+index 647e5892..60e3d50e 100644
+--- a/layout/src/solver3/getters.rs
++++ b/layout/src/solver3/getters.rs
+@@ -1924,6 +1924,7 @@ pub fn get_display_property(
+ 
+ /// Reads the CSS `vertical-align` property for a DOM node and converts it to
+ /// the text3 `VerticalAlign` enum used during inline layout.
++// +spec:inline-formatting-context-p027 - §10.8.1 vertical-align conversion for inline elements
+ pub fn get_vertical_align_for_node(
+     styled_dom: &StyledDom,
+     dom_id: NodeId,
+@@ -1942,6 +1943,20 @@ pub fn get_vertical_align_for_node(
+         StyleVerticalAlign::Superscript => crate::text3::cache::VerticalAlign::Super,
+         StyleVerticalAlign::TextTop => crate::text3::cache::VerticalAlign::TextTop,
+         StyleVerticalAlign::TextBottom => crate::text3::cache::VerticalAlign::TextBottom,
++        // +spec:inline-formatting-context-p027 - <percentage>/<length> resolved to Offset
++        // Note: percentage should refer to line-height but we don't have it here;
++        // use font_size * 1.2 as approximation for the common case
++        StyleVerticalAlign::Percentage(p) => {
++            let font_size = get_element_font_size(styled_dom, dom_id, node_state);
++            let line_height = get_line_height_value(styled_dom, dom_id, node_state)
++                .map(|lh| lh.inner.normalized() * font_size)
++                .unwrap_or(font_size * 1.2);
++            crate::text3::cache::VerticalAlign::Offset(p.normalized() * line_height)
++        }
++        StyleVerticalAlign::Length(l) => {
++            let font_size = get_element_font_size(styled_dom, dom_id, node_state);
++            crate::text3::cache::VerticalAlign::Offset(l.to_pixels_internal(0.0, font_size))
++        }
+     }
+ }
+ 
+@@ -2068,6 +2083,7 @@ pub fn get_style_properties(
+     // should only be used when referenced through CSS system-color keywords.
+     let color = color_from_cache.unwrap_or(ColorU::BLACK);
+ 
++    // +spec:inline-formatting-context-p027 - §10.8.1 line-height resolution: normal defaults to 1.2, <number>/<percentage> × font-size
+     let line_height = {
+         // FAST PATH: compact cache for line-height (stored as normalized × 1000 i16)
+         let mut fast_lh = None;
+-- 
+2.39.5 (Apple Git-154)
+

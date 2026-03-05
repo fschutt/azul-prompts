@@ -1,0 +1,70 @@
+From a32638dd64f0eb75a4f428a33a6f41111b390664 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:31:36 +0100
+Subject: [PATCH] spec(box-model): annotate box model structures with
+ spec:box-model-p001 markers
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+CSS 2.2 § 8.1 defines the four box areas (content, padding, border, margin)
+and their edges. The existing implementation correctly models these via
+EdgeSizes, ResolvedBoxProps, UnresolvedBoxProps, and PositionedRectangle.
+Added +spec:box-model-p001 markers at each implementation site.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index c98651ce..82cc339a 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -17,9 +17,10 @@ pub enum BoxSizing {
+     BorderBox,
+ }
+ 
++// +spec:box-model-p001 - Positioned rectangle with margin/border/padding edges per CSS 2.2 § 8.1
+ #[derive(Debug, Clone, PartialEq, PartialOrd)]
+ pub struct PositionedRectangle {
+-    /// The outer bounds of the rectangle
++    /// The outer bounds of the rectangle (margin edge)
+     pub bounds: LogicalRect,
+     /// Margin of the rectangle.
+     pub margin: ResolvedOffsets,
+@@ -29,6 +30,7 @@ pub struct PositionedRectangle {
+     pub padding: ResolvedOffsets,
+ }
+ 
++// +spec:box-model-p001 - Four edges (top, right, bottom, left) per CSS 2.2 § 8.1
+ /// Represents the four edges of a box for properties like margin, padding, border.
+ #[derive(Debug, Clone, Copy, Default)]
+ pub struct EdgeSizes {
+@@ -210,6 +212,7 @@ impl ResolutionParams {
+ // UNRESOLVED BOX PROPS (new design)
+ // ============================================================================
+ 
++// +spec:box-model-p001 - Unresolved margin/padding/border per CSS 2.2 § 8.1 box dimensions
+ /// Box properties with unresolved CSS values.
+ ///
+ /// This stores the raw CSS values as parsed, deferring resolution until
+@@ -247,6 +250,7 @@ pub struct MarginAuto {
+     pub bottom: bool,
+ }
+ 
++// +spec:box-model-p001 - Content, padding, border, margin areas per CSS 2.2 § 8.1
+ /// A fully resolved representation of a node's box model properties.
+ ///
+ /// All values are in pixels. This is the result of resolving `UnresolvedBoxProps`
+@@ -263,6 +267,7 @@ pub struct ResolvedBoxProps {
+ }
+ 
+ impl ResolvedBoxProps {
++    // +spec:box-model-p001 - Content edge from border edge minus padding and border widths
+     /// Calculates the inner content-box size from an outer border-box size,
+     /// correctly accounting for the specified writing mode.
+     pub fn inner_size(&self, outer_size: LogicalSize, wm: LayoutWritingMode) -> LogicalSize {
+-- 
+2.39.5 (Apple Git-154)
+

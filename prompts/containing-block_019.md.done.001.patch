@@ -1,0 +1,50 @@
+From e5e4edd35daf7549a2fe0b953e2f22177d04d4fc Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:55:47 +0100
+Subject: [PATCH] spec(containing-block): annotate p019 - positioned ancestor
+ establishes containing block
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark the implementation sites in find_absolute_containing_block_rect that
+handle CSS 2.1 §9.8.4: the containing block for a positioned box is the
+nearest positioned ancestor (relative/absolute/fixed), or if none exists,
+the initial containing block (viewport).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 29253ce1..93578a97 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -371,6 +371,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+ /// Helper to find the containing block for an absolutely positioned element.
+ /// CSS 2.1 Section 10.1: The containing block for absolutely positioned elements
+ /// is the padding box of the nearest positioned ancestor.
++// +spec:containing-block-p019 - containing block for positioned box is nearest positioned ancestor
+ fn find_absolute_containing_block_rect(
+     tree: &LayoutTree,
+     node_index: usize,
+@@ -383,6 +384,7 @@ fn find_absolute_containing_block_rect(
+     while let Some(parent_index) = current_parent_idx {
+         let parent_node = tree.get(parent_index).ok_or(LayoutError::InvalidTree)?;
+ 
++        // +spec:containing-block-p019 - relative/absolute/fixed ancestor establishes containing block
+         if get_position_type(styled_dom, parent_node.dom_node_id) != LayoutPosition::Static {
+             // calculated_positions stores margin-box positions
+             let margin_box_pos = calculated_positions
+@@ -414,5 +416,6 @@ fn find_absolute_containing_block_rect(
+         current_parent_idx = parent_node.parent;
+     }
+ 
+-    Ok(viewport) // Fallback to the initial containing block.
++    // +spec:containing-block-p019 - if no positioned ancestor exists, use the initial containing block
++    Ok(viewport)
+ }
+-- 
+2.39.5 (Apple Git-154)
+

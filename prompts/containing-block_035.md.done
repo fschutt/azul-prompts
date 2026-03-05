@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=6
+elapsed_secs=102
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Added `blockify_display()` function to convert inline-level display types (inline→block, inline-block→block, inline-table→table) for the root element, which the spec requires to always be blockified. Added `+spec:containing-block-p035` markers at all three implementation sites: root display blockification in `process_node`, root BFC establishment in `establishes_new_block_formatting_context`, and initial containing block (viewport) fallback in `get_containing_block_for_node`.

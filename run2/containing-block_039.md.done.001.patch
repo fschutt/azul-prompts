@@ -1,0 +1,30 @@
+From 3f369150f98822415a4cec7baf85eb554658f294 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:45:54 +0100
+Subject: [PATCH] =?UTF-8?q?spec(containing-block):=20annotate=20=C2=A7Appe?=
+ =?UTF-8?q?ndix=20A=20glossary=20-=20box=20edges=20act=20as=20CB=20for=20d?=
+ =?UTF-8?q?escendants,=20CB=20properties=20reference=20generating=20box=20?=
+ =?UTF-8?q?(containing-block-p039)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..59498560 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -156,6 +156,7 @@ pub struct LayoutConstraints<'a> {
+     /// The size of the containing block (parent's content box).
+     /// This is used for resolving percentage-based sizes and as parent_size for Taffy.
+     // +spec:block-formatting-context-p024 - "containing block" term per CSS-DISPLAY-4/CSS-BOX-4 definitions
++    // +spec:containing-block-p039 - glossary: edges of a box act as CB for descendants; CB properties reference values on the generating box
+     pub containing_block_size: LogicalSize,
+     /// The semantic type of the available width constraint.
+     ///
+-- 
+2.39.5 (Apple Git-154)
+

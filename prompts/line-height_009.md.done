@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=74
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/glyphs.rs`
+- **DESCRIPTION**: Added `+spec:line-height-p009` markers at all four baseline calculation sites in glyphs.rs where `get_item_vertical_metrics` computes ascent/descent for glyph positioning — the rendering-output stage of §10.8 line height calculations.

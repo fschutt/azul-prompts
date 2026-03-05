@@ -1,0 +1,68 @@
+From c8d5b3bdbd2d318ee3a28f82c8daaa4dbaa87dfd Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:46:20 +0100
+Subject: [PATCH] spec(box-model): zero margins for internal table elements,
+ annotate caption-side
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- §17.5: Internal table elements (rows, row groups, cells, columns,
+  column groups) do not have margins. Added margin zeroing in
+  collect_box_props for all internal table display types.
+- §17.4.1: caption-side top/bottom positioning was already correctly
+  implemented; added +spec:box-model-p019 marker.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          |  2 +-
+ layout/src/solver3/layout_tree.rs | 20 ++++++++++++++++++++
+ 2 files changed, 21 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 74b79038..1c52b916 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3794,7 +3794,7 @@ pub fn layout_table_fc<T: ParsedFontTrait>(
+         )?;
+         caption_height = caption_result.output.overflow_size.height;
+ 
+-        // Position caption based on caption-side property
++        // +spec:box-model-p019 - §17.4.1: caption-side top positions caption above table box, bottom positions below
+         let caption_position = match caption_side {
+             StyleCaptionSide::Top => {
+                 // Caption on top: position at y=0, table starts below caption
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index c2de5502..66370061 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1738,6 +1738,26 @@ fn collect_box_props(
+         left: to_pixel_value(border_left_mv),
+     };
+ 
++    // +spec:box-model-p019 - §17.5: internal table elements do not have margins
++    // "These boxes have content and borders and cells have padding as well.
++    //  Internal table elements do not have margins."
++    let display_type = get_display_type(styled_dom, dom_id);
++    let unresolved_margin = match display_type {
++        LayoutDisplay::TableRow
++        | LayoutDisplay::TableRowGroup
++        | LayoutDisplay::TableHeaderGroup
++        | LayoutDisplay::TableFooterGroup
++        | LayoutDisplay::TableCell
++        | LayoutDisplay::TableColumn
++        | LayoutDisplay::TableColumnGroup => UnresolvedEdge {
++            top: UnresolvedMargin::Zero,
++            right: UnresolvedMargin::Zero,
++            bottom: UnresolvedMargin::Zero,
++            left: UnresolvedMargin::Zero,
++        },
++        _ => unresolved_margin,
++    };
++
+     // Build the UnresolvedBoxProps
+     let unresolved = UnresolvedBoxProps {
+         margin: unresolved_margin,
+-- 
+2.39.5 (Apple Git-154)
+

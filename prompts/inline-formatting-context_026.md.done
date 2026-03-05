@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=122
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:inline-formatting-context-p026` markers at all implementation sites for CSS 2.2 §10.8.1 vertical-align alignment rules. The code correctly implements all keyword values (baseline, top, middle, bottom, sub, super, text-top, text-bottom) and length/percentage offsets. Documented spec compliance gaps: baseline fallback for boxes without baselines, aligned subtree concept for top/bottom, and inline-block baseline rules.

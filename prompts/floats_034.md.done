@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=48
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added a `+spec:floats-p034` marker at line 1125 where float sizing is computed before positioning, covering the "first laid out according to the normal flow" aspect of §9.3. The other three aspects (taken out of flow, shifted left/right, content flows alongside) were already annotated at lines 755, 1225, 1774, and 2802.

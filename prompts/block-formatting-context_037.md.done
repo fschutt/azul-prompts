@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=110
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:block-formatting-context-p037` markers at four implementation sites covering: anonymous block box generation to enforce the inline-only/block-only constraint, inline-only children detection for IFC establishment, formatting context determination (new BFC vs continue parent's BFC), and the `establishes_new_bfc` property checks (overflow, float, position, display). The existing code correctly implements all requirements of this spec paragraph.

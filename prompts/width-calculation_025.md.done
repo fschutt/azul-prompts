@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=78
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`, `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: The spec requirement (§10.3.9: auto margin-left/margin-right on inline-block non-replaced elements becomes used value 0) is already correctly implemented — `UnresolvedMargin::Auto` resolves to `0.0` in `geometry.rs`, and inline-block elements don't enter the BFC auto-margin centering path. Added `+spec:width-calculation-p025` markers at both the margin resolution site and the inline-block width calculation site.

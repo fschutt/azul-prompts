@@ -1,0 +1,32 @@
+From 7c7082d60b2054f1592c405a5dc67ceb01401d57 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:55:15 +0100
+Subject: [PATCH] spec(floats): fix misplaced floats-p033 marker for
+ right-float positioning (floats-p033)
+
+Move the +spec:floats-p033 marker comment for right-floating boxes from
+dead code (after break in left-float branch) to the correct else branch
+where right-float positioning actually occurs.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..cbdf220c 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -804,8 +804,8 @@ fn position_float(
+                 // +spec:block-formatting-context-p043 - left outer edge of left float may not be to the left of containing block left edge
+                 // +spec:floats-p030 - §9.5.1: left outer edge of left-floating box may not be to the left of containing block left edge
+                 break avail_start + margin.cross_start(wm);
+-                // +spec:floats-p033 - §9.5.1: right-floating box put as far to the right as possible (avail_end minus float width)
+             } else {
++                // +spec:floats-p033 - §9.5.1: right-floating box put as far to the right as possible (avail_end minus float width)
+                 // +spec:floats-p028 - §9.5.1: float:right — box is floated to the right (positioned at right edge of available space)
+                 // +spec:floats-p023 - §9.8.3: float:right positions box at right margin of containing block
+                 // +spec:floats-p024 - §9.8.3: float:right positions box at right margin of containing block
+-- 
+2.39.5 (Apple Git-154)
+

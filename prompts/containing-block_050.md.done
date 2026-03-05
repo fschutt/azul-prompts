@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=54
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs` (plus pre-existing markers in `layout/src/solver3/mod.rs`)
+- **DESCRIPTION**: Added `+spec:containing-block-p050` marker at the formatting context dispatcher in `fc.rs`, complementing the two existing markers in `mod.rs` (lines 766 and 849) that already annotate the "containing block" and "initial containing block" cross-references from the css-display-3 property index.

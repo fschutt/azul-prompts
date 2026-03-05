@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=6
+elapsed_secs=70
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Fixed §10.6.4 rule 5 (height auto, top+bottom not auto) which was only setting the vertical position but not actually solving for height from the constraint equation. Now computes `solved_border_box_height = cb_height - top - margin_top - margin_bottom - bottom` and updates the element's used size. All six rules and the constraint equation already had p016 markers from prior work.

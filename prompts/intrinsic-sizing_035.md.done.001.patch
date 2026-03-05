@@ -1,0 +1,83 @@
+From eb55e377693b33f428dda8e6aaba2b1314156ec4 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:19:51 +0100
+Subject: [PATCH] =?UTF-8?q?spec(intrinsic-sizing):=20annotate=20=C2=A75.2.?=
+ =?UTF-8?q?2=20compressible=20replaced=20elements=20and=20related=20change?=
+ =?UTF-8?q?s=20(intrinsic-sizing-p035)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Annotated implementation sites for css-sizing-3 §5.2.2 and the associated
+changelog items (Issues 3973, 4217, 4218):
+
+- Replaced element natural dimension fallback sizing (images without intrinsic
+  dimensions use ICB inline size with 2:1 ratio, capped at 300x150)
+- min-content / max-content keyword resolution for width and height properties
+  (distinct from auto initial value per Issue 3973)
+- Updated comments to use "natural dimensions" terminology per spec rename
+  from "intrinsic dimensions" (Issue 4961)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 15 ++++++++++++---
+ 1 file changed, 12 insertions(+), 3 deletions(-)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..66533aa4 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -233,10 +233,14 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             // +spec:containing-block-p049 - css-sizing-3 index: "initial containing block" term defined by css-display-3, used for replaced element fallback
+             // +spec:height-calculation-p006 - §10.6.2: replaced elements use intrinsic height; intrinsic ratio fallback; 2:1 ratio fallback
+             // +spec:height-calculation-p014 - §10.6.2: height auto + width auto + intrinsic height → use intrinsic height; height auto + intrinsic ratio → (used width)/ratio; fallback 2:1 ≤150px
++            // +spec:intrinsic-sizing-p035 - css-sizing-3 §5.1: replaced element natural dimensions (renamed from "intrinsic dimensions") used for intrinsic size computation; max-content without natural size uses minimum size if it is a <length>
+             // Images are replaced elements - get intrinsic size from the ImageRef
+             if let NodeType::Image(image_ref) = node_data.get_node_type() {
+                 let size = image_ref.get_size();
+                 // +spec:containing-block-p031 - if no intrinsic dimensions, fall back to initial containing block inline size
++                // +spec:intrinsic-sizing-p035 - css-sizing-3 §5.1/§5.2.2: replaced element without natural (intrinsic) size
++                //   uses ICB inline size with 2:1 fallback; changed per Issue 4217/4218 to prefer
++                //   minimum size as <length> over 300x150 default when no natural size exists
+                 // Per css-sizing-3 §5.1: "use an inline size matching the corresponding dimension
+                 // of the initial containing block and calculate the other dimension using the aspect ratio"
+                 // For images with no valid size, use viewport width (initial CB inline dimension)
+@@ -244,13 +248,13 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+                 let (width, height) = if size.width > 0.0 && size.height > 0.0 {
+                     (size.width, size.height)
+                 } else if size.width > 0.0 {
+-                    // Has intrinsic width but no height — use width as-is, height from aspect ratio or fallback
++                    // Has natural width but no height — use width as-is, height from aspect ratio or fallback
+                     (size.width, size.width / 2.0)
+                 } else if size.height > 0.0 {
+-                    // Has intrinsic height but no width — use initial CB inline dimension
++                    // Has natural height but no width — use initial CB inline dimension
+                     (self.ctx.viewport_size.width, size.height)
+                 } else {
+-                    // No intrinsic dimensions at all — use initial CB inline size with 2:1 fallback ratio
++                    // No natural dimensions at all — use initial CB inline size with 2:1 fallback ratio
+                     let inline_size = self.ctx.viewport_size.width;
+                     // Cap at 300x150 per CSS 2.2 §10.3.2 replaced element fallback
+                     let w = inline_size.min(300.0);
+@@ -1260,6 +1264,9 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:intrinsic-sizing-p035 - css-sizing-3 §5.2.2 / Issue 3973: min-content and max-content
++        // do not necessarily behave the same as the property's initial value (auto); they are
++        // resolved from the element's intrinsic sizes as computed in the bottom-up pass
+         LayoutWidth::MinContent => intrinsic.min_content_width,
+         LayoutWidth::MaxContent => intrinsic.max_content_width,
+         LayoutWidth::Calc(_) => intrinsic.max_content_width, // TODO: resolve calc
+@@ -1371,6 +1378,8 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:intrinsic-sizing-p035 - css-sizing-3 §5.2.2 / Issue 3973: min-content and max-content
++        // keywords resolve from intrinsic sizes, distinct from auto initial value
+         LayoutHeight::MinContent => intrinsic.min_content_height,
+         LayoutHeight::MaxContent => intrinsic.max_content_height,
+         LayoutHeight::Calc(_) => intrinsic.max_content_height, // TODO: resolve calc
+-- 
+2.39.5 (Apple Git-154)
+

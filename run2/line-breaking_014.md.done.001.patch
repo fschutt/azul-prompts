@@ -1,0 +1,203 @@
+From 4c00baf1c65d055a8d357721af4e021b7cb338dd Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:27:27 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-breaking):=20implement=20overflow-wra?=
+ =?UTF-8?q?p=20property=20(=C2=A75.5)=20(line-breaking-p014)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Add OverflowWrap enum (Normal, Anywhere, BreakWord) to cache.rs
+- Add overflow_wrap field to UnifiedConstraints with Hash/PartialEq support
+- Update break_one_line to accept overflow_wrap parameter:
+  - Anywhere/BreakWord: break unbreakable sequences at cluster boundaries
+  - Normal: only force one item (existing behavior)
+- Handle anywhere vs break-word distinction for min-content intrinsic sizes:
+  - anywhere: soft wrap opportunities ARE considered (min-content = widest cluster)
+  - break-word: soft wrap opportunities NOT considered (min-content = widest word)
+- Annotate knuth_plass.rs noting KP path does not yet handle overflow-wrap
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs       | 79 +++++++++++++++++++++++++++++++--
+ layout/src/text3/knuth_plass.rs |  3 ++
+ 2 files changed, 78 insertions(+), 4 deletions(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..31e32d19 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -723,6 +723,8 @@ pub struct UnifiedConstraints {
+     pub columns: u32,
+     pub column_gap: f32,
+     pub hanging_punctuation: bool,
++    // +spec:line-breaking-p014 - §5.5 overflow-wrap property on constraints
++    pub overflow_wrap: OverflowWrap,
+ }
+ 
+ impl Default for UnifiedConstraints {
+@@ -759,6 +761,7 @@ impl Default for UnifiedConstraints {
+             initial_letter: None,
+             line_clamp: None,
+             text_wrap: TextWrap::default(),
++            overflow_wrap: OverflowWrap::default(),
+         }
+     }
+ }
+@@ -787,6 +790,7 @@ impl Hash for UnifiedConstraints {
+         self.columns.hash(state);
+         (self.column_gap.round() as usize).hash(state);
+         self.hanging_punctuation.hash(state);
++        self.overflow_wrap.hash(state);
+     }
+ }
+ 
+@@ -815,6 +819,7 @@ impl PartialEq for UnifiedConstraints {
+             && self.columns == other.columns
+             && round_eq(self.column_gap, other.column_gap)
+             && self.hanging_punctuation == other.hanging_punctuation
++            && self.overflow_wrap == other.overflow_wrap
+     }
+ }
+ 
+@@ -1072,6 +1077,26 @@ pub enum TextWrap {
+     NoWrap,
+ }
+ 
++// +spec:line-breaking-p014 - §5.5 overflow-wrap property values
++/// CSS `overflow-wrap` (aka `word-wrap`) property.
++///
++/// Controls whether an otherwise unbreakable sequence of characters
++/// may be broken at an arbitrary point to prevent overflow.
++#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
++pub enum OverflowWrap {
++    /// No special break opportunities are introduced.
++    #[default]
++    Normal,
++    /// Break at arbitrary points if no other break points exist.
++    /// Soft wrap opportunities from `anywhere` ARE considered
++    /// when calculating min-content intrinsic sizes.
++    Anywhere,
++    /// Same as `anywhere` except soft wrap opportunities introduced
++    /// by `break-word` are NOT considered when calculating
++    /// min-content intrinsic sizes.
++    BreakWord,
++}
++
+ // initial-letter
+ #[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
+ pub struct InitialLetter {
+@@ -6092,6 +6117,19 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+     // widest resulting line (typically the widest word).
+     let is_min_content = matches!(fragment_constraints.available_width, AvailableSpace::MinContent);
+     let is_max_content = matches!(fragment_constraints.available_width, AvailableSpace::MaxContent);
++    // +spec:line-breaking-p014 - §5.5 overflow-wrap: for min-content intrinsic sizes,
++    // `anywhere` introduces soft wrap opportunities (min-content = widest cluster),
++    // but `break-word` does NOT (min-content = widest unbreakable word).
++    // When is_min_content && overflow_wrap == Anywhere, we should allow breaking
++    // at every cluster boundary for min-content calculation.
++    let min_content_overflow_wrap = if is_min_content && fragment_constraints.overflow_wrap == OverflowWrap::Anywhere {
++        OverflowWrap::Anywhere
++    } else if is_min_content && fragment_constraints.overflow_wrap == OverflowWrap::BreakWord {
++        // break-word opportunities NOT considered for min-content — treat as Normal
++        OverflowWrap::Normal
++    } else {
++        fragment_constraints.overflow_wrap
++    };
+     
+     let column_width = match fragment_constraints.available_width {
+         AvailableSpace::Definite(width) => (width - total_column_gap) / num_columns as f32,
+@@ -6254,7 +6292,7 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+             // "When an inline box exceeds the logical width of a line box, it is split
+             // into several fragments, which are partitioned across multiple line boxes."
+             let (mut line_items, was_hyphenated) =
+-                break_one_line(cursor, &line_constraints, false, hyphenator.as_ref(), fonts);
++                break_one_line(cursor, &line_constraints, false, hyphenator.as_ref(), fonts, min_content_overflow_wrap);
+             // +spec:box-model-p032 - §9.4.2: empty line boxes (no text, no in-flow content)
+             // are treated as not existing — skip them entirely
+             if line_items.is_empty() {
+@@ -6372,19 +6410,23 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+ /// \u2705 IMPLEMENTED: Emergency breaking
+ /// - If line is empty and word doesn't fit, forces at least one item
+ /// - Prevents infinite loop
+-/// - This is "overflow-wrap: break-word" behavior
++/// - overflow-wrap: anywhere/break-word breaks unbreakable sequences
++///   at arbitrary cluster boundaries when no other break points exist
++/// - overflow-wrap: normal only forces one item (content overflows)
+ ///
+ /// # Missing Features:
+ /// - \u274c word-break property (normal, break-all, keep-all)
+ /// - \u274c line-break property (auto, loose, normal, strict, anywhere)
+ /// - \u274c overflow-wrap: anywhere vs break-word distinction
+ /// - \u274c white-space: break-spaces handling
++// +spec:line-breaking-p014 - §5.5 overflow-wrap: break_one_line handles emergency breaking
+ pub fn break_one_line<T: ParsedFontTrait>(
+     cursor: &mut BreakCursor,
+     line_constraints: &LineConstraints,
+     is_vertical: bool,
+     hyphenator: Option<&Standard>,
+     fonts: &LoadedFonts<T>,
++    overflow_wrap: OverflowWrap,
+ ) -> (Vec<ShapedItem>, bool) {
+     let mut line_items = Vec::new();
+     let mut current_width = 0.0;
+@@ -6458,11 +6500,40 @@ pub fn break_one_line<T: ParsedFontTrait>(
+             }
+ 
+             // +spec:floats-p048 - §9.5: if shortened line box too small for any content, force one item (overflow) to prevent infinite loop; line will advance and recompute width
++            // +spec:line-breaking-p014 - §5.5 overflow-wrap: anywhere/break-word allow breaking
++            // an otherwise unbreakable sequence at an arbitrary point when no other
++            // break points exist. Grapheme clusters stay together; no hyphen inserted.
+             // 4. Cannot hyphenate or fit. The line is finished.
+             // If the line is empty, we must force at least one item to avoid an infinite loop.
++            // With overflow-wrap: anywhere or break-word, we break the unbreakable
++            // unit at an arbitrary cluster boundary. With normal, we only force one
++            // item to prevent infinite loops (content will overflow).
+             if line_items.is_empty() {
+-                line_items.push(next_unit[0].clone());
+-                cursor.consume(1);
++                match overflow_wrap {
++                    OverflowWrap::Anywhere | OverflowWrap::BreakWord => {
++                        // Break the unbreakable sequence: fit as many clusters
++                        // as possible on this line (grapheme clusters stay together).
++                        for item in next_unit.iter() {
++                            let item_w = get_item_measure(item, is_vertical);
++                            if !line_items.is_empty() && current_width + item_w > line_constraints.total_available {
++                                break;
++                            }
++                            line_items.push(item.clone());
++                            current_width += item_w;
++                        }
++                        // Must consume at least one to avoid infinite loop
++                        let consumed = line_items.len().max(1);
++                        if line_items.is_empty() {
++                            line_items.push(next_unit[0].clone());
++                        }
++                        cursor.consume(consumed);
++                    }
++                    OverflowWrap::Normal => {
++                        // No emergency breaking — just force one item to prevent infinite loop
++                        line_items.push(next_unit[0].clone());
++                        cursor.consume(1);
++                    }
++                }
+             }
+             break;
+         }
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..a7f9eb85 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -66,6 +66,9 @@ struct Breakpoint {
+ /// - Only supports horizontal text (vertical writing modes use greedy algorithm)
+ /// - Higher computational cost than greedy breaking
+ /// - May produce different results than browsers for edge cases
++/// - Does not yet handle overflow-wrap: anywhere/break-word (handled in greedy path)
++// +spec:line-breaking-p014 - §5.5 overflow-wrap: KP algorithm does not yet handle
++// overflow-wrap emergency breaks; the greedy break_one_line path handles this
+ pub(crate) fn kp_layout<T: ParsedFontTrait>(
+     items: &[ShapedItem],
+     logical_items: &[LogicalItem],
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=120
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/geometry.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added `+spec:intrinsic-sizing-p016` markers at 5 implementation sites covering the CSS-SIZING-3 terms cross-referenced by css-grid-1's index: `IntrinsicSizes` struct (intrinsic size / inner size), `AvailableSpace` enum (available space / definite / indefinite), min-content and max-content constraint usage in IFC intrinsic sizing, and the auto-width fallback path (automatic size / behaves as auto).

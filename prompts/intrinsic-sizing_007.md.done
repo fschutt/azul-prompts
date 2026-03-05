@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=94
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`, `layout/src/solver3/sizing.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added `+spec:intrinsic-sizing-p007` marker comments at 6 implementation sites covering CSS-SIZING-3 term definitions (min-content/max-content sizes, intrinsic size contribution, automatic size, available space, definite/indefinite constraints) as referenced by the css-flexbox-1 cross-reference index.

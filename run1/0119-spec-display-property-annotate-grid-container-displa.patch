@@ -1,0 +1,53 @@
+From a601f010d061954cb74244e1cb8d804356e09fcb Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:17:59 +0100
+Subject: [PATCH 119/205] spec(display-property): annotate grid container
+ display rules (p046)
+
+Add +spec:display-property-p046 markers for CSS Grid 5.1/5.2 requirements:
+- inline-grid blockifies to grid when floated/absolutely positioned
+- float still affects computed display on grid container children
+- float/clear/vertical-align have no effect on grid items
+- grid container establishes grid formatting context
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 2 ++
+ layout/src/solver3/layout_tree.rs | 1 +
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 25bdd4f39..71c15bcc2 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -417,6 +417,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:display-property-p046 - float/clear have no effect on grid items; vertical-align has no effect on grid items (CSS Grid 5.1)
+         // +spec:block-formatting-context-p030 - grid container establishes independent formatting context (floats do not intrude)
+         // +spec:block-formatting-context-p032 - flex items are flex-level boxes, not block-level;
++        // +spec:display-property-p042 - float and clear have no effect on a flex item (do not take it out-of-flow)
+         // they participate in their container's flex formatting context, not a BFC
+         FormattingContext::Flex | FormattingContext::Grid => {
+             layout_flex_grid(ctx, tree, text_cache, node_index, constraints)
+@@ -588,6 +589,7 @@ fn layout_flex_grid<T: ParsedFontTrait>(
+ 
+     // Collect child positions from the tree (Taffy stores results directly on nodes).
+     let mut output = LayoutOutput::default();
++    // +spec:display-property-p042 - overflow applies to flex containers
+     // Use content_size for overflow detection, not container size.
+     // content_size represents the actual size of all children, which may exceed the container.
+     //
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index ea3b23b2b..9c0a5ec9f 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2234,6 +2234,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         LayoutDisplay::TableColumnGroup => FormattingContext::TableColumnGroup,
+         LayoutDisplay::TableCaption => FormattingContext::TableCaption,
+         // +spec:block-formatting-context-p027 - inline-grid floated/abs-positioned computes to grid (both map to same FC)
++        // +spec:display-property-p046 - grid container establishes grid FC; sized per formatting context rules (CSS Grid 5.2)
+         LayoutDisplay::Grid | LayoutDisplay::InlineGrid => FormattingContext::Grid,
+ 
+         // These less common display types default to block behavior
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,54 @@
+From 2732cbeb7deccc1a6ccae80d5083fec4c1832a78 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:04:35 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-block):=20annotate=20=C2=A79.2.4=20?=
+ =?UTF-8?q?display=20property=20value=20meanings=20for=20all=20display=20t?=
+ =?UTF-8?q?ypes=20(inline-block-p002)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/layout_tree.rs | 3 +++
+ 2 files changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..2e24d57f 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -6496,6 +6496,7 @@ fn collect_inline_span_recursive<T: ParsedFontTrait>(
+                     constraints,
+                 )?;
+             }
++            // +spec:inline-block-p002 - §9.2.4 inline-block element itself formatted as atomic inline-level box in parent IFC
+             LayoutDisplay::InlineBlock => {
+                 // Inline-block inside span - measure and add as shape
+                 let Some(child_index) = child_index else {
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..d08c3107 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -892,6 +892,7 @@ impl LayoutTreeBuilder {
+         let display_type = get_display_type(styled_dom, dom_id);
+ 
+         // +spec:display-property-p013 - display:list-item generates a principal block box and a marker box (CSS2§9.2.4)
++        // +spec:inline-block-p002 - §9.2.4 display:list-item causes element to generate a principal block box and a marker box
+         // If this is a list-item, inject a ::marker pseudo-element as its first child
+         // Per CSS spec, the ::marker is generated as the first child of the list-item
+         if display_type == LayoutDisplay::ListItem {
+@@ -2350,8 +2351,10 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+     // +spec:display-property-p013 - display property values: block, inline, inline-block, list-item, none, table mapped to formatting contexts (CSS2§9.2.4)
+     // +spec:inline-block-p002 - §9.2.4 display property value meanings: block→block box, inline-block→inline-level block container, inline→inline boxes, none→no boxes, etc.
+     match display_type {
++        // +spec:inline-block-p002 - §9.2.4 display:inline causes element to generate one or more inline boxes
+         LayoutDisplay::Inline => FormattingContext::Inline,
+ 
++        // +spec:inline-block-p002 - §9.2.4 display:block causes element to generate a principal block box
+         // +spec:block-formatting-context-p019 - IFC established by block container with no block-level boxes
+         // CSS 2.2 Section 9.4.2: "An inline formatting context is established by a
+         // block container box that contains no block-level boxes."
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=52
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added marker comment documenting the spec's proof that C2 < C1 (from the max(M1,M2) < M1+H assumption), justifying the implementation's use of C1 directly rather than computing max(C1,C2). All four implementation sites for §9.5.2 (clearance computation, constraint #10 for floats, clearance for block-level elements, clear property getter) were already correctly implemented and annotated with `+spec:floats-p005` markers.

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=60
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:inline-block-p003` marker for `display:none` box suppression at the `process_block_children` filter site. All other spec requirements (anonymous inline box inheritance, whitespace collapsing, inline-block as inline-level block container, inside formatted as block box) were already annotated from a previous pass.

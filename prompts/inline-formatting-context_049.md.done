@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=62
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:inline-formatting-context-p049` markers at the formatting context dispatch in `layout_formatting_context()`, annotating that block-level boxes participate in BFC, inline-level boxes participate in IFC, and CSS 2.2 supports table/block/inline formatting contexts — all correctly implemented by the existing `match node.formatting_context` dispatch.

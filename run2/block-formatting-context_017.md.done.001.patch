@@ -1,0 +1,44 @@
+From 4b7fa40636353317d0cdd43669d8875b3234651e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:35:49 +0100
+Subject: [PATCH] =?UTF-8?q?spec(block-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A79.3=20normal=20flow=20definition=20(block-formatting-cont?=
+ =?UTF-8?q?ext-p017)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add p017 markers at layout_bfc and layout_ifc function definitions to
+document that these implement the two formatting aspects of normal flow
+per CSS 2.2 §9.3: block formatting of block-level boxes and inline
+formatting of inline-level boxes. Existing markers at the dispatch site
+and relative positioning step are unchanged.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..fed8ceeb 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -857,6 +857,7 @@ fn position_float(
+ 
+ // Block Formatting Context (CSS 2.2 § 9.4.1)
+ 
++// +spec:block-formatting-context-p017 - §9.3: normal flow includes block formatting of block-level boxes; layout_bfc implements block formatting
+ // +spec:block-formatting-context-p023 - "block formatting context" and "block layout" terms referenced here
+ /// Lays out a Block Formatting Context (BFC).
+ // +spec:block-formatting-context-p025 - implements block formatting context, block layout, containing block, in-flow/out-of-flow, block-level/inline-level per CSS-DISPLAY-4
+@@ -2379,6 +2380,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+ 
+ // Inline Formatting Context (CSS 2.2 § 9.4.2)
+ 
++// +spec:block-formatting-context-p017 - §9.3: normal flow includes inline formatting of inline-level boxes; layout_ifc implements inline formatting
+ /// Lays out an Inline Formatting Context (IFC) by delegating to the `text3` engine.
+ ///
+ /// This function acts as a bridge between the box-tree world of `solver3` and the
+-- 
+2.39.5 (Apple Git-154)
+

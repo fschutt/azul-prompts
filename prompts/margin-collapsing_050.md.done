@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=60
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The spec paragraph covers CSS Grid clarifications (collapsed tracks as 0px, gutter collapsing with distributed alignment, minimum contribution definition, "leftover space" terminology). All of these grid track sizing behaviors are delegated to the Taffy library via `layout_flex_grid()`. Added marker comment at the grid layout delegation function.

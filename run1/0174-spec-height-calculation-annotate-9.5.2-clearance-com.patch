@@ -1,0 +1,87 @@
+From 478c7d4518e1196dbabf298d14ad868d5425a81b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:32:43 +0100
+Subject: [PATCH 174/205] =?UTF-8?q?spec(height-calculation):=20annotate=20?=
+ =?UTF-8?q?=C2=A79.5.2=20clearance=20computation=20and=20=C2=A79.6=20absol?=
+ =?UTF-8?q?ute/fixed=20positioning=20(height-calculation-p017)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 5 +++--
+ layout/src/solver3/geometry.rs    | 2 +-
+ layout/src/solver3/positioning.rs | 5 ++++-
+ 3 files changed, 8 insertions(+), 4 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 6db2ec0cf..87cb0cd7f 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1096,7 +1096,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         // +spec:floats-p039 - §9.7: if position is absolute or fixed, computed value of float is none (enforced by skipping float processing for abs/fixed elements)
+         // +spec:block-formatting-context-p047 - §10.6.7: absolutely positioned children are ignored for auto height calculation
+         // +spec:block-formatting-context-p040 - §10.6.7: absolutely positioned children are ignored for auto height
+-        let position_type = get_position_type(ctx.styled_dom, child_dom_id);
++        // +spec:height-calculation-p014 - §10.6.3: only children in normal flow taken into account (floating boxes and absolutely positioned boxes ignored)        let position_type = get_position_type(ctx.styled_dom, child_dom_id);
+         // +spec:containing-block-p023 - §9.3: absolutely positioned elements taken out of normal flow, skipped during block positioning
+         if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+             continue;
+@@ -2299,7 +2299,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+     // +spec:box-model-p025 - §10.6.3: auto height depends on block-level children and padding/borders
+     // +spec:height-calculation-p012 - §10.6.3: auto height for block-level non-replaced depends on block-level children and padding/borders
+     // +spec:containing-block-p025 - §10.6.3: block non-replaced auto height = bottom edge of last in-flow child; only normal flow children count
+-    let mut content_box_height = main_pen - total_escaped_top_margin;
++    // +spec:height-calculation-p014 - §10.6.3: auto height = distance from top content edge to bottom edge of last in-flow child; only normal flow children (floats/abspos ignored, relpos without offset)    let mut content_box_height = main_pen - total_escaped_top_margin;
+     // +spec:floats-p001 - §9.5/§10.6.7: BFC roots expand to enclose floating descendants
+     // +spec:block-formatting-context-p040 - §10.6.7: BFC roots must expand height to include floating descendants
+     // +spec:block-formatting-context-p047 - §10.6.7: BFC roots must expand to enclose floating descendants
+@@ -6670,6 +6670,7 @@ fn get_float_property(styled_dom: &StyledDom, dom_id: Option<NodeId>) -> LayoutF
+ // +spec:floats-p009 - §9.5.2: clear property values (left/right/both/none) determine which floats to clear
+ // +spec:floats-p008 - §9.5.2: clear property only applies to block-level elements in CSS 2.2 (note: CSS1 applied to all elements)
+ // +spec:floats-p005 - §9.5.2: clear property only applies to block-level elements in CSS 2.2
++// +spec:height-calculation-p017 - §9.5.2: clear property only applies to block-level elements in CSS 2.2 (CSS1 applied to all elements)
+ fn get_clear_property(styled_dom: &StyledDom, dom_id: Option<NodeId>) -> LayoutClear {
+     let Some(id) = dom_id else {
+         return LayoutClear::None;
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 93ae44984..0587e1928 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -142,7 +142,7 @@ impl UnresolvedMargin {
+             // +spec:height-calculation-p005 - §10.6.2: if margin-top or margin-bottom are auto, their used value is 0
+             // +spec:height-calculation-p006 - §10.6.2/§10.6.3: auto margin-top/margin-bottom used value is 0
+             // +spec:height-calculation-p003 - §10.6.6: if margin-top or margin-bottom are auto, their used value is 0
+-            // +spec:height-calculation-p008 - §10.6: auto vertical margins resolve to 0 for most box categories (§10.6.2-§10.6.3, §10.6.6)
++            // +spec:height-calculation-p014 - §10.6.2/§10.6.3: if margin-top or margin-bottom are auto, their used value is 0            // +spec:height-calculation-p008 - §10.6: auto vertical margins resolve to 0 for most box categories (§10.6.2-§10.6.3, §10.6.6)
+             UnresolvedMargin::Auto => 0.0, // Auto is handled separately in layout
+             UnresolvedMargin::Length(pv) => pv.resolve_with_context(ctx, PropertyContext::Margin),
+         }
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 30a4a7d23..e6abf9385 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -125,7 +125,9 @@ fn resolve_position_offsets(
+ // +spec:box-model-p014 - §9.6/§9.6.1: absolute positioning removes box from normal flow,
+ // establishes new containing block; fixed positioning uses viewport as containing block
+ // +spec:floats-p007 - §9.6: absolutely positioned box removed from normal flow entirely, establishes new CB for normal flow children and absolutely (but not fixed) positioned descendants
++// +spec:height-calculation-p017 - §9.6: absolutely positioned box removed from normal flow, establishes new CB; contents do not flow around other boxes
+ // +spec:floats-p007 - §9.6.1: fixed positioning is subcategory of absolute; CB established by the viewport
++// +spec:height-calculation-p017 - §9.6.1: fixed positioning is subcategory of absolute; CB established by viewport; fixed boxes do not move when scrolled
+ // +spec:containing-block-p027 - §9.6: absolutely positioned box removed from normal flow, establishes new CB for normal flow children and absolutely (but not fixed) positioned descendants
+ // +spec:containing-block-p027 - §9.6.1: fixed positioning CB is established by the viewport
+ /// After the main layout pass, this function iterates through the tree and correctly
+@@ -298,7 +300,8 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             // +spec:box-model-p007 - CSS Flexbox: auto margins treated as zero when computing abspos static position
+             // +spec:containing-block-p025 - §10.6.4: static position for top = distance from CB top to hypothetical box's top margin edge
+             // +spec:floats-p044 - §9.8.4: top:auto positions element at current line (static position), as in change bars example
+-            if top_is_auto && height_is_auto && bottom_is_auto {
++            // +spec:height-calculation-p014 - §10.6.4: static position for top = distance from CB top edge to top margin edge of hypothetical box in normal flow            if top_is_auto && height_is_auto && bottom_is_auto {
++                // +spec:height-calculation-p016 - §10.6.4: all three of top/height/bottom auto - set top to static position, apply rule 3
+                 // +spec:height-calculation-p011 - §10.6.4: all three auto, top set to static, then height from content per 10.6.7, auto margins to 0, solve for bottom
+                 // Rule 3 (top and bottom auto, height not auto) applies after setting top to static,
+                 // but height is also auto here so height is content-based (already resolved).
+-- 
+2.39.5 (Apple Git-154)
+

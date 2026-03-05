@@ -1,0 +1,129 @@
+From ad13f59e820ef123b84560c08319b1499be4bf54 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 07:57:50 +0100
+Subject: [PATCH] spec(inline-block): implement non-tailorable Unicode line
+ breaking controls precedence over atomic inlines (inline-block-p048)
+
+CSS Text Level 3 (Issue 8972): Non-tailorable Unicode line breaking controls
+other than NBSP take precedence over atomic inline break rules.
+
+Added:
+- is_non_tailorable_line_break_control(): identifies Unicode line breaking
+  control characters (ZWSP, ZWJ, ZWNJ, WJ, ZWNBSP, LS, PS) excluding NBSP
+- is_break_suppressing_control(): WJ, ZWJ, ZWNBSP suppress breaks
+- is_break_forcing_control(): ZWSP, LS, PS force break opportunities
+- Modified is_break_opportunity() to recognize break-forcing controls
+- Modified peek_next_unit() to respect break-suppressing controls that
+  glue adjacent items (including atomic inlines) into unbreakable units
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 64 +++++++++++++++++++++++++++++++++++++--
+ 1 file changed, 62 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..efe18797 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7721,6 +7721,39 @@ fn get_hyphenator(_language: Language) -> Result<Standard, LayoutError> {
+     Err(LayoutError::HyphenationError("Hyphenation feature not enabled".to_string()))
+ }
+ 
++// +spec:inline-block-p048 - non-tailorable Unicode line breaking controls other than NBSP
++// take precedence over atomic inline rules (CSS-TEXT-3 recent changes, issue 8972)
++fn is_non_tailorable_line_break_control(ch: char) -> bool {
++    matches!(ch,
++        '\u{200B}' | // ZERO WIDTH SPACE (break opportunity)
++        '\u{200C}' | // ZERO WIDTH NON-JOINER
++        '\u{200D}' | // ZERO WIDTH JOINER (suppresses break)
++        '\u{2060}' | // WORD JOINER (suppresses break, replaces deprecated ZWNBSP)
++        '\u{FEFF}' | // ZERO WIDTH NO-BREAK SPACE / BOM (suppresses break)
++        '\u{2028}' | // LINE SEPARATOR (forces break)
++        '\u{2029}'   // PARAGRAPH SEPARATOR (forces break)
++        // NOTE: NBSP (U+00A0) is intentionally excluded per spec
++    )
++}
++
++// +spec:inline-block-p048 - checks if a Unicode line breaking control suppresses breaks
++fn is_break_suppressing_control(ch: char) -> bool {
++    matches!(ch,
++        '\u{200D}' | // ZERO WIDTH JOINER
++        '\u{2060}' | // WORD JOINER
++        '\u{FEFF}'   // ZERO WIDTH NO-BREAK SPACE
++    )
++}
++
++// +spec:inline-block-p048 - checks if a Unicode line breaking control forces a break
++fn is_break_forcing_control(ch: char) -> bool {
++    matches!(ch,
++        '\u{200B}' | // ZERO WIDTH SPACE
++        '\u{2028}' | // LINE SEPARATOR
++        '\u{2029}'   // PARAGRAPH SEPARATOR
++    )
++}
++
+ fn is_break_opportunity(item: &ShapedItem) -> bool {
+     // Break after spaces or explicit break items.
+     if is_word_separator(item) {
+@@ -7729,11 +7762,19 @@ fn is_break_opportunity(item: &ShapedItem) -> bool {
+     if let ShapedItem::Break { .. } = item {
+         return true;
+     }
+-    // Also consider soft hyphens as opportunities.
++    // +spec:inline-block-p048 - non-tailorable Unicode line breaking controls take precedence
++    // over atomic inline rules: break-forcing controls (ZWSP, LS, PS) create break opportunities
++    // even adjacent to atomic inlines, while break-suppressing controls (WJ, ZWJ, ZWNBSP)
++    // are handled in peek_next_unit to prevent breaks
+     if let ShapedItem::Cluster(c) = item {
++        // Soft hyphens are break opportunities.
+         if c.text.starts_with('\u{00AD}') {
+             return true;
+         }
++        // Break-forcing Unicode controls create break opportunities
++        if c.text.chars().any(|ch| is_break_forcing_control(ch)) {
++            return true;
++        }
+     }
+     false
+ }
+@@ -7800,6 +7841,11 @@ impl<'a> BreakCursor<'a> {
+     /// Looks ahead and returns the next "unbreakable" unit of content.
+     /// This is typically a word (a series of non-space clusters) followed by a
+     /// space, or just a single space if that's next.
++    ///
++    // +spec:inline-block-p048 - non-tailorable Unicode line breaking controls other than NBSP
++    // take precedence over atomic inline break rules: break-suppressing controls (WJ, ZWJ,
++    // ZWNBSP) glue adjacent items into the same unbreakable unit, while break-forcing
++    // controls (ZWSP, LS, PS) are treated as break opportunities via is_break_opportunity
+     pub fn peek_next_unit(&self) -> Vec<ShapedItem> {
+         let mut unit = Vec::new();
+         let mut source_items = self.partial_remainder.clone();
+@@ -7816,10 +7862,24 @@ impl<'a> BreakCursor<'a> {
+         }
+ 
+         // Otherwise, collect all items until the next break opportunity.
++        // +spec:inline-block-p048 - break-suppressing Unicode controls (WJ, ZWJ, ZWNBSP)
++        // glue items together: if the last cluster in the current unit ends with a
++        // break-suppressing control, the next item (even an atomic inline) cannot be
++        // separated from it, so we skip the normal break opportunity check.
++        let mut suppress_next_break = false;
+         for item in source_items {
+-            if is_break_opportunity(&item) {
++            if !suppress_next_break && is_break_opportunity(&item) {
+                 break;
+             }
++            suppress_next_break = false;
++            // Check if this item ends with a break-suppressing control character
++            if let ShapedItem::Cluster(c) = &item {
++                if let Some(last_ch) = c.text.chars().last() {
++                    if is_break_suppressing_control(last_ch) {
++                        suppress_next_break = true;
++                    }
++                }
++            }
+             unit.push(item.clone());
+         }
+         unit
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=86
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:width-calculation-p031` markers at two flex container intrinsic sizing sites: the main `calculate_node_intrinsic_sizes` catch-all arm (line ~427) and the `calculate_node_intrinsic_sizes_stub` Flex branch (line ~1057). The code correctly treats auto margins as 0 during intrinsic sizing because margins are never included in intrinsic size calculations.

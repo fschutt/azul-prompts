@@ -1,0 +1,47 @@
+From 00e3003ae9b579f91621e273a48ba3c0e5acdb61 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:41:42 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20annotate=20=C2=A79.9?=
+ =?UTF-8?q?=20flex=20container=20intrinsic=20sizing=20(width-calculation-p?=
+ =?UTF-8?q?031)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+css-flexbox-1 §9.9: flex container intrinsic sizing produces shrink-to-fit
+widths (fit-content formula) and content-based heights (max-content size).
+Auto margins on flex items are treated as 0 during these computations.
+The code correctly handles this since margins are not included in intrinsic
+size calculations.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6fd..941b5ae87 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -424,6 +424,9 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             FormattingContext::Table => {
+                 self.calculate_table_intrinsic_sizes(tree, node_index, child_intrinsics)
+             }
++            // +spec:width-calculation-p031 - css-flexbox-1 §9.9: flex container intrinsic sizing
++            // produces shrink-to-fit widths (fit-content) and content-based heights (max-content);
++            // auto margins on flex items are treated as 0 (margins not included in intrinsic sizes)
+             _ => self.calculate_block_intrinsic_sizes(tree, node_index, child_intrinsics),
+         }
+     }
+@@ -1054,6 +1057,8 @@ fn calculate_node_intrinsic_sizes_stub<T: ParsedFontTrait>(
+     // "horizontal" means children are laid out side-by-side (inline, flex-row).
+     // "vertical" means children stack top-to-bottom (block, flex-column).
+     let is_horizontal = match &_node.formatting_context {
++        // +spec:width-calculation-p031 - css-flexbox-1 §9.9: flex container intrinsic sizing;
++        // auto margins on flex items treated as 0 (margins not added to child intrinsics)
+         FormattingContext::Flex => {
+             // Flex containers: check if the main axis is horizontal.
+             // We don't have direct access to flex-direction here, but flex
+-- 
+2.39.5 (Apple Git-154)
+

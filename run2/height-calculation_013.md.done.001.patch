@@ -1,0 +1,30 @@
+From fdbedf594a244d5bce4ca7efc47440b7f85e801d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:59:24 +0100
+Subject: [PATCH] =?UTF-8?q?spec(height-calculation):=20annotate=20=C2=A78.?=
+ =?UTF-8?q?1=20box=20model=20four=20edges=20and=20zero-width=20edge=20coin?=
+ =?UTF-8?q?cidence=20rule=20(height-calculation-p013)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2b..5c004684 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -28,6 +28,7 @@ pub enum BoxSizing {
+ // +spec:height-calculation-p041 - §8.1: margin edge surrounds margin; if margin is 0, margin edge = border edge; four margin edges define the margin box
+ // +spec:height-calculation-p044 - §8.1: each box has content area and optional surrounding padding, border, margin areas; four edges define four boxes
+ // +spec:height-calculation-p050 - §8.1: box has content area and optional surrounding padding, border, margin areas; size of each area specified by properties
++// +spec:height-calculation-p013 - §8.1: four edges (content, padding, border, margin); if area has zero width, its edge coincides with adjacent edge
+ #[derive(Debug, Clone, PartialEq, PartialOrd)]
+ pub struct PositionedRectangle {
+     /// The outer bounds of the rectangle
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=108
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Added `+spec:line-breaking-p028` markers at the three key implementation sites: the `break_one_line` emergency break (overflow-wrap: break-word behavior), and the MinContent width handling in both the greedy and Knuth-Plass line breakers (which correctly excludes break-word opportunities from min-content intrinsic sizes by using a large available width).

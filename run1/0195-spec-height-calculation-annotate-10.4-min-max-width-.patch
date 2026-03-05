@@ -1,0 +1,47 @@
+From 012a188afceebeffce866fcda0e4247d635fed0e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:46:57 +0100
+Subject: [PATCH 195/205] =?UTF-8?q?spec(height-calculation):=20annotate=20?=
+ =?UTF-8?q?=C2=A710.4=20min/max=20width=20constraint=20resolution=20and=20?=
+ =?UTF-8?q?=C2=A710.5=20content=20height=20property=20(height-calculation-?=
+ =?UTF-8?q?p043)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 1 +
+ layout/src/solver3/sizing.rs   | 4 ++++
+ 2 files changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 32ead8640..1b3afd28d 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -119,6 +119,7 @@ pub enum UnresolvedMargin {
+     // +spec:box-model-p038 - CSS Flexbox §8.1: auto margins on flex items absorb free space; overflowing boxes ignore auto margins
+     // +spec:box-model-p040 - Flexbox §8.1: if free space distributed to auto margins, alignment properties have no effect; auto margins in main axis separate items into groups
+     // +spec:height-calculation-p038 - Flexbox §1.1 overview: auto margin (e.g. margin-top:auto) causes flex item to absorb free space, pushing to opposite edge
++    // +spec:height-calculation-p046 - Flexbox §1.1 overview: margin-top:auto on flex items pushes button to bottom by absorbing remaining cross-axis free space
+     Auto,
+     /// A length value (px, %, em, vh, etc.)
+     Length(PixelValue),
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 1fb5114ff..ac218e65f 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1525,6 +1525,10 @@ fn apply_width_constraints(
+         _ => None,
+     };
+ 
++    // +spec:height-calculation-p043 - §10.4: "If the tentative used width is greater than
++    // 'max-width', the rules above are applied again using the computed value of 'max-width'
++    // as the computed value for 'width'. If the resulting width is smaller than 'min-width',
++    // the rules above are applied again using the value of 'min-width' as the computed value for 'width'."
+     // Apply constraints: max(min_width, min(tentative, max_width))
+     // If min > max, min wins per CSS spec
+     let mut result = tentative_width;
+-- 
+2.39.5 (Apple Git-154)
+

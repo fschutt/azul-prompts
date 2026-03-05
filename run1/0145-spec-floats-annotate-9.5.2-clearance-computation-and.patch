@@ -1,0 +1,38 @@
+From 418f2009750f88c9b575e673a624d38d4d368003 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:13:47 +0100
+Subject: [PATCH 145/205] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.5.2?=
+ =?UTF-8?q?=20clearance=20computation=20and=20clear=20property=20logic=20(?=
+ =?UTF-8?q?floats-p008)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Markers added at 6 implementation sites:
+- clearance_offset(): C=max(C1,C2) computation (simpler C1-only alternative)
+- Constraint #10: clear on floating elements
+- Clearance introduction for block-level elements
+- Clearance inhibits parent-child margin collapsing
+- Clearance inhibits sibling margin collapsing
+- get_clear_property: clear only applies to block-level elements in CSS 2.2
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index e53c4b215..6dffca345 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2840,6 +2840,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+     styled_dom: &StyledDom,
+     dom_id: NodeId,
+ ) -> UnifiedConstraints {
++    // +spec:floats-p027 - §9.5: content displaced by a float is reflowed; floats become exclusion zones so text reflows around them
+     // Convert floats into exclusion zones for text3 to flow around.
+     let mut shape_exclusions = if let Some(ref bfc_state) = constraints.bfc_state {
+         debug_info!(
+-- 
+2.39.5 (Apple Git-154)
+

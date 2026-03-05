@@ -1,0 +1,30 @@
+From e5df4f5c06a8f63d0606fb3bc61976bdf736c68f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:38:37 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20annotate=20=C2=A710.?=
+ =?UTF-8?q?3.5=20floating=20non-replaced=20elements=20auto=20width=20uses?=
+ =?UTF-8?q?=20shrink-to-fit=20(width-calculation-p022)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6fd..d437a1ee7 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1161,6 +1161,7 @@ pub fn calculate_used_size_for_node(
+     // Percentage values for `width` are resolved against the containing block's width.
+     let resolved_width = match css_width.unwrap_or_default() {
+         LayoutWidth::Auto => {
++            // +spec:width-calculation-p022 - §10.3.5: floating non-replaced elements with auto width use shrink-to-fit
+             // +spec:box-model-p035 - §10.3.5: floating non-replaced elements with auto width use shrink-to-fit
+             // CSS 2.2 §10.3.5: For floats, the available width for shrink-to-fit is the
+             // containing block width minus used margins, borders, padding (and scrollbars).
+-- 
+2.39.5 (Apple Git-154)
+

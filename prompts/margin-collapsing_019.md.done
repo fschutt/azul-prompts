@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=54
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:margin-collapsing-p019` markers at the grid formatting context dispatch (line 474) and the Taffy layout input where `vertical_margins_are_collapsible: Line::FALSE` prevents margin collapsing for grid containers (line 637). The code correctly handles grid items being placed in grid areas outside normal flow, so margins don't collapse.

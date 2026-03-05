@@ -1,0 +1,50 @@
+From b3e08d3a2a9c472b66c395c190e28f65958c4351 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:38:59 +0100
+Subject: [PATCH] =?UTF-8?q?spec(box-model):=20annotate=20=C2=A78.1=20box?=
+ =?UTF-8?q?=20dimensions=20and=20four-edge=20model=20(box-model-p002)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs    | 1 +
+ layout/src/solver3/sizing.rs | 2 ++
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index e3bc9e34..a574367b 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -799,6 +799,7 @@ fn get_containing_block_for_node(
+                 // +spec:containing-block-p024 - §9.1.2: each box is given a position w.r.t. its containing block, but not confined by it (may overflow)
+                 // +spec:containing-block-p006 - glossary: CB is a rectangle derived from the dimensions of the generating box; "a box's containing block" = the CB in which the box lives
+                 // +spec:containing-block-p039 - glossary: edges of a box act as the CB for descendant boxes; properties of CB reference values on the generating box
++                // +spec:box-model-p002 - §8.1: content edge = margin-box pos + border + padding (four concentric edges)
+                 // Position in calculated_positions is the margin-box position
+                 // To get content-box, add: border + padding (NOT margin, that's already in pos)
+                 let content_pos = LogicalPosition::new(
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..3cb0efe6 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1413,6 +1413,7 @@ pub fn calculate_used_size_for_node(
+         is_absolutely_positioned,
+     );
+ 
++    // +spec:box-model-p002 - §8.1: content edge surrounds rectangle given by width/height; padding/border/margin areas surround it
+     // +spec:height-calculation-p013 - §8.1: width/height define content edge; padding/border/margin are optional surrounding areas
+     // Step 4: Convert to border-box dimensions, respecting box-sizing property
+     // CSS box-sizing:
+@@ -1433,6 +1434,7 @@ pub fn calculate_used_size_for_node(
+             (constrained_width, constrained_height)
+         }
+         azul_css::props::layout::LayoutBoxSizing::ContentBox => {
++            // +spec:box-model-p002 - §8.1: content-box default: width/height set content area; padding, border, margin added outside
+             // content-box: The width/height values set the content size,
+             // border and padding are added outside
+             // CSS 2.2 § 8.4: "The properties that apply to and affect box dimensions are:
+-- 
+2.39.5 (Apple Git-154)
+

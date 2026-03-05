@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=108
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:width-calculation-p016` markers at all implementation sites for §10.2 (width property definition): the `resolve_percentage_with_box_model` function, the auto/length/percentage width resolution paths in `calculate_used_size_for_node`, and added a defensive `.max(0.0)` clamp after width resolution since the spec states "Negative values for 'width' are illegal."

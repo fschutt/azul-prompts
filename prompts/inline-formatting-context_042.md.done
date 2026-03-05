@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=74
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The spec paragraph states that a line box provides a baseline (just as a table-row does), used when determining table cell baselines. The codebase already correctly implements this: `last_baseline()` on `LayoutFragment` finds the baseline from the last line box item, and the IFC layout propagates it via `output.baseline`. Added `+spec:inline-formatting-context-p042` markers at the three relevant sites: the IFC baseline extraction in `fc.rs`, and the `last_baseline()` / `get_baseline_for_item()` functions in `text3/cache.rs`.

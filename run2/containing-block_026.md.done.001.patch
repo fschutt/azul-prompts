@@ -1,0 +1,30 @@
+From 3c7c0667531e9510f143be88ae4b889f39dea498 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:45:07 +0100
+Subject: [PATCH] =?UTF-8?q?spec(containing-block):=20annotate=20=C2=A710.6?=
+ =?UTF-8?q?.4=20abs-pos=20vertical=20constraint=20dispatch=20in=20mod.rs?=
+ =?UTF-8?q?=20(containing-block-p026)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index e3bc9e34..17f672c6 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -700,6 +700,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+     )?;
+ 
+     // +spec:floats-p019 - §9.1: absolute positioning is one of the three positioning schemes
++    // +spec:containing-block-p026 - §10.6.4: vertical constraint for abs-pos elements resolved here (top + margin + border + padding + height + bottom = CB height)
+     // --- Step 3.5: Position Out-of-Flow Elements ---
+     // This must be done AFTER adjusting relative positions, so that absolutely
+     // positioned elements are positioned relative to the final (post-adjustment)
+-- 
+2.39.5 (Apple Git-154)
+

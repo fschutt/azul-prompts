@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=160
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`, `layout/src/solver3/sizing.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added `+spec:intrinsic-sizing-p006` marker comments at all implementation sites for CSS Sizing 3 terms referenced by CSS Grid 1's external definitions index — `IntrinsicSizes` struct (min/max-content size, preferred size), `AvailableSpace` enum (available space, min/max-content constraint, definite/indefinite), `calculate_intrinsic_sizes` (intrinsic size contribution), shrink-to-fit width (fit-content size), block auto width (stretch-fit size), inner_size/outer_size helpers, and min/max constraint application (minimum/maximum size).

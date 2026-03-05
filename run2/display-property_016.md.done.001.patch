@@ -1,0 +1,73 @@
+From 6a372f08834a0ba4b1e4424fa1685e412e9414cc Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:09:07 +0100
+Subject: [PATCH] spec(display-property): fix misparented table anonymous box
+ generation
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Fix row-group misparenting check: accept InlineTable as valid parent
+  (spec says "neither table nor inline-table", code only checked Table)
+- Add table-column-group misparenting: generate anonymous table wrapper
+  when parent is not table/inline-table (was completely missing)
+- Add table-caption misparenting: generate anonymous table wrapper when
+  parent is not table/inline-table (was completely missing)
+- Add +spec:display-property-p016 markers at all implementation sites
+
+CSS 2.2 §17.2.1: "A row group box, 'table-column-group' box, or
+'table-caption' box is misparented if its parent is neither a 'table'
+box nor an 'inline-table' box."
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 19 +++++++++++++++++--
+ 1 file changed, 17 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index c2de5502..783ad462 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1888,7 +1888,7 @@ fn needs_table_parent_wrapper(
+             _ => Some(AnonymousBoxType::TableWrapper),
+         }
+     }
+-    // If we have a row-group but parent is not a table, need anonymous table
++    // +spec:display-property-p016 - row group misparented if parent is neither table nor inline-table
+     else if matches!(
+         child_display,
+         LayoutDisplay::TableRowGroup
+@@ -1896,7 +1896,21 @@ fn needs_table_parent_wrapper(
+             | LayoutDisplay::TableFooterGroup
+     ) {
+         match parent_display {
+-            LayoutDisplay::Table => None,
++            LayoutDisplay::Table | LayoutDisplay::InlineTable => None,
++            _ => Some(AnonymousBoxType::TableWrapper),
++        }
++    }
++    // +spec:display-property-p016 - table-column-group misparented if parent is neither table nor inline-table
++    else if child_display == LayoutDisplay::TableColumnGroup {
++        match parent_display {
++            LayoutDisplay::Table | LayoutDisplay::InlineTable => None,
++            _ => Some(AnonymousBoxType::TableWrapper),
++        }
++    }
++    // +spec:display-property-p016 - table-caption misparented if parent is neither table nor inline-table
++    else if child_display == LayoutDisplay::TableCaption {
++        match parent_display {
++            LayoutDisplay::Table | LayoutDisplay::InlineTable => None,
+             _ => Some(AnonymousBoxType::TableWrapper),
+         }
+     } else {
+@@ -1990,6 +2004,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+             }
+         }
+         LayoutDisplay::InlineBlock => FormattingContext::InlineBlock,
++        // +spec:display-property-p016 - table behaves as block-level (display:table) or inline-level (display:inline-table); generates table wrapper box per CSS2§17.4
+         LayoutDisplay::Table | LayoutDisplay::InlineTable => FormattingContext::Table,
+         LayoutDisplay::TableRowGroup
+         | LayoutDisplay::TableHeaderGroup
+-- 
+2.39.5 (Apple Git-154)
+

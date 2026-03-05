@@ -1,0 +1,111 @@
+From 8409dedc98e1f64b442fb8675dc978869af4f76a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:10:51 +0100
+Subject: [PATCH] =?UTF-8?q?spec(intrinsic-sizing):=20annotate=20=C2=A75.1?=
+ =?UTF-8?q?=20intrinsic=20sizes,=20=C2=A74=20extrinsic=20sizes,=20=C2=A73.?=
+ =?UTF-8?q?3=20box-sizing,=20=C2=A73.4=20min/max-content=20values=20(intri?=
+ =?UTF-8?q?nsic-sizing-p008)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs |  2 ++
+ layout/src/solver3/sizing.rs   | 18 ++++++++++++++++++
+ 2 files changed, 20 insertions(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2b..6df13b77 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -356,6 +356,8 @@ pub type BoxProps = ResolvedBoxProps;
+ pub use azul_css::props::layout::{LayoutClear, LayoutFloat};
+ 
+ // +spec:box-model-p046 - css-sizing-3 references: intrinsic sizes (min-content, max-content) defined by css-sizing-3
++// +spec:intrinsic-sizing-p008 - css-sizing-3 §5.1: core data structure for intrinsic sizes;
++// min-content = smallest size fitting around contents; max-content = ideal size given infinite space
+ /// Represents the intrinsic sizing information for an element, calculated
+ /// without knowledge of the final containing block size.
+ #[derive(Debug, Clone, Copy, Default)]
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..51c00ede 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -114,6 +114,8 @@ pub fn resolve_percentage_with_box_model(
+     (containing_block_dimension * percentage).max(0.0)
+ }
+ 
++// +spec:intrinsic-sizing-p008 - css-sizing-3 §5: intrinsic size determination entry point;
++// computes min-content and max-content sizes bottom-up per §5.1/§5.2
+ /// Phase 2a: Calculate intrinsic sizes (bottom-up pass)
+ pub fn calculate_intrinsic_sizes<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+@@ -447,6 +449,8 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+         // Get pre-loaded fonts from font manager
+         let loaded_fonts = self.ctx.font_manager.get_loaded_fonts();
+ 
++        // +spec:intrinsic-sizing-p008 - css-sizing-3 §5.1: min-content size is the smallest
++        // size a box can take while still fitting around its contents (wrap at every opportunity)
+         // Layout with "min-content" constraints (wrap at every opportunity)
+         let min_fragments = vec![LayoutFragment {
+             id: "min".to_string(),
+@@ -478,6 +482,9 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             }
+         };
+ 
++        // +spec:intrinsic-sizing-p008 - css-sizing-3 §5.1: max-content size is the smallest
++        // size the box can take in a given axis while still fitting around its contents when
++        // given infinite available space (no wrapping forced)
+         // Layout with "max-content" constraints (infinite width, no wrapping)
+         let max_fragments = vec![LayoutFragment {
+             id: "max".to_string(),
+@@ -1043,6 +1050,9 @@ fn calculate_intrinsic_recursive<T: ParsedFontTrait>(
+ /// - **Inline / Flex-row (horizontal stacking):** The intrinsic width is the *sum*
+ ///   of child widths. The intrinsic height is the *maximum* child height.
+ /// - **Flex-column:** Same as block for width (max), height is sum.
++// +spec:intrinsic-sizing-p008 - css-sizing-3 §5.1/§5.2: intrinsic size aggregation
++// per formatting context (block: max-of-children width, sum-of-children height;
++// inline: sum-of-children width, max-of-children height)
+ fn calculate_node_intrinsic_sizes_stub<T: ParsedFontTrait>(
+     _ctx: &LayoutContext<'_, T>,
+     _node: &LayoutNode,
+@@ -1112,6 +1122,8 @@ fn calculate_node_intrinsic_sizes_stub<T: ParsedFontTrait>(
+ /// 2. The resolved physical `width` is then mapped to the node's logical CROSS size.
+ /// 3. The resolved physical `height` is then mapped to the node's logical MAIN size.
+ /// 4. A final `LogicalSize` is constructed from these logical dimensions.
++// +spec:intrinsic-sizing-p008 - css-sizing-3 §4: extrinsic size determination;
++// percentages (§4.1) and explicit lengths are extrinsic — determined by context, not content
+ // +spec:height-calculation-p039 - §10: main entry point for visual formatting model details (§10.2 width, §10.3 width/margin calc, §10.4 min/max-width, §10.5 height, §10.6 height/margin calc, §10.7 min/max-height)
+ // +spec:containing-block-p040 - §10.5: percentage height resolved against CB height; if CB height not explicit and not abs-pos, treat as auto
+ // +spec:height-calculation-p049 - §10.1: element sizes calculated relative to containing block; CB depends on position property (static/relative→content edge of nearest block container, absolute→nearest positioned ancestor, fixed→viewport)
+@@ -1260,6 +1272,8 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:intrinsic-sizing-p008 - css-sizing-3 §3.4: min-content and max-content as
++        // explicit sizing values for width/height properties
+         LayoutWidth::MinContent => intrinsic.min_content_width,
+         LayoutWidth::MaxContent => intrinsic.max_content_width,
+         LayoutWidth::Calc(_) => intrinsic.max_content_width, // TODO: resolve calc
+@@ -1371,6 +1385,8 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:intrinsic-sizing-p008 - css-sizing-3 §3.4: min-content and max-content as
++        // explicit sizing values for width/height properties
+         LayoutHeight::MinContent => intrinsic.min_content_height,
+         LayoutHeight::MaxContent => intrinsic.max_content_height,
+         LayoutHeight::Calc(_) => intrinsic.max_content_height, // TODO: resolve calc
+@@ -1414,6 +1430,8 @@ pub fn calculate_used_size_for_node(
+     );
+ 
+     // +spec:height-calculation-p013 - §8.1: width/height define content edge; padding/border/margin are optional surrounding areas
++    // +spec:intrinsic-sizing-p008 - css-sizing-3 §3.3: box-sizing property controls whether
++    // width/height set the content-box or border-box dimensions
+     // Step 4: Convert to border-box dimensions, respecting box-sizing property
+     // CSS box-sizing:
+     // - content-box (default): width/height set content size, border+padding are added
+-- 
+2.39.5 (Apple Git-154)
+

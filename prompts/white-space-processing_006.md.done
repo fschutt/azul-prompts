@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=90
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added `+spec:white-space-processing-p006` markers at 6 implementation sites covering the CSS Text Level 3 white space processing overview: Phase I collapsing/transformation (normal, nowrap, pre-line), Phase II leading whitespace trimming, segment break preservation (pre, pre-wrap, break-spaces), and tab-size property width calculation.

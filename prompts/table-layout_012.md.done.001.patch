@@ -1,0 +1,64 @@
+From cf622419ac8b8f640d9a65b54dcc7bd89ee93654 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:10:37 +0100
+Subject: [PATCH] =?UTF-8?q?spec(table-layout):=20annotate=20=C2=A79.3.1=20?=
+ =?UTF-8?q?position:relative=20undefined=20on=20table=20elements=20and=20?=
+ =?UTF-8?q?=C2=A79.3=20positioning=20schemes=20(table-layout-p012)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/mod.rs         | 1 +
+ layout/src/solver3/positioning.rs | 2 ++
+ 3 files changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..12249f580 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1027,6 +1027,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+             // +spec:containing-block-p023 - §9.3: absolutely positioned boxes taken out of normal flow, have no impact on layout of later siblings
+             // +spec:block-formatting-context-p042 - § 9.3: out-of-flow elements (absolute/fixed) skipped during normal flow layout
+             // +spec:containing-block-p027 - §9.6: absolutely positioned box removed from normal flow entirely (no impact on later siblings)
++            // +spec:table-layout-p012 - §9.3: absolute positioning removes box from normal flow entirely; element is out-of-flow if floated, absolutely positioned, or root
+             // Skip absolutely/fixed positioned children — they're laid out separately
+             let position_type = get_position_type(ctx.styled_dom, child_dom_id);
+             if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index e3bc9e344..cdfd4f18c 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -684,6 +684,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+     // +spec:floats-p019 - §9.1: layout governed by positioning scheme (normal flow, float, absolute positioning)
+     // +spec:block-formatting-context-p017 - normal flow includes relative positioning of block-level and inline-level boxes
+     // +spec:containing-block-p022 - §9.8.4: relative positioning applied first so relatively positioned boxes serve as CB for absolutely positioned descendants
++    // +spec:table-layout-p012 - §9.3: three positioning schemes (normal flow, floats, absolute); relative positioning applied after normal flow layout
+     // --- Step 3: Adjust Relatively Positioned Elements ---
+     // This must be done BEFORE positioning out-of-flow elements, because
+     // relatively positioned elements establish containing blocks for their
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e033..426bbfac4 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -43,6 +43,7 @@ struct PositionOffsets {
+ }
+ 
+ /// Looks up the `position` property using the compact-cache-aware getter.
++// +spec:table-layout-p012 - §9.3.1: position property (static|relative|absolute|fixed) applies to all elements; computed value is as specified
+ pub fn get_position_type(styled_dom: &StyledDom, dom_id: Option<NodeId>) -> LayoutPosition {
+     let Some(id) = dom_id else {
+         return LayoutPosition::Static;
+@@ -442,6 +443,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+         // +spec:floats-p022 - §9.8.4: relative positioning shifts box from normal flow position (used with absolute for change bars example)
+         // +spec:floats-p044 - §9.8.4: relative positioning offsets paragraph from left edge of CB (e.g. left:10px shifts it right, reserving margin)
+         // +spec:containing-block-p023 - §9.3: position:static is normal flow, top/right/bottom/left do not apply (skipped here)
++        // +spec:table-layout-p012 - §9.3.1: position:relative on table-row-group, table-header-group, table-footer-group, table-row, table-column-group, table-column, table-cell, table-caption is undefined (no special handling needed)
+         // Early continue for non-relative positioning
+         if position_type != LayoutPosition::Relative {
+             continue;
+-- 
+2.39.5 (Apple Git-154)
+

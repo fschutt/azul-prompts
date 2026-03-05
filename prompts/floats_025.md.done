@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=52
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:floats-p025` marker to the `clearance_offset` function, which implements the `clear` property behavior described in §9.8.3 — preventing sibling content from appearing next to floats by pushing it below. The existing implementation correctly handles all aspects of the spec paragraph: float pulled out of flow (`position_float`), line boxes shortened (`available_line_box_space`), and clear property (`clearance_offset`).

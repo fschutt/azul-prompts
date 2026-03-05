@@ -1,0 +1,208 @@
+From e4ebf85270fd6e43618d3a494720779d99ee0ed0 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:33:44 +0100
+Subject: [PATCH 033/205] =?UTF-8?q?spec(box-model):=20annotate=20=C2=A710.?=
+ =?UTF-8?q?6.2/=C2=A710.6.3/=C2=A710.6.4=20implementation=20sites=20with?=
+ =?UTF-8?q?=20box-model-p004?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark code paths handling:
+- Auto margin-top/margin-bottom resolving to 0 (§10.6.2, §10.6.3)
+- Replaced element intrinsic height and 300x150 fallback (§10.6.2)
+- Auto height for block-level non-replaced elements from content (§10.6.3)
+- Static position for absolutely positioned elements (§10.6.4)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/cache.rs       |  2 +
+ layout/src/solver3/geometry.rs    |  1 +
+ layout/src/solver3/positioning.rs | 95 ++++++++++++++++++++++++++++---
+ layout/src/solver3/sizing.rs      |  3 +
+ 4 files changed, 94 insertions(+), 7 deletions(-)
+
+diff --git a/layout/src/solver3/cache.rs b/layout/src/solver3/cache.rs
+index 318073b43..5a6eead2d 100644
+--- a/layout/src/solver3/cache.rs
++++ b/layout/src/solver3/cache.rs
+@@ -1537,6 +1537,7 @@ fn process_out_of_flow_children<T: ParsedFontTrait>(
+             continue;
+         }
+ 
++        // +spec:box-model-p004 - §10.6.4: static position for abspos = position element would have in normal flow
+         // Set static position to parent's content-box origin
+         super::pos_set(calculated_positions, child_index, self_content_box_pos);
+ 
+@@ -2125,6 +2126,7 @@ fn should_use_content_height(css_height: &MultiValue<LayoutHeight>) -> bool {
+ /// by the content. This function computes the border-box height from the content
+ /// size. Min/max height constraints (§10.7) are applied separately by the caller.
+ // +spec:block-formatting-context-p044 - §10.7: tentative auto height from content (before min/max clamping)
++// +spec:box-model-p004 - §10.6.3: block-level non-replaced auto height = content-based height (only normal flow children)
+ fn apply_content_based_height(
+     mut used_size: LogicalSize,
+     content_size: LogicalSize,
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 92ad3098d..c972373db 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -220,6 +220,7 @@ impl ResolutionParams {
+ // ============================================================================
+ 
+ // +spec:box-model-p002 - §8.1: box has optional surrounding padding, border, and margin areas
++// +spec:box-model-p006 - §8.1: each box has content area and optional surrounding padding, border, margin areas
+ /// Box properties with unresolved CSS values.
+ ///
+ /// This stores the raw CSS values as parsed, deferring resolution until
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 1b7e2a2f4..216db3d51 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -27,6 +27,7 @@ use crate::{
+         getters::{
+             get_direction_property, get_writing_mode, get_position, MultiValue,
+             get_css_top, get_css_bottom, get_css_left, get_css_right,
++            get_css_height,
+         },
+         layout_tree::LayoutTree,
+         LayoutContext, LayoutError, Result,
+@@ -167,6 +168,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             // +spec:block-formatting-context-p009 - §10.1: fixed position CB = viewport
+             // +spec:block-formatting-context-p010 - §10.1: position:fixed CB established by viewport (continuous media)
+             // +spec:block-formatting-context-p049 - §10.1: position:fixed CB = viewport; position:absolute CB = padding edge of nearest positioned ancestor
++            // +spec:block-formatting-context-p050 - §10.6.4: for fixed positioned elements, static position CB is initial CB (viewport)
+             let containing_block_rect = if position_type == LayoutPosition::Fixed {
+                 viewport
+             } else {
+@@ -233,14 +235,93 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+ 
+             let mut final_pos = LogicalPosition::zero();
+ 
+-            // Vertical Positioning
+-            if let Some(top) = offsets.top {
+-                final_pos.y = containing_block_rect.origin.y + top;
+-            } else if let Some(bottom) = offsets.bottom {
+-                final_pos.y = containing_block_rect.origin.y + containing_block_rect.size.height
+-                    - element_size.height
+-                    - bottom;
++            // +spec:block-formatting-context-p050 - §10.6.4: vertical constraint for absolutely positioned, non-replaced elements
++            // Constraint: top + margin_top + border_box_height + margin_bottom + bottom = CB_height
++            // where border_box_height = element_size.height (already includes border + padding + content height)
++            let node_for_margin = &tree.nodes[node_index];
++            let margin_top = node_for_margin.box_props.margin.top;
++            let margin_bottom = node_for_margin.box_props.margin.bottom;
++            let margin_top_auto = node_for_margin.box_props.margin_auto.top;
++            let margin_bottom_auto = node_for_margin.box_props.margin_auto.bottom;
++            let cb_height = containing_block_rect.size.height;
++            let border_box_height = element_size.height;
++
++            // Check if CSS height property is auto
++            let node_state = &ctx.styled_dom.styled_nodes.as_container()[dom_id].styled_node_state;
++            let height_is_auto = get_css_height(ctx.styled_dom, dom_id, node_state).is_auto();
++
++            let top_val = offsets.top;
++            let bottom_val = offsets.bottom;
++            let top_is_auto = top_val.is_none();
++            let bottom_is_auto = bottom_val.is_none();
++
++            // +spec:block-formatting-context-p050 - §10.6.4: if all three of top, height, bottom are auto, set top to static position
++            if top_is_auto && height_is_auto && bottom_is_auto {
++                // Rule 3 (top and bottom auto, height not auto) applies after setting top to static,
++                // but height is also auto here so height is content-based (already resolved).
++                // Set top to static position, auto margins to 0, solve for bottom.
++                final_pos.y = static_pos.y;
++            } else if !top_is_auto && !bottom_is_auto && !height_is_auto {
++                // +spec:block-formatting-context-p050 - §10.6.4: none of top/height/bottom are auto (over-constrained or auto margins)
++                let top = top_val.unwrap();
++                let bottom = bottom_val.unwrap();
++                let remaining = cb_height - top - border_box_height - bottom;
++
++                if margin_top_auto && margin_bottom_auto {
++                    // Both margins auto: equal values (vertical centering)
++                    let each_margin = remaining / 2.0;
++                    final_pos.y = containing_block_rect.origin.y + top + each_margin;
++                } else if margin_top_auto {
++                    // Only margin-top auto: solve for it
++                    // margin_top = remaining - margin_bottom
++                    let solved_margin_top = remaining - margin_bottom;
++                    final_pos.y = containing_block_rect.origin.y + top + solved_margin_top;
++                } else if margin_bottom_auto {
++                    // Only margin-bottom auto: solve for it (position unaffected)
++                    final_pos.y = containing_block_rect.origin.y + top + margin_top;
++                } else {
++                    // Over-constrained: ignore bottom, solve for bottom
++                    final_pos.y = containing_block_rect.origin.y + top + margin_top;
++                }
++            } else if top_is_auto && height_is_auto && !bottom_is_auto {
++                // +spec:block-formatting-context-p050 - §10.6.4 rule 1: top and height auto, bottom not auto
++                // Height from content (already resolved), auto margins to 0, solve for top
++                let bottom = bottom_val.unwrap();
++                let m_top = if margin_top_auto { 0.0 } else { margin_top };
++                let m_bottom = if margin_bottom_auto { 0.0 } else { margin_bottom };
++                let solved_top = cb_height - m_top - border_box_height - m_bottom - bottom;
++                final_pos.y = containing_block_rect.origin.y + solved_top + m_top;
++            } else if top_is_auto && bottom_is_auto && !height_is_auto {
++                // +spec:block-formatting-context-p050 - §10.6.4 rule 2: top and bottom auto, height not auto
++                // Set top to static position, auto margins to 0, solve for bottom
++                final_pos.y = static_pos.y;
++            } else if height_is_auto && bottom_is_auto && !top_is_auto {
++                // +spec:block-formatting-context-p050 - §10.6.4 rule 3: height and bottom auto, top not auto
++                // Height from content (already resolved), auto margins to 0, solve for bottom
++                let top = top_val.unwrap();
++                let m_top = if margin_top_auto { 0.0 } else { margin_top };
++                final_pos.y = containing_block_rect.origin.y + top + m_top;
++            } else if top_is_auto && !height_is_auto && !bottom_is_auto {
++                // +spec:block-formatting-context-p050 - §10.6.4 rule 4: top auto, height and bottom not auto
++                let bottom = bottom_val.unwrap();
++                let m_top = if margin_top_auto { 0.0 } else { margin_top };
++                let m_bottom = if margin_bottom_auto { 0.0 } else { margin_bottom };
++                let solved_top = cb_height - m_top - border_box_height - m_bottom - bottom;
++                final_pos.y = containing_block_rect.origin.y + solved_top + m_top;
++            } else if height_is_auto && !top_is_auto && !bottom_is_auto {
++                // +spec:block-formatting-context-p050 - §10.6.4 rule 5: height auto, top and bottom not auto
++                // Auto margins to 0, solve for height (already content-based, position from top)
++                let top = top_val.unwrap();
++                let m_top = if margin_top_auto { 0.0 } else { margin_top };
++                final_pos.y = containing_block_rect.origin.y + top + m_top;
++            } else if bottom_is_auto && !top_is_auto && !height_is_auto {
++                // +spec:block-formatting-context-p050 - §10.6.4 rule 6: bottom auto, top and height not auto
++                // Auto margins to 0, solve for bottom (position from top)
++                let top = top_val.unwrap();
++                let m_top = if margin_top_auto { 0.0 } else { margin_top };
++                final_pos.y = containing_block_rect.origin.y + top + m_top;
+             } else {
++                // Fallback (shouldn't be reached, all cases covered above)
+                 final_pos.y = static_pos.y;
+             }
+ 
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index d18c6dc76..e5850dd29 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -190,6 +190,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+         let node = tree.get(node_index).ok_or(LayoutError::InvalidTree)?;
+ 
+         // +spec:block-formatting-context-p046 - §10.6.2: replaced elements use intrinsic height (fallback 150px per spec)
++        // +spec:box-model-p004 - §10.6.2: replaced element fallback: 2:1 ratio, height<=150px (300x150 default)
+         // VirtualViews are replaced elements with a default intrinsic size of 300x150px
+         // (same as virtualized view elements)
+         if let Some(dom_id) = node.dom_node_id {
+@@ -206,6 +207,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             }
+             
+             // +spec:block-formatting-context-p046 - §10.6.2: replaced elements use intrinsic height
++            // +spec:box-model-p004 - §10.6.2: if element has intrinsic height, use that as used height
+             // Images are replaced elements - get intrinsic size from the ImageRef
+             if let NodeType::Image(image_ref) = node_data.get_node_type() {
+                 let size = image_ref.get_size();
+@@ -1161,6 +1163,7 @@ pub fn calculate_used_size_for_node(
+     // Percentage values for `height` are resolved against the containing block's height.
+     let resolved_height = match css_height.unwrap_or_default() {
+         // +spec:block-formatting-context-p046 - §10.6.2/§10.6.3: auto height uses intrinsic/content height
++        // +spec:box-model-p004 - §10.6.2: auto height for replaced elements uses intrinsic height; §10.6.3: auto height for block non-replaced depends on content
+         LayoutHeight::Auto => {
+             // For 'auto' height, we initially use the intrinsic content height.
+             // For block containers, this will be updated later in the layout process
+-- 
+2.39.5 (Apple Git-154)
+

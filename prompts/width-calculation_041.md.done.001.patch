@@ -1,0 +1,62 @@
+From 0101934d43c7c670b3b3b34e7a7f1dc46e161298 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:46:55 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20annotate=20=C2=A79.9?=
+ =?UTF-8?q?.3=20flex=20item=20intrinsic=20size=20contributions=20(width-ca?=
+ =?UTF-8?q?lculation-p041)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs     | 6 ++++++
+ layout/src/solver3/sizing.rs | 8 ++++++++
+ 2 files changed, 14 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..d9e8b6ee6 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -505,6 +505,12 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+ // +spec:box-model-p007 - CSS Flexbox substantive changes: flex layout delegated to Taffy
+ // (handles table-as-flex-item wrapper, auto margins as zero for abspos static position,
+ // intrinsic size clamping by min/max main size)
++// +spec:width-calculation-p041 - Flexbox §9.9.3 substantive changes: flex item max-content
++// contribution = max(outer max-content size, specified size), clamped by flex base size as
++// maximum (if not growable) / minimum (if not shrinkable), then by min/max main size.
++// Post-flexing main size treated as definite when flex basis and container main size are
++// definite. Percentages in flex items resolve even with indefinite flex basis. All handled
++// by Taffy internally.
+ // +spec:box-model-p043 - Flexbox §4.1: abspos flex children excluded from flex layout;
+ // main-axis static-position = where margin edges would be if sole flex item (auto margins = 0)
+ /// Lays out a Flex or Grid formatting context using the Taffy layout engine.
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6fd..4321e7e5c 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -424,6 +424,10 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             FormattingContext::Table => {
+                 self.calculate_table_intrinsic_sizes(tree, node_index, child_intrinsics)
+             }
++            // +spec:width-calculation-p041 - Flexbox §9.9.3: flex item max-content contribution
++            // is max(outer max-content size, specified size), clamped by flex base size and
++            // min/max main size. Actual flex item contribution algorithm delegated to Taffy;
++            // azul provides children's intrinsic sizes via measure callback.
+             _ => self.calculate_block_intrinsic_sizes(tree, node_index, child_intrinsics),
+         }
+     }
+@@ -1054,6 +1058,10 @@ fn calculate_node_intrinsic_sizes_stub<T: ParsedFontTrait>(
+     // "horizontal" means children are laid out side-by-side (inline, flex-row).
+     // "vertical" means children stack top-to-bottom (block, flex-column).
+     let is_horizontal = match &_node.formatting_context {
++        // +spec:width-calculation-p041 - Flexbox §9.9.3: flex item intrinsic contributions
++        // (max-content = max(outer max-content, specified size), clamped by flex base size
++        // and min/max main size) handled by Taffy; this stub provides container-level
++        // intrinsic aggregation only
+         FormattingContext::Flex => {
+             // Flex containers: check if the main axis is horizontal.
+             // We don't have direct access to flex-direction here, but flex
+-- 
+2.39.5 (Apple Git-154)
+

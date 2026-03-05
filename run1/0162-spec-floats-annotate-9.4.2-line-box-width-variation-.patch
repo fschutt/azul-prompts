@@ -1,0 +1,54 @@
+From d63e4c3a65053ee10b43bad6787c1b53bc96039f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:19:36 +0100
+Subject: [PATCH 162/205] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.4.2?=
+ =?UTF-8?q?=20line=20box=20width=20variation=20due=20to=20floats=20(floats?=
+ =?UTF-8?q?-p045)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c91344076..72fa8c594 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -251,6 +251,7 @@ impl FloatingContext {
+         self.floats.push(FloatBox { kind, rect, margin });
+     }
+ 
++    // +spec:floats-p045 - §9.4.2: line boxes generally span full containing block width (left edge to right edge), but floats may reduce available width
+     // +spec:floats-p041 - §9.5: line boxes to the right of a float are shortened due to float's presence, resume normal width after the float
+     // +spec:floats-p037 - §9.8.3: line boxes to the left of the float are shortened; remaining text flows into them
+     // +spec:floats-p025 - §9.8.3: line boxes to the left of a right float are shortened; remaining text flows into them
+@@ -270,6 +271,7 @@ impl FloatingContext {
+         bfc_cross_size: f32,
+         wm: LayoutWritingMode,
+     ) -> (f32, f32) {
++        // +spec:floats-p045 - §9.4.2: default line box edges touch left/right edges of containing block
+         let mut available_cross_start = 0.0_f32;
+         let mut available_cross_end = bfc_cross_size;
+ 
+@@ -283,6 +285,7 @@ impl FloatingContext {
+                 + float.margin.main_start(wm) + float.margin.main_end(wm);
+ 
+             // +spec:floats-p041 - §9.5: overlap check ensures line boxes resume normal width after the float (no overlap = full containing block width)
++            // +spec:floats-p045 - §9.4.2: floating boxes may come between containing block edge and line box edge, varying line box width
+             // +spec:block-formatting-context-p016 - float overlap check uses float margin box bounds
+             // Check for overlap on the main axis.
+             if main_end > float_main_start && main_start < float_main_end {
+@@ -461,6 +464,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:block-formatting-context-p030 - grid container establishes independent formatting context (floats do not intrude)
+         // +spec:block-formatting-context-p032 - flex items are flex-level boxes, not block-level;
+         // +spec:display-property-p042 - float and clear have no effect on a flex item (do not take it out-of-flow)
++        // +spec:floats-p049 - float and clear do not create floating or clearance of flex item, do not take it out-of-flow (Flexbox §3)
+         // +spec:floats-p016 - float and clear do not create floating or clearance of flex item (Flexbox §3)
+         // they participate in their container's flex formatting context, not a BFC
+         FormattingContext::Flex | FormattingContext::Grid => {
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,65 @@
+From 5e10179d6850a9aa045dcab19b111e5d40394d27 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:24:35 +0100
+Subject: [PATCH 134/205] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79=20TO?=
+ =?UTF-8?q?C=20sections=20(floats-p017)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:floats-p017 markers at key implementation sites for the
+CSS 2.2 §9 Visual Formatting Model table of contents:
+- FloatingContext struct (§9.5 Floats)
+- position_float function (§9.5.1 float property)
+- clearance_offset method (§9.5.2 clear property)
+- get_display_type function (§9.7 display/position/float relationships)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 3 +++
+ layout/src/solver3/layout_tree.rs | 1 +
+ 2 files changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 67059c1fd..a1c3b7371 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -237,6 +237,7 @@ struct FloatBox {
+     margin: EdgeSizes,
+ }
+ 
++// +spec:floats-p017 - §9.5 Floats: manages float state within a BFC
+ /// Manages the state of all floated elements within a Block Formatting Context.
+ #[derive(Debug, Default, Clone)]
+ pub struct FloatingContext {
+@@ -317,6 +318,7 @@ impl FloatingContext {
+     // CSS 2.2 § 9.5.2: clear:left requires below left floats, clear:right below
+     // right floats, clear:both below all floats. Does not consider floats inside
+     // the element itself or in other BFCs (guaranteed by float context scoping).
++    // +spec:floats-p017 - §9.5.2 Controlling flow next to floats: the 'clear' property
+     /// Returns the main-axis offset needed to be clear of floats of the given type.
+     pub fn clearance_offset(
+         &self,
+@@ -701,6 +703,7 @@ fn resolve_explicit_dimension_height<T: ParsedFontTrait>(
+ // +spec:floats-p002 - §9.5.1: float property (left/right/none), positioning rules
+ // +spec:block-formatting-context-p041 - §9.5: float positioning (float:left positions at line-left, content flows to the right)
+ // +spec:floats-p010 - §9.5: float shifted left/right until outer edge touches containing block edge or another float; if not enough room, shifted downward
++// +spec:floats-p017 - §9.5.1 Positioning the float: the 'float' property
+ /// Position a float within a BFC, considering existing floats.
+ /// Returns the LogicalRect (margin box) for the float.
+ fn position_float(
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index d3e9ba947..7892cdf71 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2158,6 +2158,7 @@ fn needs_table_parent_wrapper(
+ // +spec:display-property-p044 - CSS-FLEXBOX-1 references CSS-DISPLAY-4 "display", "blockify", "block container" terms (implemented here)
+ // +spec:display-property-p046 - float still affects computed display on children of grid container (blockification occurs before grid item determination; CSS Grid 5.1)
+ // +spec:display-property-p050 - property index: display property dispatches box generation by keyword (block, inline, run-in, etc.)
++// +spec:floats-p017 - §9.7 Relationships between 'display', 'position', and 'float' (blockification)
+ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDisplay {
+     use crate::solver3::getters::get_display_property;
+     let specified = get_display_property(styled_dom, Some(node_id)).unwrap_or(LayoutDisplay::Inline);
+-- 
+2.39.5 (Apple Git-154)
+

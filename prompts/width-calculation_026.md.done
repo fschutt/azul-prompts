@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=3
+elapsed_secs=124
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added horizontal margin handling to absolutely positioned element layout. The code previously ignored margins entirely in horizontal positioning. Now implements the §10.3.8 rule: when `left` or `right` is `auto`, any `auto` on `margin-left`/`margin-right` is replaced with `0`. Also handles the full constraint equation when both `left` and `right` are specified (auto margin solving, centering, over-constrained case).

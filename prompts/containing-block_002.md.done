@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=90
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`, `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added `+spec:containing-block-p002` markers at all 5 implementation sites covering CSS 2.2 §10.1 "Definition of containing block": initial CB (viewport for root), content-edge CB for static/relative, viewport CB for fixed, padding-edge CB for absolute, and fallback to initial CB. Code correctly implements the spec; noted that the inline ancestor case for absolute positioning is not yet handled (CSS 2.2 notes it as undefined when split across lines).

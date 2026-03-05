@@ -1,0 +1,55 @@
+From be72bc88dd082c15c39a81e4c53fbd9bc6a22d67 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:44:56 +0100
+Subject: [PATCH 043/205] =?UTF-8?q?spec(box-model):=20annotate=20=C2=A710.?=
+ =?UTF-8?q?6.3=20auto=20margin=20and=20auto=20height=20rules?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:box-model-p025 markers for CSS 2.2 §10.6.3 (block-level
+non-replaced elements in normal flow): auto margin-top/margin-bottom
+used value is 0, and auto height depends on block-level children.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs       | 3 ++-
+ layout/src/solver3/geometry.rs | 1 +
+ 2 files changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 16af9e903..75a587a1e 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2120,6 +2120,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+     // +spec:block-formatting-context-p040 - §10.6.7: block-level children auto height = top margin-edge to bottom margin-edge
+     // +spec:block-formatting-context-p047 - §10.6.7: block-level children auto height = top margin-edge of topmost to bottom margin-edge of bottommost child
+     // +spec:box-model-p004 - §10.6.3: auto height = top content edge to bottom edge of last in-flow child (floats/abspos ignored)
++    // +spec:box-model-p025 - §10.6.3: auto height depends on block-level children and padding/borders
+     let mut content_box_height = main_pen - total_escaped_top_margin;
+ 
+     // +spec:block-formatting-context-p040 - §10.6.7: BFC roots must expand height to include floating descendants
+@@ -4018,7 +4019,7 @@ pub fn layout_table_fc<T: ParsedFontTrait>(
+         )?;
+         caption_height = caption_result.output.overflow_size.height;
+ 
+-        // Position caption based on caption-side property
++        // +spec:box-model-p019 - §17.4.1: caption-side top positions caption above table box, bottom positions below
+         let caption_position = match caption_side {
+             StyleCaptionSide::Top => {
+                 // Caption on top: position at y=0, table starts below caption
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index ce132d05f..3986372ae 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -126,6 +126,7 @@ impl UnresolvedMargin {
+             // +spec:block-formatting-context-p046 - §10.6.2/§10.6.3: auto vertical margins resolve to 0
+             // +spec:box-model-p004 - §10.6.2/§10.6.3: auto margin-top/margin-bottom used value is 0
+             // +spec:box-model-p008 - CSS Flexbox: auto margins treated as zero for abspos flex child static position
++            // +spec:box-model-p025 - §10.6.3: if margin-top or margin-bottom are auto, their used value is 0
+             UnresolvedMargin::Auto => 0.0, // Auto is handled separately in layout
+             UnresolvedMargin::Length(pv) => pv.resolve_with_context(ctx, PropertyContext::Margin),
+         }
+-- 
+2.39.5 (Apple Git-154)
+

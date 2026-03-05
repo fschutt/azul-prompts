@@ -1,0 +1,58 @@
+From a2a699f1cafb5132c53870fbd6c221a91f884e45 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:04:19 +0100
+Subject: [PATCH] spec(positioning): annotate CSS-POSITION-3 term definitions
+ referenced by css-flexbox-1 (positioning-p035)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..d18a8198 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -34,6 +34,7 @@ use crate::{
+     },
+ };
+ 
++// +spec:positioning-p035 - CSS-POSITION-3 defines: top, right, bottom, left offset properties
+ #[derive(Debug, Default)]
+ struct PositionOffsets {
+     top: Option<f32>,
+@@ -42,6 +43,7 @@ struct PositionOffsets {
+     left: Option<f32>,
+ }
+ 
++// +spec:positioning-p035 - CSS-POSITION-3 defines: position property (static, relative, absolute, fixed)
+ /// Looks up the `position` property using the compact-cache-aware getter.
+ pub fn get_position_type(styled_dom: &StyledDom, dom_id: Option<NodeId>) -> LayoutPosition {
+     let Some(id) = dom_id else {
+@@ -57,6 +59,7 @@ fn get_position_property(styled_dom: &StyledDom, node_id: NodeId) -> LayoutPosit
+     get_position(styled_dom, node_id, node_state).unwrap_or(LayoutPosition::Static)
+ }
+ 
++// +spec:positioning-p035 - CSS-POSITION-3 defines: top, right, bottom, left resolved here against containing block
+ /// **NEW API:** Correctly reads and resolves `top`, `right`, `bottom`, `left` properties,
+ /// including percentages relative to the containing block's size, and em/rem units.
+ /// Uses the modern resolve_with_context() API.
+@@ -248,6 +251,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             let offsets =
+                 resolve_position_offsets(ctx.styled_dom, Some(dom_id), containing_block_rect.size);
+ 
++            // +spec:positioning-p035 - CSS-POSITION-3 defines: static position = where box would be in normal flow
+             let mut static_pos = calculated_positions
+                 .get(node_index)
+                 .copied()
+@@ -423,6 +427,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+     Ok(())
+ }
+ 
++// +spec:positioning-p035 - CSS-POSITION-3 defines: relative positioning shifts box from static position
+ /// Final pass to shift relatively positioned elements from their static flow position.
+ ///
+ /// This function now correctly resolves percentage-based offsets for `top`, `left`, etc.
+-- 
+2.39.5 (Apple Git-154)
+

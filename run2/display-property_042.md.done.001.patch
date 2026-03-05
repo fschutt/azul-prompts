@@ -1,0 +1,47 @@
+From 607ab3751121bb734e91bab6f9e537662560095f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:51:13 +0100
+Subject: [PATCH] spec(display-property): annotate anonymous flex item
+ whitespace filtering with p042 markers (display-property-p042)
+
+Added +spec:display-property-p042 markers at the sites where anonymous flex items
+containing only white space are filtered out (treated as display:none), per the
+CSS-FLEXBOX-1 clarification. Existing markers already covered float/clear on flex
+items, overflow on flex containers, blockification revert, and ::first-line/::first-letter.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..4964520a 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1172,6 +1172,7 @@ impl LayoutTreeBuilder {
+ 
+         // +spec:display-property-p049 - wrap consecutive inline runs in anonymous flex items;
+         // whitespace-only anonymous items are not rendered
++        // +spec:display-property-p042 - anonymous flex item containing only white space is not rendered (as if display:none)
+         let mut inline_run: Vec<NodeId> = Vec::new();
+ 
+         for child_id in children {
+@@ -1184,6 +1185,7 @@ impl LayoutTreeBuilder {
+             } else {
+                 // End current inline run, wrap in anonymous flex item if non-whitespace
+                 if !inline_run.is_empty() {
++                    // +spec:display-property-p042 - anonymous flex item that contains only white space is not rendered (display:none)
+                     let all_whitespace = inline_run
+                         .iter()
+                         .all(|id| is_whitespace_only_text(styled_dom, *id));
+@@ -1214,6 +1216,7 @@ impl LayoutTreeBuilder {
+ 
+         // Handle trailing inline run
+         if !inline_run.is_empty() {
++            // +spec:display-property-p042 - anonymous flex item that contains only white space is not rendered (display:none)
+             let all_whitespace = inline_run
+                 .iter()
+                 .all(|id| is_whitespace_only_text(styled_dom, *id));
+-- 
+2.39.5 (Apple Git-154)
+

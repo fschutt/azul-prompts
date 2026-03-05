@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=70
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Annotated existing `visibility:collapse` implementation for table rows and columns (CSS 2.2 §17.6) with `+spec:table-layout-p044` markers. This is the table-row/table-column collapse behavior that CSS Flexbox §4.4 references as analogous to collapsed flex items. The implementation correctly tracks collapsed rows/columns in `HashSet`s and excludes them from layout.

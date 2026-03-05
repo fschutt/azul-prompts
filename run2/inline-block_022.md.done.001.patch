@@ -1,0 +1,61 @@
+From 8a30d04e29c06594995e8ac1808fa5b7af2d3b24 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:08:18 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-block):=20fix=20blockification=20of?=
+ =?UTF-8?q?=20inline-block=20to=20flow-root=20per=20CSS-DISPLAY-3=20=C2=A7?=
+ =?UTF-8?q?2.7=20(inline-block-p022)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+inline-block (= inline flow-root) was incorrectly blockified to block,
+losing its flow-root inner display. Per CSS Display 3 §2.7 (Issue 1246),
+blockification only changes the outer display type, so inline flow-root
+becomes block flow-root (= flow-root). Also annotated the
+establishes_new_block_formatting_context function for Issue 1550 (block
+boxes establishing independent FC have used display of flow-root) and
+run-in flow-root handling for Issue 1715.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 9 ++++++---
+ 1 file changed, 6 insertions(+), 3 deletions(-)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..ad627469 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2252,10 +2252,11 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+                     LayoutDisplay::InlineFlex => LayoutDisplay::Flex,
+                     // +spec:display-property-p008 - inline-table blockifies to table
+                     LayoutDisplay::InlineTable => LayoutDisplay::Table,
+-                    // +spec:display-property-p008 - inline/inline-block blockify to block
+-                    // (inline-block loses its flow-root nature per spec)
++                    // +spec:display-property-p008 - inline blockifies to block
++                    LayoutDisplay::Inline => LayoutDisplay::Block,
++                    // +spec:inline-block-p022 - inline-block (= inline flow-root) blockifies to flow-root (= block flow-root), preserving inner display (CSS-DISPLAY-3 §2.7, Issue 1246)
+                     // +spec:inline-block-p002 - computed value for positioned/floated elements per §9.7 (CSS2§9.2.4)
+-                    LayoutDisplay::Inline | LayoutDisplay::InlineBlock => LayoutDisplay::Block,
++                    LayoutDisplay::InlineBlock => LayoutDisplay::FlowRoot,
+                     // +spec:display-property-p008 - layout-internal boxes blockify to block (inner becomes flow)
+                     LayoutDisplay::TableRowGroup
+                     | LayoutDisplay::TableHeaderGroup
+@@ -2267,6 +2268,7 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+                     | LayoutDisplay::TableCaption => LayoutDisplay::Block,
+                     // +spec:display-property-p008 - run-in flow-root blockifies to block
+                     // +spec:display-property-p035 - run-in blockifies to block when floated/abs-pos (no run-in sequence merging)
++                    // +spec:inline-block-p022 - run-in flow-root handling updated to match inline-block blockification (CSS-DISPLAY-3 Issue 1715)
+                     LayoutDisplay::RunIn => LayoutDisplay::Block,
+                     _ => specified,
+                 };
+@@ -2286,6 +2288,7 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+ // +spec:display-property-p024 - "establishes an independent formatting context", "formatting context" terms defined by [CSS-DISPLAY-4]
+ // +spec:display-property-p032 - non-replaced inlines cannot establish independent FC; only blockified/block-level box types can (CSS-DISPLAY-3 Appendix C)
+ // +spec:display-property-p041 - CSS-GRID-1 references CSS-DISPLAY-4 "establishes an independent formatting context", "block formatting context" terms (defined here)
++// +spec:inline-block-p022 - block boxes establishing independent FC have used display of flow-root (CSS-DISPLAY-3 Issue 1550)
+ fn establishes_new_block_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     let display = get_display_type(styled_dom, node_id);
+     if matches!(
+-- 
+2.39.5 (Apple Git-154)
+

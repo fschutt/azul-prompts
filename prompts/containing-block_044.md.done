@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=128
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`, `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:containing-block-p044` markers at three locations where css-sizing-3's cross-referenced terms "containing block" and "initial containing block" (defined by css-display-3) are used: the `get_containing_block_for_node` function header, the initial containing block fallback (viewport), and the `resolve_percentage_with_box_model` function. This paragraph is a cross-reference index, not a behavioral requirement, so no code changes were needed.

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=66
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:width-calculation-p029` markers at the two implementation sites for the §10.3.3 constraint equation (`margin-left + border-left-width + padding-left + width + padding-right + border-right-width + margin-right = containing block width`): the width-auto resolution in `sizing.rs:1196` and the auto-margin centering logic in `fc.rs:1833`.

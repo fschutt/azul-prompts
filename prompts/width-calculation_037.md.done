@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=82
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/sizing.rs`, `layout/src/solver3/taffy_bridge.rs`
+- **DESCRIPTION**: Added `+spec:width-calculation-p037` markers at four sites: (1) flex/grid layout entry in `fc.rs` where available space is derived, (2) block-level flex container auto-width resolution in `sizing.rs`, (3) floated flex container shrink-to-fit path in `sizing.rs`, and (4) Taffy bridge child constraint setup where `containing_block_height_definite: true` implements the §9.8 rule that flex-layout sizes are definite.

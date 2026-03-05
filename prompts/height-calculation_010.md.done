@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=48
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added `+spec:height-calculation-p010` marker at the entry point of the vertical positioning constraint dispatch (line 274) to clarify that §10.6.5 abs-pos replaced elements share the same margin-resolution logic as §10.6.4, with height already determined per §10.6.2 in `sizing.rs`. Existing markers at `sizing.rs:210,230` and `positioning.rs:320,330` already correctly cover the two parts of §10.6.5.

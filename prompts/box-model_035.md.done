@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=44
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: The shrink-to-fit width calculation for floating non-replaced elements (§10.3.5) is already correctly implemented at lines 1164-1183 of sizing.rs. The available width is computed as containing block width minus margins, borders, and padding, then the formula `min(max(preferred_minimum, available), preferred)` is applied. Added an additional marker comment on the shrink-to-fit formula line and noted that scrollbar widths (mentioned in spec) are not modeled.

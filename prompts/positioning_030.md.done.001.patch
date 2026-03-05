@@ -1,0 +1,51 @@
+From 781f94d968aa3e829864d19880d609ab4ccf3ca9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:03:25 +0100
+Subject: [PATCH] spec(positioning): annotate CSS-POSITION-3 term definitions
+ (position, relative, static position, top/right/bottom/left)
+ (positioning-p030)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..416725ce 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -35,6 +35,7 @@ use crate::{
+ };
+ 
+ #[derive(Debug, Default)]
++// +spec:positioning-p030 - CSS-POSITION-3 defines `top`, `right`, `bottom`, `left` offset properties
+ struct PositionOffsets {
+     top: Option<f32>,
+     right: Option<f32>,
+@@ -42,6 +43,7 @@ struct PositionOffsets {
+     left: Option<f32>,
+ }
+ 
++// +spec:positioning-p030 - CSS-POSITION-3 `position` property: resolves to static, relative, absolute, or fixed
+ /// Looks up the `position` property using the compact-cache-aware getter.
+ pub fn get_position_type(styled_dom: &StyledDom, dom_id: Option<NodeId>) -> LayoutPosition {
+     let Some(id) = dom_id else {
+@@ -299,6 +301,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             let top_is_auto = top_val.is_none();
+             let bottom_is_auto = bottom_val.is_none();
+ 
++            // +spec:positioning-p030 - CSS-POSITION-3 `static position`: hypothetical position in normal flow when top/bottom are auto
+             // +spec:containing-block-p026 - §10.6.4: all three of top, height, bottom are auto - set top to static position and apply rule 3
+             // +spec:block-formatting-context-p050 - §10.6.4: if all three of top, height, bottom are auto, set top to static position
+             // +spec:box-model-p007 - CSS Flexbox: auto margins treated as zero when computing abspos static position
+@@ -442,6 +445,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+         // +spec:floats-p022 - §9.8.4: relative positioning shifts box from normal flow position (used with absolute for change bars example)
+         // +spec:floats-p044 - §9.8.4: relative positioning offsets paragraph from left edge of CB (e.g. left:10px shifts it right, reserving margin)
+         // +spec:containing-block-p023 - §9.3: position:static is normal flow, top/right/bottom/left do not apply (skipped here)
++        // +spec:positioning-p030 - CSS-POSITION-3 `relative` positioning: offsets box from normal flow position
+         // Early continue for non-relative positioning
+         if position_type != LayoutPosition::Relative {
+             continue;
+-- 
+2.39.5 (Apple Git-154)
+

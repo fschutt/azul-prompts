@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=76
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added `+spec:inline-formatting-context-p017` markers at all implementation sites for §10.8.1: vertical-align `top`/`bottom` alignment with the line box (in `cache.rs` line layout), and inline-block baseline determination (last in-flow line box, or bottom margin edge if overflow != visible / no line boxes) at three locations in `fc.rs`. The existing implementation correctly handles these spec requirements.

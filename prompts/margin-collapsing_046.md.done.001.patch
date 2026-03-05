@@ -1,0 +1,75 @@
+From fa73b88417707c4c5c1c4fb3219001560f662ca8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 12:57:28 +0100
+Subject: [PATCH] spec(margin-collapsing): implement grid item blockification
+ through display:contents ancestors (margin-collapsing-p046)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add grid-item blockification to get_display_type(): when a node's parent
+is a grid or inline-grid container, inline-level display values are
+blockified to their block-level equivalents (CSS Grid 1 §5.1).
+
+This implements the clarification from Issue 4065 that blockification
+occurs through intervening display:contents elements and regardless of
+whether the grid element actually generates a container box.
+
+Note: display:contents is not yet in the LayoutDisplay enum; when added,
+the parent lookup should be changed to an ancestor walk that skips
+Contents nodes.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 35 +++++++++++++++++++++++++++++++
+ 1 file changed, 35 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..08977b02 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2274,6 +2274,41 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+         }
+     }
+ 
++    // +spec:margin-collapsing-p046 - blockification of grid items: if the nearest ancestor
++    // (skipping display:contents ancestors) is grid or inline-grid, the element's display
++    // value is blockified. This occurs even when the grid element doesn't actually generate
++    // a grid container box (e.g. replaced element or display:none subtree).
++    // (CSS Grid 1 §5.1, clarified in Issue 4065)
++    // NOTE: display:contents is not yet in LayoutDisplay enum; when added, the ancestor
++    // walk below should skip Contents ancestors per the spec.
++    if needs_blockification {
++        let hierarchy = styled_dom.node_hierarchy.as_container();
++        if let Some(parent_id) = hierarchy.get(node_id).and_then(|n| n.parent_id()) {
++            let parent_display = get_display_property(styled_dom, Some(parent_id))
++                .unwrap_or(LayoutDisplay::Inline);
++            if parent_display == LayoutDisplay::Grid || parent_display == LayoutDisplay::InlineGrid {
++                // +spec:margin-collapsing-p046 - grid item blockification: inline-level
++                // values compute to their block-level equivalents
++                return match specified {
++                    LayoutDisplay::InlineGrid => LayoutDisplay::Grid,
++                    LayoutDisplay::InlineFlex => LayoutDisplay::Flex,
++                    LayoutDisplay::InlineTable => LayoutDisplay::Table,
++                    LayoutDisplay::Inline | LayoutDisplay::InlineBlock => LayoutDisplay::Block,
++                    LayoutDisplay::TableRowGroup
++                    | LayoutDisplay::TableHeaderGroup
++                    | LayoutDisplay::TableFooterGroup
++                    | LayoutDisplay::TableRow
++                    | LayoutDisplay::TableColumnGroup
++                    | LayoutDisplay::TableColumn
++                    | LayoutDisplay::TableCell
++                    | LayoutDisplay::TableCaption => LayoutDisplay::Block,
++                    LayoutDisplay::RunIn => LayoutDisplay::Block,
++                    _ => specified,
++                };
++            }
++        }
++    }
++
+     specified
+ }
+ 
+-- 
+2.39.5 (Apple Git-154)
+

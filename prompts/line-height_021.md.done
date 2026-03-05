@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=7
+elapsed_secs=164
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Fixed `get_item_vertical_metrics()` for `ShapedItem::Cluster` to apply the CSS half-leading model per §10.8.1. Previously, only raw font ascent/descent were returned, ignoring `line-height`. Now computes `half_leading = (line_height - content_height) / 2` and adds it to both ascent and descent, so the inline box's contribution to line box height correctly equals `line-height`.

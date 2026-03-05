@@ -1,0 +1,55 @@
+From 06c8e21d839d8fd159719570940b39ec235039bb Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:38:24 +0100
+Subject: [PATCH] =?UTF-8?q?spec(block-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A79.5=20float=20rules,=20margin=20non-collapse,=20clear=20p?=
+ =?UTF-8?q?roperty,=20and=20rendering=20order=20(block-formatting-context-?=
+ =?UTF-8?q?p043)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..073cfaaa 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -335,6 +335,7 @@ impl FloatingContext {
+     // +spec:box-model-p014 - §9.5.2: clearance computation (including negative clearance case)
+     // +spec:box-model-p015 - §9.5.2: clear property values (left/right/both/none) and clearance computation
+     // +spec:block-formatting-context-p041 - §9.5: clear property prevents content from flowing next to a float
++    // +spec:block-formatting-context-p043 - §9.5: clear property causes paragraph to be "pushed down" below float with clearance added above top margin
+     // +spec:block-formatting-context-p003 - clear property: compute clearance offset
+     // +spec:containing-block-p027 - §9.5.2: clearance computation; clearance = distance_to_clear - margin-top (can be negative, e.g. -1em)
+     // +spec:floats-p009 - §9.5.2: clearance_offset computes bottom outer edge of lowest float to be cleared;
+@@ -1117,6 +1118,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         // +spec:floats-p025 - §9.8.3: float element is pulled out of normal flow and positioned per float rules
+         // +spec:floats-p019 - §9.1: positioning scheme dispatch — float positioning scheme
+         // +spec:floats-p011 - §9.5.1: float:left generates a block box floated to the left; content flows on right side starting at top (subject to clear)
++        // +spec:block-formatting-context-p043 - §9.5.1: float property values left/right/none; left generates block box floated left, right floated right, none not floated
+         // Check if this child is a float - if so, position it at current main_pen
+         let is_float = if let Some(node_id) = child_dom_id {
+             let float_type = get_float_property(ctx.styled_dom, Some(node_id));
+@@ -1174,6 +1176,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+                 // +spec:floats-p002 - §9.5: margins of floating boxes never collapse with margins of adjacent boxes
+                 // +spec:floats-p004 - §9.5: margins of floating boxes never collapse with margins of adjacent boxes
+                 // +spec:block-formatting-context-p041 - §9.5: margins of floating boxes never collapse with margins of adjacent boxes
++                // +spec:block-formatting-context-p043 - §9.5: vertical margins do not collapse between adjacent boxes and floated boxes
+                 // CSS 2.2 § 9.5: Float margins don't collapse with any other margins.
+                 // If there's a previous in-flow element with a bottom margin, we must
+                 // include it in the Y position calculation for this float.
+@@ -1228,6 +1231,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+                 // +spec:block-formatting-context-p035 - § 9.1: positioning scheme (float) - floats taken out of normal flow
+                 // +spec:floats-p010 - §9.5: non-positioned block boxes flow vertically as if float did not exist (float does not advance main_pen)
+                 // +spec:floats-p020 - §9.1: float positioning scheme takes box out of normal flow
++                // +spec:block-formatting-context-p043 - §9.5: float can overlap normal flow boxes (e.g. negative margins); rendering order is paint-time concern (floats in front of non-positioned blocks, behind in-flow inlines)
+                 // Floats are taken out of normal flow - DON'T advance main_pen
+                 // Continue to next child
+                 continue;
+-- 
+2.39.5 (Apple Git-154)
+

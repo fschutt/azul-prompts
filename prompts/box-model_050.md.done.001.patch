@@ -1,0 +1,26 @@
+From ba0f9b9e58d7c58cabb9ad5b3b38b8ae682dc8d8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:43:20 +0100
+Subject: [PATCH] spec(box-model): annotate css-box-4 margin/padding/border
+ term references from css-text-3 (box-model-p050)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2b..bf481311 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -301,6 +301,7 @@ pub struct MarginAuto {
+ // +spec:box-model-p006 - §8.1: perimeter of each of the four areas is an "edge"; each box has four edges
+ // +spec:box-model-p048 - §8.1 example: resolved per-element margin/padding/border for correct parent-child box nesting
+ // +spec:box-model-p049 - css-sizing-3 index: "border" from css-backgrounds-3; "border box", "content box", "margin", "padding" from css-box-4
++// +spec:box-model-p050 - css-box-4 resolved margin/padding/border fields (terms referenced by css-text-3)
+ // +spec:height-calculation-p013 - §8.1: perimeter of each of the four areas (content, padding, border, margin) is an "edge"
+ // +spec:height-calculation-p044 - §8.1: resolved margin/padding/border define the four concentric box areas
+ /// A fully resolved representation of a node's box model properties.
+-- 
+2.39.5 (Apple Git-154)
+

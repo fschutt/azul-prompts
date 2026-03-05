@@ -1,0 +1,60 @@
+From 980120566ed73e6ebcd043529ccc067f493cc840 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:44:18 +0100
+Subject: [PATCH 041/205] =?UTF-8?q?spec(box-model):=20annotate=20=C2=A710.?=
+ =?UTF-8?q?3.3=20constraint=20equation=20implementation=20sites?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark the two code paths that implement the CSS 2.2 §10.3.3 constraint:
+margin-left + border-left + padding-left + width + padding-right +
+border-right + margin-right = containing block width
+
+- sizing.rs: auto width solved from constraint equation
+- fc.rs: auto margins absorb remaining space per constraint
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs     | 4 +++-
+ layout/src/solver3/sizing.rs | 1 +
+ 2 files changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 4ac0e08f2..16af9e903 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1222,6 +1222,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+ 
+         // +spec:box-model-p014 - §9.5.2: clearance inhibits margin collapsing; clearance can be negative
+         // +spec:box-model-p015 - §9.5.2: clearance introduction when hypothetical position not past floats
++        // +spec:box-model-p017 - §9.5.2: hypothetical position check and clearance introduction
+         // +spec:block-formatting-context-p003 - clearance introduction: if element's
+         // hypothetical position is not past relevant floats, introduce clearance.
+         // Uses the simpler alternative allowed by CSS 2.2 § 9.5.2: clearance is set
+@@ -1635,8 +1636,9 @@ fn layout_bfc<T: ParsedFontTrait>(
+         // For normal flow blocks (including IFCs): position at full width (cross_start = 0)
+         // For BFC-establishing blocks: position in available space between floats
+         //
+-        // CSS 2.2 § 10.3.3: If margin-left and margin-right are both auto, 
++        // CSS 2.2 § 10.3.3: If margin-left and margin-right are both auto,
+         // their used values are equal, centering the element horizontally.
++        // +spec:box-model-p021 - §10.3.3 constraint: auto margins absorb remaining space after solving margin-left + border-left + padding-left + width + padding-right + border-right + margin-right = containing block width
+         
+         let (child_cross_pos, mut child_main_pos) = if avoids_floats {
+             // BFC: Position in space between floats
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index e5850dd29..79c38f98d 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1092,6 +1092,7 @@ pub fn calculate_used_size_for_node(
+                     // 'auto' width fills the containing block (minus margins, borders, padding).
+                     // CSS 2.1 Section 10.3.3: width = containing_block_width - margin_left -
+                     // margin_right - border_left - border_right - padding_left - padding_right
++                    // +spec:box-model-p021 - §10.3.3 constraint: margin-left + border-left + padding-left + width + padding-right + border-right + margin-right = containing block width (solved for width when width is auto)
+                     //
+                     // Note: Flex/Grid CONTAINERS behave like blocks for sizing purposes.
+                     // Flex/Grid ITEMS have different sizing, but that's handled by Taffy
+-- 
+2.39.5 (Apple Git-154)
+

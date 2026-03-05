@@ -1,0 +1,33 @@
+From 3fe699130e6f63cd4acc13e02e9720dfdc5df7e3 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 12:56:32 +0100
+Subject: [PATCH] =?UTF-8?q?spec(margin-collapsing):=20annotate=20CSS=20Gri?=
+ =?UTF-8?q?d=20=C2=A75=20clarifications=20delegated=20to=20Taffy=20(margin?=
+ =?UTF-8?q?-collapsing-p050)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..01bc883e 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -513,6 +513,10 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+ ///
+ /// - CSS Flexbox § 9: Flex Layout Algorithm
+ /// - CSS Grid § 12: Grid Layout Algorithm
++// +spec:margin-collapsing-p050 - CSS Grid §5 clarifications (collapsed tracks = 0px fixed sizing,
++// gutters on either side of collapsed tracks collapse including distributed alignment space,
++// minimum contribution = outer size from min-width/min-height if specified size is auto else
++// min-content contribution) — all handled by Taffy grid implementation
+ ///
+ /// # Implementation Notes
+ ///
+-- 
+2.39.5 (Apple Git-154)
+

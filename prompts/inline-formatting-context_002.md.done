@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=114
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added 9 `+spec:inline-formatting-context-p002` markers covering §10.7 (min/max height clamping algorithm applied to inline-block elements at 3 sites) and §10.8 (line box height calculation: inline-block uses margin-box height, inline boxes use line-height, vertical-align alignment, empty inline elements with margins/padding/borders/line-height still influence calculations, line box height = uppermost to lowermost box extent).

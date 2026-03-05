@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=162
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added `+spec:box-model-p031` markers at 4 sites: `get_item_vertical_metrics()` and `calculate_line_metrics()` (which correctly use only font metrics for line box height, excluding inline element margin/border/padding), `InlineBorderInfo` (which ensures borders/padding are still rendered around inline boxes), and the line advancement code (where no clipping is applied, allowing backgrounds/borders to bleed into adjoining line boxes when line-height < content height).

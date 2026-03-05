@@ -1,0 +1,88 @@
+From aec692a4b7a2550a9f50cce8c807b4e448203de4 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:01:18 +0100
+Subject: [PATCH] spec(containing-block): annotate and implement root element
+ blockification (p043)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Mark initial containing block assignment for root nodes in mod.rs
+- Mark root element BFC establishment in layout_tree.rs
+- Add root element display blockification in get_display_type():
+  CSS Display 3 §2.7 requires root's display to always be blockified
+  (inline→block, inline-flex→flex, etc.) and contents→block on root
+- Add blockify_display() helper for display type transformations
+
++spec:containing-block-p043
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 27 ++++++++++++++++++++++++++-
+ layout/src/solver3/mod.rs         |  3 ++-
+ 2 files changed, 28 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index c2de5502..6f089ecb 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1906,9 +1906,33 @@ fn needs_table_parent_wrapper(
+ 
+ // Determines the display type of a node based on its tag and CSS properties.
+ // Delegates to getters::get_display_property which uses the compact cache fast path.
++// +spec:containing-block-p043 - root element's display type is always blockified
+ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDisplay {
+     use crate::solver3::getters::get_display_property;
+-    get_display_property(styled_dom, Some(node_id)).unwrap_or(LayoutDisplay::Inline)
++    let display = get_display_property(styled_dom, Some(node_id)).unwrap_or(LayoutDisplay::Inline);
++
++    // CSS Display 3 Section 2.7: The root element's display type is always blockified.
++    // Also, `display: contents` computes to `block` on the root element.
++    if styled_dom.root.into_crate_internal() == Some(node_id) {
++        return blockify_display(display);
++    }
++
++    display
++}
++
++/// Blockify a display type per CSS Display 3 Section 2.7.
++/// Converts inline-level display values to their block-level equivalents.
++fn blockify_display(display: LayoutDisplay) -> LayoutDisplay {
++    match display {
++        LayoutDisplay::Inline => LayoutDisplay::Block,
++        LayoutDisplay::InlineBlock => LayoutDisplay::Block,
++        LayoutDisplay::InlineFlex => LayoutDisplay::Flex,
++        LayoutDisplay::InlineGrid => LayoutDisplay::Grid,
++        LayoutDisplay::InlineTable => LayoutDisplay::Table,
++        // `display: contents` computes to `block` on the root element
++        LayoutDisplay::Contents => LayoutDisplay::Block,
++        other => other,
++    }
+ }
+ 
+ /// **Corrected:** Checks for all conditions that create a new Block Formatting Context.
+@@ -1949,6 +1973,7 @@ fn establishes_new_block_formatting_context(styled_dom: &StyledDom, node_id: Nod
+         }
+     }
+ 
++    // +spec:containing-block-p043 - root element's principal box always establishes independent FC
+     // The root element (<html>) also establishes a BFC.
+     if styled_dom.root.into_crate_internal() == Some(node_id) {
+         return true;
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index 3a62bc6b..1d959507 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -775,7 +775,8 @@ fn get_containing_block_for_node(
+         }
+     }
+     
+-    // For ROOT nodes: the containing block is the viewport.
++    // +spec:containing-block-p043 - root element's containing block is the initial containing block
++    // For ROOT nodes: the containing block is the viewport (initial containing block).
+     // Do NOT subtract margin here - margins are handled in calculate_used_size().
+     // The margin creates space between viewport edge and element's border-box,
+     // but the available space for calculating width/height percentages
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,202 @@
+From a31665e32ef63a7901c8d675cb8efe02cfcc0dfb Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:57:46 +0100
+Subject: [PATCH 199/205] =?UTF-8?q?spec(height-calculation):=20annotate=20?=
+ =?UTF-8?q?=C2=A710.1=20containing=20block=20determination=20for=20absolut?=
+ =?UTF-8?q?e/fixed=20positioning=20(height-calculation-p049)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/basic/pixel.rs      | 1 +
+ layout/src/solver3/fc.rs          | 3 +++
+ layout/src/solver3/layout_tree.rs | 8 ++++++++
+ layout/src/solver3/mod.rs         | 2 ++
+ layout/src/solver3/positioning.rs | 3 +++
+ layout/src/solver3/sizing.rs      | 8 +++++++-
+ 6 files changed, 24 insertions(+), 1 deletion(-)
+
+diff --git a/css/src/props/basic/pixel.rs b/css/src/props/basic/pixel.rs
+index 41edd6f5c..7ab939dd0 100644
+--- a/css/src/props/basic/pixel.rs
++++ b/css/src/props/basic/pixel.rs
+@@ -604,6 +604,7 @@ impl PixelValue {
+ 
+                     // Margins: ALWAYS containing block WIDTH, even for top/bottom! (CSS 2.1 §8.3)
+                     // +spec:height-calculation-p042 - §8.3: percentage margin-top/margin-bottom calculated w.r.t. containing block width
++                    // +spec:height-calculation-p048 - §8.3: margin percentages refer to width of containing block (all four sides)
+                     // Padding: ALWAYS containing block WIDTH, even for top/bottom! (CSS 2.1 §8.4)
+                     PropertyContext::Margin | PropertyContext::Padding => {
+                         context.containing_block_size.width
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 9a7157c2e..be40fdb70 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -456,6 +456,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:block-formatting-context-p031 - atomic inline: inline-level box that establishes new formatting context, cannot split across lines
+         // +spec:block-formatting-context-p033 - atomic inline: inline-level box whose inner display type is not flow establishes new FC
+         // +spec:inline-block-p001 - inside of inline-block formatted as block box via BFC (CSS2§9.2.4)
++        // +spec:inline-block-p004 - inside of inline-block formatted as block box; element itself is atomic inline-level box (CSS2§9.2.2/9.2.4)
+         FormattingContext::InlineBlock => {
+             // CSS 2.2 § 9.4.1: "inline-blocks... establish new block formatting contexts"
+             // InlineBlock ALWAYS establishes a BFC for its contents.
+@@ -2814,6 +2815,7 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+         return true;
+     }
+ 
++    // +spec:inline-block-p004 - inline-blocks are block containers that are not block boxes, so they establish BFC (CSS2§9.4.1/9.2.2)
+     // 3. Inline-blocks, table-cells, table-captions establish BFC
+     let display = get_display_property(ctx.styled_dom, Some(dom_id));
+     if matches!(
+@@ -5633,6 +5635,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+             let display = get_display_property(ctx.styled_dom, Some(dom_id)).unwrap_or_default();
+ 
+             if display != LayoutDisplay::Inline {
++                // +spec:inline-block-p004 - atomic inline-level boxes (inline-block, replaced inline-level) participate in IFC as single opaque box (CSS2§9.2.2)
+                 // This is an atomic inline-level box (e.g., inline-block, image).
+                 // We must determine its size and baseline before passing it to text3.
+ 
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 3f6a6d910..719ae6038 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1892,6 +1892,7 @@ fn collect_box_props(
+     let context = create_resolution_context(styled_dom, dom_id, None, viewport_size);
+ 
+     // +spec:box-model-p048 - §8.1 example: read per-side margin/padding/border from CSS (e.g. margin: 12px 12px 12px 12px)
++    // +spec:height-calculation-p048 - §8.3: margin shorthand expanded to individual margin-top/right/bottom/left; initial value 0; negative values allowed
+     // Read margin values from styled_dom
+     let margin_top_mv = get_css_margin_top(styled_dom, dom_id, &node_state);
+     let margin_right_mv = get_css_margin_right(styled_dom, dom_id, &node_state);
+@@ -1953,6 +1954,7 @@ fn collect_box_props(
+ 
+     // +spec:box-model-p018 - §17.5: internal table elements do not have margins
+     // +spec:box-model-p019 - §17.5: internal table elements do not have margins; cells have padding, boxes have content and borders
++    // +spec:height-calculation-p048 - §8.3: margin properties apply to all elements except internal table display types (not table-caption, table, inline-table)
+     // "These boxes have content and borders and cells have padding as well.
+     //  Internal table elements do not have margins."
+     let display_type = get_display_type(styled_dom, dom_id);
+@@ -1970,6 +1972,7 @@ fn collect_box_props(
+             left: UnresolvedMargin::Zero,
+         },
+         // +spec:height-calculation-p032 - §8.3: vertical margins have no effect on non-replaced inline elements
++        // +spec:height-calculation-p048 - §8.3: margin-top/margin-bottom have no effect on non-replaced inline elements
+         // "These properties apply to all elements, but vertical margins will not have
+         //  any effect on non-replaced inline elements."
+         LayoutDisplay::Inline => {
+@@ -2184,6 +2187,7 @@ fn needs_table_parent_wrapper(
+ // +spec:display-property-p046 - float still affects computed display on children of grid container (blockification occurs before grid item determination; CSS Grid 5.1)
+ // +spec:display-property-p050 - property index: display property dispatches box generation by keyword (block, inline, run-in, etc.)
+ // +spec:floats-p017 - §9.7 Relationships between 'display', 'position', and 'float' (blockification)
++// +spec:inline-block-p002 - §9.2.4 display property: resolves specified display value to computed value (blockification for float/abspos per §9.7)
+ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDisplay {
+     use crate::solver3::getters::get_display_property;
+     let specified = get_display_property(styled_dom, Some(node_id)).unwrap_or(LayoutDisplay::Inline);
+@@ -2240,6 +2244,7 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+                     LayoutDisplay::InlineTable => LayoutDisplay::Table,
+                     // +spec:display-property-p008 - inline/inline-block blockify to block
+                     // (inline-block loses its flow-root nature per spec)
++                    // +spec:inline-block-p002 - computed value for positioned/floated elements per §9.7 (CSS2§9.2.4)
+                     LayoutDisplay::Inline | LayoutDisplay::InlineBlock => LayoutDisplay::Block,
+                     // +spec:display-property-p008 - layout-internal boxes blockify to block (inner becomes flow)
+                     LayoutDisplay::TableRowGroup
+@@ -2333,6 +2338,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+     let display_type = get_display_type(styled_dom, node_id);
+ 
+     // +spec:display-property-p013 - display property values: block, inline, inline-block, list-item, none, table mapped to formatting contexts (CSS2§9.2.4)
++    // +spec:inline-block-p002 - §9.2.4 display property value meanings: block→block box, inline-block→inline-level block container, inline→inline boxes, none→no boxes, etc.
+     match display_type {
+         LayoutDisplay::Inline => FormattingContext::Inline,
+ 
+@@ -2357,6 +2363,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         // +spec:display-property-p011 - atomic inline: inline-block is inline-level box that establishes new FC and cannot split across lines
+         // +spec:display-property-p013 - display:inline-block causes element to generate principal inline-level block container (CSS2§9.2.4)
+         // +spec:inline-block-p001 - inline-block element formatted as atomic inline-level box (CSS2§9.2.4)
++        // +spec:inline-block-p002 - inline-block: inside formatted as block box, element itself formatted as atomic inline-level box (CSS2§9.2.4)
+         LayoutDisplay::InlineBlock => FormattingContext::InlineBlock,
+         // +spec:block-formatting-context-p011 - table wrapper box establishes BFC,
+         // table box establishes table formatting context (CSS 2.2 § 17.4)
+@@ -2374,6 +2381,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         LayoutDisplay::TableRow => FormattingContext::TableRow,
+         LayoutDisplay::TableCell => FormattingContext::TableCell,
+         // +spec:display-property-p013 - display:none causes element to generate no boxes; element and content removed from formatting structure entirely
++        // +spec:inline-block-p002 - display:none creates no box at all; descendants do not generate boxes either (CSS2§9.2.4)
+         LayoutDisplay::None => FormattingContext::None,
+         LayoutDisplay::Flex | LayoutDisplay::InlineFlex => FormattingContext::Flex,
+         LayoutDisplay::TableColumnGroup => FormattingContext::TableColumnGroup,
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index 2d5c85f16..e3bc9e344 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -764,6 +764,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+ // +spec:containing-block-p049 - css-sizing-3 index: "containing block", "initial containing block", "formatting context" terms defined by css-display-3
+ // +spec:containing-block-p046 - css-display-3 glossary: "containing block" = rectangle w.r.t. which box positions/sizes are calculated
+ // +spec:containing-block-p050 - css-display-3 property index: cross-references "containing block", "initial containing block", and "formatting context" definitions
++// +spec:height-calculation-p049 - §10.1: containing block determination (static/relative→content edge of nearest block container; absolute→nearest positioned ancestor; root→initial CB)
+ fn get_containing_block_for_node(
+     tree: &LayoutTree,
+     styled_dom: &StyledDom,
+@@ -847,6 +848,7 @@ fn get_containing_block_for_node(
+     // +spec:containing-block-p048 - css-display-3 changes: clarified root element layout as block-level (§2.8) and definition of initial containing block
+     // +spec:containing-block-p050 - css-display-3 property index: "initial containing block" referenced in §2.8 (root element's principal box)
+     // +spec:height-calculation-p033 - §10.5: percentage height on root element is relative to initial containing block (viewport)
++    // +spec:height-calculation-p049 - §10.1: initial containing block has dimensions of viewport, anchored at canvas origin; used for root element or when no block container ancestor found
+     // Do NOT subtract margin here - margins are handled in calculate_used_size().
+     // The margin creates space between viewport edge and element's border-box,
+     // but the available space for calculating width/height percentages
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index fc91826f7..cbd79e033 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -194,6 +194,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             // +spec:containing-block-p027 - §9.6.1: for fixed positioned box, CB is established by the viewport
+             // +spec:containing-block-p025 - §10.6.4: for fixed positioned elements, the containing block is the initial containing block
+             // +spec:containing-block-p033 - §10.1: position:fixed CB = viewport (continuous media) or page area (paged media)
++            // +spec:height-calculation-p049 - §10.1: position:fixed CB = viewport (continuous media) or page area (paged media)
+             let containing_block_rect = if position_type == LayoutPosition::Fixed {
+                 // For paged media, use the page area instead of the viewport
+                 if let Some(ref frag_ctx) = ctx.fragmentation_context {
+@@ -554,6 +555,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+ // +spec:containing-block-p007 - §10.1: containing block for abspos is formed by the padding edge of the ancestor
+ // +spec:containing-block-p005 - absolutely positioned element CB = padding edges of closest positioned ancestor (not necessarily parent)
+ // +spec:containing-block-p006 - glossary: containing block chain = sequence of successive CBs forming ancestor-descendant chain; abspos CB = padding edges of closest positioned ancestor
++// +spec:height-calculation-p049 - §10.1: position:absolute CB = padding edge of nearest ancestor with position absolute/relative/fixed; if none, initial CB
+ // +spec:containing-block-p009 - §10.1: walks ancestors to find positioned box; if none found, falls back to initial containing block
+ // +spec:containing-block-p012 - §9.8.4: containing block for positioned box = nearest positioned ancestor; if none, initial containing block
+ // +spec:containing-block-p017 - §9.8.4: containing block for a positioned box is established by the nearest positioned ancestor (or initial CB)
+@@ -632,5 +634,6 @@ fn find_absolute_containing_block_rect(
+     // +spec:containing-block-p012 - §9.8.4: if no positioned ancestor exists, use initial containing block
+     // +spec:containing-block-p017 - §9.8.4: if no positioned ancestor, CB becomes the initial containing block
+     // +spec:containing-block-p022 - §9.8.4: if outer box is not positioned, CB for inner becomes the initial containing block
++    // +spec:height-calculation-p049 - §10.1: no positioned ancestor found, abs-pos CB falls back to initial containing block (viewport)
+     Ok(viewport)
+ }
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 7f4aee843..8183bb2ea 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1552,12 +1552,18 @@ fn apply_width_constraints(
+     // 'max-width', the rules above are applied again using the computed value of 'max-width'
+     // as the computed value for 'width'. If the resulting width is smaller than 'min-width',
+     // the rules above are applied again using the value of 'min-width' as the computed value for 'width'."
++    // +spec:height-calculation-p047 - §10.4: constraint violation table "none" row (no violation):
++    // resolved width = w, resolved height = h. Also handles single-axis violations
++    // (w > max-width, w < min-width) via simple clamping. The spec says
++    // "Take the max-width and max-height as max(min, max) so that min ≤ max holds true."
+     // Apply constraints: max(min_width, min(tentative, max_width))
+     // If min > max, min wins per CSS spec
+     let mut result = tentative_width;
+ 
+     if let Some(max) = max_width {
+-        result = result.min(max);
++        // +spec:height-calculation-p047 - §10.4: ensure min ≤ max per spec instruction
++        let effective_max = max.max(min_width);
++        result = result.min(effective_max);
+     }
+ 
+     result = result.max(min_width);
+-- 
+2.39.5 (Apple Git-154)
+

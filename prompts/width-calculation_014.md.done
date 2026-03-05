@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=112
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/geometry.rs`, `css/src/props/basic/pixel.rs`
+- **DESCRIPTION**: Added `+spec:width-calculation-p014` markers at all implementation sites: width percentage resolution against containing block width (sizing.rs), margin percentage resolution always using containing block width even for top/bottom (pixel.rs), auto margin default to 0 (geometry.rs), and negative margin allowance (geometry.rs). The code correctly implements all requirements from this spec paragraph.

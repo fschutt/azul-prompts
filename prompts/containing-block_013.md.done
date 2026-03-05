@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=38
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Added `+spec:containing-block-p013` marker at the `position_out_of_flow_elements` call site in `mod.rs`. The implementation in `positioning.rs` already correctly handles §9.6.1: fixed positioning is treated as a subcategory of absolute positioning (same branch), the containing block is set to the viewport for continuous media, and for paged media it uses the page area instead. Two markers already existed in `positioning.rs` (lines 153, 192).

@@ -1,0 +1,60 @@
+From 9bc453f280579dbaaae46332bdd246bae464327c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:49:27 +0100
+Subject: [PATCH 051/205] spec(box-model): annotate flex item table wrapper
+ handling (p034)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark code paths relevant to CSS Flexbox §4 flex-items spec: when a flex
+item has display:table, the table wrapper box becomes the flex item,
+align-self applies to the wrapper, caption contents contribute to
+min/max-content sizes, and flex longhands apply to the inner table box.
+
+Added TODO noting that explicit table-wrapper-as-flex-item generation
+is not yet implemented for flex/grid containers with table children.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs  | 4 ++++
+ layout/src/solver3/taffy_bridge.rs | 1 +
+ 2 files changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 808bbb2ad..505082d40 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -627,6 +627,7 @@ pub enum AnonymousBoxType {
+     /// DEPRECATED: Use PseudoElement::Marker instead
+     ListItemMarker,
+     // +spec:box-model-p007 - CSS Flexbox §3: for flex items with display:table, the table wrapper box becomes the flex item
++    // +spec:box-model-p034 - table wrapper box becomes the flex item; align-self applies to wrapper
+     /// Anonymous table wrapper
+     TableWrapper,
+     /// Anonymous table row group (tbody)
+@@ -888,6 +889,9 @@ impl LayoutTreeBuilder {
+             }
+             // Inline, TableCell, etc., have their children processed as part of their
+             // formatting context layout and don't require anonymous box generation at this stage.
++            // +spec:box-model-p034 - TODO: for flex/grid containers, children with display:table
++            // should generate a table wrapper box that becomes the flex item; caption contents
++            // contribute to wrapper's min/max-content sizes; flex longhands apply to inner table box
+             _ => {
+                 // Filter out display: none children - they don't participate in layout
+                 // ALSO filter out whitespace-only text nodes for Flex/Grid/etc containers
+diff --git a/layout/src/solver3/taffy_bridge.rs b/layout/src/solver3/taffy_bridge.rs
+index cb36863e4..3e488cec9 100644
+--- a/layout/src/solver3/taffy_bridge.rs
++++ b/layout/src/solver3/taffy_bridge.rs
+@@ -1448,6 +1448,7 @@ impl<'a, 'b, T: ParsedFontTrait> LayoutPartialTree for TaffyBridge<'a, 'b, T> {
+                 FormattingContext::Grid => compute_grid_layout(tree, node_id, inputs),
+                 // For Block, Inline, Table, InlineBlock - delegate to layout_formatting_context
+                 // This ensures proper recursive layout of all formatting contexts
++                // +spec:box-model-p034 - table flex items: wrapper is flex item, flex longhands apply to inner table box
+                 _ => tree.compute_non_flex_layout(node_idx, inputs),
+             }
+         });
+-- 
+2.39.5 (Apple Git-154)
+

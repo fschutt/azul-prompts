@@ -1,0 +1,30 @@
+From 57f95cee269f386192f9053cda414dfaac1af356 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:42:26 +0100
+Subject: [PATCH] =?UTF-8?q?spec(box-model):=20annotate=20=C2=A78.1=20auto?=
+ =?UTF-8?q?=20margins=20on=20flex=20items=20absorb=20free=20space=20before?=
+ =?UTF-8?q?=20alignment=20(box-model-p040)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..f34fc98d 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -482,6 +482,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:floats-p050 - float and clear have no effect on a flex item; do not create floating or clearance (Flexbox §3 clarification change-201603)
+         // they participate in their container's flex formatting context, not a BFC
+         // +spec:height-calculation-p035 - Flexbox §1.1: flex layout dispatch; items get equal height, margin-top:auto absorbs free space (via Taffy)
++        // +spec:box-model-p040 - Flexbox §8.1: auto margins on flex items absorb free space before alignment; dispatched to Taffy which handles distribution
+         FormattingContext::Flex | FormattingContext::Grid => {
+             layout_flex_grid(ctx, tree, text_cache, node_index, constraints)
+         }
+-- 
+2.39.5 (Apple Git-154)
+

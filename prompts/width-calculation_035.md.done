@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=64
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`, `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/getters.rs`
+- **DESCRIPTION**: The spec paragraph about §8.3 margin properties is correctly implemented: `UnresolvedMargin` enum supports the `<margin-width>` value type (length/percentage/auto), margins apply to all elements, and vertical margins are zeroed for non-replaced inline elements. Added `+spec:width-calculation-p035` markers at all three implementation sites.

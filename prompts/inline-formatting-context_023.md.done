@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=112
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:inline-formatting-context-p023` markers at 8 implementation sites covering: atomic inline-level boxes (inline-block/inline-table cannot split across lines), block container IFC establishment (only inline children → IFC), block container BFC establishment (parent FC not BFC or overflow/align-content), and the `has_only_inline_children` check that enforces the "contains only inline-level boxes OR only block-level boxes" constraint. All concepts from the CSS-DISPLAY-3 glossary paragraph are correctly implemented.

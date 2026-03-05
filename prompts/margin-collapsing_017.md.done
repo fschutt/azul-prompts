@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=86
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The spec paragraph describes CSS Grid's "transferred size suggestion" for items with a preferred aspect ratio (css-grid-1 §11.8.1), which is delegated to Taffy in this codebase. Added marker comment at the Flex/Grid dispatch point in `fc.rs:485`.

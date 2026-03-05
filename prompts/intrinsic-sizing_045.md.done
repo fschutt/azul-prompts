@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=128
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: Added `+spec:intrinsic-sizing-p045` markers at 8 implementation sites covering the css-sizing-3 index terms: `IntrinsicSizes` struct definition (min-content/max-content), `BoxSizing` enum (box-sizing property), intrinsic size computation entry point, IFC root intrinsic sizing (§5.1), block container intrinsic sizing (§5.2.1), replaced element intrinsic sizes (§5.1), and min-content/max-content value handling for both width and height. Note: `fit-content()` is only implemented in the Taffy bridge (flex/grid), not in the main sizing solver.

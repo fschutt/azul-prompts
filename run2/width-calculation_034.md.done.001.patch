@@ -1,0 +1,110 @@
+From d6754b621a74692ee94b8d1eebe2695e8e27489a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:43:18 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20implement=20=C2=A710?=
+ =?UTF-8?q?.3.7=20shrink-to-fit=20for=20absolutely=20positioned=20elements?=
+ =?UTF-8?q?=20(width-calculation-p034)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Absolutely positioned non-replaced elements with auto width were
+previously falling through to the display-based width logic (block
+fills CB, inline uses max-content). Per §10.3.7, when width is auto
+and at least one of left/right is also auto, shrink-to-fit should be
+used instead. When both left and right are specified, width fills the
+remaining available space.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 53 ++++++++++++++++++++++++++++++++----
+ 1 file changed, 47 insertions(+), 6 deletions(-)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6fd..fbc7d2802 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -37,8 +37,9 @@ use crate::{
+         fc::split_text_for_whitespace,
+         geometry::{BoxProps, BoxSizing, IntrinsicSizes},
+         getters::{
+-            get_css_box_sizing, get_css_height, get_css_width, get_display_property,
+-            get_float, get_position, get_style_properties, get_writing_mode, MultiValue,
++            get_css_box_sizing, get_css_height, get_css_left, get_css_right, get_css_width,
++            get_display_property, get_float, get_position, get_style_properties,
++            get_writing_mode, MultiValue,
+         },
+         layout_tree::{AnonymousBoxType, LayoutNode, LayoutTree, get_display_type},
+         positioning::get_position_type,
+@@ -1154,6 +1155,10 @@ pub fn calculate_used_size_for_node(
+     let display = get_display_property(styled_dom, Some(id));
+     let float_prop = get_float(styled_dom, id, node_state).unwrap_or(LayoutFloat::None);
+     let position = get_position(styled_dom, id, node_state);
++    let is_absolutely_positioned = matches!(
++        position,
++        MultiValue::Exact(LayoutPosition::Absolute) | MultiValue::Exact(LayoutPosition::Fixed)
++    );
+ 
+     // +spec:height-calculation-p039 - §10.2/§10.3: resolve CSS width property and calculate widths/margins
+     // +spec:containing-block-p018 - §10.2: width property specifies content width; percentages refer to containing block width (padding box for abs-pos per §10.3 note)
+@@ -1180,6 +1185,46 @@ pub fn calculate_used_size_for_node(
+                 let preferred_minimum = intrinsic.min_content_width;
+                 let preferred = intrinsic.max_content_width;
+                 preferred_minimum.max(available_width).min(preferred).max(0.0)
++            } else if is_absolutely_positioned {
++                // +spec:width-calculation-p034 - §10.3.7: absolutely positioned non-replaced elements
++                // with auto width use shrink-to-fit when left or right is also auto.
++                // The available width for shrink-to-fit is found by solving for 'width' after
++                // setting 'left' (case 1) or 'right' (case 3) to 0.
++                // shrink-to-fit = min(max(preferred minimum width, available width), preferred width)
++                let css_left = get_css_left(styled_dom, id, node_state);
++                let css_right = get_css_right(styled_dom, id, node_state);
++                let left_is_auto = matches!(css_left, MultiValue::Auto | MultiValue::Initial);
++                let right_is_auto = matches!(css_right, MultiValue::Auto | MultiValue::Initial);
++
++                if left_is_auto || right_is_auto {
++                    // Cases 1 and 3 from §10.3.7: width is auto and at least one of
++                    // left/right is auto — use shrink-to-fit width.
++                    // Available width = CB width - margins - borders - padding
++                    let available_width = (containing_block_size.width
++                        - _box_props.margin.left
++                        - _box_props.margin.right
++                        - _box_props.border.left
++                        - _box_props.border.right
++                        - _box_props.padding.left
++                        - _box_props.padding.right)
++                        .max(0.0);
++                    let preferred_minimum = intrinsic.min_content_width;
++                    let preferred = intrinsic.max_content_width;
++                    preferred_minimum.max(available_width).min(preferred).max(0.0)
++                } else {
++                    // Case 2 from §10.3.7: left and right are both specified, width is auto.
++                    // Solve the constraint: left + margin-left + border-left + padding-left +
++                    // width + padding-right + border-right + margin-right + right = CB width
++                    let available_width = (containing_block_size.width
++                        - _box_props.margin.left
++                        - _box_props.margin.right
++                        - _box_props.border.left
++                        - _box_props.border.right
++                        - _box_props.padding.left
++                        - _box_props.padding.right)
++                        .max(0.0);
++                    available_width
++                }
+             } else {
+             // 'auto' width resolution depends on the display type.
+             match display.unwrap_or_default() {
+@@ -1282,10 +1327,6 @@ pub fn calculate_used_size_for_node(
+     // (CB height is independent of element size); for abs-pos whose CB is block-level,
+     // percentage is calculated w.r.t. padding box of that element (change from CSS1)
+     // +spec:height-calculation-p049 - §10.1: abs-pos CB = nearest ancestor with position absolute/relative/fixed; fixed CB = viewport
+-    let is_absolutely_positioned = matches!(
+-        position,
+-        MultiValue::Exact(LayoutPosition::Absolute) | MultiValue::Exact(LayoutPosition::Fixed)
+-    );
+     let resolved_height = match css_height.unwrap_or_default() {
+         // +spec:block-formatting-context-p046 - §10.6.2/§10.6.3: auto height uses intrinsic/content height
+         // +spec:box-model-p004 - §10.6.2: auto height for replaced elements uses intrinsic height; §10.6.3: auto height for block non-replaced depends on content
+-- 
+2.39.5 (Apple Git-154)
+

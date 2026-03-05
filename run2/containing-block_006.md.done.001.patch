@@ -1,0 +1,30 @@
+From dc46ca5d25877628ae583957015bc85aecd92ba7 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:43:45 +0100
+Subject: [PATCH] =?UTF-8?q?spec(containing-block):=20annotate=20=C2=A7glos?=
+ =?UTF-8?q?sary=20CB=20properties=20reference=20values=20on=20generating?=
+ =?UTF-8?q?=20box=20(containing-block-p006)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..a983789d 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1157,6 +1157,7 @@ pub fn calculate_used_size_for_node(
+ 
+     // +spec:height-calculation-p039 - §10.2/§10.3: resolve CSS width property and calculate widths/margins
+     // +spec:containing-block-p018 - §10.2: width property specifies content width; percentages refer to containing block width (padding box for abs-pos per §10.3 note)
++    // +spec:containing-block-p006 - glossary: "properties of a containing block" reference values on the box that generated the CB (cb_size here = used size of generating box)
+     // Step 1: Resolve the CSS `width` property into a concrete pixel value.
+     // Percentage values for `width` are resolved against the containing block's width.
+     let resolved_width = match css_width.unwrap_or_default() {
+-- 
+2.39.5 (Apple Git-154)
+

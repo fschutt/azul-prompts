@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=58
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The spec paragraph is a historical note clarifying that `clear` only applies to block-level elements in CSS 2.2. The code already correctly restricts clear processing to block-level contexts — `get_clear_property` is only called from BFC layout (block children) and float positioning (floats generate block boxes). Added `+spec:floats-p046` markers at the function definition and its BFC call site.

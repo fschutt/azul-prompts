@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=56
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/cache.rs`, `layout/src/solver3/display_list.rs`
+- **DESCRIPTION**: Added `+spec:box-model-p006` markers at two additional implementation sites where content-box position is calculated from border/padding offsets (`calculate_content_box_pos` in cache.rs and `to_content_box` in display_list.rs). The existing markers in geometry.rs already covered the core data structures; these new markers cover the edge-calculation logic that implements the §8.1 four-edge box model.

@@ -1,0 +1,32 @@
+From 7c6c3557dfa0428017eab45201a3adc47603f596 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:38:03 +0100
+Subject: [PATCH] =?UTF-8?q?spec(block-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A710.7=20replaced=20element=20auto=20width+height=20cross-r?=
+ =?UTF-8?q?eference=20(block-formatting-context-p044)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..2e85323f 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1474,6 +1474,9 @@ pub fn calculate_used_size_for_node(
+ // currently only simple clamping is implemented — the full table (w>max-width && h>max-height,
+ // w<min-width && h<min-height, mixed cases) with ratio-preserving resolution is TODO
+ // TODO: implement the §10.4 constraint violation table for replaced elements with intrinsic ratios
++// +spec:block-formatting-context-p044 - §10.7: "for replaced elements with both 'width' and 'height'
++// computed as 'auto', use the algorithm under Minimum and maximum widths above to find the used
++// width and height. Then apply the rules under 'Computing heights and margins' above."
+ fn apply_width_constraints(
+     styled_dom: &StyledDom,
+     id: NodeId,
+-- 
+2.39.5 (Apple Git-154)
+

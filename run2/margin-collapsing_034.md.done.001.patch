@@ -1,0 +1,52 @@
+From 2b62b882f0a7b968143172e2dfe356258c809ac8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 12:54:31 +0100
+Subject: [PATCH] =?UTF-8?q?spec(margin-collapsing):=20annotate=20anonymous?=
+ =?UTF-8?q?=20box=20generation=20and=20inheritance=20per=20CSS-DISPLAY-3?=
+ =?UTF-8?q?=20=C2=A71=20(margin-collapsing-p034)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Annotated three implementation sites for the spec paragraph defining anonymous boxes:
+1. AnonymousBoxType enum - "a box that is not associated with any element"
+2. process_table_children() - table cell generates anonymous table row if parent is not table row
+3. create_anonymous_node() - anonymous boxes inherit through box tree parentage
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..5fbab092 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -641,6 +641,7 @@ pub enum PseudoElement {
+ // +spec:display-property-p036 - "anonymous", "anonymous box", "block box", "block container", "block container box" terms in CSS-DISPLAY-3 CR exit criteria index
+ // +spec:display-property-p040 - property index references "anonymous box" definition (#anonymous) used throughout spec
+ // +spec:display-property-p044 - CSS-FLEXBOX-1 references CSS-DISPLAY-4 "anonymous block box" term (implemented as AnonymousBoxType)
++// +spec:margin-collapsing-p034 - anonymous box: "a box that is not associated with any element" (CSS-DISPLAY-3 §1)
+ /// Types of anonymous boxes that can be generated
+ #[derive(Debug, Clone, Copy, PartialEq)]
+ // +spec:display-property-p033 - "anonymous", "anonymous box" terms from CSS-DISPLAY-3 CR exit criteria index
+@@ -1240,6 +1241,8 @@ impl LayoutTreeBuilder {
+         Ok(())
+     }
+ 
++    // +spec:margin-collapsing-p034 - "a table cell box requires a particular type of parent box (the table row box),
++    // and will generate an anonymous table row box around itself if its parent is not a table row box" (CSS-DISPLAY-3 §1)
+     /// CSS 2.2 Section 17.2.1 - Anonymous box generation for tables:
+     /// "Generate missing child wrappers. If a child C of a table-row parent P is not a
+     /// table-cell, then generate an anonymous table-cell box around C and all consecutive
+@@ -1399,6 +1402,7 @@ impl LayoutTreeBuilder {
+     // +spec:display-property-p004 - anonymous box properties: inherited from enclosing non-anonymous box; non-inherited properties get initial value (CSS2§9.2.1.1)
+     // +spec:display-property-p018 - anonymous box properties: inherited from enclosing non-anonymous box; non-inherited have initial value (CSS2§9.2.1.1)
+     // +spec:display-property-p017 - properties of anonymous boxes inherited from enclosing non-anonymous box; non-inherited properties (e.g. margins) have initial value (CSS2§9.2.1.1)
++    // +spec:margin-collapsing-p034 - "anonymous boxes (which only exist in the box tree) inherit through their box tree parentage" (CSS-DISPLAY-3 §1)
+         // CSS 2.2 Section 17.2.1: Anonymous boxes inherit properties from their
+         // enclosing non-anonymous box
+         let parent_fc = self.nodes.get(parent).map(|n| n.formatting_context.clone());
+-- 
+2.39.5 (Apple Git-154)
+

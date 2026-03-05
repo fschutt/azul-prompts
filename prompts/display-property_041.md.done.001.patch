@@ -1,0 +1,25 @@
+From f20c46b59edb23518d556a4de3083a19677cb8e8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:50:54 +0100
+Subject: [PATCH] spec(display-property): annotate containing block for
+ CSS-GRID-1 cross-reference (display-property-p041)
+
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..cea52a2d 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -562,6 +562,7 @@ impl LayoutNode {
+     /// * `element_font_size` - The element's computed font-size for em units
+     /// * `root_font_size` - The root element's font-size for rem units
+     // +spec:display-property-p025 - containing block (term from CSS-DISPLAY-4 index)
++    // +spec:display-property-p041 - CSS-GRID-1 references CSS-DISPLAY-4 "containing block" term
+     pub fn resolve_box_props_with_containing_block(
+         &mut self,
+         containing_block: LogicalSize,
+-- 
+2.39.5 (Apple Git-154)
+

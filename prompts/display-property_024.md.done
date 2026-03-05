@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=118
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`, `layout/src/solver3/getters.rs`
+- **DESCRIPTION**: Added `+spec:display-property-p024` markers for CSS-FLEXBOX-1's "terms defined by reference" index at implementation sites for CSS-BOX-4 terms (content edge, margin edge), CSS-POSITION-3 terms (position, bottom, left, right), CSS-OVERFLOW-3 terms (overflow, scroll container, visible), and CSS-INLINE-3 terms (vertical-align). The existing 6 markers in `layout_tree.rs` already covered CSS-DISPLAY-4 terms.

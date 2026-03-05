@@ -1,0 +1,47 @@
+From d062820664da6938cfa98d1fd568882b9a556460 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:56:50 +0100
+Subject: [PATCH 073/205] =?UTF-8?q?spec(containing-block):=20annotate=20?=
+ =?UTF-8?q?=C2=A79.1.2=20containing=20block=20definition=20(p024)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:containing-block-p024 markers for CSS 2.2 §9.1.2 which defines
+the containing block concept: boxes positioned w.r.t. CB edges, generated
+boxes establish CBs for descendants, terminology clarification, and the
+rule that boxes may overflow their containing block.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs         | 1 +
+ layout/src/solver3/positioning.rs | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index 7ac298805..b1849f550 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -766,6 +766,7 @@ fn get_containing_block_for_node(
+                 .copied()
+                 .unwrap_or_default();
+             let size = parent_node.used_size.unwrap_or_default();
++            // +spec:containing-block-p024 - §9.1.2: each box is given a position w.r.t. its containing block, but not confined by it (may overflow)
+             // +spec:containing-block-p006 - glossary: CB is a rectangle derived from the dimensions of the generating box; "a box's containing block" = the CB in which the box lives
+             // Position in calculated_positions is the margin-box position
+             // To get content-box, add: border + padding (NOT margin, that's already in pos)
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 03d676acb..5af2d412c 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -408,6 +408,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+ 
+         let initial_pos = *current_pos;
+ 
++        // +spec:containing-block-p023 - §9.3: position:relative offsets box from normal flow position; following boxes calculated as if B were not offset
+         // top/bottom/left/right offsets are applied relative to the static position.
+         let mut delta_x = 0.0;
+         let mut delta_y = 0.0;
+-- 
+2.39.5 (Apple Git-154)
+

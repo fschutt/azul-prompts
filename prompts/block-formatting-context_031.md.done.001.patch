@@ -1,0 +1,84 @@
+From 1f07a65e8f5be2b1b6ccffd747bf6efcb6477b2f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:27:32 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate glossary terms
+ (p031) - block-level, inline-level, inline box, atomic inline, block
+ container
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:block-formatting-context-p031 markers at implementation sites for
+CSS-DISPLAY-3 glossary definitions:
+- is_block_level(): block-level content participating in block layout
+- is_inline_level(): inline-level content participating in inline layout
+- has_only_inline_children(): block container constraint (only-inline or only-block)
+- process_block_children(): anonymous block box generation (CSS2§9.2.1.1)
+- FormattingContext::InlineBlock dispatch: atomic inline handling
+- Inline box handling in IFC: non-replaced inline-level box with flow inner display
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 2 ++
+ layout/src/solver3/layout_tree.rs | 4 ++++
+ 2 files changed, 6 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 74b79038..8d3420e1 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -368,6 +368,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         }
+         FormattingContext::Inline => layout_ifc(ctx, text_cache, tree, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
++        // +spec:block-formatting-context-p031 - atomic inline: inline-level box that establishes new formatting context, cannot split across lines
+         FormattingContext::InlineBlock => {
+             // CSS 2.2 § 9.4.1: "inline-blocks... establish new block formatting contexts"
+             // InlineBlock ALWAYS establishes a BFC for its contents.
+@@ -5817,6 +5818,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+             };
+             child_map.insert(image_content_index, child_index);
+         } else {
++            // +spec:block-formatting-context-p031 - inline box: non-replaced inline-level box with inner display type flow, contents participate in same IFC
+             // This is a regular inline box (display: inline) - e.g., <span>, <em>, <strong>
+             //
+             // According to CSS Inline-3 spec §2, inline boxes are "transparent" wrappers
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index c2de5502..5204c972 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -914,6 +914,7 @@ impl LayoutTreeBuilder {
+         Ok(node_idx)
+     }
+ 
++    // +spec:block-formatting-context-p031 - block container generates anonymous block boxes to ensure only-inline or only-block constraint (CSS2§9.2.1.1)
+     /// Handles children of a block-level element, creating anonymous block
+     /// wrappers for consecutive runs of inline-level children if necessary.
+     fn process_block_children(
+@@ -1431,6 +1432,7 @@ impl LayoutTreeBuilder {
+     }
+ }
+ 
++// +spec:block-formatting-context-p031 - block-level: content that participates in block layout (block-level boxes)
+ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     matches!(
+         get_display_type(styled_dom, node_id),
+@@ -1452,6 +1454,7 @@ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+ /// - Elements with display: inline, inline-block, inline-table, inline-flex, inline-grid
+ /// - Text nodes
+ /// - Generated content
++// +spec:block-formatting-context-p031 - inline-level: content that participates in inline layout (inline-level boxes and text sequences)
+ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     // Text nodes are always inline-level
+     let node_data = &styled_dom.node_data.as_container()[node_id];
+@@ -1473,6 +1476,7 @@ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+ /// Checks if a block container has only inline-level children.
+ /// According to CSS 2.2 Section 9.4.2: "An inline formatting context is established
+ /// by a block container box that contains no block-level boxes."
++// +spec:block-formatting-context-p031 - block container: contains only inline-level boxes (IFC) or only block-level boxes (BFC)
+ fn has_only_inline_children(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     let hierarchy = styled_dom.node_hierarchy.as_container();
+     let node_hier = match hierarchy.get(node_id) {
+-- 
+2.39.5 (Apple Git-154)
+

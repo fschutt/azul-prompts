@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=238
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/fc.rs`, `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added 4 `+spec:block-formatting-context-p027` markers covering grid container sizing in BFC (auto inline size fills containing block like non-replaced blocks, auto block size = max-content size), float/clear having no effect on grid items (dispatched to Taffy), and inline-grid mapping to the same FormattingContext::Grid. The existing implementation correctly handles all requirements from CSS Grid §5.1-5.2.

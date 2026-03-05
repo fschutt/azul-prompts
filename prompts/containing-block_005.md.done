@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=60
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs` (added 2 new markers), plus pre-existing markers in `mod.rs` (lines 757, 841) and `positioning.rs` (line 556)
+- **DESCRIPTION**: Added `+spec:containing-block-p005` markers at the formatting context dispatch site and the `establishes_new_bfc` function in `fc.rs`, covering the glossary definition that "a box either establishes a new independent FC or continues the FC of its containing block" and that "different formatting contexts lay out boxes according to different rules." The containing block chain and initial CB aspects were already annotated in `mod.rs` and `positioning.rs`.

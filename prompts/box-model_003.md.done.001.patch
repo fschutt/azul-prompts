@@ -1,0 +1,29 @@
+From 45dc0f019e92d24a2ab0d771dcf5db72f6ef7933 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:39:15 +0100
+Subject: [PATCH] =?UTF-8?q?spec(box-model):=20annotate=20=C2=A78.1=20margi?=
+ =?UTF-8?q?n=20backgrounds=20always=20transparent=20and=20background=20pai?=
+ =?UTF-8?q?nted=20on=20border-box=20(box-model-p003)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ layout/src/solver3/display_list.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 276c5650..543f6c6c 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -2711,6 +2711,7 @@ where
+                 }
+             }
+ 
++            // +spec:box-model-p003 - background painted on border-box (paint_rect), not margin-box; margin backgrounds are always transparent
+             // Use unified background/border painting
+             builder.push_backgrounds_and_border(
+                 paint_rect,
+-- 
+2.39.5 (Apple Git-154)
+

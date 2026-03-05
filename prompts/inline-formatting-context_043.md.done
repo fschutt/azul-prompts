@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=68
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:inline-formatting-context-p043` markers at three implementation sites where elements with outer display type `inline` participating in an IFC generate inline boxes: the IFC content collection dispatch (line ~6318), nested inline span recursion (line ~6480), and the top-level IFC formatting context dispatch (line ~454). The code correctly treats `display: inline` elements as transparent inline box wrappers whose children participate in the same IFC. Note: `run-in` display type from the spec is not implemented (it was dropped from CSS3).

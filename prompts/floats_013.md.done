@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=64
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The code correctly implements the spec requirement that `clear: left` places elements below all earlier left-floating boxes, `clear: right` below all earlier right-floating boxes, and `clear: both` below both. The `clearance_offset` function computes the bottom outer edge (margin-box end) of all relevant floats and ensures the cleared element is positioned below them. Added `+spec:floats-p013` markers at the clearance_offset logic (check_left/check_right, float_margin_box_end computation), the float clear application site, and the non-float clearance application site.

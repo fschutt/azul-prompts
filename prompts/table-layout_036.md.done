@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=122
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:table-layout-p036` markers at 7 implementation sites covering: empty-cells transparency in separated border model (`is_cell_empty`), `table-layout` property getter and dispatch to fixed/auto algorithms, border-spacing background ownership, and missing cell handling in row analysis.

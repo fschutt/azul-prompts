@@ -1,0 +1,30 @@
+From 501e504c6d5b63e0576a2eaff7c3861a06a08395 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:59:01 +0100
+Subject: [PATCH] =?UTF-8?q?spec(height-calculation):=20annotate=20=C2=A710?=
+ =?UTF-8?q?.6.5=20abs-pos=20replaced=20element=20margin=20constraint=20ent?=
+ =?UTF-8?q?ry=20point=20(height-calculation-p010)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..34edc0ad 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -271,6 +271,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+ 
+             let mut final_pos = LogicalPosition::zero();
+ 
++            // +spec:height-calculation-p010 - §10.6.5: abs-pos replaced elements use same margin constraint as §10.6.4; height already determined per §10.6.2
+             // +spec:height-calculation-p015 - §10.6.4: abs-pos non-replaced vertical constraint and 6-rule dispatch for top/height/bottom
+             // +spec:height-calculation-p008 - §10.6: absolutely positioned non-replaced elements use §10.6.4 rules
+             // +spec:height-calculation-p016 - §10.6.4: vertical constraint equation: top + margin-top + border-top + padding-top + height + padding-bottom + border-bottom + margin-bottom + bottom = CB height
+-- 
+2.39.5 (Apple Git-154)
+

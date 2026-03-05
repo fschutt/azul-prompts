@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=162
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:width-calculation-p044` marker comments at the flex container intrinsic size stub (`calculate_node_intrinsic_sizes_stub`) and the floated element shrink-to-fit width calculation. The spec paragraph covers Flexbox changes (flex base size ignoring min/max, hypothetical main size clamping, max-content contribution = max(outer max-content, specified size)), which are primarily handled by Taffy internally; the annotations document where our solver interfaces with these flex sizing concepts.

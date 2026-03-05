@@ -1,0 +1,30 @@
+From e61ec9881a49eb831f81970884c444a6409fc8cf Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:18:10 +0100
+Subject: [PATCH 158/205] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.7=20?=
+ =?UTF-8?q?absolute/fixed=20position=20forces=20computed=20float=20to=20no?=
+ =?UTF-8?q?ne=20(floats-p039)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 4f33f4219..3293a3e80 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2752,6 +2752,7 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+     // +spec:block-formatting-context-p026 - out-of-flow: floated boxes (via float) are out-of-flow and establish BFC
+     // +spec:block-formatting-context-p042 - § 9.3: floated element is out-of-flow (laid out per normal flow then shifted left/right)
+     // +spec:floats-p034 - §9.3: floated element is out-of-flow (taken out of the flow after initial layout)
++    // +spec:floats-p039 - §9.7: absolute/fixed elements have computed float:none, so float check here cannot match for them
+     // 1. Floats establish BFC
+     let float_val = get_float(ctx.styled_dom, dom_id, node_state);
+     if matches!(
+-- 
+2.39.5 (Apple Git-154)
+

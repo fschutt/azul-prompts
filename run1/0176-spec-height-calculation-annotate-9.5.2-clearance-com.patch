@@ -1,0 +1,64 @@
+From 76212254073470ebfaa5c90df3550d14a8b4e8dc Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:35:06 +0100
+Subject: [PATCH 176/205] =?UTF-8?q?spec(height-calculation):=20annotate=20?=
+ =?UTF-8?q?=C2=A79.5.2=20clearance=20computation=20and=20clear=20property?=
+ =?UTF-8?q?=20(height-calculation-p020)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 2 ++
+ layout/src/solver3/positioning.rs | 1 +
+ layout/src/solver3/sizing.rs      | 1 +
+ 3 files changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 9babd8023..357bca0b9 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -343,6 +343,7 @@ impl FloatingContext {
+     // +spec:floats-p007 - §9.5.2: clear on floating elements adds constraint #10; clear:left => below earlier left floats, clear:right => below earlier right floats, clear:both => below all
+     // +spec:floats-p017 - §9.5.2 Controlling flow next to floats: the 'clear' property
+     // +spec:height-calculation-p017 - §9.5.2: clearance computation; C = max(C1,C2), negative clearance supported (e.g. clearance = 2em - 3em = -1em)
++    // +spec:height-calculation-p019 - §9.5.2: clearance computation; clearance + margin-top = distance to clear; can be negative (e.g. clearance = 2em - 3em = -1em)
+     // +spec:floats-p022 - §9.8.3: clear:right on sibling pushes it below float:right elements
+     // +spec:floats-p008 - §9.5.2: clearance computation (C = max(C1,C2), uses simpler C1-only
+     //   alternative since spec proves C2 < C1); negative clearance supported (e.g. -1em)
+@@ -6676,6 +6677,7 @@ fn get_float_property(styled_dom: &StyledDom, dom_id: Option<NodeId>) -> LayoutF
+ // +spec:floats-p008 - §9.5.2: clear property only applies to block-level elements in CSS 2.2 (note: CSS1 applied to all elements)
+ // +spec:floats-p005 - §9.5.2: clear property only applies to block-level elements in CSS 2.2
+ // +spec:height-calculation-p017 - §9.5.2: clear property only applies to block-level elements in CSS 2.2 (CSS1 applied to all elements)
++// +spec:height-calculation-p020 - §9.5.2: clear property only applies to block-level elements; CSS1 applied to all elements but CSS 2.2 restricts to block-level
+ fn get_clear_property(styled_dom: &StyledDom, dom_id: Option<NodeId>) -> LayoutClear {
+     let Some(id) = dom_id else {
+         return LayoutClear::None;
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 57ef3b636..8d8ec377a 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -358,6 +358,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 let m_top = if margin_top_auto { 0.0 } else { margin_top };
+                 final_pos.y = containing_block_rect.origin.y + top + m_top;
+             } else if top_is_auto && !height_is_auto && !bottom_is_auto {
++                // +spec:height-calculation-p016 - §10.6.4 rule 4: top auto, height+bottom not auto - auto margins to 0, solve for top
+                 // +spec:height-calculation-p015 - §10.6.4 rule 4: top auto, height+bottom not auto → auto margins to 0, solve for top
+                 // +spec:containing-block-p026 - §10.6.4 rule 4: top auto, height+bottom not auto - auto margins to 0, solve for top
+                 // +spec:block-formatting-context-p050 - §10.6.4 rule 4: top auto, height and bottom not auto
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index eee2e270e..9481aa8d6 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1247,6 +1247,7 @@ pub fn calculate_used_size_for_node(
+         // +spec:box-model-p004 - §10.6.2: auto height for replaced elements uses intrinsic height; §10.6.3: auto height for block non-replaced depends on content
+         // +spec:containing-block-p025 - §10.6.2/§10.6.3: auto height resolved from intrinsic height (replaced) or content (block non-replaced)
+         // +spec:height-calculation-p002 - §10.5: auto height depends on values of other properties
++        // +spec:height-calculation-p015 - §10.6.6: if height is auto, height depends on element's descendants per §10.6.7
+         // +spec:height-calculation-p003 - §10.6.6: if height is auto, height depends on element's descendants per §10.6.7
+         // +spec:height-calculation-p012 - §10.6.3: if height is auto, height depends on block-level children and padding/borders
+         // +spec:height-calculation-p006 - §10.6.2: auto height for replaced elements uses intrinsic height; §10.6.3: auto height for block non-replaced uses content height
+-- 
+2.39.5 (Apple Git-154)
+

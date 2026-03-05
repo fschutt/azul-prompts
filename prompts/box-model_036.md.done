@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=138
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/taffy_bridge.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:box-model-p036` markers at three implementation sites for CSS Flexbox §8.1 auto margins. The `multi_value_to_lpa_margin` function correctly preserves `auto` margins when passing to Taffy, which handles distributing positive free space to auto margins prior to `justify-content`/`align-self` alignment. The BFC auto-margin centering in `fc.rs` uses `.max(0.0)` to correctly ignore auto margins when boxes overflow (no negative free space distributed).

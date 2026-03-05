@@ -1,0 +1,36 @@
+From 79983f6cc192bce3ec302849af46f793f523882d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:50:23 +0100
+Subject: [PATCH] =?UTF-8?q?spec(display-property):=20annotate=20=C2=A75=20?=
+ =?UTF-8?q?run-in=20layout=20inlinification=20and=20reparenting=20(display?=
+ =?UTF-8?q?-property-p039)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:display-property-p039 marker at process_node_children fallthrough
+for RunIn display type, documenting that run-in content inlinification and
+reparenting into following non-BFC block boxes (or anonymous block wrapping)
+is not yet implemented, falling back to block formatting context.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..ee3e475c 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -929,6 +929,8 @@ impl LayoutTreeBuilder {
+             // formatting context layout and don't require anonymous box generation at this stage.
+             // +spec:display-property-p035 - RunIn falls through here; run-in sequence fixup (wrapping
+             // in anonymous block or merging into following block) is not yet implemented (CSS-DISPLAY-3 §5)
++            // +spec:display-property-p039 - run-in inlinification + reparenting into following
++            // non-BFC block (or anon block wrapping) not implemented; falls back to block
+             // +spec:box-model-p034 - TODO: for flex/grid containers, children with display:table
+             // should generate a table wrapper box that becomes the flex item; caption contents
+             // contribute to wrapper's min/max-content sizes; flex longhands apply to inner table box
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=108
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:inline-block-p017` markers at 6 sites covering CSS Grid 5.1 (float/clear/vertical-align no effect on grid items, ::first-line/::first-letter don't apply to grid containers, inline-grid blockification) and CSS Grid 5.2 (grid container sizing: block-level as block box in BFC, inline-level as atomic inline-level box like inline-block in IFC). All behaviors were already correctly implemented.

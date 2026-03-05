@@ -1,0 +1,30 @@
+From 4ed3fa5e3dce307e03ba308a308d83170da8f1d5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:45:56 +0100
+Subject: [PATCH] =?UTF-8?q?spec(containing-block):=20annotate=20=C2=A76.1?=
+ =?UTF-8?q?=20text-align=20alignment=20is=20w.r.t.=20line=20box,=20not=20v?=
+ =?UTF-8?q?iewport/containing=20block=20(containing-block-p037)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..fb6e9fb0 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -217,6 +217,7 @@ pub struct LayoutOutput {
+     pub baseline: Option<f32>,
+ }
+ 
++// +spec:containing-block-p037 - §6.1 text-align: alignment is w.r.t. line box start/end sides, NOT viewport or containing block
+ /// Text alignment options
+ #[derive(Debug, Clone, Copy, Default)]
+ pub enum TextAlign {
+-- 
+2.39.5 (Apple Git-154)
+

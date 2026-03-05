@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=96
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:line-height-p043` marker at the flex layout dispatch site in `layout_flex_grid()`, documenting that §9.4 cross-size determination (align-self:stretch with auto cross-size and non-auto margins, plus visibility:collapse strut sizes) is delegated to Taffy's internal flex algorithm.

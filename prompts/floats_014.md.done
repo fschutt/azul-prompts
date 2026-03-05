@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=54
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The §9.5 introductory paragraph's requirements (float shifting, content flow on opposite side, clear property prohibition) are all correctly implemented across `FloatBox`, `available_line_box_space`, `position_float`, and clearance computation. Enhanced the primary `+spec:floats-p014` marker at the `FloatBox` struct to summarize all aspects of the paragraph.

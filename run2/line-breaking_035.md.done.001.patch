@@ -1,0 +1,38 @@
+From d111f69b5cfc7f2ba8c5ccce22a5870207987578 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:31:28 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-breaking):=20annotate=20=C2=A75.1=20f?=
+ =?UTF-8?q?orced=20line=20breaks=20and=20breakpoint=20prioritization=20(li?=
+ =?UTF-8?q?ne-breaking-p035)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/knuth_plass.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..c45226e0 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -105,6 +105,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+ 
+     while let Some(item) = item_iter.next() {
+         match item {
++            // +spec:line-breaking-p035 - word separators get lower penalty (0.0) than hyphens (50.0), prioritizing breakpoints per spec
+             item if is_word_separator(item) => {
+                 let width = get_item_measure(item, is_vertical);
+                 nodes.push(LayoutNode::Glue {
+@@ -204,6 +205,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     shrink: bounds.width * 0.33,
+                 });
+             }
++            // +spec:line-breaking-p035 - preserved segment breaks and BK/NL line breaking classes treated as forced line breaks
+             ShapedItem::Break { .. } => {
+                 nodes.push(LayoutNode::Penalty {
+                     item: None,
+-- 
+2.39.5 (Apple Git-154)
+

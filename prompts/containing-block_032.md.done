@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=42
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The code correctly implements CSS 2.2 §9.8.4 — `find_absolute_containing_block_rect` walks up the ancestor chain looking for a positioned ancestor, and falls back to the initial containing block (viewport) when none is found. Added `+spec:containing-block-p032` markers at the function definition, the viewport fallback, and the call site in `position_out_of_flow_elements`.

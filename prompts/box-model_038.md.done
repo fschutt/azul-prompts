@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=46
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:box-model-p038` marker to the BFC auto-margin centering code in `fc.rs` where `.max(0.0)` correctly implements the spec requirement that overflowing boxes ignore their auto margins and overflow in the end direction. The flexbox-specific auto margin handling is correctly delegated to Taffy via `taffy_bridge.rs` (already annotated).

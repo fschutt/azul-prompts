@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=66
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:margin-collapsing-p041` markers at the flex/grid layout function and the Taffy dispatch site, noting that flex fragmentation (§10.1) and axis mappings (Appendix A) are delegated to Taffy, with `vertical_margins_are_collapsible: Line::FALSE` preventing margin collapse in flex contexts.

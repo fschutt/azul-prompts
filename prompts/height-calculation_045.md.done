@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=56
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:height-calculation-p045` marker to the `containing_block_height_definite` field in `fc.rs`, which is the key flag controlling whether percentage heights resolve or behave as auto (the core mechanism for §5.2.1's three cases). The existing 4 markers in `sizing.rs` already thoroughly document the intrinsic sizing pass, the percentage-as-auto fallback, and the limitation that min-height:min-content keywords and two-pass re-resolution are not yet supported.

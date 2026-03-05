@@ -1,0 +1,44 @@
+From d35dcab93376ceda3bc93bbc4ddd57e8898b0fc1 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:58:23 +0100
+Subject: [PATCH] =?UTF-8?q?spec(height-calculation):=20annotate=20=C2=A710?=
+ =?UTF-8?q?.6=20height/margin=20dispatch,=20=C2=A710.6.1=20inline=20non-re?=
+ =?UTF-8?q?placed,=20=C2=A710.6.2=20replaced=20elements=20(height-calculat?=
+ =?UTF-8?q?ion-p005)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs     | 1 +
+ layout/src/solver3/sizing.rs | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..8c166768 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -6390,6 +6390,7 @@ fn collect_inline_span_recursive<T: ParsedFontTrait>(
+             .unwrap_or_default();
+ 
+         // +spec:height-calculation-p026 - §10.6.1: content area height of inline non-replaced elements determined by font metrics
++        // +spec:height-calculation-p005 - §10.6.1: height property does not apply to inline non-replaced elements; height based on font
+         // Get the element's font size and line height
+         let node_data = &ctx.styled_dom.node_data.as_container()[span_dom_id];
+         let font_size = ctx.styled_dom.css_property_cache.ptr
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..071b9cf9 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1402,6 +1402,7 @@ pub fn calculate_used_size_for_node(
+ 
+     // +spec:height-calculation-p004 - §10.6: used value of 'height' is tentative; may be
+     // recalculated multiple times depending on 'min-height' and 'max-height'
++    // +spec:height-calculation-p005 - §10.6 note: tentative used height may need recalculation for min-height/max-height
+     let constrained_height = apply_height_constraints(
+         styled_dom,
+         id,
+-- 
+2.39.5 (Apple Git-154)
+

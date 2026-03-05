@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=68
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/glyphs.rs`
+- **DESCRIPTION**: Added `+spec:line-height-p040` marker comments at all four baseline calculation sites in glyphs.rs (`get_glyph_runs_simple`, `get_glyph_runs`, `get_glyph_runs_pdf`, `get_glyph_positions`), documenting that baseline positioning derives from CSS-INLINE-3 `vertical-align` and CSS-ALIGN-3 baseline alignment concepts.

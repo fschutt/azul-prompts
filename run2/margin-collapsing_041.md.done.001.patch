@@ -1,0 +1,38 @@
+From 1ee657f14537ba4b6c78a0ee31c67b9d9a77a4c3 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 12:55:21 +0100
+Subject: [PATCH] =?UTF-8?q?spec(margin-collapsing):=20annotate=20=C2=A710.?=
+ =?UTF-8?q?1=20flex=20fragmentation=20algorithm=20delegation=20to=20Taffy?=
+ =?UTF-8?q?=20(margin-collapsing-p041)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..f430bf4c 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -507,6 +507,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+ // intrinsic size clamping by min/max main size)
+ // +spec:box-model-p043 - Flexbox §4.1: abspos flex children excluded from flex layout;
+ // main-axis static-position = where margin edges would be if sole flex item (auto margins = 0)
++// +spec:margin-collapsing-p041 - Flexbox §10.1: flex fragmentation algorithm delegated to Taffy; axis mappings (Appendix A) handled internally by Taffy
+ /// Lays out a Flex or Grid formatting context using the Taffy layout engine.
+ ///
+ /// # CSS Spec References
+@@ -634,6 +635,7 @@ fn layout_flex_grid<T: ParsedFontTrait>(
+         // context for their contents (CSS Flexbox § 4)
+         // context for their contents (not a block formatting context)
+         // Flex and Grid containers establish a new BFC, preventing margin collapse.
++        // +spec:margin-collapsing-p041 - Flexbox §10.1: margins not collapsible in flex context; fragmentation re-runs flex algorithm per page (not yet implemented)
+         vertical_margins_are_collapsible: Line::FALSE,
+     };
+ 
+-- 
+2.39.5 (Apple Git-154)
+

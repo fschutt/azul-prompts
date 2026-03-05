@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=54
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`, `layout/src/solver3/taffy_bridge.rs`
+- **DESCRIPTION**: The auto margin behavior for flex items (treated as 0 during flex base calculations, free space distributed to auto margins before alignment) is correctly implemented: `UnresolvedMargin::Auto` resolves to 0.0 for flex base sizing, and `multi_value_to_lpa_margin()` preserves `auto` when passing margins to Taffy, which handles the actual free space distribution. Added `+spec:box-model-p042` markers at all three implementation sites.

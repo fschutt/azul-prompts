@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=46
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: Added `+spec:box-model-p020` marker to `EdgeSizes` in geometry.rs, linking it to the inline box split suppression behavior. The implementation is already thorough across `text3/cache.rs` (InlineBorderInfo with `is_first_fragment`/`is_last_fragment` flags, `left_inset()`/`right_inset()` returning 0 at splits), `solver3/display_list.rs` (border rendering suppression), and `solver3/getters.rs` (border info construction with RTL detection).

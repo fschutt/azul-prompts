@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=0
+elapsed_secs=196
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `blockify_flex_item_if_table_internal()` to override table-internal formatting contexts (table-cell, table-caption, table-row, etc.) to block when elements become flex items, per CSS Flexbox §3. This ensures that e.g. two `display:table-cell` flex items become two separate `display:block` flex items rather than being wrapped in anonymous table boxes.

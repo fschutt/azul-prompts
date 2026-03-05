@@ -1,0 +1,42 @@
+From 12a22903c3a778a858eb897a97f9faf5cb50ddf0 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:50:32 +0100
+Subject: [PATCH] spec(display-property): annotate CR exit criteria index terms
+ for display-property-p036
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..fe5f8cca 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -662,6 +662,7 @@ pub enum AnonymousBoxType {
+     TableCell,
+ }
+ 
++// +spec:display-property-p036 - "box", "box tree", "element", "element tree", "document order" terms in CSS-DISPLAY-3 CR exit criteria index
+ /// The complete layout tree structure
+ #[derive(Debug, Clone)]
+ pub struct LayoutTree {
+@@ -2198,6 +2199,7 @@ fn needs_table_parent_wrapper(
+ // +spec:display-property-p050 - property index: display property dispatches box generation by keyword (block, inline, run-in, etc.)
+ // +spec:floats-p017 - §9.7 Relationships between 'display', 'position', and 'float' (blockification)
+ // +spec:inline-block-p002 - §9.2.4 display property: resolves specified display value to computed value (blockification for float/abspos per §9.7)
++// +spec:display-property-p036 - "display", "display type", "blockification", "blockify", "flex", "flow-root", "contents" terms in CSS-DISPLAY-3 CR exit criteria index
+ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDisplay {
+     use crate::solver3::getters::get_display_property;
+     let specified = get_display_property(styled_dom, Some(node_id)).unwrap_or(LayoutDisplay::Inline);
+@@ -2286,6 +2288,7 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+ // +spec:display-property-p024 - "establishes an independent formatting context", "formatting context" terms defined by [CSS-DISPLAY-4]
+ // +spec:display-property-p032 - non-replaced inlines cannot establish independent FC; only blockified/block-level box types can (CSS-DISPLAY-3 Appendix C)
+ // +spec:display-property-p041 - CSS-GRID-1 references CSS-DISPLAY-4 "establishes an independent formatting context", "block formatting context" terms (defined here)
++// +spec:display-property-p036 - "establish an independent formatting context", "BFC", "block formatting context root" terms in CSS-DISPLAY-3 CR exit criteria index
+ fn establishes_new_block_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     let display = get_display_type(styled_dom, node_id);
+     if matches!(
+-- 
+2.39.5 (Apple Git-154)
+

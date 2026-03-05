@@ -1,0 +1,44 @@
+# Spec Paragraph Review: Table Layout — paragraph 21/50
+
+You are reviewing a CSS layout engine against ONE specific W3C spec paragraph.
+Read the source files listed below, then check whether the code correctly
+implements what this paragraph requires.
+
+## Feature Context
+
+**Table Layout** (id: `table-layout`): Table formatting context and layout algorithm
+
+## Source Files to Read
+
+- `layout/src/solver3/fc.rs` (7279 lines)
+
+## Spec Paragraph to Verify
+
+**Source**: 17.2.1 Anonymous table objects (from `css22-tables.html`)
+**Matched keywords**: table, table-row, table-cell, table-column, caption
+
+> A 'table' or 'inline-table' box or row group box internal table box A 'table-cell' box, 'table-row' box, row group box, 'table-column' box, or 'table-column-group' box. tabular container A 'table-row' box or proper table row parent consecutive Two sibling boxes are consecutive if they have no intervening siblings other than, optionally, an anonymous inline containing only white spaces. A sequence of sibling boxes is consecutive if each box in the sequence is consecutive to the one before it in the sequence. For the purposes of these rules, out-of-flow elements are represented as inline elements of zero width and height. Their containing blocks are chosen accordingly. The following steps are performed in three stages. Remove irrelevant boxes: All child boxes of a 'table-column' parent are treated as if they had 'display: none'. If a child C of a 'table-column-group' parent is not a 'table-column' box, then it is treated as if it had 'display: none'. If a child C of a tabular container P is an anonymous inline box that contains only white space, and its immediately preceding and following siblings, if any, are proper table descendants of P and are either 'table-caption' or internal table boxes, then it is treated as if it had 'display: none'. A box D is a proper table descendant of A if D can be a descendant of A without causing the generation of any intervening 'table' or 'inline-table' boxes. If a box B is an anonymous inline containing only white space, and is between two immediate siblings each of which is either an internal table box or a 'table-caption' box then B is treated as if it had 'display: none'. Generate missing child wrappers: If a child C of a 'table' or 'inline-table' box is not a proper table child, then generate an anonymous 'table-row' box around C and all consecutive siblings of C that are not proper table children. If a child C of a row group box is not a 'table-row' box, then generate an anonymous 'table-row' box around C and all consecutive siblings of C that are not 'table-row' boxes. If a child C of a 'table-row' box is not a 'table-cell', then generate an anonymous 'table-cell' box around C and all consecutive siblings of C that are not 'table-cell' boxes. Generate missing parents: For each 'table-cell' box C in a sequence of consecutive internal table and 'table-caption' siblings, if C 's parent is not a 'table-row' then generate an anonymous 'table-row' box around C and all consecutive siblings of C that are 'table-cell' boxes. For each proper table child C in a sequence of consecutive proper table children, if C is misparented then generate an anonymous 'table' or 'inline-table' box T around C and all consecutive siblings of C that are proper table children. (If C's parent is an 'inline' box, then T must be an 'inline-table' box; otherwise it must be a 'table' box.) A 'table-row' is misparented if its parent is neither a row group box nor a 'table' or 'inline-table' box. A 'table-column' box is misparented if its parent is neither a 'table-column-group' box nor a 'table' or 'inline-table' box. A row group box, 'table-column-group' box, or 'table-caption' box is misparented if its parent is neither a 'table' box nor an 'inline-table' box. Example(s): In this XML example, a 'table' element is assumed to contain the HBOX element: <HBOX> <VBOX>George</VBOX> <VBOX>4287</VBOX> <VBOX>1998</VBOX> </HBOX> because the associated style sheet is: HBOX { display: table-row } VBOX { display: table-cell } Example(s):
+
+**Full spec**: https://www.w3.org/TR/CSS22/tables.html
+
+## Instructions
+
+1. Read the source files above
+2. Find the code that implements (or should implement) what this paragraph describes
+3. Check:
+   - Is the requirement from this paragraph implemented at all?
+   - If yes, does the implementation match the spec exactly?
+   - Are edge cases from the paragraph handled?
+   - Are there TODO/FIXME/HACK comments near the relevant code?
+
+## Response Format
+
+**IMPLEMENTED**: yes | partially | no
+
+**LOCATION**: file:line where this is (or should be) implemented
+
+**VERDICT**: `PASS` | `MINOR_ISSUES` | `NEEDS_CHANGES` | `NOT_IMPLEMENTED`
+
+**DETAILS**: Explain what the code does vs what the paragraph requires.
+Quote specific lines. If there are issues, describe the fix.
+

@@ -1,0 +1,51 @@
+From 87afd169686bfec80c039e6e7ea28c8dd55f8967 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:45:26 +0100
+Subject: [PATCH] =?UTF-8?q?spec(containing-block):=20annotate=20=C2=A710.1?=
+ =?UTF-8?q?=20positioned=20CB=20example,=20=C2=A710.2=20width=20property?=
+ =?UTF-8?q?=20rules=20(containing-block-p018)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs    | 1 +
+ layout/src/solver3/sizing.rs | 2 ++
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index e3bc9e34..597f77af 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -758,6 +758,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+ // +spec:containing-block-p006 - glossary: in general, edges of a box act as the CB for descendant boxes; box "establishes" CB for its descendants
+ // +spec:containing-block-p006 - glossary: in-flow block's CB is formed by its parent block container; properties of CB reference values on the generating box
+ // +spec:containing-block-p021 - §10.1 example: without positioning, each box's CB is established by its nearest block container ancestor (e.g., body→html, div1→body, p1→div1)
++// +spec:containing-block-p018 - §10.1 example: when div1 is position:absolute and no other positioned ancestor exists, its CB becomes the initial CB; positioning em1 makes div1 the nearest positioned ancestor CB for em1
+ // +spec:containing-block-p036 - §10.1: for relative/static, CB = content edge of nearest
+ // block container or formatting context ancestor (not just immediate parent)
+ // +spec:containing-block-p044 - css-sizing-3 references "containing block" and "initial containing block" (from css-display-3) for sizing calculations
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..cdd61047 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1212,6 +1212,7 @@ pub fn calculate_used_size_for_node(
+                     available_width.max(0.0)
+                 }
+                 // +spec:inline-block-p001 - inline-block uses shrink-to-fit width as atomic inline-level box (CSS2§9.2.4)
++                // +spec:containing-block-p018 - §10.2: width property does not apply to non-replaced inline elements; content width = rendered content width
+                 LayoutDisplay::Inline | LayoutDisplay::InlineBlock => {
+                     // For inline-level elements, 'auto' width is the shrink-to-fit width,
+                     // which is the max-content width
+@@ -1579,6 +1580,7 @@ fn apply_width_constraints(
+ 
+     result = result.max(min_width);
+ 
++    // +spec:containing-block-p018 - §10.2: negative values for 'width' are illegal; enforced by min_width default of 0
+     result
+ }
+ 
+-- 
+2.39.5 (Apple Git-154)
+

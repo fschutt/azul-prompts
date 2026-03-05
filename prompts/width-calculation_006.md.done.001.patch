@@ -1,0 +1,132 @@
+From aa952f304bed43669eeac4d25708b17526daa250 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:36:47 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20annotate=20=C2=A710.?=
+ =?UTF-8?q?3.2=20inline=20replaced=20width=20rules=20and=20=C2=A710.3.3=20?=
+ =?UTF-8?q?block=20constraint=20equation=20(width-calculation-p006)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+§10.3.2: Added marker comments at replaced element intrinsic size calculation
+(sizing.rs) documenting the cascading width rules: intrinsic width → ratio-based →
+300px fallback.
+
+§10.3.3: Added marker comments at block-level auto width resolution and BFC auto
+margin centering. Fixed the over-constrained case: when all values are non-auto,
+the spec says for LTR ignore margin-right (position from left) and for RTL ignore
+margin-left (position from right). Previously RTL over-constrained was not handled.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs     | 40 +++++++++++++++++++++++++++++-------
+ layout/src/solver3/sizing.rs | 10 ++++++++-
+ 2 files changed, 42 insertions(+), 8 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..8b147e11e 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1856,6 +1856,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+             // center the element within the available space
+             // +spec:box-model-p027 - §10.3.3: if width is not auto and total exceeds containing block, auto margins treated as zero (achieved via .max(0.0) clamp on remaining space)
+             // +spec:box-model-p036 - §8.1 auto margins: positive free space distributed to auto margins; overflowing boxes ignore auto margins (.max(0.0))
++            // +spec:width-calculation-p006 - §10.3.3: auto margins absorb remaining space; both auto → center; one auto → absorb remaining
+             let cross_pos = if child_margin_auto.left && child_margin_auto.right {
+                 // Center: (available - child_width) / 2
+                 let remaining_space = (available_cross - child_cross_size).max(0.0);
+@@ -1888,14 +1889,39 @@ fn layout_bfc<T: ParsedFontTrait>(
+                 );
+                 child_margin.cross_start(writing_mode)
+             } else {
+-                // No auto margins: use normal margin
+-                debug_info!(
+-                    ctx,
+-                    "[layout_bfc] Child {} NO auto margins, using left margin={}",
+-                    child_index,
++                // +spec:width-calculation-p006 - §10.3.3: over-constrained case — all values non-auto;
++                // for LTR, ignore margin-right (position from left); for RTL, ignore margin-left (position from right)
++                // No auto margins: use normal margin positioning.
++                // In LTR the element is positioned at its left margin (margin-right absorbs slack).
++                // In RTL the element is positioned so its right margin is honored (margin-left absorbs slack).
++                let is_rtl = child_dom_id_for_debug
++                    .map(|dom_id| {
++                        let ns = &ctx.styled_dom.styled_nodes.as_container()[dom_id].styled_node_state;
++                        matches!(
++                            get_direction_property(ctx.styled_dom, dom_id, ns),
++                            MultiValue::Exact(StyleDirection::Rtl)
++                        )
++                    })
++                    .unwrap_or(false);
++                if is_rtl {
++                    // RTL: ignore margin-left, position from the right edge
++                    let pos = (available_cross - child_cross_size - child_margin.right).max(0.0);
++                    debug_info!(
++                        ctx,
++                        "[layout_bfc] Child {} NO auto margins (RTL over-constrained), cross_pos={}",
++                        child_index,
++                        pos
++                    );
++                    pos
++                } else {
++                    debug_info!(
++                        ctx,
++                        "[layout_bfc] Child {} NO auto margins, using left margin={}",
++                        child_index,
++                        child_margin.cross_start(writing_mode)
++                    );
+                     child_margin.cross_start(writing_mode)
+-                );
+-                child_margin.cross_start(writing_mode)
++                }
+             };
+             
+             (cross_pos, main_pen)
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6fd..26ea89db7 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -233,6 +233,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             // +spec:containing-block-p049 - css-sizing-3 index: "initial containing block" term defined by css-display-3, used for replaced element fallback
+             // +spec:height-calculation-p006 - §10.6.2: replaced elements use intrinsic height; intrinsic ratio fallback; 2:1 ratio fallback
+             // +spec:height-calculation-p014 - §10.6.2: height auto + width auto + intrinsic height → use intrinsic height; height auto + intrinsic ratio → (used width)/ratio; fallback 2:1 ≤150px
++            // +spec:width-calculation-p006 - §10.3.2: inline replaced elements — intrinsic width/height/ratio cascading rules and 300x150 fallback
+             // Images are replaced elements - get intrinsic size from the ImageRef
+             if let NodeType::Image(image_ref) = node_data.get_node_type() {
+                 let size = image_ref.get_size();
+@@ -241,7 +242,12 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+                 // of the initial containing block and calculate the other dimension using the aspect ratio"
+                 // For images with no valid size, use viewport width (initial CB inline dimension)
+                 // and compute height from aspect ratio if available, else use 2:1 fallback (300x150).
++                // +spec:width-calculation-p006 - §10.3.2: if width+height both auto and intrinsic width exists, use intrinsic width
++                // +spec:width-calculation-p006 - §10.3.2: if width auto, height auto, no intrinsic width but has intrinsic height+ratio → width = height * ratio
++                // +spec:width-calculation-p006 - §10.3.2: if none of the above, width auto + intrinsic width → use intrinsic width
++                // +spec:width-calculation-p006 - §10.3.2: fallback 300px (or 2:1 device-fit rectangle)
+                 let (width, height) = if size.width > 0.0 && size.height > 0.0 {
++                    // Both intrinsic width and height — use them directly
+                     (size.width, size.height)
+                 } else if size.width > 0.0 {
+                     // Has intrinsic width but no height — use width as-is, height from aspect ratio or fallback
+@@ -1193,6 +1199,7 @@ pub fn calculate_used_size_for_node(
+                     // CSS 2.1 Section 10.3.3: width = containing_block_width - margin_left -
+                     // margin_right - border_left - border_right - padding_left - padding_right
+                     // +spec:box-model-p021 - §10.3.3 constraint: margin-left + border-left + padding-left + width + padding-right + border-right + margin-right = containing block width (solved for width when width is auto)
++                    // +spec:width-calculation-p006 - §10.3.3: block-level non-replaced width:auto → solve constraint equation for width
+                     // +spec:box-model-p037 - §9.2 line-sizing: flex container available width = containing block width minus flex container margin, border, padding in horizontal dimension
+                     // +spec:box-model-p045 - §9.2 line-length: "subtract the flex container's margin, border, and padding from the space available to the flex container in that dimension"
+                     // +spec:box-model-p047 - §9.2 line-sizing: for auto-sized flex container, available space = containing block minus container's margin, border, padding
+@@ -1212,9 +1219,10 @@ pub fn calculate_used_size_for_node(
+                     available_width.max(0.0)
+                 }
+                 // +spec:inline-block-p001 - inline-block uses shrink-to-fit width as atomic inline-level box (CSS2§9.2.4)
++                // +spec:width-calculation-p006 - §10.3.2: inline replaced elements with auto width use intrinsic width (via max_content_width from intrinsic size pass)
+                 LayoutDisplay::Inline | LayoutDisplay::InlineBlock => {
+                     // For inline-level elements, 'auto' width is the shrink-to-fit width,
+-                    // which is the max-content width
++                    // which is the max-content width (for replaced elements, this is the intrinsic width)
+                     intrinsic.max_content_width
+                 }
+                 // Table and other display types use intrinsic sizing
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,60 @@
+From ed35b05bd66f2865b4778e32fb957afd6f026991 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:32:44 +0100
+Subject: [PATCH] =?UTF-8?q?spec(white-space-processing):=20annotate=20?=
+ =?UTF-8?q?=C2=A74.1.2=20Phase=20II=20inline=20layout=20with=20bidi=20reor?=
+ =?UTF-8?q?dering=20and=20white-space=20wrapping=20(white-space-processing?=
+ =?UTF-8?q?-p049)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs    | 3 +++
+ layout/src/text3/default.rs | 1 +
+ 2 files changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..69c44984f 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2524,6 +2524,7 @@ fn layout_ifc<T: ParsedFontTrait>(
+     //     → reshape + shift, skip layout_flow().
+     //   Otherwise → full layout_flow() below.
+ 
++    // +spec:white-space-processing-p049 - §4.1.2 Phase II: entire block rendered, each line laid out
+     // Phase 2: Translate constraints and define a single layout fragment for text3.
+     let text3_constraints =
+         translate_to_text3_constraints(ctx, constraints, ctx.styled_dom, ifc_root_dom_id);
+@@ -3213,6 +3214,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             get_element_font_size(styled_dom, id, node_state)
+         });
+ 
++    // +spec:white-space-processing-p049 - §4.1.2 Phase II: wrapping as specified by white-space property
+     // Map white-space CSS property to TextWrap
+     let text_wrap = match get_white_space_property(styled_dom, id, node_state) {
+         MultiValue::Exact(ws) => match ws {
+@@ -3348,6 +3350,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             LayoutWritingMode::VerticalRl => text3::cache::WritingMode::VerticalRl,
+             LayoutWritingMode::VerticalLr => text3::cache::WritingMode::VerticalLr,
+         }),
++        // +spec:white-space-processing-p049 - §4.1.2 Phase II: bidi reordering taken into account during inline layout
+         direction, // Use the CSS direction property (currently defaulting to LTR)
+         hyphenation: match hyphenation {
+             StyleHyphens::None => false,
+diff --git a/layout/src/text3/default.rs b/layout/src/text3/default.rs
+index 0681a4807..1e56cb0cf 100644
+--- a/layout/src/text3/default.rs
++++ b/layout/src/text3/default.rs
+@@ -673,6 +673,7 @@ fn to_opentype_lang_tag(lang: hyphenation::Language) -> u32 {
+     u32::from_be_bytes(tag_bytes)
+ }
+ 
++// +spec:white-space-processing-p049 - §4.1.2 Phase II: inlines laid out taking bidi reordering into account
+ /// Internal shaping implementation - the single source of truth for text shaping.
+ /// Both FontRef and ParsedFont use this function.
+ fn shape_text_internal(
+-- 
+2.39.5 (Apple Git-154)
+

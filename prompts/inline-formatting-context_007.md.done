@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=90
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:inline-formatting-context-p007` markers at 5 implementation sites corresponding to the css-text-3 "Terms defined by reference" cross-references: IFC dispatch (inline formatting context term), `available_line_box_space` (line box term), vertical-align property retrieval/mapping, IFC baseline extraction from last line box, and inline-block baseline computation from last in-flow line box.

@@ -1,0 +1,90 @@
+From 265e7efc5bf9c8a154d8ebaef16605f8638b70d9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:00:13 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A717.5.3=20table=20cell=20baseline=20and=20vertical-align?=
+ =?UTF-8?q?=20ordering=20(inline-formatting-context-p011)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 19 +++++++++++++++++--
+ 1 file changed, 17 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..77a56006 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3417,6 +3417,7 @@ struct TableLayoutContext {
+     /// Computed height for each row
+     row_heights: Vec<f32>,
+     // +spec:box-model-p010 - §17.6: border-collapse selects separated vs collapsing border model
++    // +spec:inline-formatting-context-p011 - §17.6: border-collapse initial value is 'separate'; inherited
+     /// Border collapse mode
+     border_collapse: StyleBorderCollapse,
+     // +spec:box-model-p010 - §17.6.1: border-spacing distance between adjoining cell borders (separated model)
+@@ -4295,7 +4296,8 @@ pub fn layout_table_fc<T: ParsedFontTrait>(
+         },
+         // Cell positions calculated in position_table_cells
+         positions: cell_positions,
+-        // Tables don't have a baseline
++        // +spec:inline-formatting-context-p011 - §17.5.3: table baseline could be derived from
++        //   first row's baseline (max cell-top-to-baseline among baseline-aligned cells)
+         baseline: None,
+     };
+ 
+@@ -5069,6 +5071,8 @@ fn calculate_row_heights<T: ParsedFontTrait>(
+     // Initialize row heights
+     table_ctx.row_heights = vec![0.0; table_ctx.num_rows];
+ 
++    // +spec:inline-formatting-context-p011 - §17.5.5: visibility:collapse removes row from display,
++    //   space made available for other content; does not otherwise affect table layout
+     // CSS 2.2 Section 17.6: Set collapsed rows to height 0
+     for &row_idx in &table_ctx.collapsed_rows {
+         if row_idx < table_ctx.row_heights.len() {
+@@ -5076,6 +5080,11 @@ fn calculate_row_heights<T: ParsedFontTrait>(
+         }
+     }
+ 
++    // +spec:inline-formatting-context-p011 - §17.5.3: cell baseline is baseline of first in-flow line box,
++    //   or first in-flow table-row, or bottom content edge if neither exists.
++    //   Row baseline = max distance (top-of-cell to baseline) among baseline-aligned cells.
++    //   Currently no per-cell baseline tracking; baseline vertical-align falls back to middle.
++
+     // First pass: Calculate heights for cells that don't span multiple rows
+     for cell_info in &table_ctx.cells {
+         // Skip cells in collapsed rows
+@@ -5186,6 +5195,7 @@ fn calculate_row_heights<T: ParsedFontTrait>(
+         }
+     }
+ 
++    // +spec:inline-formatting-context-p011 - §17.5.5: collapsed rows have height 0 (final enforcement)
+     // CSS 2.2 Section 17.6: Final pass - ensure collapsed rows have height 0
+     for &row_idx in &table_ctx.collapsed_rows {
+         if row_idx < table_ctx.row_heights.len() {
+@@ -5364,6 +5374,9 @@ fn position_table_cells<T: ParsedFontTrait>(
+             table_ctx.row_heights
+         );
+ 
++        // +spec:inline-formatting-context-p011 - §17.5.3: vertical alignment of cell content within row height.
++        //   Spec ordering: (1) baseline-aligned cells set row baseline, (2) top cells, (3) expand row
++        //   for middle/bottom, (4) position remaining. Current impl uses single-pass align_factor approach.
+         // Apply vertical-align to cell content if it has inline layout
+         if let Some(ref cached_layout) = cell_node.inline_layout_result {
+             let inline_result = &cached_layout.layout;
+@@ -5400,7 +5413,9 @@ fn position_table_cells<T: ParsedFontTrait>(
+                 StyleVerticalAlign::Top => 0.0,
+                 StyleVerticalAlign::Middle => 0.5,
+                 StyleVerticalAlign::Bottom => 1.0,
+-                // For inline text alignments within table cells, default to middle
++                // +spec:inline-formatting-context-p011 - §17.5.3: baseline-aligned cells should
++                //   use the cell's baseline (first in-flow line box) to align with the row baseline.
++                //   Currently approximated as middle alignment (0.5) since per-cell baseline is not tracked.
+                 StyleVerticalAlign::Baseline
+                 | StyleVerticalAlign::Sub
+                 | StyleVerticalAlign::Superscript
+-- 
+2.39.5 (Apple Git-154)
+

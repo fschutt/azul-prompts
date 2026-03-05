@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=80
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/taffy_bridge.rs`
+- **DESCRIPTION**: Added `+spec:box-model-p044` markers at the align-items/align-self mapping functions (baseline and stretch variants) and at the `should_suppress_cross_intrinsic` method which implements the stretch condition. The actual alignment logic (baseline synthesis from border box, stretch to fill line minus margins) is correctly delegated to Taffy. Existing markers in `geometry.rs` and `getters.rs` were already present from prior work.

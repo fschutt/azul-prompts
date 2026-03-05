@@ -1,0 +1,30 @@
+From 7d8d024432ae423099300c9e84f4edb1d5ba9126 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:56:08 +0100
+Subject: [PATCH] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.5.1=20float?=
+ =?UTF-8?q?=20property=20applicability=20to=20non-absolutely-positioned=20?=
+ =?UTF-8?q?elements=20(floats-p038)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..2685d901 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2801,6 +2801,7 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+     // +spec:block-formatting-context-p042 - § 9.3: floated element is out-of-flow (laid out per normal flow then shifted left/right)
+     // +spec:floats-p034 - §9.3: floated element is out-of-flow (taken out of the flow after initial layout)
+     // +spec:floats-p039 - §9.7: absolute/fixed elements have computed float:none, so float check here cannot match for them
++    // +spec:floats-p038 - §9.5.1: float property applies to non-absolutely-positioned elements; floated elements establish BFC
+     // 1. Floats establish BFC
+     let float_val = get_float(ctx.styled_dom, dom_id, node_state);
+     if matches!(
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=3
+elapsed_secs=301
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `break_spaces` field to `UnifiedConstraints` and wired it from `StyleWhiteSpace::BreakSpaces` in fc.rs. In `break_one_line`, leading whitespace stripping is now skipped when `break_spaces` is true, ensuring spaces are non-collapsible and take up space per CSS Text Level 3 §4.1.2. Space advance widths in `position_one_line` already count toward alignment (non-hangable behavior), annotated as correct.

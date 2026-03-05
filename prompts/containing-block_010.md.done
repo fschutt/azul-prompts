@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=36
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Verified that §9.1.1 (viewport and layout-on-resize) is correctly implemented across three sites: the `viewport_size` field on `LayoutContext`, the `layout_document` entry point that accepts viewport dimensions, and the `get_containing_block_for_node` fallback to viewport as initial containing block. All markers were already present; refined the viewport field marker for clarity.

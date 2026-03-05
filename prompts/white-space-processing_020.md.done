@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=50
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:white-space-processing-p020` markers at the two main implementation sites: the white-space property to TextWrap mapping (line 3216) and the `split_text_for_whitespace` function (line 7108), which together implement the CSS Text Level 3 term definitions for white-space values (`normal`, `nowrap`, `pre`, `pre-wrap`, `pre-line`, `break-spaces`), preserved white space, and segment break handling.

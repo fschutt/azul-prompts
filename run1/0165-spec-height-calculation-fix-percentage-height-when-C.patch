@@ -1,0 +1,163 @@
+From 195523dc40b5171ce2b2b3bcae251fe1526bbf5f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:21:45 +0100
+Subject: [PATCH 165/205] spec(height-calculation): fix percentage height when
+ CB height is indefinite (p002)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+§10.5 requires that when a percentage height is specified but the
+containing block's height is not explicitly specified (depends on
+content height), and the element is not absolutely positioned, the
+used height must be calculated as if 'auto' was specified.
+
+The code had the `containing_block_height_definite` parameter but
+never used it in the percentage resolution path. Now percentage
+heights correctly fall back to auto (intrinsic content height) when
+the CB height is indefinite and the element is not abs-pos.
+
+Also added spec marker comments at all implementation sites.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs     |  2 ++
+ layout/src/solver3/sizing.rs | 38 ++++++++++++++++++++++++++++--------
+ layout/src/text3/cache.rs    |  3 +++
+ 3 files changed, 35 insertions(+), 8 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c975bfc28..b2d3a9eec 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1681,6 +1681,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+ 
+         // +spec:block-formatting-context-p014 - BFC elements must not overlap float margin boxes;
+         // if insufficient space, clear below preceding floats
++        // +spec:floats-p047 - §9.5: if necessary, clear element below preceding floats; may place adjacent if sufficient space; may narrow border box
+         let (cross_start, cross_end, available_cross) = if avoids_floats {
+             // +spec:floats-p043 - §9.4.1 exception: box establishing new BFC may become narrower due to floats
+             // New BFC: Must shrink or move down to avoid overlapping floats.
+@@ -1700,6 +1701,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+ 
+             // +spec:floats-p004 - if insufficient space adjacent to floats, clear below preceding floats; may place adjacent if sufficient space
+             // If there is not enough space next to the floats, move down below all
++            // +spec:floats-p047 - §9.5: if insufficient space, place element below preceding floats and recompute available space
+             // overlapping floats and recompute available space.
+             if available < child_cross_needed && !float_context.floats.is_empty() {
+                 let clear_to = float_context.floats.iter()
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 406621bfb..aab5c4c33 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -38,7 +38,7 @@ use crate::{
+         geometry::{BoxProps, BoxSizing, IntrinsicSizes},
+         getters::{
+             get_css_box_sizing, get_css_height, get_css_width, get_display_property,
+-            get_float, get_style_properties, get_writing_mode, MultiValue,
++            get_float, get_position, get_style_properties, get_writing_mode, MultiValue,
+         },
+         layout_tree::{AnonymousBoxType, LayoutNode, LayoutTree, get_display_type},
+         positioning::get_position_type,
+@@ -1109,6 +1109,7 @@ pub fn calculate_used_size_for_node(
+     let writing_mode = get_writing_mode(styled_dom, id, node_state);
+     let display = get_display_property(styled_dom, Some(id));
+     let float_prop = get_float(styled_dom, id, node_state).unwrap_or(LayoutFloat::None);
++    let position = get_position(styled_dom, id, node_state);
+ 
+     // +spec:containing-block-p018 - §10.2: width property specifies content width; percentages refer to containing block width (padding box for abs-pos per §10.3 note)
+     // Step 1: Resolve the CSS `width` property into a concrete pixel value.
+@@ -1219,12 +1220,18 @@ pub fn calculate_used_size_for_node(
+     };
+ 
+     // +spec:block-formatting-context-p045 - §10.6: resolve CSS height property to used value
++    // +spec:height-calculation-p002 - §10.5: height property specifies content height of boxes
+     // Step 2: Resolve the CSS `height` property into a concrete pixel value.
+     // Percentage values for `height` are resolved against the containing block's height.
++    let is_absolutely_positioned = matches!(
++        position,
++        MultiValue::Exact(LayoutPosition::Absolute) | MultiValue::Exact(LayoutPosition::Fixed)
++    );
+     let resolved_height = match css_height.unwrap_or_default() {
+         // +spec:block-formatting-context-p046 - §10.6.2/§10.6.3: auto height uses intrinsic/content height
+         // +spec:box-model-p004 - §10.6.2: auto height for replaced elements uses intrinsic height; §10.6.3: auto height for block non-replaced depends on content
+         // +spec:containing-block-p025 - §10.6.2/§10.6.3: auto height resolved from intrinsic height (replaced) or content (block non-replaced)
++        // +spec:height-calculation-p002 - §10.5: auto height depends on values of other properties
+         LayoutHeight::Auto => {
+             // For 'auto' height, we initially use the intrinsic content height.
+             // For block containers, this will be updated later in the layout process
+@@ -1253,14 +1260,28 @@ pub fn calculate_used_size_for_node(
+ 
+             match pixels_opt {
+                 Some(pixels) => pixels,
++                // +spec:height-calculation-p002 - §10.5: percentage height resolved against CB height;
++                // if CB height not explicitly specified and element is not absolutely positioned,
++                // the used height is calculated as if 'auto' was specified.
++                // For abs-pos elements whose CB is block-level, percentage is against padding box (handled by CB setup).
+                 None => match px.to_percent() {
+-                    Some(p) => resolve_percentage_with_box_model(
+-                        containing_block_size.height,
+-                        p.get(),
+-                        (_box_props.margin.top, _box_props.margin.bottom),
+-                        (_box_props.border.top, _box_props.border.bottom),
+-                        (_box_props.padding.top, _box_props.padding.bottom),
+-                    ),
++                    Some(p) => {
++                        if !containing_block_height_definite && !is_absolutely_positioned {
++                            // §10.5: "If the height of the containing block is not specified
++                            // explicitly (i.e., it depends on content height), and this element
++                            // is not absolutely positioned, the used height is calculated as
++                            // if 'auto' was specified."
++                            intrinsic.max_content_height
++                        } else {
++                            resolve_percentage_with_box_model(
++                                containing_block_size.height,
++                                p.get(),
++                                (_box_props.margin.top, _box_props.margin.bottom),
++                                (_box_props.border.top, _box_props.border.bottom),
++                                (_box_props.padding.top, _box_props.padding.bottom),
++                            )
++                        }
++                    }
+                     None => intrinsic.max_content_height,
+                 },
+             }
+@@ -1450,6 +1471,7 @@ fn apply_width_constraints(
+ /// Apply min-height and max-height constraints to tentative height
+ /// Per CSS 2.2 § 10.7: min-height overrides max-height if min > max
+ // +spec:block-formatting-context-p044 - §10.7 min/max height clamping algorithm
++// +spec:height-calculation-p002 - §10.5: negative values for height are illegal (clamped to 0 via min_height default of 0)
+ pub(crate) fn apply_height_constraints(
+     styled_dom: &StyledDom,
+     id: NodeId,
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 25400d130..0f14cf404 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6170,6 +6170,7 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+                 debug_messages,
+             );
+ 
++            // +spec:floats-p048 - §9.5: if a shortened line box is too small to contain any content, it is shifted downward (and its width recomputed) until content fits or no more floats present
+             if line_constraints.segments.is_empty() {
+                 empty_segment_count += 1;
+                 if let Some(msgs) = debug_messages {
+@@ -6238,6 +6239,7 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+                     }
+                 }
+ 
++                // +spec:floats-p048 - §9.5: line box shifted downward by one line-height; width will be recomputed via get_line_constraints on next iteration
+                 line_top_y += fragment_constraints.line_height;
+                 continue;
+             }
+@@ -6453,6 +6455,7 @@ pub fn break_one_line<T: ParsedFontTrait>(
+                 }
+             }
+ 
++            // +spec:floats-p048 - §9.5: if shortened line box too small for any content, force one item (overflow) to prevent infinite loop; line will advance and recompute width
+             // 4. Cannot hyphenate or fit. The line is finished.
+             // If the line is empty, we must force at least one item to avoid an infinite loop.
+             if line_items.is_empty() {
+-- 
+2.39.5 (Apple Git-154)
+

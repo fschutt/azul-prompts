@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=6
+elapsed_secs=106
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Implemented CSS Text Level 3 §4.1.3 segment break transformation rules. Added `apply_segment_break_transform()` which applies the three-rule logic (zero-width space adjacency removes break, East Asian Wide/Fullwidth adjacency removes break, otherwise converts to space) and `is_east_asian_fullwidth_or_wide()` for character classification. The previous code simply mapped all newlines to spaces, missing the CJK/zero-width-space context rules.

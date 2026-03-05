@@ -1,0 +1,38 @@
+From 5362e03f5c32e70afaf98415c3c14745ccdec7b8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:21:47 +0100
+Subject: [PATCH] =?UTF-8?q?spec(white-space-processing):=20annotate=20?=
+ =?UTF-8?q?=C2=A74.1.3=20segment=20break=20transformation=20for=20pre/pre-?=
+ =?UTF-8?q?wrap/break-spaces/pre-line=20(white-space-processing-p009)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..5711d8d6a 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -7151,6 +7151,7 @@ pub fn split_text_for_whitespace(
+     // For `pre`, `pre-wrap`, `pre-line`, and `break-spaces`, newlines must be preserved as forced breaks
+     // CSS Text Level 3: "Newlines in the source will be honored as forced line breaks."
+     match white_space {
++        // +spec:white-space-processing-p009 - segment breaks not collapsible for pre/pre-wrap/break-spaces, transformed to preserved line feed
+         StyleWhiteSpace::Pre | StyleWhiteSpace::PreWrap | StyleWhiteSpace::BreakSpaces => {
+             // Pre, pre-wrap, break-spaces: preserve whitespace and honor newlines
+             // Split by newlines and insert LineBreak between parts
+@@ -7189,6 +7190,7 @@ pub fn split_text_for_whitespace(
+                 }
+             }
+         }
++        // +spec:white-space-processing-p009 - segment breaks not collapsible for pre-line, transformed to preserved line feed
+         StyleWhiteSpace::PreLine => {
+             // Pre-line: collapse whitespace but honor newlines
+             let mut lines = text.split('\n').peekable();
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=50
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Verified that §10.6.5's rule "if bottom is auto, replace auto margin-top/margin-bottom with 0" is correctly implemented across all 4 code branches where bottom is auto (lines 312, 360, 368, 395). Clarified one marker comment to note the rule applies to both replaced and non-replaced abs-pos elements.

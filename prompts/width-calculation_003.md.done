@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=80
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: The shrink-to-fit width calculation for floating non-replaced elements (§10.3.5) is correctly implemented at lines 1164-1184: available width = CB width minus used margins/borders/padding, then `min(max(preferred_minimum, available), preferred)`. Auto margins correctly resolve to 0. Added three `+spec:width-calculation-p003` marker comments at the shrink-to-fit dispatch, available width calculation, and formula application sites.

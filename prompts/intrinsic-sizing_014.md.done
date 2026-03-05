@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=0
+elapsed_secs=156
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Fixed `LayoutHeight::MinContent` resolving to `min_content_height` instead of `max_content_height` (the automatic block size), per css-sizing-3 §3.2 which states min-content for block size is equivalent to automatic size. Added `+spec:intrinsic-sizing-p014` markers at all implementation sites covering auto, none, min-content, max-content, and auto minimum size (→0) behaviors.

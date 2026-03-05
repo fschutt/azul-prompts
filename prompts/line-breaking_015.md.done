@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=5
+elapsed_secs=260
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Implemented `word-break` (normal/break-all/keep-all) and `line-break` (auto/loose/normal/strict/anywhere) CSS properties per §5.2-5.3. Added enums, wired them into `UnifiedConstraints` and `BreakCursor`, and updated the break opportunity logic so `break-all` allows breaks between any characters, `keep-all` suppresses CJK inter-character breaks, and `line-break: anywhere` creates soft wrap opportunities around every typographic character unit.

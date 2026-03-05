@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=52
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added explicit `+spec:floats-p003` marker comments for Rules 5, 6, and 7 of §9.5.1 float positioning. Rule 5 (float between collapsing margins treated as having anonymous block parent), Rule 6 (outer top not higher than earlier blocks/floats), and Rule 7 (outer top not higher than earlier line-boxes) were previously covered by a combined comment and now each has its own detailed annotation explaining how `main_pen` satisfies the constraint.

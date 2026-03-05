@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=96
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:positioning-p048` markers at 5 implementation sites covering §10.6.7 auto height calculation (abspos children ignored, relpos without offset, inline/block children rules, float expansion for BFC roots) and §10.7 min/max height constraint resolution including percentage handling. All requirements are correctly implemented.

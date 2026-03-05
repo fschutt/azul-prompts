@@ -1,0 +1,88 @@
+From 43cfae8ec5ad07831cbb9c86ee75ca9824e0f2e1 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:15:00 +0100
+Subject: [PATCH] =?UTF-8?q?spec(intrinsic-sizing):=20annotate=20=C2=A72.1?=
+ =?UTF-8?q?=20auto=20box=20sizes=20and=20=C2=A72.2=20intrinsic=20size=20co?=
+ =?UTF-8?q?ntributions=20(intrinsic-sizing-p017)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ layout/src/solver3/geometry.rs |  1 +
+ layout/src/solver3/sizing.rs   | 12 ++++++++++++
+ 2 files changed, 13 insertions(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2b..ffafbfbc 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -356,6 +356,7 @@ pub type BoxProps = ResolvedBoxProps;
+ pub use azul_css::props::layout::{LayoutClear, LayoutFloat};
+ 
+ // +spec:box-model-p046 - css-sizing-3 references: intrinsic sizes (min-content, max-content) defined by css-sizing-3
++// +spec:intrinsic-sizing-p017 - §2.1: intrinsic size is a max-content or min-content size, arising primarily from content
+ /// Represents the intrinsic sizing information for an element, calculated
+ /// without knowledge of the final containing block size.
+ #[derive(Debug, Clone, Copy, Default)]
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..4eaa7ed1 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -194,6 +194,8 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+         Ok(intrinsic)
+     }
+ 
++    // +spec:intrinsic-sizing-p017 - §2.2: intrinsic size contributions — each box contributes
++    // its min-content and max-content sizes to its containing block's intrinsic size
+     fn calculate_node_intrinsic_sizes(
+         &mut self,
+         tree: &LayoutTree,
+@@ -428,6 +430,9 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+         }
+     }
+     
++    // +spec:intrinsic-sizing-p017 - §2.1/§2.2: computes min-content and max-content sizes
++    // (intrinsic sizes) for inline content; these are the intrinsic size contributions
++    // that this box provides to its containing block's intrinsic size
+     /// Calculate intrinsic sizes for an IFC root (a block containing inline content).
+     /// This collects ALL inline descendants' text and measures it ONCE.
+     fn calculate_ifc_root_intrinsic_sizes(
+@@ -559,6 +564,8 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+     // this would require a second layout pass for percentage children after min/max clamping.
+     // Additionally, min-height:min-content as a keyword is not yet supported in the type
+     // system (LayoutMinHeight is a struct wrapping PixelValue, not an enum with keyword variants).
++    // +spec:intrinsic-sizing-p017 - §2.1: min-content block size equals max-content block size
++    // for block containers (both set to total_main_size below)
+     fn calculate_block_intrinsic_sizes(
+         &mut self,
+         tree: &LayoutTree,
+@@ -756,6 +763,8 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+         })
+     }
+ 
++    // +spec:intrinsic-sizing-p017 - §2.1: min-content block size equals max-content block size
++    // for tables (both default to 0.0 here; table intrinsic sizing is a stub)
+     fn calculate_table_intrinsic_sizes(
+         &self,
+         _tree: &LayoutTree,
+@@ -1162,6 +1171,8 @@ pub fn calculate_used_size_for_node(
+     let resolved_width = match css_width.unwrap_or_default() {
+         LayoutWidth::Auto => {
+             // +spec:box-model-p035 - §10.3.5: floating non-replaced elements with auto width use shrink-to-fit
++            // +spec:intrinsic-sizing-p017 - §2.1: fit-content size = clamp(min-content, stretch-fit, max-content)
++            // when available space is definite (CSS2.1 calls this "shrink-to-fit" width §10.3.5)
+             // CSS 2.2 §10.3.5: For floats, the available width for shrink-to-fit is the
+             // containing block width minus used margins, borders, padding (and scrollbars).
+             // shrink-to-fit = min(max(preferred minimum width, available width), preferred width)
+@@ -1212,6 +1223,7 @@ pub fn calculate_used_size_for_node(
+                     available_width.max(0.0)
+                 }
+                 // +spec:inline-block-p001 - inline-block uses shrink-to-fit width as atomic inline-level box (CSS2§9.2.4)
++                // +spec:intrinsic-sizing-p017 - §2.1: fit-content with indefinite available space equals max-content size
+                 LayoutDisplay::Inline | LayoutDisplay::InlineBlock => {
+                     // For inline-level elements, 'auto' width is the shrink-to-fit width,
+                     // which is the max-content width
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,39 @@
+From 26cd97ab3a2e5d18e4b0f75944557bb9da62f620 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:32:31 +0100
+Subject: [PATCH] spec(line-breaking): annotate bidi implications of forced
+ line breaks (UAX #9) (line-breaking-p043)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs       | 1 +
+ layout/src/text3/knuth_plass.rs | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..f0c0f143 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -4596,6 +4596,7 @@ impl LayoutCache {
+     /// - Reorders items for right-to-left text (Arabic, Hebrew)
+     /// - Respects containing block direction (not auto-detection)
+     /// - Conforms to Unicode BiDi Algorithm (UAX #9)
++    /// +spec:line-breaking-p043 - bidi implications of forced line breaks defined by UAX #9
+     ///
+     /// ## Stage 3: Shaping (VisualItem -> ShapedItem)
+     /// \u2705 IMPLEMENTED: Converts text to glyphs
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..5c820a78 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -204,6 +204,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     shrink: bounds.width * 0.33,
+                 });
+             }
++            // +spec:line-breaking-p043 - forced line breaks: bidi implications handled by unicode_bidi crate (UAX #9)
+             ShapedItem::Break { .. } => {
+                 nodes.push(LayoutNode::Penalty {
+                     item: None,
+-- 
+2.39.5 (Apple Git-154)
+

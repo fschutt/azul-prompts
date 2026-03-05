@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=68
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Added `+spec:line-breaking-p011` marker comments at four implementation sites in knuth_plass.rs corresponding to the CSS Text Level 3 §5 table of contents: the main line-breaking entry point (§5), soft wrap opportunities at word separators (§5.1), hyphenation break opportunities (§5.4), and forced line breaks (§5.1). The spec paragraph is a structural/meta section listing the TOC and "at-risk" features; the code correctly implements the core line-breaking, hyphenation, and forced-break functionality referenced therein.

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=62
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:white-space-processing-p042` markers at the four key implementation sites that correspond to the white-space summary table columns: text wrapping mapping (line 3216), pre/pre-wrap/break-spaces branch (preserves newlines + spaces), pre-line branch (preserves newlines, collapses spaces), and normal/nowrap branch (collapses both). All behaviors match the spec table correctly.

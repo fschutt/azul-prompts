@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=5
+elapsed_secs=263
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/geometry.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Fixed §10.3.1 compliance — inline non-replaced elements now ignore explicit CSS `width` values (forced to `auto`/intrinsic). Added `+spec:width-calculation-p007` markers at all implementation sites: auto margin resolution (geometry.rs), block-level auto width constraint equation (sizing.rs), BFC auto margin centering (fc.rs), replaced element intrinsic width (sizing.rs), and tentative width min/max note (sizing.rs).

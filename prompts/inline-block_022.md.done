@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=2
+elapsed_secs=90
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Fixed blockification of `inline-block` to produce `FlowRoot` instead of `Block`, per CSS Display 3 §2.7 (Issue 1246). `inline-block` is shorthand for `inline flow-root`, and blockification only changes the outer display, so it should become `block flow-root` (= `flow-root`), not `block` (= `block flow`). Also annotated `establishes_new_block_formatting_context` for Issue 1550 and run-in handling for Issue 1715.

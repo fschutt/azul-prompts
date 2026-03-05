@@ -1,0 +1,41 @@
+From 731794485783a72ad97c96bf580b4e91cb92c5ed Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:00:03 +0100
+Subject: [PATCH] =?UTF-8?q?spec(height-calculation):=20annotate=20=C2=A710?=
+ =?UTF-8?q?.6.3=20IFC=20auto-height=20cases=20(height-calculation-p014)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add p014 markers for two §10.6.3 sub-cases in layout_ifc:
+- Auto height = bottom edge of last line box when element establishes IFC
+- Auto height = zero when no inline content (no line boxes generated)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..abfd9282 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2499,6 +2499,7 @@ fn layout_ifc<T: ParsedFontTrait>(
+ 
+     // +spec:box-model-p032 - §9.4.2: when an IFC has no inline content at all,
+     // no line boxes are generated; they are treated as not existing
++    // +spec:height-calculation-p014 - §10.6.3: auto height is zero when element has no in-flow children and no line boxes
+     if inline_content.is_empty() {
+         debug_warning!(ctx, "inline_content is empty, returning default output!");
+         return Ok(LayoutOutput::default());
+@@ -2668,6 +2669,7 @@ fn layout_ifc<T: ParsedFontTrait>(
+         // Extract the overall size and baseline for the IFC root.
+         // +spec:height-calculation-p008 - §10.6: auto height for inline-level children (§10.6.7) uses line box extents
+         // +spec:block-formatting-context-p047 - §10.6.7: inline-level children auto height = top of topmost line box to bottom of bottommost line box
++        // +spec:height-calculation-p014 - §10.6.3: auto height = bottom edge of last line box when element establishes IFC with one or more lines
+         output.overflow_size = LogicalSize::new(frag_bounds.width, frag_bounds.height);
+         output.baseline = main_frag.last_baseline();
+         node.baseline = output.baseline;
+-- 
+2.39.5 (Apple Git-154)
+

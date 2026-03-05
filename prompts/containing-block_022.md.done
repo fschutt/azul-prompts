@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=68
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added two additional `+spec:containing-block-p022` markers: one for the `top: auto` static position behavior used in the change bars example, and one for the relative positioning offset pattern. All §9.8.4 behaviors (nearest positioned ancestor as CB, fallback to initial CB, `position:relative` establishing CB, `top:auto` → static position, relative before absolute ordering) were already correctly implemented across `positioning.rs` and `mod.rs`.

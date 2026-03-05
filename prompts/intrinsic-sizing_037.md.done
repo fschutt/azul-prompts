@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=110
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`, `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:intrinsic-sizing-p037` markers at 8 implementation sites covering the css-sizing-3 index terms: the `IntrinsicSizes` struct (min-content/max-content fields), the intrinsic size calculation entry point, min-content/max-content IFC measurement passes, and the `MinContent`/`MaxContent` sizing value handling for both width and height properties.

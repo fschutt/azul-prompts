@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=88
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:inline-block-p024` markers at three implementation sites covering the css-display-3 changelog items: blockification of inline-block → block for CSS2 compatibility (Issue 1246), block boxes establishing independent FC having used display of flow-root (Issue 1550), and BFC/IFC interaction where inline-block establishes BFC for contents while being atomic inline in parent IFC (Issue 1553). Code correctly implements all three requirements.

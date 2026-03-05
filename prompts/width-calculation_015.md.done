@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=106
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/basic/pixel.rs`, `layout/src/solver3/geometry.rs`, `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:width-calculation-p015` markers at all implementation sites for CSS 2.2 §8.3 margin properties: percentage resolution against CB width (including vertical margins), exclusion of internal table elements, zeroing vertical margins on non-replaced inline elements, and auto/length/percentage dispatch in `UnresolvedMargin::resolve()`. The existing implementation correctly handles all requirements from this paragraph.

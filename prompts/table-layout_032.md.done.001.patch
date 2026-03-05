@@ -1,0 +1,60 @@
+From eff2c58b0fbf4798e2145ca5ef84eb7f6f85d1a3 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:16:27 +0100
+Subject: [PATCH] =?UTF-8?q?spec(table-layout):=20annotate=20=C2=A72.4=20la?=
+ =?UTF-8?q?yout-internal=20display=20types=20(table-layout-p032)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark code paths handling layout-internal display types (table-row,
+table-cell, table-caption, table-row-group, etc.) from CSS Display 3 §2.4:
+- Margin suppression for internal table elements
+- Anonymous box generation for missing table parents
+- Blockification check for layout-internal types
+- Blockification result mapping (layout-internal → block)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668e..bc6cb1d0a 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1968,6 +1968,7 @@ fn collect_box_props(
+     // "These boxes have content and borders and cells have padding as well.
+     //  Internal table elements do not have margins."
+     let display_type = get_display_type(styled_dom, dom_id);
++    // +spec:table-layout-p032 - §2.4 internal table elements (layout-internal display types) do not have margins
+     let unresolved_margin = match display_type {
+         LayoutDisplay::TableRow
+         | LayoutDisplay::TableRowGroup
+@@ -2120,6 +2121,7 @@ fn should_skip_for_table_structure(
+ ///
+ /// This function checks if a node needs a parent wrapper and returns the appropriate
+ /// anonymous box type, or None if no wrapper is needed.
++// +spec:table-layout-p032 - §2.4 layout-internal display types (table-row, table-cell, etc.) require proper parent wrappers
+ fn needs_table_parent_wrapper(
+     styled_dom: &StyledDom,
+     node_id: NodeId,
+@@ -2221,6 +2223,7 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+             | LayoutDisplay::InlineFlex
+             | LayoutDisplay::InlineGrid
+             // +spec:display-property-p008 - layout-internal boxes are blockified when floated/abs-pos
++            // +spec:table-layout-p032 - §2.4 layout-internal display types: table-row, table-cell, table-caption, etc.
+             | LayoutDisplay::TableRowGroup
+             | LayoutDisplay::TableHeaderGroup
+             | LayoutDisplay::TableFooterGroup
+@@ -2257,6 +2260,7 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+                     // +spec:inline-block-p002 - computed value for positioned/floated elements per §9.7 (CSS2§9.2.4)
+                     LayoutDisplay::Inline | LayoutDisplay::InlineBlock => LayoutDisplay::Block,
+                     // +spec:display-property-p008 - layout-internal boxes blockify to block (inner becomes flow)
++                    // +spec:table-layout-p032 - §2.4 layout-internal types blockify to block when floated/abs-positioned
+                     LayoutDisplay::TableRowGroup
+                     | LayoutDisplay::TableHeaderGroup
+                     | LayoutDisplay::TableFooterGroup
+-- 
+2.39.5 (Apple Git-154)
+

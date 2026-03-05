@@ -1,0 +1,45 @@
+From ef9268484ceea616e54f9966c3205b8977597cb4 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:58:55 +0100
+Subject: [PATCH] =?UTF-8?q?spec(height-calculation):=20annotate=20=C2=A710?=
+ =?UTF-8?q?.5=20content=20height=20property=20and=20=C2=A710.6=20height/ma?=
+ =?UTF-8?q?rgin=20dispatch=20(height-calculation-p004)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs    | 2 ++
+ layout/src/solver3/sizing.rs | 2 ++
+ 2 files changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index e3bc9e34..d21a4902 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -830,6 +830,8 @@ fn get_containing_block_for_node(
+         }
+     }
+     
++    // +spec:height-calculation-p004 - §10.5: "A percentage height on the root element is relative
++    // to the initial containing block" — root element has no ancestor, so CB = viewport (below)
+     // +spec:containing-block-p042 - css-sizing-3 cross-references "initial containing block" term defined in CSS2 §10.1
+     // +spec:containing-block-p010 - §9.1.1: initial containing block dimensions derived from viewport; layout changes when viewport is resized
+     // +spec:containing-block-p003 - §10.1: initial containing block has dimensions of viewport, anchored at canvas origin
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..e506e9a8 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1269,6 +1269,8 @@ pub fn calculate_used_size_for_node(
+     // +spec:block-formatting-context-p045 - §10.6: resolve CSS height property to used value
+     // +spec:height-calculation-p043 - §10.5: height property specifies content height; values are <length>|<percentage>|auto|inherit;
+     // does not apply to non-replaced inline elements, table columns, and column groups
++    // +spec:height-calculation-p004 - §10.5: height property does not apply to non-replaced inline elements
++    // (those are sized via line-height/IFC, not the height property; see §10.6.1)
+     // +spec:height-calculation-p047 - §10.5: height property definition — initial:auto, applies to all elements
+     // except non-replaced inline elements/table columns/column groups; percentages see prose;
+     // computed value is percentage or 'auto' as specified, or absolute length
+-- 
+2.39.5 (Apple Git-154)
+

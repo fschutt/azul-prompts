@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=94
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added two additional `+spec:floats-p010` markers for requirements that were implemented but not yet annotated: (1) float outer top aligned with current line box top (line 771 in `position_float()`), and (2) content before a floated box is reflowed on the other side of the float (line 2927 in `translate_to_text3_constraints()`). All other §9.5 requirements from this paragraph were already annotated with p010 markers.

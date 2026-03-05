@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=1
+elapsed_secs=66
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: The existing code correctly zeroed margins for internal table elements per §17.5, but was missing the padding zeroing for non-cell internal table elements. The spec says "cells have padding as well" — implying only `TableCell` gets padding among internal table types. Added a match to force padding to zero for `TableRow`, `TableRowGroup`, `TableHeaderGroup`, `TableFooterGroup`, `TableColumn`, and `TableColumnGroup`.

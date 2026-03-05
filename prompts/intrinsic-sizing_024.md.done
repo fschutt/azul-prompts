@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=6
+elapsed_secs=178
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: Fixed intrinsic size contributions to use outer size (margin-box) per css-sizing-3 §2.2 — `calculate_block_intrinsic_sizes` now adds each child's margin+border+padding to its intrinsic content size, and the inline-block IFC path now includes margin alongside padding+border. Added `+spec:intrinsic-sizing-p024` markers at all relevant sites (IntrinsicSizes struct, block intrinsic aggregation, inline-block outer size, and min-content/max-content width/height resolution).

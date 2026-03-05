@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=86
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:margin-collapsing-p025` marker at the Taffy grid/flex dispatch site in `layout_flex_grid()`. The spec paragraph describes CSS Grid §11.3 track sizing algorithm (base size, growth limit, 5 steps), which is fully delegated to the Taffy library; vertical margins are explicitly marked non-collapsible for flex/grid containers.

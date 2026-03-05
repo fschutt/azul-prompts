@@ -1,0 +1,68 @@
+From 15f1b3fe165515c5ab19f749f10ac749a11e35ab Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:25:48 +0100
+Subject: [PATCH] =?UTF-8?q?spec(white-space-processing):=20annotate=20?=
+ =?UTF-8?q?=C2=A75.3=20line-break=20interaction=20with=20break-spaces=20(w?=
+ =?UTF-8?q?hite-space-processing-p026)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Annotated sites where the line-break property's interaction with
+white-space: break-spaces needs to be implemented. Per spec, line-break
+with break-spaces allows breaking before the first space of a sequence,
+which break-spaces on its own does not.
+
+Marked sites:
+- break_one_line() missing features list (line-break + break-spaces)
+- Leading whitespace stripping logic (should be skipped for break-spaces)
+- split_text_for_whitespace() BreakSpaces arm
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 3 +++
+ layout/src/text3/cache.rs | 5 +++++
+ 2 files changed, 8 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..8618e362c 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -7153,6 +7153,9 @@ pub fn split_text_for_whitespace(
+     match white_space {
+         StyleWhiteSpace::Pre | StyleWhiteSpace::PreWrap | StyleWhiteSpace::BreakSpaces => {
+             // Pre, pre-wrap, break-spaces: preserve whitespace and honor newlines
++            // +spec:white-space-processing-p026 - break-spaces preserves spaces;
++            // with line-break property, breaking before the first space of a sequence
++            // is allowed (which break-spaces alone does not permit). Not yet implemented.
+             // Split by newlines and insert LineBreak between parts
+             // Also handle tab characters (\t) by inserting InlineContent::Tab
+             let mut lines = text.split('\n').peekable();
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 664036436..401b30f6f 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6377,8 +6377,10 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+ /// # Missing Features:
+ /// - \u274c word-break property (normal, break-all, keep-all)
+ /// - \u274c line-break property (auto, loose, normal, strict, anywhere)
++///   // +spec:white-space-processing-p026 - line-break with break-spaces allows breaking before first space
+ /// - \u274c overflow-wrap: anywhere vs break-word distinction
+ /// - \u274c white-space: break-spaces handling
++///   // +spec:white-space-processing-p026 - break-spaces preserves spaces; line-break allows break before first space
+ pub fn break_one_line<T: ParsedFontTrait>(
+     cursor: &mut BreakCursor,
+     line_constraints: &LineConstraints,
+@@ -6396,6 +6398,9 @@ pub fn break_one_line<T: ParsedFontTrait>(
+     // CSS Text Module Level 3 § 4.1.1: At the beginning of a line, white space
+     // is collapsed away. Skip leading whitespace at line start.
+     // https://www.w3.org/TR/css-text-3/#white-space-phase-2
++    // +spec:white-space-processing-p026 - break-spaces should NOT strip leading spaces;
++    // with line-break property, breaking is allowed before the first space of a sequence
++    // (which break-spaces alone does not allow). Currently not implemented.
+     while !cursor.is_done() {
+         let next_unit = cursor.peek_next_unit();
+         if next_unit.is_empty() {
+-- 
+2.39.5 (Apple Git-154)
+

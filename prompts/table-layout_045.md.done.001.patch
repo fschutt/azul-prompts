@@ -1,0 +1,71 @@
+From 5d221f68fea908482fc2f75828082117f30fd36a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:19:26 +0100
+Subject: [PATCH] spec(table-layout): annotate visibility:collapse on
+ table-row/table-column (table-layout-p045)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Annotated existing implementation sites for CSS 2.2 §17.6 visibility:collapse
+behavior on table rows and columns: collapsed_rows/collapsed_columns fields,
+is_visibility_collapsed() helper, row collapse check in analyze_table_row(),
+column group collapse detection in analyze_table_colgroup(), and the fixed
+layout width calculation that excludes collapsed columns.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..7d63e3705 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3426,9 +3426,11 @@ struct TableLayoutContext {
+     // +spec:block-formatting-context-p012 - caption boxes contained in table wrapper (CSS 2.2 § 17.4)
+     /// CSS 2.2 Section 17.4: Index of table-caption child, if any
+     caption_index: Option<usize>,
++    // +spec:table-layout-p045 - visibility:collapse on table-row/table-column (CSS 2.2 §17.6)
+     /// CSS 2.2 Section 17.6: Rows with visibility:collapse (dynamic effects)
+     /// Set of row indices that have visibility:collapse
+     collapsed_rows: std::collections::HashSet<usize>,
++    // +spec:table-layout-p045 - visibility:collapse on table-row/table-column (CSS 2.2 §17.6)
+     /// CSS 2.2 Section 17.6: Columns with visibility:collapse (dynamic effects)
+     /// Set of column indices that have visibility:collapse
+     collapsed_columns: std::collections::HashSet<usize>,
+@@ -3898,6 +3900,7 @@ fn get_caption_side_property<T: ParsedFontTrait>(
+     StyleCaptionSide::Top // Default per CSS 2.2
+ }
+ 
++// +spec:table-layout-p045 - visibility:collapse removes row/column from display (CSS 2.2 §17.6)
+ /// CSS 2.2 Section 17.6 - Dynamic row and column effects:
+ ///
+ /// "The 'visibility' value 'collapse' removes a row or column from display,
+@@ -4368,6 +4371,7 @@ fn analyze_table_structure<T: ParsedFontTrait>(
+     Ok(table_ctx)
+ }
+ 
++// +spec:table-layout-p045 - column group / column visibility:collapse detection (CSS 2.2 §17.6)
+ /// Analyze a table column group to identify columns and track collapsed columns
+ ///
+ /// - CSS 2.2 Section 17.2: Column groups contain columns
+@@ -4419,6 +4423,7 @@ fn analyze_table_row<T: ParsedFontTrait>(
+     let row_num = table_ctx.num_rows;
+     table_ctx.num_rows += 1;
+ 
++    // +spec:table-layout-p045 - check row visibility:collapse (CSS 2.2 §17.6)
+     // CSS 2.2 Section 17.6: Check if this row has visibility:collapse
+     if is_visibility_collapsed(ctx, row_node) {
+         debug_log!(ctx, "Row {} has visibility:collapse", row_num);
+@@ -4467,6 +4472,7 @@ fn analyze_table_row<T: ParsedFontTrait>(
+ /// CSS 2.2 Section 17.5.2.1: In fixed table layout, the table width is
+ /// not dependent on cell contents
+ ///
++// +spec:table-layout-p045 - collapsed columns excluded from width calc (CSS 2.2 §17.6)
+ /// CSS 2.2 Section 17.6: Columns with visibility:collapse are excluded
+ /// from width calculations
+ fn calculate_column_widths_fixed<T: ParsedFontTrait>(
+-- 
+2.39.5 (Apple Git-154)
+

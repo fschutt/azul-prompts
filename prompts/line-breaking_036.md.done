@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=4
+elapsed_secs=56
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Added soft wrap opportunity Penalty nodes before and after atomic inline items (Object, CombinedBlock) which were previously missing, per the CSS Text 3 spec requirement. Also annotated the hyphenation code path for the language-specific hyphenation rules requirement.

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=54
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/glyphs.rs`
+- **DESCRIPTION**: Added `+spec:line-height-p032` marker comments at the import of `get_item_vertical_metrics` and at the baseline calculation sites in `get_glyph_runs_simple`. This spec paragraph is a cross-reference index; the relevant term is `vertical-align` from CSS-INLINE-3, which is used throughout the codebase for baseline alignment and is consumed in `glyphs.rs` via vertical metrics for glyph positioning.

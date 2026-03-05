@@ -1,0 +1,67 @@
+From b79afe810292d1b92b317d67f24cc4e79aa67f61 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:28:49 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-breaking):=20annotate=20=C2=A75.4=20h?=
+ =?UTF-8?q?yphenation=20opportunities=20as=20soft=20wrap=20points=20(line-?=
+ =?UTF-8?q?breaking-p025)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs        | 1 +
+ layout/src/text3/cache.rs       | 2 +-
+ layout/src/text3/knuth_plass.rs | 4 ++--
+ 3 files changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..dfb8ba1c 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3349,6 +3349,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             LayoutWritingMode::VerticalLr => text3::cache::WritingMode::VerticalLr,
+         }),
+         direction, // Use the CSS direction property (currently defaulting to LTR)
++        // +spec:line-breaking-p025 - §5.4 hyphens property controls hyphenation opportunities
+         hyphenation: match hyphenation {
+             StyleHyphens::None => false,
+             StyleHyphens::Auto => true,
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..af385e63 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6436,7 +6436,7 @@ pub fn break_one_line<T: ParsedFontTrait>(
+             current_width += unit_width;
+             cursor.consume(next_unit.len());
+         } else {
+-            // 3. The unit overflows. Can we hyphenate it?
++            // +spec:line-breaking-p025 - §5.4 hyphenation: try breaking at hyphenation opportunities when word overflows
+             if let Some(hyphenator) = hyphenator {
+                 // We only try to hyphenate if the unit is a word (not a space).
+                 if !is_break_opportunity(next_unit.last().unwrap()) {
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..18fa23ec 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -132,7 +132,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     }
+                 }
+ 
+-                // 2. Try to find all hyphenation opportunities for this word.
++                // +spec:line-breaking-p025 - §5.4 hyphenation: find valid hyphenation opportunities (soft wrap points within words)
+                 let hyphenation_breaks = hyphenator.and_then(|h| {
+                     crate::text3::cache::find_all_hyphenation_breaks(
+                         &current_word_clusters,
+@@ -164,7 +164,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                         }
+                         current_item_cursor += num_items_in_syllable;
+ 
+-                        // Add the hyphen penalty
++                        // +spec:line-breaking-p025 - §5.4 hyphenation opportunity inserted as soft wrap penalty
+                         let hyphen_measure = get_item_measure(&b.hyphen_item, is_vertical);
+                         nodes.push(LayoutNode::Penalty {
+                             item: Some(b.hyphen_item.clone()),
+-- 
+2.39.5 (Apple Git-154)
+

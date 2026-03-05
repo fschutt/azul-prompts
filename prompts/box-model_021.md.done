@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=60
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:box-model-p021` markers to the content-box→border-box width conversion (sizing.rs:1440) and the margin-right-auto / no-auto-margins positioning branches (fc.rs:1881, 1892), complementing the existing markers at sizing.rs:1195 and fc.rs:1832. The constraint equation `margin-left + border-left-width + padding-left + width + padding-right + border-right-width + margin-right = containing block width` is correctly implemented across these sites.

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=62
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Added `+spec:line-breaking-p020` markers at three implementation sites in the Knuth-Plass algorithm: forced line breaks (§5 via `-INFINITY_BADNESS` penalty), soft wrap opportunities at word separators (Glue + zero-penalty nodes), and word cluster grouping with hyphenation breaks. Note that `word-break:break-all`, `overflow-wrap:break-word`, `line-break`, and `break-spaces` from the index are not yet implemented in this code path.

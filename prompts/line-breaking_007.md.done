@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=6
+elapsed_secs=104
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/text3/knuth_plass.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added soft wrap opportunities before and after atomic inlines (Object/CombinedBlock) in both the Knuth-Plass and greedy line breakers, per §5.1 which requires break opportunities around replaced elements and atomic inlines for web-compat. Previously these items were treated as unbreakable units grouped with adjacent text.

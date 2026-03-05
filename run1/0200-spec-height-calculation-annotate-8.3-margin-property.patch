@@ -1,0 +1,59 @@
+From c717cca04fc917a1271087cb833a0db6b7e1f4ea Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:57:56 +0100
+Subject: [PATCH 200/205] =?UTF-8?q?spec(height-calculation):=20annotate=20?=
+ =?UTF-8?q?=C2=A78.3=20margin=20property=20definitions=20and=20percentage?=
+ =?UTF-8?q?=20resolution=20(height-calculation-p048)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/geometry.rs    | 1 +
+ layout/src/solver3/layout_tree.rs | 2 ++
+ 3 files changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index be40fdb70..867fa4f8f 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -456,6 +456,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:block-formatting-context-p031 - atomic inline: inline-level box that establishes new formatting context, cannot split across lines
+         // +spec:block-formatting-context-p033 - atomic inline: inline-level box whose inner display type is not flow establishes new FC
+         // +spec:inline-block-p001 - inside of inline-block formatted as block box via BFC (CSS2§9.2.4)
++        // +spec:inline-block-p003 - inside of inline-block is formatted as a block box (CSS2§9.2.4)
+         // +spec:inline-block-p004 - inside of inline-block formatted as block box; element itself is atomic inline-level box (CSS2§9.2.2/9.2.4)
+         FormattingContext::InlineBlock => {
+             // CSS 2.2 § 9.4.1: "inline-blocks... establish new block formatting contexts"
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 3ec8b08a3..1f42ce2bf 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -133,6 +133,7 @@ impl UnresolvedMargin {
+         matches!(self, UnresolvedMargin::Auto)
+     }
+ 
++    // +spec:height-calculation-p048 - §8.3: margin percentages refer to width of containing block (resolved via PropertyContext::Margin)
+     /// Resolve this margin value to pixels.
+     ///
+     /// - `Auto` returns 0.0 (actual auto margin calculation happens in layout)
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 719ae6038..e37db4e56 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1656,8 +1656,10 @@ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+ // +spec:display-property-p033 - "atomic inline", "atomic inline box", "inline-level" terms from CSS-DISPLAY-3 CR exit criteria index
+ // +spec:display-property-p050 - glossary defines "inline-level box": boxes with outer display type "inline" (CSS-DISPLAY-3 property index / glossary)
+ // +spec:inline-block-p001 - inline-block is inline-level, formatted as atomic inline-level box (CSS2§9.2.4)
++// +spec:inline-block-p004 - inline-block is inline-level; atomic inline-level boxes participate in IFC as single opaque box (CSS2§9.2.2)
+ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     // +spec:display-property-p015 - text nodes are anonymous inline boxes per CSS2§9.2.2.1
++    // +spec:inline-block-p004 - anonymous inline boxes: text directly in block container treated as anonymous inline element (CSS2§9.2.2.1)
+     let node_data = &styled_dom.node_data.as_container()[node_id];
+     if matches!(node_data.get_node_type(), NodeType::Text(_)) {
+         return true;
+-- 
+2.39.5 (Apple Git-154)
+

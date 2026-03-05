@@ -1,0 +1,47 @@
+From 7605bdcb25d2f970f6cea1c90323e046a96345cc Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:08:33 +0100
+Subject: [PATCH] spec(inline-block): annotate blockification and BFC/IFC
+ interaction changes from css-display-3 (inline-block-p024)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/layout_tree.rs | 2 ++
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..ac12d682 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -459,6 +459,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:inline-block-p003 - inside of inline-block is formatted as a block box (CSS2§9.2.4)
+         // +spec:inline-block-p004 - inside of inline-block formatted as block box; element itself is atomic inline-level box (CSS2§9.2.2/9.2.4)
+         // +spec:inline-block-p006 - atomic inline: inline-block establishes new formatting context and cannot split across lines (CSS-DISPLAY-3 glossary)
++        // +spec:inline-block-p024 - BFC/IFC interaction: inline-block establishes BFC for contents while participating as atomic inline in parent IFC (css-display-3 Issue 1553)
+         FormattingContext::InlineBlock => {
+             // CSS 2.2 § 9.4.1: "inline-blocks... establish new block formatting contexts"
+             // InlineBlock ALWAYS establishes a BFC for its contents.
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..660e4adb 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2255,6 +2255,7 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+                     // +spec:display-property-p008 - inline/inline-block blockify to block
+                     // (inline-block loses its flow-root nature per spec)
+                     // +spec:inline-block-p002 - computed value for positioned/floated elements per §9.7 (CSS2§9.2.4)
++                    // +spec:inline-block-p024 - blockification of inline-block tightened for CSS2 compat (css-display-3 Issue 1246): inline-block → block, not flow-root
+                     LayoutDisplay::Inline | LayoutDisplay::InlineBlock => LayoutDisplay::Block,
+                     // +spec:display-property-p008 - layout-internal boxes blockify to block (inner becomes flow)
+                     LayoutDisplay::TableRowGroup
+@@ -2286,6 +2287,7 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+ // +spec:display-property-p024 - "establishes an independent formatting context", "formatting context" terms defined by [CSS-DISPLAY-4]
+ // +spec:display-property-p032 - non-replaced inlines cannot establish independent FC; only blockified/block-level box types can (CSS-DISPLAY-3 Appendix C)
+ // +spec:display-property-p041 - CSS-GRID-1 references CSS-DISPLAY-4 "establishes an independent formatting context", "block formatting context" terms (defined here)
++// +spec:inline-block-p024 - block boxes establishing independent FC have used display of flow-root (css-display-3 Issue 1550); inline-block/flow-root checked here
+ fn establishes_new_block_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     let display = get_display_type(styled_dom, node_id);
+     if matches!(
+-- 
+2.39.5 (Apple Git-154)
+

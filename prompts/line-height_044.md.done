@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=104
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/glyphs.rs`
+- **DESCRIPTION**: Added `+spec:line-height-p044` markers at all three rendering run-breaking sites (simple, typed, and PDF glyph runs). The code correctly separates shaping (done upstream in `default.rs`) from rendering run grouping — text-decoration changes break rendering runs but not shaping, consistent with §7.3's requirement that shaping must not break when only text-decoration changes.

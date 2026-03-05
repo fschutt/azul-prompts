@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=68
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added `+spec:positioning-p020` markers at four implementation sites: clearance computation with negative clearance support (fc.rs), absolute/fixed element skip in BFC layout (fc.rs), the `position_out_of_flow_elements` function (positioning.rs), and the fixed positioning CB=viewport code path (positioning.rs). All spec requirements (§9.5.2 clearance, §9.6 absolute positioning, §9.6.1 fixed positioning) are correctly implemented.

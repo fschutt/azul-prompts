@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=188
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:floats-p032` markers at three sites: (1) `available_line_box_space` where left floats push `available_cross_start` rightward past their right outer edge, (2) where right floats clamp `available_cross_end` to their left outer edge, and (3) the fit check in `find_float_position` that moves the float down if it doesn't fit between existing left and right floats. The existing logic correctly enforces that a left float's right outer edge cannot exceed an adjacent right float's left outer edge.

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=140
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/text3/glyphs.rs`
+- **DESCRIPTION**: Added `+spec:line-height-p030` markers at 5 implementation sites covering vertical-align top/bottom (simplified to per-item, not full aligned subtree), inline-block baseline determination (externally set baseline_offset, spec requires last line box or bottom margin edge), and line box height calculation. The code implements a working simplification — the "aligned subtree" concept (tracking recursive children with non-top/non-bottom vertical-align) and proper inline-block/inline-table baseline derivation are noted as not yet fully implemented.

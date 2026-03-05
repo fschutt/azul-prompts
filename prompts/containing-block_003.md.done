@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=42
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Added marker comment for the §10.1 requirement that the `direction` property of the initial containing block is the same as for the root element. All other spec requirements from this paragraph (initial CB = viewport, static/relative CB = content edge of nearest block container, absolute CB = padding edge of nearest positioned ancestor, fixed CB = viewport, fallback to initial CB) were already annotated across `mod.rs` and `positioning.rs`.

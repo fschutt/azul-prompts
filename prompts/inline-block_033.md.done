@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=90
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/getters.rs`, `css/src/props/style/text.rs`
+- **DESCRIPTION**: Added `+spec:inline-block-p033` markers at all implementation sites for §10.8.1 (leading and half-leading). The code correctly resolves `line-height: normal` as 1.2 × font-size (within spec's recommended 1.0-1.2 range), handles `<number>`/`<percentage>` via `normalized() × font_size`, and maps all keyword `vertical-align` values. Note: `<length>` line-height values and `<percentage>`/`<length>` vertical-align values are not yet supported by the CSS type system (StyleLineHeight uses PercentageValue, StyleVerticalAlign lacks numeric variants).

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=88
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:inline-formatting-context-p024` markers at 5 implementation sites covering: (1) block container with only inline-level children establishing IFC (`layout_tree.rs:1006`), (2) anonymous block box generation for mixed inline/block content (`layout_tree.rs:1022`), (3) IFC dispatch in formatting context layout (`fc.rs:454`), (4) BFC establishment rules based on overflow/properties (`fc.rs:2774`), and (5) root inline box wrapping all inline content (`fc.rs:5518`). The code correctly implements all requirements from the spec paragraph.

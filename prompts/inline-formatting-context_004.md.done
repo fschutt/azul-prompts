@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=1
+elapsed_secs=110
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Implemented the CSS 2.2 §10.8 two-pass line box height algorithm. Previously, `calculate_line_metrics` computed max ascent/descent from all items uniformly. Now it first computes from baseline-aligned items only, then expands for top/bottom-aligned items only if they exceed that height—minimizing line box height as the spec requires. Added `+spec:inline-formatting-context-p004` markers at the line metrics calculation and the vertical-align positioning code.

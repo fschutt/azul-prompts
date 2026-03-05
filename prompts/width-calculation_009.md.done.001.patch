@@ -1,0 +1,49 @@
+From bff5c55a8ccaa34db54fc7939240c339c673a9b7 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:36:06 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20annotate=20=C2=A710.?=
+ =?UTF-8?q?3.6=20floating=20replaced=20elements=20width=20and=20auto=20mar?=
+ =?UTF-8?q?gins=20(width-calculation-p009)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 1 +
+ layout/src/solver3/sizing.rs   | 4 ++++
+ 2 files changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2bf..8f065c00f 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -157,6 +157,7 @@ impl UnresolvedMargin {
+             // +spec:height-calculation-p014 - §10.6.2/§10.6.3: if margin-top or margin-bottom are auto, their used value is 0
+             // +spec:height-calculation-p008 - §10.6: auto vertical margins resolve to 0 for most box categories (§10.6.2-§10.6.3, §10.6.6)
+             // +spec:height-calculation-p023 - §10.6: auto margin-top/margin-bottom used value is 0 for non-absolutely-positioned elements
++            // +spec:width-calculation-p009 - §10.3.6: floating replaced elements with auto margin-left/margin-right use 0
+             UnresolvedMargin::Auto => 0.0, // Auto is handled separately in layout
+             UnresolvedMargin::Length(pv) => pv.resolve_with_context(ctx, PropertyContext::Margin),
+         }
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6fd..340576a7d 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1162,9 +1162,13 @@ pub fn calculate_used_size_for_node(
+     let resolved_width = match css_width.unwrap_or_default() {
+         LayoutWidth::Auto => {
+             // +spec:box-model-p035 - §10.3.5: floating non-replaced elements with auto width use shrink-to-fit
++            // +spec:width-calculation-p009 - §10.3.6: floating replaced elements with auto width use inline replaced width (intrinsic width)
+             // CSS 2.2 §10.3.5: For floats, the available width for shrink-to-fit is the
+             // containing block width minus used margins, borders, padding (and scrollbars).
+             // shrink-to-fit = min(max(preferred minimum width, available width), preferred width)
++            // §10.3.6: For floating replaced elements, width is determined as for inline replaced
++            // elements (intrinsic width). Since replaced elements have min_content == max_content
++            // == intrinsic width, the shrink-to-fit formula produces the intrinsic width.
+             if float_prop != LayoutFloat::None {
+                 // +spec:box-model-p035 - available width = CB width - margins - borders - padding
+                 // +spec:box-model-p047 - §9.2 line-sizing example: floated auto-sized flex container available width = CB width minus container's margin, border, padding in horizontal dimension
+-- 
+2.39.5 (Apple Git-154)
+

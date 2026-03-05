@@ -1,0 +1,277 @@
+From c87e74361fceee763f45e092e49e1512783dfd04 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:28:39 +0100
+Subject: [PATCH] spec(line-breaking): implement line-break CSS property with
+ anywhere mode (line-breaking-p013)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add CssLineBreak enum (Auto, Loose, Normal, Strict, Anywhere) per CSS Text
+Level 3 §5.3. Wire it through UnifiedConstraints and LineConstraints to the
+line breaking algorithm.
+
+For line-break: anywhere:
+- Greedy breaker (break_one_line): uses peek_single_item() so every
+  typographic character unit is a soft wrap opportunity
+- Knuth-Plass breaker: inserts zero-penalty breaks after every cluster
+- Hyphenation is disabled per spec ("Hyphenation is not applied")
+- Break opportunities are not prioritized per spec
+
+Auto/Loose/Normal/Strict currently behave identically (UA-default),
+which the spec allows since "the precise set of rules is up to the UA".
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs       | 87 ++++++++++++++++++++++++++-------
+ layout/src/text3/knuth_plass.rs | 30 ++++++++++--
+ 2 files changed, 96 insertions(+), 21 deletions(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..abfeebc4 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -720,6 +720,8 @@ pub struct UnifiedConstraints {
+ 
+     // text-wrap: balance
+     pub text_wrap: TextWrap,
++    // +spec:line-breaking-p013 - §5.3 line-break property strictness
++    pub line_break: CssLineBreak,
+     pub columns: u32,
+     pub column_gap: f32,
+     pub hanging_punctuation: bool,
+@@ -759,6 +761,7 @@ impl Default for UnifiedConstraints {
+             initial_letter: None,
+             line_clamp: None,
+             text_wrap: TextWrap::default(),
++            line_break: CssLineBreak::default(),
+         }
+     }
+ }
+@@ -787,6 +790,7 @@ impl Hash for UnifiedConstraints {
+         self.columns.hash(state);
+         (self.column_gap.round() as usize).hash(state);
+         self.hanging_punctuation.hash(state);
++        self.line_break.hash(state);
+     }
+ }
+ 
+@@ -815,6 +819,7 @@ impl PartialEq for UnifiedConstraints {
+             && self.columns == other.columns
+             && round_eq(self.column_gap, other.column_gap)
+             && self.hanging_punctuation == other.hanging_punctuation
++            && self.line_break == other.line_break
+     }
+ }
+ 
+@@ -840,6 +845,8 @@ impl UnifiedConstraints {
+ pub struct LineConstraints {
+     pub segments: Vec<LineSegment>,
+     pub total_available: f32,
++    // +spec:line-breaking-p013 - §5.3 line-break strictness passed to break_one_line
++    pub line_break: CssLineBreak,
+ }
+ 
+ impl WritingMode {
+@@ -1072,6 +1079,23 @@ pub enum TextWrap {
+     NoWrap,
+ }
+ 
++// +spec:line-breaking-p013 - §5.3 line-break property: strictness levels for line breaking rules
++#[derive(Debug, Clone, Copy, PartialEq, Hash, Eq, PartialOrd, Ord, Default)]
++pub enum CssLineBreak {
++    /// The most common set of line-breaking rules (UA default).
++    #[default]
++    Auto,
++    /// Least strict line-breaking rules. Typically used for short lines (e.g. newspapers).
++    Loose,
++    /// Most common set of line-breaking rules.
++    Normal,
++    /// Most stringent set of line-breaking rules.
++    Strict,
++    /// Soft wrap opportunity around every typographic character unit.
++    /// Hyphenation is not applied. Wrapping opportunities are not prioritized.
++    Anywhere,
++}
++
+ // initial-letter
+ #[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
+ pub struct InitialLetter {
+@@ -6410,9 +6434,18 @@ pub fn break_one_line<T: ParsedFontTrait>(
+         }
+     }
+ 
++    // +spec:line-breaking-p013 - §5.3 line-break: anywhere — soft wrap at every character, no hyphenation
++    let use_anywhere = line_constraints.line_break == CssLineBreak::Anywhere;
++
+     loop {
+         // 1. Identify the next unbreakable unit (word) or break opportunity.
+-        let next_unit = cursor.peek_next_unit();
++        // For line-break: anywhere, each individual item is a break opportunity,
++        // so we only peek one item at a time instead of a whole word.
++        let next_unit = if use_anywhere {
++            cursor.peek_single_item()
++        } else {
++            cursor.peek_next_unit()
++        };
+         if next_unit.is_empty() {
+             break; // End of content
+         }
+@@ -6436,23 +6469,27 @@ pub fn break_one_line<T: ParsedFontTrait>(
+             current_width += unit_width;
+             cursor.consume(next_unit.len());
+         } else {
++            // +spec:line-breaking-p013 - §5.3 line-break: anywhere — hyphenation is not applied
+             // 3. The unit overflows. Can we hyphenate it?
+-            if let Some(hyphenator) = hyphenator {
+-                // We only try to hyphenate if the unit is a word (not a space).
+-                if !is_break_opportunity(next_unit.last().unwrap()) {
+-                    if let Some(hyphenation_result) = try_hyphenate_word_cluster(
+-                        &next_unit,
+-                        available_width,
+-                        is_vertical,
+-                        hyphenator,
+-                        fonts,
+-                    ) {
+-                        line_items.extend(hyphenation_result.line_part);
+-                        // Consume the original full word from the cursor.
+-                        cursor.consume(next_unit.len());
+-                        // Put the remainder back for the next line.
+-                        cursor.partial_remainder = hyphenation_result.remainder_part;
+-                        return (line_items, true);
++            // For line-break: anywhere, skip hyphenation entirely per spec.
++            if !use_anywhere {
++                if let Some(hyphenator) = hyphenator {
++                    // We only try to hyphenate if the unit is a word (not a space).
++                    if !is_break_opportunity(next_unit.last().unwrap()) {
++                        if let Some(hyphenation_result) = try_hyphenate_word_cluster(
++                            &next_unit,
++                            available_width,
++                            is_vertical,
++                            hyphenator,
++                            fonts,
++                        ) {
++                            line_items.extend(hyphenation_result.line_part);
++                            // Consume the original full word from the cursor.
++                            cursor.consume(next_unit.len());
++                            // Put the remainder back for the next line.
++                            cursor.partial_remainder = hyphenation_result.remainder_part;
++                            return (line_items, true);
++                        }
+                     }
+                 }
+             }
+@@ -6806,6 +6843,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             let segment_line_constraints = LineConstraints {
+                 segments: vec![segment.clone()],
+                 total_available: segment.width,
++                line_break: CssLineBreak::Auto,
+             };
+             calculate_justification_spacing(
+                 &segment_items,
+@@ -6824,6 +6862,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             let segment_line_constraints = LineConstraints {
+                 segments: vec![segment.clone()],
+                 total_available: segment.width,
++                line_break: CssLineBreak::Auto,
+             };
+             justify_kashida_and_rebuild(
+                 segment_items,
+@@ -7570,6 +7609,7 @@ fn get_line_constraints(
+     LineConstraints {
+         segments: available_segments,
+         total_available: total_width,
++        line_break: constraints.line_break,
+     }
+ }
+ 
+@@ -7800,6 +7840,19 @@ impl<'a> BreakCursor<'a> {
+     /// Looks ahead and returns the next "unbreakable" unit of content.
+     /// This is typically a word (a series of non-space clusters) followed by a
+     /// space, or just a single space if that's next.
++    // +spec:line-breaking-p013 - §5.3 line-break: anywhere — each character unit is a break opportunity
++    /// Returns a single item as an unbreakable unit. Used for `line-break: anywhere`
++    /// where every typographic character unit has a soft wrap opportunity.
++    pub fn peek_single_item(&self) -> Vec<ShapedItem> {
++        if !self.partial_remainder.is_empty() {
++            return vec![self.partial_remainder[0].clone()];
++        }
++        if self.next_item_index < self.items.len() {
++            return vec![self.items[self.next_item_index].clone()];
++        }
++        Vec::new()
++    }
++
+     pub fn peek_next_unit(&self) -> Vec<ShapedItem> {
+         let mut unit = Vec::new();
+         let mut source_items = self.partial_remainder.clone();
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..f62a68e2 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -10,9 +10,9 @@ use crate::text3::cache::Standard;
+ 
+ use crate::text3::cache::{
+     get_base_direction_from_logical, get_item_measure, is_word_separator, AvailableSpace,
+-    BidiDirection, GlyphKind, JustifyContent, LayoutError, LoadedFonts, LogicalItem, OverflowInfo,
+-    ParsedFontTrait, Point, PositionedItem, Rect, ShapedCluster, ShapedGlyph, ShapedItem,
+-    TextAlign, UnifiedConstraints, UnifiedLayout,
++    BidiDirection, CssLineBreak, GlyphKind, JustifyContent, LayoutError, LoadedFonts, LogicalItem,
++    OverflowInfo, ParsedFontTrait, Point, PositionedItem, Rect, ShapedCluster, ShapedGlyph,
++    ShapedItem, TextAlign, UnifiedConstraints, UnifiedLayout,
+ };
+ 
+ const INFINITY_BADNESS: f32 = 10000.0;
+@@ -80,8 +80,15 @@ pub(crate) fn kp_layout<T: ParsedFontTrait>(
+         });
+     }
+ 
++    // +spec:line-breaking-p013 - §5.3 line-break: anywhere disables hyphenation
++    let effective_hyphenator = if constraints.line_break == CssLineBreak::Anywhere {
++        None
++    } else {
++        hyphenator
++    };
++
+     // Convert ShapedItems into a sequence of Boxes, Glue, and Penalties
+-    let nodes = convert_items_to_nodes(items, hyphenator, fonts);
++    let nodes = convert_items_to_nodes(items, effective_hyphenator, fonts, constraints.line_break);
+ 
+     // Dynamic Programming to find optimal breakpoints
+     let breaks = find_optimal_breakpoints(&nodes, constraints);
+@@ -94,10 +101,12 @@ pub(crate) fn kp_layout<T: ParsedFontTrait>(
+ }
+ 
+ /// Converts a slice of ShapedItems into the Box/Glue/Penalty model.
++// +spec:line-breaking-p013 - §5.3 line-break: anywhere inserts zero-penalty breaks between all items
+ fn convert_items_to_nodes<T: ParsedFontTrait>(
+     items: &[ShapedItem],
+     hyphenator: Option<&Standard>,
+     fonts: &LoadedFonts<T>,
++    line_break: CssLineBreak,
+ ) -> Vec<LayoutNode> {
+     let mut nodes = Vec::new();
+     let is_vertical = false; // Knuth-Plass is horizontal-only for now
+@@ -120,6 +129,19 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                 });
+             }
+             ShapedItem::Cluster(cluster) => {
++                // +spec:line-breaking-p013 - §5.3 line-break: anywhere — every cluster gets a zero-penalty break
++                if line_break == CssLineBreak::Anywhere {
++                    // For line-break: anywhere, each cluster is individually breakable.
++                    // No word grouping, no hyphenation.
++                    nodes.push(LayoutNode::Box(ShapedItem::Cluster(cluster.clone()), cluster.advance));
++                    nodes.push(LayoutNode::Penalty {
++                        item: None,
++                        width: 0.0,
++                        penalty: 0.0, // Equal opportunity at every character
++                    });
++                    continue;
++                }
++
+                 // 1. Collect all adjacent clusters to form a full "word".
+                 let mut current_word_clusters = vec![cluster.clone()];
+                 while let Some(peeked_item) = item_iter.peek() {
+-- 
+2.39.5 (Apple Git-154)
+

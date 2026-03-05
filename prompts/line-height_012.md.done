@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=1
+elapsed_secs=126
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/text3/glyphs.rs`, `layout/src/solver3/getters.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Fixed `get_item_vertical_metrics` to apply half-leading from `line-height` per §10.8.1. Previously, only raw font ascent/descent were used, ignoring the `line-height` property on non-replaced inline elements. Now `leading = line-height - (ascent + descent)` is computed and split equally above and below the content area. Also annotated the strut implementation (minimum line box height) and line-height resolution sites.

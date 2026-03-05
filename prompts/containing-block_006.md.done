@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=54
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added marker comment at the percentage-resolution site in `sizing.rs` annotating the glossary concept that "properties of a containing block reference values on the box that generated the CB." All other concepts from this glossary paragraph (CB as rectangle, establishing CB for descendants, containing block chain, initial containing block, overflow) were already annotated in prior passes across `mod.rs` and `positioning.rs`.

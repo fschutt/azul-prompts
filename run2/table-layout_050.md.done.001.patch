@@ -1,0 +1,50 @@
+From e44d92099ed3c79a2d9596fcc64ef5dd47b151a2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:20:19 +0100
+Subject: [PATCH] spec(table-layout): annotate visibility:collapse on
+ table-row/table-column (table-layout-p050)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..00cf008bd 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3426,6 +3426,7 @@ struct TableLayoutContext {
+     // +spec:block-formatting-context-p012 - caption boxes contained in table wrapper (CSS 2.2 § 17.4)
+     /// CSS 2.2 Section 17.4: Index of table-caption child, if any
+     caption_index: Option<usize>,
++    // +spec:table-layout-p050 - visibility:collapse on table-row/table-column removes row/column from rendering (CSS Flexbox §4.4 references this as analogous behavior)
+     /// CSS 2.2 Section 17.6: Rows with visibility:collapse (dynamic effects)
+     /// Set of row indices that have visibility:collapse
+     collapsed_rows: std::collections::HashSet<usize>,
+@@ -3908,6 +3909,7 @@ fn get_caption_side_property<T: ParsedFontTrait>(
+ /// Check if a node has visibility:collapse set.
+ ///
+ /// This is used for table rows and columns to optimize dynamic hiding.
++// +spec:table-layout-p050 - visibility:collapse check used for table-row and table-column (CSS 2.2 §17.6)
+ fn is_visibility_collapsed<T: ParsedFontTrait>(
+     ctx: &LayoutContext<'_, T>,
+     node: &LayoutNode,
+@@ -4419,6 +4421,7 @@ fn analyze_table_row<T: ParsedFontTrait>(
+     let row_num = table_ctx.num_rows;
+     table_ctx.num_rows += 1;
+ 
++    // +spec:table-layout-p050 - row with visibility:collapse is removed from rendering but stays in formatting structure
+     // CSS 2.2 Section 17.6: Check if this row has visibility:collapse
+     if is_visibility_collapsed(ctx, row_node) {
+         debug_log!(ctx, "Row {} has visibility:collapse", row_num);
+@@ -5069,6 +5072,7 @@ fn calculate_row_heights<T: ParsedFontTrait>(
+     // Initialize row heights
+     table_ctx.row_heights = vec![0.0; table_ctx.num_rows];
+ 
++    // +spec:table-layout-p050 - collapsed rows have their height set to 0, removing their space from layout
+     // CSS 2.2 Section 17.6: Set collapsed rows to height 0
+     for &row_idx in &table_ctx.collapsed_rows {
+         if row_idx < table_ctx.row_heights.len() {
+-- 
+2.39.5 (Apple Git-154)
+

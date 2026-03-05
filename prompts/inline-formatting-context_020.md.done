@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=56
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:inline-formatting-context-p020` markers at 4 sites where CSS-INLINE-3 cross-referenced terms are used: the `baseline` field on `LayoutOutput`, the `available_line_box_space` method (line box concept), the `vertical-align` property retrieval in IFC setup, and the baseline/line-box extraction at IFC completion.

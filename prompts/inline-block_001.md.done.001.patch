@@ -1,0 +1,42 @@
+From 9a567ca0ff834126879d8637b7dddc02f33a4d9a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:04:09 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-block):=20annotate=20=C2=A79.2.4=20?=
+ =?UTF-8?q?inline-block=20establishes=20BFC=20(inline-block-p001)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/layout_tree.rs | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..ff3bfaa2 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2817,6 +2817,7 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+         return true;
+     }
+ 
++    // +spec:inline-block-p001 - inline-block inside formatted as block box, so it establishes BFC (CSS2§9.2.4)
+     // +spec:inline-block-p004 - inline-blocks are block containers that are not block boxes, so they establish BFC (CSS2§9.4.1/9.2.2)
+     // 3. Inline-blocks, table-cells, table-captions establish BFC
+     let display = get_display_property(ctx.styled_dom, Some(dom_id));
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..eb980691 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2288,6 +2288,7 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+ // +spec:display-property-p041 - CSS-GRID-1 references CSS-DISPLAY-4 "establishes an independent formatting context", "block formatting context" terms (defined here)
+ fn establishes_new_block_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     let display = get_display_type(styled_dom, node_id);
++    // +spec:inline-block-p001 - inline-block establishes new BFC because inside is formatted as block box (CSS2§9.2.4)
+     if matches!(
+         display,
+         LayoutDisplay::InlineBlock | LayoutDisplay::TableCell | LayoutDisplay::FlowRoot
+-- 
+2.39.5 (Apple Git-154)
+

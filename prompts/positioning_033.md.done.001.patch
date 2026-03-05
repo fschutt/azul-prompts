@@ -1,0 +1,86 @@
+From 4ba10e95f2bcb072bc8a85041340bc279573034f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:04:45 +0100
+Subject: [PATCH] spec(positioning): annotate abspos flex child static position
+ handling (positioning-p033)
+
+Mark code paths implementing CSS Flexbox substantive changes for abspos
+children: exclusion from flex layout (Taffy Position::Absolute), static
+position fallback when both top/bottom or left/right are auto, and
+static position set to parent content-box origin for out-of-flow children.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/cache.rs        | 1 +
+ layout/src/solver3/fc.rs           | 1 +
+ layout/src/solver3/positioning.rs  | 3 +++
+ layout/src/solver3/taffy_bridge.rs | 1 +
+ 4 files changed, 6 insertions(+)
+
+diff --git a/layout/src/solver3/cache.rs b/layout/src/solver3/cache.rs
+index 1d287b93..0e04efce 100644
+--- a/layout/src/solver3/cache.rs
++++ b/layout/src/solver3/cache.rs
+@@ -1549,6 +1549,7 @@ fn process_out_of_flow_children<T: ParsedFontTrait>(
+         // +spec:box-model-p004 - §10.6.4: static position for abspos = position element would have in normal flow
+         // +spec:box-model-p007 - CSS Flexbox §9: auto margins on abs-pos flex children treated as zero for static position
+         // +spec:box-model-p043 - Flexbox §4.1: cross-axis static-position edges = content edges of flex container
++        // +spec:positioning-p033 - static position for abspos flex child set to parent content-box origin (auto left/right/top/bottom aligned here)
+         // Set static position to parent's content-box origin
+         super::pos_set(calculated_positions, child_index, self_content_box_pos);
+ 
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..98b6f260 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -507,6 +507,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+ // intrinsic size clamping by min/max main size)
+ // +spec:box-model-p043 - Flexbox §4.1: abspos flex children excluded from flex layout;
+ // main-axis static-position = where margin edges would be if sole flex item (auto margins = 0)
++// +spec:positioning-p033 - abspos flex child does not participate in flex layout; static position from Taffy
+ /// Lays out a Flex or Grid formatting context using the Taffy layout engine.
+ ///
+ /// # CSS Spec References
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..87aa0e15 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -310,6 +310,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 // +spec:height-calculation-p016 - §10.6.4: all three of top/height/bottom auto - set top to static position, apply rule 3
+                 // +spec:height-calculation-p011 - §10.6.4: all three auto, top set to static, then height from content per 10.6.7, auto margins to 0, solve for bottom
+                 // +spec:height-calculation-p024 - §10.6.5: bottom is auto, so auto margin-top/margin-bottom are replaced with 0 (implicit: position uses static, margins unused)
++                // +spec:positioning-p033 - both top and bottom auto: positioned so vertical edge aligned with static position
+                 // Rule 3 (top and bottom auto, height not auto) applies after setting top to static,
+                 // but height is also auto here so height is content-based (already resolved).
+                 // Set top to static position, auto margins to 0, solve for bottom.
+@@ -358,6 +359,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 // +spec:containing-block-p026 - §10.6.4 rule 2: top+bottom auto, height not auto - set top to static position, solve for bottom
+                 // +spec:block-formatting-context-p050 - §10.6.4 rule 2: top and bottom auto, height not auto
+                 // +spec:height-calculation-p024 - §10.6.5: bottom is auto, so auto margin-top/margin-bottom are replaced with 0 (implicit in static position)
++                // +spec:positioning-p033 - both top and bottom auto: positioned so vertical edge aligned with static position
+                 final_pos.y = static_pos.y;
+             } else if height_is_auto && bottom_is_auto && !top_is_auto {
+                 // +spec:height-calculation-p015 - §10.6.4 rule 3: height+bottom auto, top not auto → height from content per 10.6.7, auto margins to 0, solve for bottom
+@@ -414,6 +416,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                     - element_size.width
+                     - right;
+             } else {
++                // +spec:positioning-p033 - both left and right auto: positioned so horizontal edge aligned with static position
+                 final_pos.x = static_pos.x;
+             }
+ 
+diff --git a/layout/src/solver3/taffy_bridge.rs b/layout/src/solver3/taffy_bridge.rs
+index 64a71234..74c25609 100644
+--- a/layout/src/solver3/taffy_bridge.rs
++++ b/layout/src/solver3/taffy_bridge.rs
+@@ -2014,6 +2014,7 @@ fn from_layout_position(val: LayoutPosition) -> Position {
+         LayoutPosition::Static => Position::Relative, // Taffy treats Static as Relative
+         LayoutPosition::Relative => Position::Relative,
+         // +spec:box-model-p043 - abspos flex child does not participate in flex layout (Flexbox §4.1)
++        // +spec:positioning-p033 - abspos child of flex container does not participate in flex layout beyond reordering
+         LayoutPosition::Absolute => Position::Absolute,
+         LayoutPosition::Fixed => Position::Absolute, // Taffy doesn't distinguish Fixed
+         LayoutPosition::Sticky => Position::Relative, // Sticky = Relative for Taffy
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,89 @@
+From e89b997f8a52e86ad010ee85d8ce3b33acc0250d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:09:03 +0100
+Subject: [PATCH] =?UTF-8?q?spec(table-layout):=20annotate=20css-display-3?=
+ =?UTF-8?q?=20=C2=A72.2/=C2=A72.4=20table=20display=20type=20definitions?=
+ =?UTF-8?q?=20(table-layout-p007)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ core/src/dom.rs                   | 13 +++++++------
+ layout/src/solver3/fc.rs          |  1 +
+ layout/src/solver3/layout_tree.rs |  6 ++++++
+ 3 files changed, 14 insertions(+), 6 deletions(-)
+
+diff --git a/core/src/dom.rs b/core/src/dom.rs
+index 43e7164dd..38a095b05 100644
+--- a/core/src/dom.rs
++++ b/core/src/dom.rs
+@@ -804,17 +804,18 @@ pub enum FormattingContext {
+     Float(LayoutFloat),
+     /// Absolutely positioned (out of flow)
+     OutOfFlow(LayoutPosition),
+-    /// Table formatting context (container)
++    // +spec:table-layout-p007 - css-display-3 §2.2/§2.4: table display types mapped to formatting contexts
++    /// Table formatting context (container) - display: table | inline-table
+     Table,
+-    /// Table row group formatting context (thead, tbody, tfoot)
++    /// Table row group formatting context (thead, tbody, tfoot) - display: table-row-group | table-header-group | table-footer-group
+     TableRowGroup,
+-    /// Table row formatting context
++    /// Table row formatting context - display: table-row
+     TableRow,
+-    /// Table cell formatting context (td, th)
++    /// Table cell formatting context (td, th) - display: table-cell
+     TableCell,
+-    /// Table column group formatting context
++    /// Table column group formatting context - display: table-column-group
+     TableColumnGroup,
+-    /// Table caption formatting context
++    /// Table caption formatting context - display: table-caption
+     TableCaption,
+     /// Grid formatting context
+     Grid,
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..c4fb7bb28 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -468,6 +468,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+             layout_bfc(ctx, tree, text_cache, node_index, constraints, &mut temp_float_cache)
+         }
+         // +spec:block-formatting-context-p012 - table box establishes a table formatting context (CSS 2.2 § 17.4)
++        // +spec:table-layout-p007 - css-display-3 §2.2: display:table generates principal table box with table FC
+         FormattingContext::Table => layout_table_fc(ctx, tree, text_cache, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
+         // +spec:block-formatting-context-p018 - grid items are grid-level boxes, not block-level;
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668e..221c76828 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2385,17 +2385,23 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         // NOTE: currently we do not split into wrapper + table box; the table
+         // element acts as both, with FormattingContext::Table implying BFC via
+         // establishes_new_bfc() in fc.rs.
++        // +spec:table-layout-p007 - css-display-3 §2.2: table/inline-table → Table FC
+         LayoutDisplay::Table | LayoutDisplay::InlineTable => FormattingContext::Table,
++        // +spec:table-layout-p007 - css-display-3 §2.4: table-row-group/header-group/footer-group → TableRowGroup FC
+         LayoutDisplay::TableRowGroup
+         | LayoutDisplay::TableHeaderGroup
+         | LayoutDisplay::TableFooterGroup => FormattingContext::TableRowGroup,
++        // +spec:table-layout-p007 - css-display-3 §2.4: table-row → TableRow FC
+         LayoutDisplay::TableRow => FormattingContext::TableRow,
++        // +spec:table-layout-p007 - css-display-3 §2.4: table-cell → TableCell FC
+         LayoutDisplay::TableCell => FormattingContext::TableCell,
+         // +spec:display-property-p013 - display:none causes element to generate no boxes; element and content removed from formatting structure entirely
+         // +spec:inline-block-p002 - display:none creates no box at all; descendants do not generate boxes either (CSS2§9.2.4)
+         LayoutDisplay::None => FormattingContext::None,
+         LayoutDisplay::Flex | LayoutDisplay::InlineFlex => FormattingContext::Flex,
++        // +spec:table-layout-p007 - css-display-3 §2.4: table-column-group → TableColumnGroup FC
+         LayoutDisplay::TableColumnGroup => FormattingContext::TableColumnGroup,
++        // +spec:table-layout-p007 - css-display-3 §2.4: table-caption → TableCaption FC
+         LayoutDisplay::TableCaption => FormattingContext::TableCaption,
+         // +spec:block-formatting-context-p027 - inline-grid floated/abs-positioned computes to grid (both map to same FC)
+         // +spec:display-property-p046 - grid container establishes grid FC; sized per formatting context rules (CSS Grid 5.2)
+-- 
+2.39.5 (Apple Git-154)
+

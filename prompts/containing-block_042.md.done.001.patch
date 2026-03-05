@@ -1,0 +1,30 @@
+From 2acfdb01e0735621373321b658b642aeea6f138a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:46:24 +0100
+Subject: [PATCH] =?UTF-8?q?spec(containing-block):=20annotate=20=C2=A7inde?=
+ =?UTF-8?q?x=20css-sizing-3=20cross-referenced=20terms=20(containing-block?=
+ =?UTF-8?q?-p042)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..f9998d86 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -229,6 +229,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             // +spec:containing-block-p025 - §10.6.2: if element has intrinsic height, that is the used height
+             // +spec:height-calculation-p010 - §10.6.5: abs-pos replaced element height from intrinsic size (same as inline replaced §10.6.2)
+             // +spec:containing-block-p031 - §5.1 css-sizing-3: replaced element with aspect ratio but no intrinsic size uses initial CB inline size
++            // +spec:containing-block-p042 - css-sizing-3 index cross-references: "replaced element", "natural size", "natural aspect ratio", "initial containing block" terms used here
+             // +spec:containing-block-p044 - css-sizing-3 references "initial containing block" (from css-display-3) for fallback sizing
+             // +spec:containing-block-p049 - css-sizing-3 index: "initial containing block" term defined by css-display-3, used for replaced element fallback
+             // +spec:height-calculation-p006 - §10.6.2: replaced elements use intrinsic height; intrinsic ratio fallback; 2:1 ratio fallback
+-- 
+2.39.5 (Apple Git-154)
+

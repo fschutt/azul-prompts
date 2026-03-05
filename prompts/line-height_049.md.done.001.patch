@@ -1,0 +1,49 @@
+From f1ab41c2f723f4eea01f4e5a9a5efceaf572c04e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:48:23 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-height):=20annotate=20=C2=A717.1-17.2?=
+ =?UTF-8?q?=20CSS=20table=20model=20display=20value=20mapping=20(line-heig?=
+ =?UTF-8?q?ht-p049)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/layout_tree.rs | 3 +++
+ 2 files changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..61af17a7 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -468,6 +468,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+             layout_bfc(ctx, tree, text_cache, node_index, constraints, &mut temp_float_cache)
+         }
+         // +spec:block-formatting-context-p012 - table box establishes a table formatting context (CSS 2.2 § 17.4)
++        // +spec:line-height-p049 - §17.2: CSS table model dispatch; table consists of optional caption and rows of cells
+         FormattingContext::Table => layout_table_fc(ctx, tree, text_cache, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
+         // +spec:block-formatting-context-p018 - grid items are grid-level boxes, not block-level;
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..fd525ffe 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2385,10 +2385,13 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         // NOTE: currently we do not split into wrapper + table box; the table
+         // element acts as both, with FormattingContext::Table implying BFC via
+         // establishes_new_bfc() in fc.rs.
++        // +spec:line-height-p049 - §17.2: display:table = block-level table, display:inline-table = inline-level table
+         LayoutDisplay::Table | LayoutDisplay::InlineTable => FormattingContext::Table,
++        // +spec:line-height-p049 - §17.2: display:table-row-group groups one or more rows
+         LayoutDisplay::TableRowGroup
+         | LayoutDisplay::TableHeaderGroup
+         | LayoutDisplay::TableFooterGroup => FormattingContext::TableRowGroup,
++        // +spec:line-height-p049 - §17.2: display:table-row specifies element is a row of cells
+         LayoutDisplay::TableRow => FormattingContext::TableRow,
+         LayoutDisplay::TableCell => FormattingContext::TableCell,
+         // +spec:display-property-p013 - display:none causes element to generate no boxes; element and content removed from formatting structure entirely
+-- 
+2.39.5 (Apple Git-154)
+

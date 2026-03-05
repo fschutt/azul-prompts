@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=46
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: The spec paragraph §10.5 (percentage height) is already correctly implemented across three files: percentage resolution against CB height and auto fallback in `sizing.rs:1339-1368`, root element percentage against initial CB in `mod.rs:850`, and abs-pos CB = padding box in `positioning.rs:612-623`. Added a consolidating `+spec:height-calculation-p033` marker at the `calculate_used_size_for_node` entry point summarizing all four requirements from the paragraph.

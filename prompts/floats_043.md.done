@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=44
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The spec paragraph's three requirements (left outer edge touches containing block, line boxes shrink due to floats, BFC boxes may narrow) were already correctly implemented. Added a `+spec:floats-p043` marker to `available_line_box_space()` (line ~267) which implements the line-box-shrinking behavior, complementing the existing markers at the BFC layout site (lines 1686, 1713, 1779).

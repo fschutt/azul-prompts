@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=74
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:inline-block-p002` markers for the remaining §9.2.4 display value meanings (block, inline, list-item in `get_formatting_context`, and atomic inline-level box handling in IFC collection in fc.rs). The implementation already correctly handles all aspects of §9.2.4: inline-block as inline-level block container, blockification for float/abspos, display:none removing all boxes including descendants, and computed value matching specified except per §9.7.

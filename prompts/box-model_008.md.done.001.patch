@@ -1,0 +1,54 @@
+From 35a4c142d3c3bd99cf204485444fda3230307504 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:39:43 +0100
+Subject: [PATCH] spec(box-model): annotate flexbox substantive changes re:
+ auto margins, baseline synthesis, table wrapper boxes (box-model-p008)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/cache.rs       | 1 +
+ layout/src/solver3/fc.rs          | 2 ++
+ layout/src/solver3/layout_tree.rs | 2 ++
+ 3 files changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/cache.rs b/layout/src/solver3/cache.rs
+index 1d287b93..f3193c5d 100644
+--- a/layout/src/solver3/cache.rs
++++ b/layout/src/solver3/cache.rs
+@@ -1548,6 +1548,7 @@ fn process_out_of_flow_children<T: ParsedFontTrait>(
+ 
+         // +spec:box-model-p004 - §10.6.4: static position for abspos = position element would have in normal flow
+         // +spec:box-model-p007 - CSS Flexbox §9: auto margins on abs-pos flex children treated as zero for static position
++        // +spec:box-model-p008 - CSS Flexbox: auto margins treated as zero for abspos flex child static position; align-self:auto treated as start
+         // +spec:box-model-p043 - Flexbox §4.1: cross-axis static-position edges = content edges of flex container
+         // Set static position to parent's content-box origin
+         super::pos_set(calculated_positions, child_index, self_content_box_pos);
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..1e41c4ea 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -505,6 +505,8 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+ // +spec:box-model-p007 - CSS Flexbox substantive changes: flex layout delegated to Taffy
+ // (handles table-as-flex-item wrapper, auto margins as zero for abspos static position,
+ // intrinsic size clamping by min/max main size)
++// +spec:box-model-p008 - CSS Flexbox substantive changes: baseline synthesis from border box,
++// auto margins as zero for abspos static position, intrinsic size clamping by min/max main size
+ // +spec:box-model-p043 - Flexbox §4.1: abspos flex children excluded from flex layout;
+ // main-axis static-position = where margin edges would be if sole flex item (auto margins = 0)
+ /// Lays out a Flex or Grid formatting context using the Taffy layout engine.
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..231bfedf 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -932,6 +932,8 @@ impl LayoutTreeBuilder {
+             // +spec:box-model-p034 - TODO: for flex/grid containers, children with display:table
+             // should generate a table wrapper box that becomes the flex item; caption contents
+             // contribute to wrapper's min/max-content sizes; flex longhands apply to inner table box
++            // +spec:box-model-p008 - CSS Flexbox: tables as flex items use table wrapper box;
++            // order/align-self apply to wrapper, flex longhands apply to inner table box
+             _ => {
+                 // +spec:display-property-p007 - display:none generates zero boxes (CSS2§9.1)
+                 // Filter out display: none children - they don't participate in layout
+-- 
+2.39.5 (Apple Git-154)
+

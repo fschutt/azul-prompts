@@ -1,0 +1,148 @@
+From a94d6cf13ede7e4515f712b011811d821cb5d150 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:32:33 +0100
+Subject: [PATCH] =?UTF-8?q?spec(white-space-processing):=20fix=20document?=
+ =?UTF-8?q?=20white=20space=20character=20set=20per=20CSS=20Text=203=20?=
+ =?UTF-8?q?=C2=A74.1=20(white-space-processing-p047)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The spec says white space processing affects only "document white space
+characters": spaces (U+0020), tabs (U+0009), and segment breaks (\n, \r).
+
+The code was using Rust's `char::is_whitespace()` which matches many more
+Unicode characters (U+00A0 non-breaking space, U+2000-U+200A various spaces,
+etc.). This caused incorrect collapsing of non-breaking spaces and other
+non-document-whitespace characters.
+
+Fix: Added `is_css_document_whitespace()` helper in fc.rs and replaced
+`is_whitespace()` calls in white space processing paths:
+- fc.rs: split_text_for_whitespace Normal/Nowrap and PreLine branches
+- layout_tree.rs: is_whitespace_only_text for anonymous box generation
+- cache.rs: is_whitespace_only_inline_run for block/inline wrapping
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/cache.rs       |  3 ++-
+ layout/src/solver3/fc.rs          | 33 ++++++++++++++++++++++---------
+ layout/src/solver3/layout_tree.rs |  6 ++++--
+ 3 files changed, 30 insertions(+), 12 deletions(-)
+
+diff --git a/layout/src/solver3/cache.rs b/layout/src/solver3/cache.rs
+index 1d287b938..ba9c04224 100644
+--- a/layout/src/solver3/cache.rs
++++ b/layout/src/solver3/cache.rs
+@@ -758,7 +758,8 @@ fn is_whitespace_only_inline_run(
+             match data.get_node_type() {
+                 NodeType::Text(text) => {
+                     let s = text.as_str();
+-                    if !s.chars().all(|c| c.is_whitespace()) {
++                    // +spec:white-space-processing-p047 - only CSS document white space chars
++                    if !s.chars().all(|c| matches!(c, ' ' | '\t' | '\n' | '\r' | '\x0C')) {
+                         return false; // Non-whitespace text → must create wrapper
+                     }
+                 }
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..ad2c554d0 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -7105,6 +7105,15 @@ fn generate_list_marker_segments(
+     }]
+ }
+ 
++// +spec:white-space-processing-p047 - CSS Text 3 §4.1: document white space characters are only U+0020, U+0009, and segment breaks
++/// Returns true if `c` is a CSS "document white space character" per CSS Text Level 3 §4.1.
++/// Only spaces (U+0020), tabs (U+0009), and segment breaks (LF, CR) qualify.
++/// Other Unicode whitespace (e.g. U+00A0 non-breaking space) is NOT document white space.
++#[inline]
++pub fn is_css_document_whitespace(c: char) -> bool {
++    matches!(c, ' ' | '\t' | '\n' | '\r' | '\x0C')
++}
++
+ /// Splits text content into InlineContent items based on white-space CSS property.
+ ///
+ /// For `white-space: pre`, `pre-wrap`, and `pre-line`, newlines (`\n`) are treated as
+@@ -7190,13 +7199,18 @@ pub fn split_text_for_whitespace(
+             }
+         }
+         StyleWhiteSpace::PreLine => {
++            // +spec:white-space-processing-p047 - pre-line: collapse only document white space chars
+             // Pre-line: collapse whitespace but honor newlines
+             let mut lines = text.split('\n').peekable();
+             let mut content_index = 0;
+-            
++
+             while let Some(line) = lines.next() {
+-                // Collapse whitespace within the line
+-                let collapsed: String = line.split_whitespace().collect::<Vec<_>>().join(" ");
++                // Collapse only document white space within the line (not all Unicode whitespace)
++                let collapsed: String = line
++                    .split(|c: char| is_css_document_whitespace(c))
++                    .filter(|s| !s.is_empty())
++                    .collect::<Vec<_>>()
++                    .join(" ");
+                 
+                 if !collapsed.is_empty() {
+                     result.push(InlineContent::Text(StyledRun {
+@@ -7230,17 +7244,18 @@ pub fn split_text_for_whitespace(
+             // Note: We perform basic collapsing here. Full inter-element collapsing 
+             // (removing spaces at start/end of lines) happens during line breaking.
+             
+-            // Step 1: Replace all whitespace (including newlines, tabs) with spaces
++            // +spec:white-space-processing-p047 - only collapse document white space chars (U+0020, U+0009, segment breaks)
++            // Step 1: Replace document white space (including newlines, tabs) with spaces
+             // Step 2: Collapse consecutive spaces to a single space
+             let collapsed: String = text
+                 .chars()
+-                .map(|c| if c.is_whitespace() { ' ' } else { c })
++                .map(|c| if is_css_document_whitespace(c) { ' ' } else { c })
+                 .collect::<String>()
+                 .split(' ')
+                 .filter(|s| !s.is_empty())
+                 .collect::<Vec<_>>()
+                 .join(" ");
+-            
++
+             // Preserve a single space if the original text was whitespace-only
+             // This is important for inter-element spacing: "<span>Hello</span> <span>World</span>"
+             // The space between the spans should be preserved as a single space
+@@ -7249,9 +7264,9 @@ pub fn split_text_for_whitespace(
+                 // This handles cases like "<span> </span>" which should render as " "
+                 " ".to_string()
+             } else if !collapsed.is_empty() {
+-                // Check if original had leading/trailing whitespace and preserve them
+-                let had_leading = text.chars().next().map(|c| c.is_whitespace()).unwrap_or(false);
+-                let had_trailing = text.chars().last().map(|c| c.is_whitespace()).unwrap_or(false);
++                // Check if original had leading/trailing document whitespace and preserve them
++                let had_leading = text.chars().next().map(|c| is_css_document_whitespace(c)).unwrap_or(false);
++                let had_trailing = text.chars().last().map(|c| is_css_document_whitespace(c)).unwrap_or(false);
+                 
+                 let mut result = String::new();
+                 if had_leading { result.push(' '); }
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668e..982208f62 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2071,14 +2071,16 @@ fn collect_box_props(
+ ///
+ /// Checks if a DOM node is whitespace-only text (for table anonymous box generation).
+ /// Returns true if the node is a text node containing only whitespace characters.
++// +spec:white-space-processing-p047 - use document white space chars (U+0020, U+0009, segment breaks) not Unicode whitespace
+ fn is_whitespace_only_text(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     let binding = styled_dom.node_data.as_container();
+     let node_data = binding.get(node_id);
+     if let Some(data) = node_data {
+         if let NodeType::Text(text) = data.get_node_type() {
+-            // Check if the text contains only whitespace characters
++            // Check if the text contains only CSS document white space characters
+             // Per CSS 2.2 Section 17.2.1: whitespace-only anonymous boxes are irrelevant
+-            return text.chars().all(|c| c.is_whitespace());
++            // Per CSS Text 3 §4.1: document white space = U+0020, U+0009, segment breaks
++            return text.chars().all(|c| matches!(c, ' ' | '\t' | '\n' | '\r' | '\x0C'));
+         }
+     }
+ 
+-- 
+2.39.5 (Apple Git-154)
+

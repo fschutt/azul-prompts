@@ -1,0 +1,39 @@
+From 941716c65a534555a5a22fbba2767f4988546cb6 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:14:22 +0100
+Subject: [PATCH] spec(display-property): annotate p032 box construction
+ guidelines
+
+Add +spec:display-property-p032 markers at implementation sites for
+CSS-DISPLAY-3 Appendix C box construction guidelines:
+- process_block_children: blockifying contents wraps inline runs in anonymous blocks
+- establishes_new_block_formatting_context: non-replaced inlines cannot establish FC
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index c2de5502..f0778e52 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -914,6 +914,7 @@ impl LayoutTreeBuilder {
+         Ok(node_idx)
+     }
+ 
++    // +spec:display-property-p032 - boxes which blockify their contents can't directly contain inline-level content; inline runs wrapped in anonymous block container (CSS-DISPLAY-3 Appendix C)
+     /// Handles children of a block-level element, creating anonymous block
+     /// wrappers for consecutive runs of inline-level children if necessary.
+     fn process_block_children(
+@@ -1911,6 +1912,7 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+     get_display_property(styled_dom, Some(node_id)).unwrap_or(LayoutDisplay::Inline)
+ }
+ 
++// +spec:display-property-p032 - non-replaced inlines cannot establish independent FC; only blockified/block-level box types can (CSS-DISPLAY-3 Appendix C)
+ /// **Corrected:** Checks for all conditions that create a new Block Formatting Context.
+ /// A BFC contains floats and prevents margin collapse.
+ fn establishes_new_block_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=80
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:margin-collapsing-p020` markers at two sites: (1) `position_float()` line 771 where the float's outer top is clamped to not exceed the containing block top, and (2) line 1185 where `float_y = main_pen + last_margin_bottom` positions the float as if it had an anonymous block parent within the collapsing margin gap, matching the spec's rule for floats between two collapsing margins.

@@ -1,0 +1,50 @@
+From 64f5f695101d4d5ec2f6d035e70b76af97ad5f0a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:04:40 +0100
+Subject: [PATCH] spec(positioning): annotate CSS-POSITION-3 term definitions
+ referenced by CSS Grid (positioning-p038)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..3f164694 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -42,6 +42,7 @@ struct PositionOffsets {
+     left: Option<f32>,
+ }
+ 
++// +spec:positioning-p038 - CSS-POSITION-3 defines: position, relative, static, static position, top, right, bottom, left
+ /// Looks up the `position` property using the compact-cache-aware getter.
+ pub fn get_position_type(styled_dom: &StyledDom, dom_id: Option<NodeId>) -> LayoutPosition {
+     let Some(id) = dom_id else {
+@@ -57,6 +58,7 @@ fn get_position_property(styled_dom: &StyledDom, node_id: NodeId) -> LayoutPosit
+     get_position(styled_dom, node_id, node_state).unwrap_or(LayoutPosition::Static)
+ }
+ 
++// +spec:positioning-p038 - resolves top/right/bottom/left offset properties (CSS-POSITION-3 terms)
+ /// **NEW API:** Correctly reads and resolves `top`, `right`, `bottom`, `left` properties,
+ /// including percentages relative to the containing block's size, and em/rem units.
+ /// Uses the modern resolve_with_context() API.
+@@ -132,6 +134,7 @@ fn resolve_position_offsets(
+ // +spec:height-calculation-p019 - §9.6.1: fixed positioning is subcategory of absolute positioning; CB established by viewport
+ // +spec:containing-block-p027 - §9.6: absolutely positioned box removed from normal flow, establishes new CB for normal flow children and absolutely (but not fixed) positioned descendants
+ // +spec:containing-block-p027 - §9.6.1: fixed positioning CB is established by the viewport
++// +spec:positioning-p038 - positions out-of-flow elements using `position` property and `static position` concept (CSS-POSITION-3 terms)
+ /// After the main layout pass, this function iterates through the tree and correctly
+ /// calculates the final positions of out-of-flow elements (`absolute`, `fixed`).
+ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+@@ -423,6 +426,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+     Ok(())
+ }
+ 
++// +spec:positioning-p038 - implements `relative` positioning with `top`/`right`/`bottom`/`left` offsets (CSS-POSITION-3 terms)
+ /// Final pass to shift relatively positioned elements from their static flow position.
+ ///
+ /// This function now correctly resolves percentage-based offsets for `top`, `left`, etc.
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=86
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added inline marker comment in `calculate_block_intrinsic_sizes` at the loop body where child intrinsic heights are used, clarifying that percentage-sized children contribute their content-based (auto) height per css-sizing-3 §5.2.1. Existing markers at the function doc comment (line 544), the percentage-height resolution path (line 1349), and the `containing_block_height_definite` flag (fc.rs:173) were already in place.

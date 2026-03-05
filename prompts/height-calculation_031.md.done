@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=196
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:height-calculation-p031` markers at 5 sites covering the cyclic percentage resolution behavior from css-sizing-3 §5.2.1: (1) the bottom-up intrinsic pass that implicitly treats percentage heights as `auto` by not passing containing block height, (2-3) percentage width/height fallbacks to intrinsic sizes during atomic inline intrinsic sizing, (4) the `calculate_used_size_for_node` percentage-to-auto fallback when CB height is indefinite, and (5) the `apply_height_constraints` min-height clamping that produces the definite height for subsequent percentage resolution.

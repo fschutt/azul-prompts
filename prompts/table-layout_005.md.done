@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=88
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/layout/display.rs`, `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:table-layout-p005` markers at all implementation sites where CSS display-internal table values (table-row-group, table-header-group, table-footer-group, table-row, table-cell, table-column-group, table-column, table-caption) and display-inside `table` / display-legacy `inline-table` are defined and mapped to their corresponding `FormattingContext` variants. The implementation correctly covers all table-related display values from the spec paragraph.

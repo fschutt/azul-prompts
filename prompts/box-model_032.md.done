@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=56
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: Added `+spec:box-model-p032` marker to `EdgeSizes` in geometry.rs noting that inline elements with non-zero margins/padding/borders prevent line boxes from being treated as empty. The three existing implementation sites in `text3/cache.rs` (lines 6258, 6756) and `solver3/fc.rs` (line 2500) already correctly implement the §9.4.2 empty line box rule.

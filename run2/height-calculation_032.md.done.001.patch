@@ -1,0 +1,54 @@
+From 2aff95c36b776a015e10714b7772d11356ee0a5d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:42:33 +0100
+Subject: [PATCH] =?UTF-8?q?spec(height-calculation):=20annotate=20=C2=A78.?=
+ =?UTF-8?q?3=20vertical=20margins=20have=20no=20effect=20on=20non-replaced?=
+ =?UTF-8?q?=20inline=20elements=20(p032)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Non-replaced inline elements (display: inline, not images/virtual views)
+must have their vertical margins (top/bottom) zeroed per CSS 2.2 §8.3:
+"These properties apply to all elements, but vertical margins will not
+have any effect on non-replaced inline elements."
+
+Added handling in collect_box_props alongside existing table margin zeroing.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 18 ++++++++++++++++++
+ 1 file changed, 18 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index b2b63403..4397bc7e 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1967,6 +1967,24 @@ fn collect_box_props(
+             bottom: UnresolvedMargin::Zero,
+             left: UnresolvedMargin::Zero,
+         },
++        // +spec:height-calculation-p032 - §8.3: vertical margins have no effect on non-replaced inline elements
++        // "These properties apply to all elements, but vertical margins will not have
++        //  any effect on non-replaced inline elements."
++        LayoutDisplay::Inline => {
++            let is_replaced = matches!(
++                node_data.get_node_type(),
++                NodeType::Image(_) | NodeType::VirtualView(_)
++            );
++            if is_replaced {
++                unresolved_margin
++            } else {
++                UnresolvedEdge {
++                    top: UnresolvedMargin::Zero,
++                    bottom: UnresolvedMargin::Zero,
++                    ..unresolved_margin
++                }
++            }
++        },
+         _ => unresolved_margin,
+     };
+ 
+-- 
+2.39.5 (Apple Git-154)
+

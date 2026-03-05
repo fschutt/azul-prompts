@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=62
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:table-layout-p047` markers at all sites where CSS Display Level 3 § 2.4 table display types (table-row, table-row-group, table-header-group, table-footer-group, table-column, table-column-group, table-cell) are mapped to their corresponding `FormattingContext` variants in `determine_formatting_context()` and at the table FC dispatch in `layout_fc()`.

@@ -1,0 +1,50 @@
+From 5cd79133eeaee9781f66aa0c690202b8844a35c7 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:55:12 +0100
+Subject: [PATCH] =?UTF-8?q?spec(containing-block):=20annotate=20viewport/i?=
+ =?UTF-8?q?nitial=20containing=20block=20per=20CSS=202.2=20=C2=A79.1-9.1.1?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark implementation sites for spec paragraph p015 (visual formatting model
+introduction and viewport as initial containing block).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index 3a62bc6b..9f947dd7 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -207,6 +207,7 @@ pub struct LayoutContext<'a, T: ParsedFontTrait> {
+     pub text_selections: &'a BTreeMap<DomId, TextSelection>,
+     pub debug_messages: &'a mut Option<Vec<LayoutDebugMessage>>,
+     pub counters: &'a mut HashMap<(usize, String), i32>,
++    // +spec:containing-block-p015 - viewport size stored per CSS 2.2 §9.1.1 (layout changes when viewport resized)
+     pub viewport_size: LogicalSize,
+     /// Fragmentation context for CSS Paged Media (PDF generation)
+     /// When Some, layout respects page boundaries and generates one DisplayList per page
+@@ -735,7 +736,8 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+     Ok(display_list)
+ }
+ 
+-// STUB: This helper is required by the main loop
++// +spec:containing-block-p015 - box layout governed by box dimensions, positioning scheme,
++// element relationships, and external info (viewport size) per CSS 2.2 §9.1
+ fn get_containing_block_for_node(
+     tree: &LayoutTree,
+     styled_dom: &StyledDom,
+@@ -775,6 +777,7 @@ fn get_containing_block_for_node(
+         }
+     }
+     
++    // +spec:containing-block-p015 - initial containing block established by viewport (CSS 2.2 §9.1.1)
+     // For ROOT nodes: the containing block is the viewport.
+     // Do NOT subtract margin here - margins are handled in calculate_used_size().
+     // The margin creates space between viewport edge and element's border-box,
+-- 
+2.39.5 (Apple Git-154)
+

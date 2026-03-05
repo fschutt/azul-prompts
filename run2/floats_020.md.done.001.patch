@@ -1,0 +1,46 @@
+From 0c2dd06bf6efa2fe1c94d6ceb1c6bb71011049d1 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:11:51 +0100
+Subject: [PATCH] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.1=20visual?=
+ =?UTF-8?q?=20formatting=20model=20intro=20for=20floats-p020?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:floats-p020 markers at additional implementation sites:
+- layout_tree.rs: box generation (§9.1 "each element generates zero or more boxes")
+- mod.rs: layout orchestration governed by positioning scheme and external info
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ layout/src/solver3/mod.rs         | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 7892cdf7..b7b75d49 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -827,6 +827,7 @@ impl LayoutTree {
+ }
+ 
+ // +spec:display-property-p007 - CSS2§9.1: each element generates zero or more boxes according to the box model
++// +spec:floats-p020 - §9.1: each element generates zero or more boxes; layout governed by box type, positioning scheme (incl. float), and external info
+ /// Generate layout tree from styled DOM with proper anonymous box generation
+ pub fn generate_layout_tree<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index cdca17a7..79e67419 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -680,6 +680,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+         break;
+     }
+ 
++    // +spec:floats-p020 - §9.1: layout governed by positioning scheme (normal flow, float, absolute); relationships between elements; external info (viewport)
+     // +spec:floats-p019 - §9.1: layout governed by positioning scheme (normal flow, float, absolute positioning)
+     // +spec:block-formatting-context-p017 - normal flow includes relative positioning of block-level and inline-level boxes
+     // +spec:containing-block-p022 - §9.8.4: relative positioning applied first so relatively positioned boxes serve as CB for absolutely positioned descendants
+-- 
+2.39.5 (Apple Git-154)
+

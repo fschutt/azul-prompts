@@ -1,0 +1,43 @@
+From 7b7dfc2dfd75ae8e006b36bbbde25f622c9260a8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:39:56 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20annotate=20=C2=A710.?=
+ =?UTF-8?q?3.9=20inline-block=20auto=20margins=20resolve=20to=200=20(width?=
+ =?UTF-8?q?-calculation-p025)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 1 +
+ layout/src/solver3/sizing.rs   | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2bf..cbfc91a6c 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -157,6 +157,7 @@ impl UnresolvedMargin {
+             // +spec:height-calculation-p014 - §10.6.2/§10.6.3: if margin-top or margin-bottom are auto, their used value is 0
+             // +spec:height-calculation-p008 - §10.6: auto vertical margins resolve to 0 for most box categories (§10.6.2-§10.6.3, §10.6.6)
+             // +spec:height-calculation-p023 - §10.6: auto margin-top/margin-bottom used value is 0 for non-absolutely-positioned elements
++            // +spec:width-calculation-p025 - §10.3.9: for inline-block non-replaced in normal flow, auto margin-left/margin-right used value is 0
+             UnresolvedMargin::Auto => 0.0, // Auto is handled separately in layout
+             UnresolvedMargin::Length(pv) => pv.resolve_with_context(ctx, PropertyContext::Margin),
+         }
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6fd..0f2015ad1 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1212,6 +1212,7 @@ pub fn calculate_used_size_for_node(
+                     available_width.max(0.0)
+                 }
+                 // +spec:inline-block-p001 - inline-block uses shrink-to-fit width as atomic inline-level box (CSS2§9.2.4)
++                // +spec:width-calculation-p025 - §10.3.9: inline-block non-replaced auto width uses shrink-to-fit; auto margins become 0
+                 LayoutDisplay::Inline | LayoutDisplay::InlineBlock => {
+                     // For inline-level elements, 'auto' width is the shrink-to-fit width,
+                     // which is the max-content width
+-- 
+2.39.5 (Apple Git-154)
+

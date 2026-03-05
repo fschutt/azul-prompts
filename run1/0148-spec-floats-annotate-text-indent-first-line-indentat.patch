@@ -1,0 +1,39 @@
+From 2a8b12521bfbf37b9025ef0dd2c45da77be127c3 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:14:26 +0100
+Subject: [PATCH 148/205] spec(floats): annotate text-indent first-line
+ indentation sites (floats-p029)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 1 +
+ layout/src/text3/cache.rs | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index ce2283e40..fd0fc70f9 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3078,6 +3078,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         constraints.available_size.width
+     );
+ 
++    // +spec:floats-p029 - resolve text-indent property value for first-line indentation (CSS Text 3 §8.1)
+     // Get text-indent
+     let text_indent = styled_dom
+         .css_property_cache
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 3c50207ab..25400d130 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6866,6 +6866,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             )));
+         }
+ 
++        // +spec:floats-p029 - text-indent applied to first line; adds to start_x which already accounts for float exclusions
+         // Apply text-indent only to the very first segment of the first line.
+         if is_first_line_of_para && segment_idx == 0 {
+             main_axis_pen += constraints.text_indent;
+-- 
+2.39.5 (Apple Git-154)
+

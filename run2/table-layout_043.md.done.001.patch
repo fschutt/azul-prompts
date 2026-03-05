@@ -1,0 +1,103 @@
+From 72a5760657f597ea06088328415772519c2b4d66 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:20:53 +0100
+Subject: [PATCH] spec(table-layout): blockify table-internal display values on
+ flex items (table-layout-p043)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+CSS Flexbox §3 says: "If such a box is a flex item, it is blockified first,
+and so anonymous box generation will not happen. For example, two contiguous
+flex items with display: table-cell will become two separate display: block
+flex items, instead of being wrapped into a single anonymous table."
+
+Added blockify_flex_item_if_table_internal() which overrides the formatting
+context of flex item children that have table-internal display values
+(table-cell, table-caption, table-row, table-row-group, table-column-group)
+to FormattingContext::Block, preventing anonymous table box generation.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          |  2 ++
+ layout/src/solver3/layout_tree.rs | 37 +++++++++++++++++++++++++++++--
+ 2 files changed, 37 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..0186028b2 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -482,6 +482,8 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:floats-p050 - float and clear have no effect on a flex item; do not create floating or clearance (Flexbox §3 clarification change-201603)
+         // they participate in their container's flex formatting context, not a BFC
+         // +spec:height-calculation-p035 - Flexbox §1.1: flex layout dispatch; items get equal height, margin-top:auto absorbs free space (via Taffy)
++        // +spec:table-layout-p043 - CSS Flexbox §3: table-internal display values on flex items are blockified
++        // (handled during tree construction in process_flex_children / blockify_flex_item_if_table_internal)
+         FormattingContext::Flex | FormattingContext::Grid => {
+             layout_flex_grid(ctx, tree, text_cache, node_index, constraints)
+         }
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668e..c3569b53f 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1165,7 +1165,13 @@ impl LayoutTreeBuilder {
+         if !has_inline_content {
+             // All children are block-level, each becomes a flex item directly
+             for child_id in children {
+-                self.process_node(styled_dom, child_id, Some(parent_idx), debug_messages)?;
++                let node_idx = self.process_node(styled_dom, child_id, Some(parent_idx), debug_messages)?;
++                // +spec:table-layout-p043 - CSS Flexbox §3: table-internal display values
++                // (table-cell, table-caption, table-row, etc.) are blockified when they
++                // become flex items, so they lay out as block boxes instead of table parts.
++                // E.g. two display:table-cell flex items become two separate display:block
++                // flex items, not wrapped in an anonymous table.
++                blockify_flex_item_if_table_internal(&mut self.nodes, node_idx);
+             }
+             return Ok(());
+         }
+@@ -1208,7 +1214,9 @@ impl LayoutTreeBuilder {
+                     inline_run.clear();
+                 }
+                 // Block-level child becomes a flex item directly
+-                self.process_node(styled_dom, child_id, Some(parent_idx), debug_messages)?;
++                let node_idx = self.process_node(styled_dom, child_id, Some(parent_idx), debug_messages)?;
++                // +spec:table-layout-p043 - blockify table-internal flex items (see above)
++                blockify_flex_item_if_table_internal(&mut self.nodes, node_idx);
+             }
+         }
+ 
+@@ -1683,6 +1691,31 @@ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     )
+ }
+ 
++// +spec:table-layout-p043 - CSS Flexbox §3: "Some values of display normally trigger the
++// creation of anonymous boxes around the original box. If such a box is a flex item, it is
++// blockified first, and so anonymous box generation will not happen. For example, two
++// contiguous flex items with display: table-cell will become two separate display: block
++// flex items, instead of being wrapped into a single anonymous table."
++// This applies to all table-internal display values: table-cell, table-caption, table-row,
++// table-row-group, table-header-group, table-footer-group, table-column, table-column-group.
++fn blockify_flex_item_if_table_internal(nodes: &mut Vec<LayoutNode>, node_idx: usize) {
++    if let Some(node) = nodes.get_mut(node_idx) {
++        let is_table_internal = matches!(
++            node.formatting_context,
++            FormattingContext::TableCell
++                | FormattingContext::TableCaption
++                | FormattingContext::TableRow
++                | FormattingContext::TableRowGroup
++                | FormattingContext::TableColumnGroup
++        );
++        if is_table_internal {
++            node.formatting_context = FormattingContext::Block {
++                establishes_new_context: true,
++            };
++        }
++    }
++}
++
+ /// Checks if a block container has only inline-level children.
+ /// According to CSS 2.2 Section 9.4.2: "An inline formatting context is established
+ /// by a block container box that contains no block-level boxes."
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=194
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/sizing.rs`, `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: Added `+spec:block-formatting-context-p048` markers at 6 implementation sites covering CSS 2.2 §10.6.2 (inline replaced element auto height using intrinsic dimensions, 300x150 fallback) and §10.6.3 (block-level non-replaced element auto height: auto margins resolve to 0, only normal-flow children count, height computed from last in-flow child). The existing implementation correctly handles all spec requirements in this paragraph.

@@ -1,0 +1,62 @@
+From eb19f5060852c5979d11d071f13686707323d433 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:04:03 +0100
+Subject: [PATCH] spec(positioning): annotate CSS-POSITION-3 term definitions
+ (positioning-p032)
+
+Mark implementation sites for terms defined by reference from CSS-POSITION-3:
+position property, static/relative values, top/right/bottom/left offsets,
+and static position concept.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..6895eb8d 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -34,6 +34,7 @@ use crate::{
+     },
+ };
+ 
++// +spec:positioning-p032 - CSS-POSITION-3 defines: top, right, bottom, left offset properties
+ #[derive(Debug, Default)]
+ struct PositionOffsets {
+     top: Option<f32>,
+@@ -42,6 +43,7 @@ struct PositionOffsets {
+     left: Option<f32>,
+ }
+ 
++// +spec:positioning-p032 - CSS-POSITION-3 defines: position property (static | relative | absolute | fixed)
+ /// Looks up the `position` property using the compact-cache-aware getter.
+ pub fn get_position_type(styled_dom: &StyledDom, dom_id: Option<NodeId>) -> LayoutPosition {
+     let Some(id) = dom_id else {
+@@ -423,6 +425,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+     Ok(())
+ }
+ 
++// +spec:positioning-p032 - CSS-POSITION-3 defines: relative positioning (shifts box from static position)
+ /// Final pass to shift relatively positioned elements from their static flow position.
+ ///
+ /// This function now correctly resolves percentage-based offsets for `top`, `left`, etc.
+@@ -479,6 +482,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+         let initial_pos = *current_pos;
+ 
+         // +spec:containing-block-p023 - §9.3: position:relative offsets box from normal flow position; following boxes calculated as if B were not offset
++        // +spec:positioning-p032 - CSS-POSITION-3 defines: static position (normal flow position before offset)
+         // top/bottom/left/right offsets are applied relative to the static position.
+         let mut delta_x = 0.0;
+         let mut delta_y = 0.0;
+@@ -579,6 +583,7 @@ fn find_absolute_containing_block_rect(
+         // +spec:floats-p021 - §9.8.4: containing block for positioned box is nearest positioned ancestor (or initial CB if none exists)
+         // +spec:floats-p044 - §9.8.4: CB for abs-pos change bars is established by the relatively positioned P (in its final position after offset)
+         // +spec:containing-block-p030 - §10.1 example: nearest positioned ancestor becomes CB for positioned descendant
++        // +spec:positioning-p032 - CSS-POSITION-3 defines: static (normal flow, not positioned — does not establish CB for abspos descendants)
+         if get_position_type(styled_dom, parent_node.dom_node_id) != LayoutPosition::Static {
+             // +spec:floats-p022 - §9.8.4: setting position:relative means the box may serve as CB for positioned descendants
+             // +spec:floats-p021 - §9.8.4: setting position:relative means the box may serve as CB for positioned descendants; if not positioned, CB is initial CB
+-- 
+2.39.5 (Apple Git-154)
+

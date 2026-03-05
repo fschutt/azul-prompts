@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=96
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added `+spec:width-calculation-p049` markers at four implementation sites covering §9.8.4 absolute positioning examples: horizontal left offset from CB edge, relative positioning with margin-right reserving space, CB fallback to initial containing block, and top:auto static position for change bars.

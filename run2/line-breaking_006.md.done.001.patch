@@ -1,0 +1,64 @@
+From 87936601cde61ce0ffcfc246f207ceacc61b8dd7 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:23:42 +0100
+Subject: [PATCH] spec(line-breaking): add soft wrap opportunities around
+ atomic inlines (line-breaking-p006)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Fix: ShapedItem::Object and ShapedItem::CombinedBlock were added as plain
+Box nodes in the Knuth-Plass algorithm with no surrounding Penalty nodes,
+meaning no soft wrap opportunity existed before/after them. Per CSS Text 3
+§5.1, there must be a soft wrap opportunity before and after each replaced
+element or other atomic inline.
+
+Also annotates the forced line break handling for ShapedItem::Break.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/knuth_plass.rs | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)
+
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..8f3e7106 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -190,11 +190,25 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     }
+                 }
+             }
++            // +spec:line-breaking-p006 - soft wrap opportunity before and after each
++            // replaced element or other atomic inline (§5.1 Line Breaking Details)
+             ShapedItem::Object { .. } | ShapedItem::CombinedBlock { .. } => {
++                // Insert soft wrap opportunity before the atomic inline
++                nodes.push(LayoutNode::Penalty {
++                    item: None,
++                    width: 0.0,
++                    penalty: 0.0,
++                });
+                 nodes.push(LayoutNode::Box(
+                     item.clone(),
+                     get_item_measure(item, is_vertical),
+                 ));
++                // Insert soft wrap opportunity after the atomic inline
++                nodes.push(LayoutNode::Penalty {
++                    item: None,
++                    width: 0.0,
++                    penalty: 0.0,
++                });
+             }
+             ShapedItem::Tab { bounds, .. } => {
+                 nodes.push(LayoutNode::Glue {
+@@ -204,6 +218,8 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     shrink: bounds.width * 0.33,
+                 });
+             }
++            // +spec:line-breaking-p006 - preserved segment breaks and BK/NL line breaking
++            // class characters must be treated as forced line breaks (§5.1)
+             ShapedItem::Break { .. } => {
+                 nodes.push(LayoutNode::Penalty {
+                     item: None,
+-- 
+2.39.5 (Apple Git-154)
+

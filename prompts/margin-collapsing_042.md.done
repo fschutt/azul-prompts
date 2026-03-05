@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=58
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:margin-collapsing-p042` marker at the point where flex/grid containers set `vertical_margins_are_collapsible: Line::FALSE`, which prevents margin collapsing between flex items and their container — the intersection of this flex spec paragraph (§4.5/§5) with margin collapsing behavior.

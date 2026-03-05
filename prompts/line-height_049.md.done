@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=74
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:line-height-p049` markers at the display-to-FormattingContext mapping for table display values (`table`, `inline-table`, `table-row`, `table-row-group`) in `determine_formatting_context()` and at the table FC dispatch in `layout_fc()`. The code already correctly implements the §17.2 display value mappings described in the spec paragraph.

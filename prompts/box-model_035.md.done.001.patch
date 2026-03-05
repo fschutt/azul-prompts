@@ -1,0 +1,32 @@
+From 3dcba8f6d9b54c21bdbe093332663fe1a1a4f1fb Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:42:21 +0100
+Subject: [PATCH] =?UTF-8?q?spec(box-model):=20annotate=20=C2=A710.3.5=20sh?=
+ =?UTF-8?q?rink-to-fit=20width=20for=20floating=20non-replaced=20elements?=
+ =?UTF-8?q?=20(box-model-p035)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..86552b02 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1176,7 +1176,8 @@ pub fn calculate_used_size_for_node(
+                     - _box_props.padding.left
+                     - _box_props.padding.right)
+                     .max(0.0);
+-                // shrink-to-fit = min(max(preferred_minimum, available), preferred)
++                // +spec:box-model-p035 - shrink-to-fit = min(max(preferred minimum width, available width), preferred width)
++                // NOTE: spec also subtracts "widths of any relevant scroll bars" but scrollbars are not modeled
+                 let preferred_minimum = intrinsic.min_content_width;
+                 let preferred = intrinsic.max_content_width;
+                 preferred_minimum.max(available_width).min(preferred).max(0.0)
+-- 
+2.39.5 (Apple Git-154)
+

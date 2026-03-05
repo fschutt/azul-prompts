@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=72
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:table-layout-p013` markers to the `get_display_type()` function which correctly implements §9.7's blockification table — display:none bypasses float/position (rule 1), absolute/fixed position or float!=none triggers blockification (rules 2-3), and the conversion table (inline-table→table, table-row/cell/column/caption/inline/inline-block→block) is fully covered.

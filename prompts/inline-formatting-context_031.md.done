@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=122
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Added `+spec:inline-formatting-context-p031` markers at 7 implementation sites covering: anonymous block box percentage resolution skip (mod.rs), inline-level element dispatch (IFC/InlineBlock in fc.rs), inline box vs atomic inline-level box distinction, anonymous inline box creation for direct text in block containers, style inheritance for anonymous inline boxes, and whitespace collapsing suppressing anonymous inline box generation.

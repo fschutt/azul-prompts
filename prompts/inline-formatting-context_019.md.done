@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=52
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:inline-formatting-context-p019` markers at three implementation sites: IFC dispatch (CSS-DISPLAY-4 "inline formatting context" term), vertical-align resolution (CSS-INLINE-3 "vertical-align" term), and baseline extraction from IFC layout (CSS-BOX-4 "synthesize baseline" term).

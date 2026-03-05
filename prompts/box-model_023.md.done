@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=6
+elapsed_secs=76
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Empty inline elements were generating shapes with `width: 0.0`, ignoring horizontal margins, padding, and borders. The spec (§10.8) says empty inline boxes "still have margins, padding, borders and a line height, and thus influence these calculations." Added computation of horizontal margin/padding/border to include in the shape width, matching the existing vertical padding/border handling for height.

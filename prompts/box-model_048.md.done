@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=172
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`, `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: The spec paragraph p048 is an illustrative example (UL with two LI children) demonstrating how per-element margin, padding, and border values nest correctly in the box model. The code already correctly implements per-side margin/padding/border collection and resolution for each element independently. Added `+spec:box-model-p048` markers at `UnresolvedBoxProps`, `ResolvedBoxProps`, and `collect_box_props`.

@@ -1,0 +1,32 @@
+From 51d9e5b45be9ad46e7bfa46fb52398cca70ab8e2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:56:14 +0100
+Subject: [PATCH] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.4.1=20line?=
+ =?UTF-8?q?=20box=20shrinking=20due=20to=20floats=20(floats-p043)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:floats-p043 marker to available_line_box_space() which implements
+the "a box's line boxes may shrink due to the floats" behavior from §9.4.1.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..38950e72 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -263,6 +263,7 @@ impl FloatingContext {
+     // +spec:block-formatting-context-p041 - §9.5: line boxes next to a float are shortened due to float's presence
+     // +spec:floats-p004 - line boxes next to a float are shortened; resume normal width after the float
+     // +spec:floats-p010 - §9.5: line boxes next to a float are shortened to make room for the margin box of the float
++    // +spec:floats-p043 - §9.4.1: "a box's line boxes may shrink due to the floats" — this function computes the shortened line box width
+     // +spec:floats-p048 - §9.5: computes shortened line box width; if too small, caller shifts line downward and recomputes
+     /// Finds the available space on the cross-axis for a line box at a given main-axis range.
+     ///
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,30 @@
+From ea44a3a265cc832e8ee759b92da1d12dc016f9eb Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:54:31 +0100
+Subject: [PATCH] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.8.2/=C2=A79.?=
+ =?UTF-8?q?8.3=20relative=20positioning=20and=20float=20interaction=20(flo?=
+ =?UTF-8?q?ats-p023)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..ea79a28c 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -478,6 +478,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+ 
+         let initial_pos = *current_pos;
+ 
++        // +spec:floats-p023 - §9.8.2: relative positioning applied after layout; content following a relatively positioned element is not affected by the offset
+         // +spec:containing-block-p023 - §9.3: position:relative offsets box from normal flow position; following boxes calculated as if B were not offset
+         // top/bottom/left/right offsets are applied relative to the static position.
+         let mut delta_x = 0.0;
+-- 
+2.39.5 (Apple Git-154)
+

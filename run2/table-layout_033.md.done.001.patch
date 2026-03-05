@@ -1,0 +1,61 @@
+From f72d1b78608c447f5c2f7d2c1dbeb67bd0de9c9b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:16:06 +0100
+Subject: [PATCH] =?UTF-8?q?spec(table-layout):=20annotate=20=C2=A72.4=20la?=
+ =?UTF-8?q?yout-internal=20display=20types=20(table-layout-p033)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Annotated existing implementation of:
+- table-cell and table-caption having flow-root inner display type (BFC establishment)
+- Anonymous wrapper generation for misparented table elements
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/layout_tree.rs | 3 +++
+ 2 files changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..f1da7cf7f 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2818,6 +2818,7 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+     }
+ 
+     // +spec:inline-block-p004 - inline-blocks are block containers that are not block boxes, so they establish BFC (CSS2§9.4.1/9.2.2)
++    // +spec:table-layout-p033 - table-cell and table-caption have flow-root inner display type (establish BFC)
+     // 3. Inline-blocks, table-cells, table-captions establish BFC
+     let display = get_display_property(ctx.styled_dom, Some(dom_id));
+     if matches!(
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668e..3e6a382b0 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2109,6 +2109,7 @@ fn should_skip_for_table_structure(
+     ) && is_whitespace_only_text(styled_dom, node_id)
+ }
+ 
++// +spec:table-layout-p033 - layout-specific display types generate anonymous wrappers in incompatible parent
+ /// CSS 2.2 Section 17.2.1 - Anonymous box generation, Stage 3:
+ /// "Generate missing parents. For each table-cell box C in a sequence of consecutive
+ /// table-cell boxes (that are not part of a table-row), an anonymous table-row box
+@@ -2390,12 +2391,14 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         | LayoutDisplay::TableHeaderGroup
+         | LayoutDisplay::TableFooterGroup => FormattingContext::TableRowGroup,
+         LayoutDisplay::TableRow => FormattingContext::TableRow,
++        // +spec:table-layout-p033 - table-cell is internal table element, participates in table FC
+         LayoutDisplay::TableCell => FormattingContext::TableCell,
+         // +spec:display-property-p013 - display:none causes element to generate no boxes; element and content removed from formatting structure entirely
+         // +spec:inline-block-p002 - display:none creates no box at all; descendants do not generate boxes either (CSS2§9.2.4)
+         LayoutDisplay::None => FormattingContext::None,
+         LayoutDisplay::Flex | LayoutDisplay::InlineFlex => FormattingContext::Flex,
+         LayoutDisplay::TableColumnGroup => FormattingContext::TableColumnGroup,
++        // +spec:table-layout-p033 - table-caption is block box with special table behavior, flow-root inner display
+         LayoutDisplay::TableCaption => FormattingContext::TableCaption,
+         // +spec:block-formatting-context-p027 - inline-grid floated/abs-positioned computes to grid (both map to same FC)
+         // +spec:display-property-p046 - grid container establishes grid FC; sized per formatting context rules (CSS Grid 5.2)
+-- 
+2.39.5 (Apple Git-154)
+

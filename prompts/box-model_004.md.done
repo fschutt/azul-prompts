@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=76
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added more precise `+spec:box-model-p004` markers: §10.6.2 intrinsic ratio fallback path (height = width / 2.0 when no intrinsic height), and §10.6.3 zero-height fallback when no in-flow children exist. All spec requirements from §10.6.2–§10.6.4 were already correctly implemented across 7 marker sites in geometry.rs, sizing.rs, fc.rs, and cache.rs.

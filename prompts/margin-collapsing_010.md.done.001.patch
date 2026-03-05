@@ -1,0 +1,54 @@
+From d0d75e244ba3fdfe8d85384d4b7dc6bfe676d73f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:51:29 +0100
+Subject: [PATCH] =?UTF-8?q?spec(margin-collapsing):=20annotate=20=C2=A77.3?=
+ =?UTF-8?q?=20boundary-shaping=20text=20shaping=20across=20element=20bound?=
+ =?UTF-8?q?aries=20(margin-collapsing-p010)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The spec paragraph describes how shaping (ligatures) cannot cross element
+boundaries when layout-affecting font properties (e.g. font-weight) change.
+The codebase correctly handles this: shape_visual_items() coalesces consecutive
+text runs only when layout_hash() matches, and layout_hash() includes font_stack
+(family, weight, style). When properties differ across boundaries, runs are
+split and shaped independently, preventing cross-boundary ligatures.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..d006be6e 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -2630,10 +2630,13 @@ impl StyleProperties {
+     ///
+     /// This allows the layout cache to reuse layouts when only rendering
+     /// properties change (e.g., color changes on hover).
++    // +spec:margin-collapsing-p010 - §7.3 boundary-shaping: layout_hash includes font_stack
++    // (family, weight, style) so that shaping runs break at element boundaries where font
++    // properties differ, preventing impossible cross-boundary ligatures (e.g. "and" → "&").
+     pub fn layout_hash(&self) -> u64 {
+         use std::hash::Hasher;
+         let mut hasher = std::collections::hash_map::DefaultHasher::new();
+-        
++
+         // Font selection (affects shaping and metrics)
+         self.font_stack.hash(&mut hasher);
+         (self.font_size_px.round() as usize).hash(&mut hasher);
+@@ -5185,6 +5188,9 @@ pub fn shape_visual_items<T: ParsedFontTrait>(
+                 let bidi_level = item.bidi_level;
+                 let script = item.script;
+ 
++                // +spec:margin-collapsing-p010 - §7.3 boundary-shaping: shaping runs are split
++                // when layout-affecting properties (font weight, family, size, etc.) change
++                // across element boundaries, preventing ligatures from forming across such changes.
+                 // Look ahead: find consecutive text items with the same layout-affecting
+                 // properties (font, size, spacing) that can be shaped as one merged run.
+                 let mut coalesce_end = idx + 1;
+-- 
+2.39.5 (Apple Git-154)
+

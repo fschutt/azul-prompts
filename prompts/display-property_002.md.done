@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=104
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:display-property-p002` marker comments at 9 implementation sites covering all glossary terms from the spec paragraph: principal box creation (`process_node`), additional boxes (marker pseudo-element), block-level/inline-level classification functions, anonymous box types enum, block container constraint enforcement (`process_block_children`), inline box vs atomic inline formatting context determination, and block container IFC/BFC selection. The existing implementation correctly handles all requirements in this paragraph.

@@ -1,0 +1,66 @@
+From 0c78c907a9e87fef9d004bfbf04b9784a572de0d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:37:54 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20annotate=20=C2=A78.3?=
+ =?UTF-8?q?=20margin=20percentage=20resolution=20and=20=C2=A710.2=20width?=
+ =?UTF-8?q?=20percentage=20(width-calculation-p014)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/basic/pixel.rs   | 1 +
+ layout/src/solver3/geometry.rs | 2 ++
+ layout/src/solver3/sizing.rs   | 2 ++
+ 3 files changed, 5 insertions(+)
+
+diff --git a/css/src/props/basic/pixel.rs b/css/src/props/basic/pixel.rs
+index 7ab939dd0..23252b18d 100644
+--- a/css/src/props/basic/pixel.rs
++++ b/css/src/props/basic/pixel.rs
+@@ -603,6 +603,7 @@ impl PixelValue {
+                     PropertyContext::Height => context.containing_block_size.height,
+ 
+                     // Margins: ALWAYS containing block WIDTH, even for top/bottom! (CSS 2.1 §8.3)
++                    // +spec:width-calculation-p014 - §8.3: margin percentages (including margin-top/margin-bottom) refer to width of containing block
+                     // +spec:height-calculation-p042 - §8.3: percentage margin-top/margin-bottom calculated w.r.t. containing block width
+                     // +spec:height-calculation-p048 - §8.3: margin percentages refer to width of containing block (all four sides)
+                     // Padding: ALWAYS containing block WIDTH, even for top/bottom! (CSS 2.1 §8.4)
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2bf..ba9e295b1 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -157,7 +157,9 @@ impl UnresolvedMargin {
+             // +spec:height-calculation-p014 - §10.6.2/§10.6.3: if margin-top or margin-bottom are auto, their used value is 0
+             // +spec:height-calculation-p008 - §10.6: auto vertical margins resolve to 0 for most box categories (§10.6.2-§10.6.3, §10.6.6)
+             // +spec:height-calculation-p023 - §10.6: auto margin-top/margin-bottom used value is 0 for non-absolutely-positioned elements
++            // +spec:width-calculation-p014 - §8.3: auto margins resolve to 0 here; actual auto margin calculation in §10.3.3
+             UnresolvedMargin::Auto => 0.0, // Auto is handled separately in layout
++            // +spec:width-calculation-p014 - §8.3: negative margin values are allowed (no clamping)
+             UnresolvedMargin::Length(pv) => pv.resolve_with_context(ctx, PropertyContext::Margin),
+         }
+     }
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6fd..0331ecf25 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -101,6 +101,7 @@ use crate::{
+ // +spec:containing-block-p018 - §10.2: percentage width calculated with respect to width of generated box's containing block
+ // +spec:containing-block-p044 - css-sizing-3 references "containing block" (from css-display-3) for percentage resolution
+ // +spec:containing-block-p049 - css-sizing-3 index: "containing block" term defined by css-display-3, used here for percentage resolution
++// +spec:width-calculation-p014 - §8.3/§10.2: width percentage calculated w.r.t. containing block width
+ pub fn resolve_percentage_with_box_model(
+     containing_block_dimension: f32,
+     percentage: f32,
+@@ -1246,6 +1247,7 @@ pub fn calculate_used_size_for_node(
+                 Some(pixels) => pixels,
+                 None => match px.to_percent() {
+                     Some(p) => {
++                        // +spec:width-calculation-p014 - §10.2: width percentage resolved against containing block width
+                         let result = resolve_percentage_with_box_model(
+                             containing_block_size.width,
+                             p.get(),
+-- 
+2.39.5 (Apple Git-154)
+

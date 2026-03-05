@@ -1,0 +1,39 @@
+From 6da898da38e22deeff9022e5a8b651f3fd658a55 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:12:51 +0100
+Subject: [PATCH] spec(floats): annotate flex item float/clear suppression
+ (floats-p026)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/layout_tree.rs | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 874e3f36..cda8f766 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -441,6 +441,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:block-formatting-context-p032 - flex items are flex-level boxes, not block-level;
+         // +spec:display-property-p042 - float and clear have no effect on a flex item (do not take it out-of-flow)
+         // +spec:floats-p016 - float and clear do not create floating or clearance of flex item (Flexbox §3)
++        // +spec:floats-p026 - float/clear on flex items do not create floating or clearance (Flexbox §3): dispatched to Taffy, not BFC
+         // they participate in their container's flex formatting context, not a BFC
+         FormattingContext::Flex | FormattingContext::Grid => {
+             layout_flex_grid(ctx, tree, text_cache, node_index, constraints)
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 7892cdf7..4fa25ce7 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1123,6 +1123,7 @@ impl LayoutTreeBuilder {
+     ///   in anonymous block boxes which become anonymous (unstyleable) flex items
+     /// - Inter-element whitespace (whitespace-only text) does NOT generate flex items
+     /// - Float is ignored on flex items (handled by blockification in get_display_type)
++    // +spec:floats-p026 - float/clear do not create floating or clearance of flex item, do not take it out-of-flow
+     /// - Flex items establish independent formatting contexts
+     /// - Flex items are flex-level boxes, not block-level boxes
+     fn process_flex_children(
+-- 
+2.39.5 (Apple Git-154)
+

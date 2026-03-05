@@ -1,0 +1,45 @@
+From 89e5ee2e284625590df4a14b9437ada2672b7747 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:00:05 +0100
+Subject: [PATCH] spec(height-calculation): fix missing
+ containing_block_height_definite arg for abs-pos sizing
+ (height-calculation-p009)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The call to calculate_used_size_for_node() in positioning.rs was missing
+the 7th parameter (containing_block_height_definite). Per §10.6.4, the
+containing block height for absolutely positioned elements is always
+definite (it comes from the padding box of the nearest positioned
+ancestor or the viewport), so this should be `true`. Without this,
+percentage heights on abs-pos elements could incorrectly resolve to auto.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..0d8e7f6e 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -227,6 +227,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             } else {
+                 // Element hasn't been sized yet - calculate it now using containing block
+                 let intrinsic = node.intrinsic_sizes.unwrap_or_default();
++                // +spec:height-calculation-p009 - §10.6.4: abs-pos CB height is always definite (independent of element content)
+                 let size = crate::solver3::sizing::calculate_used_size_for_node(
+                     ctx.styled_dom,
+                     Some(dom_id),
+@@ -234,6 +235,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                     intrinsic,
+                     &node.box_props,
+                     ctx.viewport_size,
++                    true, // abs-pos CB height is always definite per §10.6.4
+                 )?;
+ 
+                 // Store the calculated size in the tree node
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=60
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/getters.rs`
+- **DESCRIPTION**: Added `+spec:display-property-p025` marker at the `get_visibility` CSS property getter, covering the `visibility` term from the CSS-DISPLAY-4 index of terms defined by reference. The other terms (block-level, inline-level, block box, anonymous, containing block, formatting context, display, blockify, text node, replaced/non-replaced element, flow layout) were already annotated in `layout_tree.rs`.

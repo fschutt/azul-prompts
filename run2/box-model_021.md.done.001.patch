@@ -1,0 +1,51 @@
+From 9db573a9ede9acfe47452156e7d5f81cb93ffc61 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:41:12 +0100
+Subject: [PATCH] =?UTF-8?q?spec(box-model):=20annotate=20=C2=A710.3.3=20bl?=
+ =?UTF-8?q?ock-level=20non-replaced=20element=20width=20constraint=20(box-?=
+ =?UTF-8?q?model-p021)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs     | 2 ++
+ layout/src/solver3/sizing.rs | 1 +
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..2c0b58d7 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1879,6 +1879,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+                 );
+                 remaining_space
+             } else if child_margin_auto.right {
++                // +spec:box-model-p021 - §10.3.3 constraint: only margin-right auto, element positioned at left margin
+                 // Only right is auto: element stays at left with its margin
+                 debug_info!(
+                     ctx,
+@@ -1888,6 +1889,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+                 );
+                 child_margin.cross_start(writing_mode)
+             } else {
++                // +spec:box-model-p021 - §10.3.3 constraint: no auto margins, constraint fully determined
+                 // No auto margins: use normal margin
+                 debug_info!(
+                     ctx,
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..7a070db8 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1437,6 +1437,7 @@ pub fn calculate_used_size_for_node(
+             // border and padding are added outside
+             // CSS 2.2 § 8.4: "The properties that apply to and affect box dimensions are:
+             // margin, border, padding, width, and height."
++            // +spec:box-model-p021 - §10.3.3 constraint: content-box width + padding + border forms the non-margin portion of the constraint equation
+             let border_box_width = constrained_width
+                 + _box_props.padding.left
+                 + _box_props.padding.right
+-- 
+2.39.5 (Apple Git-154)
+

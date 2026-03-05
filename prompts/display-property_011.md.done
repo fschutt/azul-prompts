@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=52
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added three new `+spec:display-property-p011` markers capturing the CSS-DISPLAY-3 glossary notes that "not all block containers are block-level" (inline-block, table cells) and "not all block-level boxes are block containers" (flex containers). The existing implementation already correctly handles these distinctions — inline-block/table-cell are treated as block containers without being block-level, and flex is block-level without being a block container.

@@ -1,0 +1,53 @@
+From dc4c643b2afceb3a4c5584da3e20c5b409096d99 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:25:09 +0100
+Subject: [PATCH] =?UTF-8?q?spec(white-space-processing):=20annotate=20?=
+ =?UTF-8?q?=C2=A73=20index=20of=20defined=20terms=20for=20white-space=20pr?=
+ =?UTF-8?q?operty=20values=20and=20text=20processing=20concepts=20(white-s?=
+ =?UTF-8?q?pace-processing-p022)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 3 +++
+ layout/src/text3/cache.rs | 1 +
+ 2 files changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..2543a3937 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3213,6 +3213,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             get_element_font_size(styled_dom, id, node_state)
+         });
+ 
++    // +spec:white-space-processing-p022 - white-space property values: normal, nowrap, pre, pre-wrap, pre-line, break-spaces
+     // Map white-space CSS property to TextWrap
+     let text_wrap = match get_white_space_property(styled_dom, id, node_state) {
+         MultiValue::Exact(ws) => match ws {
+@@ -7107,6 +7108,8 @@ fn generate_list_marker_segments(
+ 
+ /// Splits text content into InlineContent items based on white-space CSS property.
+ ///
++/// +spec:white-space-processing-p022 - preserved white space, segment break, soft wrap opportunity, spaces, tabs definitions
++///
+ /// For `white-space: pre`, `pre-wrap`, and `pre-line`, newlines (`\n`) are treated as
+ /// forced line breaks per CSS Text Level 3 specification:
+ /// https://www.w3.org/TR/css-text-3/#white-space-property
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 664036436..d8e947915 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1064,6 +1064,7 @@ pub struct LineSegment {
+     pub priority: u8,
+ }
+ 
++// +spec:white-space-processing-p022 - nowrap (§3), soft wrap break / soft wrap opportunity (§5) definitions
+ #[derive(Debug, Clone, Copy, PartialEq, Hash, Eq, PartialOrd, Ord, Default)]
+ pub enum TextWrap {
+     #[default]
+-- 
+2.39.5 (Apple Git-154)
+

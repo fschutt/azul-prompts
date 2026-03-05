@@ -1,0 +1,46 @@
+From 1c0bd303f7b12f9b8ed04e0b3dd8a78ed42b916a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:34:49 +0100
+Subject: [PATCH] =?UTF-8?q?spec(block-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A717.3=20column=20properties=20and=20=C2=A717.4=20table=20w?=
+ =?UTF-8?q?rapper=20BFC=20(block-formatting-context-p011)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..991361a1 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3377,6 +3377,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+ // Table Formatting Context (CSS 2.2 § 17)
+ 
+ /// Lays out a Table Formatting Context.
++// +spec:block-formatting-context-p011 - §17.3: 'width' on column gives minimum width for the column
+ /// Table column information for layout calculations
+ #[derive(Debug, Clone)]
+ pub struct TableColumnInfo {
+@@ -3908,6 +3909,7 @@ fn get_caption_side_property<T: ParsedFontTrait>(
+ /// Check if a node has visibility:collapse set.
+ ///
+ /// This is used for table rows and columns to optimize dynamic hiding.
++// +spec:block-formatting-context-p011 - §17.3: visibility:collapse on columns hides cells and diminishes table width
+ fn is_visibility_collapsed<T: ParsedFontTrait>(
+     ctx: &LayoutContext<'_, T>,
+     node: &LayoutNode,
+@@ -4372,6 +4374,7 @@ fn analyze_table_structure<T: ParsedFontTrait>(
+ ///
+ /// - CSS 2.2 Section 17.2: Column groups contain columns
+ /// - CSS 2.2 Section 17.6: Columns can have visibility:collapse
++// +spec:block-formatting-context-p011 - §17.3: visibility:collapse on column removes cells, diminishes table width
+ fn analyze_table_colgroup<T: ParsedFontTrait>(
+     tree: &LayoutTree,
+     colgroup_index: usize,
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=72
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/glyphs.rs`
+- **DESCRIPTION**: Added `+spec:line-height-p013` markers at all 4 baseline calculation sites in glyphs.rs where `get_item_vertical_metrics` is used to derive `baseline_y` from item ascent. These sites implement the §10.8 line height calculation by positioning glyphs on the baseline, with the ascent value already incorporating half-leading from the line-height property per §10.8.1.

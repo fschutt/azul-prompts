@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=198
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`, `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:intrinsic-sizing-p026` markers at 7 implementation sites covering: the `IntrinsicSizes` struct definition (intrinsic size concept), min-content IFC layout (wrap at every soft break), max-content IFC layout (infinite width), min-content block size = max-content block size for block containers, fit-content/shrink-to-fit formula `clamp(min-content, stretch-fit, max-content)`, and min-content/max-content keyword resolution for both width and height properties. All implementations match the spec definitions correctly.

@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=6
+elapsed_secs=238
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Added `WordBreak` enum (Normal, BreakAll, KeepAll) to `UnifiedConstraints` and implemented §5.2 word-break property logic in the Knuth-Plass line breaker. `break-all` inserts break opportunities between every cluster; `keep-all` suppresses CJK inter-character breaks; `normal` allows CJK breaks while keeping Latin words intact. The deprecated `break-word` keyword decomposes to `Normal` + `overflow-wrap: anywhere` at the caller level per spec.

@@ -1,0 +1,37 @@
+From dcd4779d9bbccee14a7ca45de30ca6692972dc4c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:57:02 +0100
+Subject: [PATCH 074/205] spec(containing-block): annotate p018 markers in
+ positioning.rs
+
+Add +spec:containing-block-p018 markers for abs-pos containing block
+resolution: padding box used for percentage width, fallback to initial CB.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 5af2d412c..bc70acade 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -139,6 +139,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+ 
+         let position_type = get_position_type(ctx.styled_dom, Some(dom_id));
+ 
++            // +spec:containing-block-p023 - §9.3: position:absolute/fixed boxes are out of normal flow, no impact on later siblings
+         // +spec:containing-block-p013 - §9.6.1: fixed positioning is a subcategory of absolute positioning
+         if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+             // Get parent info before any mutable borrows
+@@ -177,6 +178,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             // +spec:block-formatting-context-p049 - §10.1: position:fixed CB = viewport; position:absolute CB = padding edge of nearest positioned ancestor
+             // +spec:block-formatting-context-p050 - §10.6.4: for fixed positioned elements, static position CB is initial CB (viewport)
+             // +spec:containing-block-p013 - §9.6.1: fixed positioning CB is established by the viewport
++            // +spec:containing-block-p023 - §9.3: position:fixed is fixed with respect to viewport (does not move when scrolled)
+             let containing_block_rect = if position_type == LayoutPosition::Fixed {
+                 viewport
+             } else {
+-- 
+2.39.5 (Apple Git-154)
+

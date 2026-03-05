@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=5
+elapsed_secs=170
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Improved the fixed table layout algorithm (`calculate_column_widths_fixed`) to follow the §17.5.2.1 three-step process (column element widths → first-row cell widths with colspan division → equal distribution of remaining space), replacing the previous naive equal-distribution approach. Added `+spec:width-calculation-p018` markers at all 5 implementation sites: table-layout property reading, fixed vs auto dispatch, the fixed layout algorithm itself, table width:auto intrinsic sizing, and final table width calculation.

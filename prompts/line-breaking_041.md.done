@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=0
+elapsed_secs=176
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `css/src/props/style/text.rs`, `css/src/format_rust_code.rs`, `layout/src/solver3/fc.rs`, `layout/src/text3/knuth_plass.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added the missing `StyleHyphens::Manual` variant per §5.4 which defines `hyphens: none | manual | auto` with `manual` as initial value. The code previously only had `None` and `Auto` with `None` as default. `Manual` enables breaking only at explicit soft hyphens (U+00AD) without invoking the automatic dictionary-based hyphenator. Added `+spec:line-breaking-p041` markers at all hyphenation implementation sites.

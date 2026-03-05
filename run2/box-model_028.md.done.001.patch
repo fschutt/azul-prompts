@@ -1,0 +1,56 @@
+From feab3aef72f3991373b0d549673d328c9a6b4f35 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:47:23 +0100
+Subject: [PATCH] =?UTF-8?q?spec(box-model):=20implement=20=C2=A710.6.7=20a?=
+ =?UTF-8?q?uto=20height=20expansion=20for=20floating=20descendants?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Implement the CSS 2.2 §10.6.7 requirement that BFC root elements with
+auto height must expand to include floating descendants whose bottom
+margin edge is below the element's bottom content edge. Only floats
+participating in the same BFC are considered — floats inside absolutely
+positioned descendants or nested BFCs are excluded (handled by
+FloatingContext being scoped per-BFC).
+
++spec:box-model-p028
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 19 ++++++++++++++++++-
+ 1 file changed, 18 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 74b79038..62873061 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1993,7 +1993,24 @@ fn layout_bfc<T: ParsedFontTrait>(
+     // Sibling margins are *between* boxes (part of layout), not *outside* boxes
+     // (like escaped margins).
+ 
+-    let content_box_height = main_pen - total_escaped_top_margin;
++    let mut content_box_height = main_pen - total_escaped_top_margin;
++
++    // +spec:box-model-p028 - §10.6.7: auto height increased to include floating descendants
++    // whose bottom margin edge exceeds bottom content edge; only floats participating
++    // in this BFC are counted (not floats inside abspos descendants or nested BFCs)
++    let is_bfc_root = node.parent.is_none() || establishes_new_bfc(ctx, &node);
++    if is_bfc_root {
++        for float_box in &float_context.floats {
++            // +spec:box-model-p028 - bottom margin edge = content origin + content height + bottom margin
++            let float_bottom_margin_edge = float_box.rect.origin.main(writing_mode)
++                + float_box.rect.size.main(writing_mode)
++                + float_box.margin.main_end(writing_mode);
++            if float_bottom_margin_edge > content_box_height {
++                content_box_height = float_bottom_margin_edge;
++            }
++        }
++    }
++
+     output.overflow_size =
+         LogicalSize::from_main_cross(content_box_height, max_cross_size, writing_mode);
+ 
+-- 
+2.39.5 (Apple Git-154)
+

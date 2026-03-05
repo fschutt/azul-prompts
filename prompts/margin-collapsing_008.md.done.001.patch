@@ -1,0 +1,76 @@
+From 91b231aa5212aa974aafc179492ad67c894f8d33 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:50:59 +0100
+Subject: [PATCH] spec(margin-collapsing): fix gutter collapsing for collapsed
+ tracks (margin-collapsing-p008)
+
+Collapsed columns/rows (visibility:collapse) were getting 0px width/height
+but the border-spacing gutters on either side were NOT collapsing. The spec
+says "the gutters on either side of it... collapse." Fixed by skipping
+gutter addition for collapsed columns/rows in position_table_cells.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 18 ++++++++++++++++--
+ 1 file changed, 16 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..8ae39d0a 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -4488,6 +4488,7 @@ fn calculate_column_widths_fixed<T: ParsedFontTrait>(
+         return;
+     }
+ 
++    // +spec:margin-collapsing-p008 - collapsed track treated as fixed 0px sizing function
+     // Count non-collapsed columns
+     let num_visible_cols = num_cols - table_ctx.collapsed_columns.len();
+     if num_visible_cols == 0 {
+@@ -5069,6 +5070,7 @@ fn calculate_row_heights<T: ParsedFontTrait>(
+     // Initialize row heights
+     table_ctx.row_heights = vec![0.0; table_ctx.num_rows];
+ 
++    // +spec:margin-collapsing-p008 - collapsed track treated as fixed 0px sizing function
+     // CSS 2.2 Section 17.6: Set collapsed rows to height 0
+     for &row_idx in &table_ctx.collapsed_rows {
+         if row_idx < table_ctx.row_heights.len() {
+@@ -5253,22 +5255,34 @@ fn position_table_cells<T: ParsedFontTrait>(
+     //   (table padding is already accounted for by the containing block; h_spacing is the border-spacing)
+     // +spec:box-model-p013 - §17.6.1: distance from table border to edge cells = padding + border-spacing
+     // (padding already handled by content-box coordinates; x_offset starts at border-spacing)
++    // +spec:margin-collapsing-p008 - collapsed track treated as 0px, gutters on either side collapse
+     // Calculate cumulative column positions (x-offsets) with spacing
+     let mut col_positions = vec![0.0; table_ctx.columns.len()];
+     let mut x_offset = h_spacing; // Start with spacing on the left
+     for (i, col) in table_ctx.columns.iter().enumerate() {
+         col_positions[i] = x_offset;
+         if let Some(width) = col.computed_width {
+-            x_offset += width + h_spacing; // Add spacing between columns
++            // Collapsed columns: gutters on either side collapse (width is 0, skip spacing)
++            if table_ctx.collapsed_columns.contains(&i) {
++                // No width, no gutter added
++            } else {
++                x_offset += width + h_spacing; // Add spacing between columns
++            }
+         }
+     }
+ 
++    // +spec:margin-collapsing-p008 - collapsed track treated as 0px, gutters on either side collapse
+     // Calculate cumulative row positions (y-offsets) with spacing
+     let mut row_positions = vec![0.0; table_ctx.num_rows];
+     let mut y_offset = v_spacing; // Start with spacing on the top
+     for (i, &height) in table_ctx.row_heights.iter().enumerate() {
+         row_positions[i] = y_offset;
+-        y_offset += height + v_spacing; // Add spacing between rows
++        // Collapsed rows: gutters on either side collapse (height is 0, skip spacing)
++        if table_ctx.collapsed_rows.contains(&i) {
++            // No height, no gutter added
++        } else {
++            y_offset += height + v_spacing; // Add spacing between rows
++        }
+     }
+ 
+     // Position each cell
+-- 
+2.39.5 (Apple Git-154)
+

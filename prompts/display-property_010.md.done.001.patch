@@ -1,0 +1,79 @@
+From 5b4e9b7b8f25e5fd284663fedf73d05fa843dd95 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:06:15 +0100
+Subject: [PATCH] spec(display-property): annotate box generation and display
+ property implementation sites
+
+Add +spec:display-property-p010 markers at all code paths implementing
+CSS 2.2 Section 9 visual formatting model: box generation from display
+property, block-level/inline-level classification, anonymous block box
+wrapping, formatting context determination, and display:none handling.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index c2de5502..e895e896 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -802,6 +802,7 @@ impl LayoutTree {
+     }
+ }
+ 
++// +spec:display-property-p010 - each element generates zero or more boxes according to the box model
+ /// Generate layout tree from styled DOM with proper anonymous box generation
+ pub fn generate_layout_tree<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+@@ -914,6 +915,7 @@ impl LayoutTreeBuilder {
+         Ok(node_idx)
+     }
+ 
++    // +spec:display-property-p010 - anonymous block boxes wrap inline content in mixed block/inline contexts
+     /// Handles children of a block-level element, creating anonymous block
+     /// wrappers for consecutive runs of inline-level children if necessary.
+     fn process_block_children(
+@@ -1431,6 +1433,7 @@ impl LayoutTreeBuilder {
+     }
+ }
+ 
++// +spec:display-property-p010 - block-level elements generate block-level boxes
+ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     matches!(
+         get_display_type(styled_dom, node_id),
+@@ -1446,6 +1449,7 @@ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     )
+ }
+ 
++// +spec:display-property-p010 - inline-level elements generate inline-level boxes
+ /// Checks if a node is inline-level (including text nodes).
+ /// According to CSS spec, inline-level content includes:
+ ///
+@@ -1904,6 +1908,7 @@ fn needs_table_parent_wrapper(
+     }
+ }
+ 
++// +spec:display-property-p010 - the 'display' property controls box generation type
+ // Determines the display type of a node based on its tag and CSS properties.
+ // Delegates to getters::get_display_property which uses the compact cache fast path.
+ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDisplay {
+@@ -1957,6 +1962,7 @@ fn establishes_new_block_formatting_context(styled_dom: &StyledDom, node_id: Nod
+     false
+ }
+ 
++// +spec:display-property-p010 - display property determines formatting context (BFC, IFC, table, flex, grid)
+ /// The logic now correctly identifies all BFC roots.
+ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> FormattingContext {
+     // Special case: Text nodes should be treated as inline content.
+@@ -1996,6 +2002,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         | LayoutDisplay::TableFooterGroup => FormattingContext::TableRowGroup,
+         LayoutDisplay::TableRow => FormattingContext::TableRow,
+         LayoutDisplay::TableCell => FormattingContext::TableCell,
++        // +spec:display-property-p010 - display:none generates no boxes
+         LayoutDisplay::None => FormattingContext::None,
+         LayoutDisplay::Flex | LayoutDisplay::InlineFlex => FormattingContext::Flex,
+         LayoutDisplay::TableColumnGroup => FormattingContext::TableColumnGroup,
+-- 
+2.39.5 (Apple Git-154)
+

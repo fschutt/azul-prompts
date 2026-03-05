@@ -1,0 +1,57 @@
+From 74719dd16de67cf6be757c9dc932b52a28e6be16 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:44:35 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20annotate=20css-sizin?=
+ =?UTF-8?q?g-3=20=C2=A73.4/=C2=A74.1/=C2=A75.1=20min-content,=20max-conten?=
+ =?UTF-8?q?t,=20and=20percentage=20sizing=20(width-calculation-p043)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6fd..23cfdb11e 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -447,6 +447,8 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+         // Get pre-loaded fonts from font manager
+         let loaded_fonts = self.ctx.font_manager.get_loaded_fonts();
+ 
++        // +spec:width-calculation-p043 - css-sizing-3 §5.1: min-content size is the size the box
++        // would have as a float with auto size and zero-sized containing block (shrink-to-fit minimum)
+         // Layout with "min-content" constraints (wrap at every opportunity)
+         let min_fragments = vec![LayoutFragment {
+             id: "min".to_string(),
+@@ -478,6 +480,8 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             }
+         };
+ 
++        // +spec:width-calculation-p043 - css-sizing-3 §5.1: max-content size is the size the box
++        // would have with infinite available space (no wrapping)
+         // Layout with "max-content" constraints (infinite width, no wrapping)
+         let max_fragments = vec![LayoutFragment {
+             id: "max".to_string(),
+@@ -1242,6 +1246,8 @@ pub fn calculate_used_size_for_node(
+                 SizeMetric::Percent => None,
+             };
+ 
++            // +spec:width-calculation-p043 - css-sizing-3 §4.1: percentage sizing resolves against
++            // containing block width (e.g. width:50% on child = 50% of parent's content width)
+             match pixels_opt {
+                 Some(pixels) => pixels,
+                 None => match px.to_percent() {
+@@ -1260,6 +1266,7 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:width-calculation-p043 - css-sizing-3 §3.4: min-content and max-content sizing keywords
+         LayoutWidth::MinContent => intrinsic.min_content_width,
+         LayoutWidth::MaxContent => intrinsic.max_content_width,
+         LayoutWidth::Calc(_) => intrinsic.max_content_width, // TODO: resolve calc
+-- 
+2.39.5 (Apple Git-154)
+

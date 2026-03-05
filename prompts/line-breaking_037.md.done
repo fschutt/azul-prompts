@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=3
+elapsed_secs=50
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Added soft wrap opportunity penalty nodes (penalty=0) before and after atomic inline items (`ShapedItem::Object`, `ShapedItem::CombinedBlock`) in the Knuth-Plass line breaker, implementing the CSS Text 3 requirement that replaced elements and atomic inlines have soft wrap opportunities on both sides for web compatibility.

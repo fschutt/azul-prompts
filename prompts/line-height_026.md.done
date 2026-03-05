@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=118
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added `+spec:line-height-p026` markers at four implementation sites: `calculate_line_metrics` (line box tall enough for all boxes), `position_one_line` line box height calculation (may be taller than tallest box due to baseline alignment), vertical-align positioning loop (determines alignment of smaller boxes within line box), and line stacking in `perform_fragment_layout` (vertically stacked with no separation, never overlap).

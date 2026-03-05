@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=174
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/taffy_bridge.rs`, `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added `+spec:positioning-p013` markers at 5 sites where CSS Grid absolute positioning (§9.1) and auto-placement (§8.5) are implemented. Both features are delegated to Taffy via `compute_grid_layout`; grid-placement properties (`grid-column`/`grid-row`) are converted via `grid_placement_to_taffy` and determine the containing block (grid area) for abspos grid children. The CSS 2.1 `find_absolute_containing_block_rect` fallback only applies to non-grid containing blocks.

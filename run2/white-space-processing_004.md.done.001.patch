@@ -1,0 +1,122 @@
+From b438d8e13f50a5770c61b25745012c0f7290cc35 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:21:59 +0100
+Subject: [PATCH] =?UTF-8?q?spec(white-space-processing):=20annotate=20?=
+ =?UTF-8?q?=C2=A74.1.2=20Phase=20II=20trimming=20and=20fix=20tab=20stops?=
+ =?UTF-8?q?=20+=20trailing=20whitespace=20(white-space-processing-p004)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Annotated leading whitespace removal (§4.1.2: collapsible spaces at beginning of line removed)
+- Implemented trailing whitespace removal (§4.1.2: collapsible spaces at end of line removed) — was missing
+- Fixed tab stop handling to use proper tab stop alignment (multiples of tab-size from content edge)
+  instead of fixed width. Implements 0.5ch minimum distance rule and tab-size:0 rendering.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 73 +++++++++++++++++++++++++++++++--------
+ 1 file changed, 59 insertions(+), 14 deletions(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 664036436..c899fb292 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5435,21 +5435,56 @@ pub fn shape_visual_items<T: ParsedFontTrait>(
+ 
+                 shaped.extend(shaped_clusters.into_iter().map(ShapedItem::Cluster));
+             }
++            // +spec:white-space-processing-p004 - §4.1.2 Phase II: tab handling
++            // "If the tab size is zero, preserved tabs are not rendered."
++            // "Otherwise, each preserved tab is rendered as a horizontal shift that lines up
++            //  the start edge of the next glyph with the next tab stop."
++            // "Tab stops occur at points that are multiples of the tab size from the starting
++            //  content edge of the preserved tab's nearest block container ancestor."
+             LogicalItem::Tab { source, style } => {
+-                // TODO: To get the space width accurately, we would need to shape
+-                // a space character with the current font.
+-                // For now, we approximate it as a fraction of the font size.
+-                let space_advance = style.font_size_px * 0.33;
+-                let tab_width = style.tab_size * space_advance;
+-                shaped.push(ShapedItem::Tab {
+-                    source: *source,
+-                    bounds: Rect {
+-                        x: 0.0,
+-                        y: 0.0,
+-                        width: tab_width,
+-                        height: 0.0,
+-                    },
+-                });
++                if style.tab_size == 0.0 {
++                    // Tab size zero: tab is not rendered (zero width)
++                    shaped.push(ShapedItem::Tab {
++                        source: *source,
++                        bounds: Rect {
++                            x: 0.0,
++                            y: 0.0,
++                            width: 0.0,
++                            height: 0.0,
++                        },
++                    });
++                } else {
++                    // Approximate ch unit as 0.5 * font_size (heuristic for space width)
++                    let ch_approx = style.font_size_px * 0.5;
++                    // Tab stop interval in pixels: tab_size (number) * ch unit
++                    let tab_interval = style.tab_size * ch_approx;
++                    // Calculate current advance to find next tab stop
++                    let current_advance: f32 = shaped.iter().map(|item| {
++                        match item {
++                            ShapedItem::Cluster(c) => c.advance,
++                            ShapedItem::Tab { bounds, .. } => bounds.width,
++                            ShapedItem::Object { bounds, .. } => bounds.width,
++                            _ => 0.0,
++                        }
++                    }).sum();
++                    // Next tab stop = next multiple of tab_interval from content edge
++                    let next_tab_stop = ((current_advance / tab_interval).floor() + 1.0) * tab_interval;
++                    let mut tab_width = next_tab_stop - current_advance;
++                    // "If this distance is less than 0.5ch, then the subsequent tab stop is used instead."
++                    let half_ch = ch_approx * 0.5;
++                    if tab_width < half_ch {
++                        tab_width += tab_interval;
++                    }
++                    shaped.push(ShapedItem::Tab {
++                        source: *source,
++                        bounds: Rect {
++                            x: 0.0,
++                            y: 0.0,
++                            width: tab_width,
++                            height: 0.0,
++                        },
++                    });
++                }
+             }
+             LogicalItem::Ruby {
+                 source,
+@@ -6393,6 +6428,7 @@ pub fn break_one_line<T: ParsedFontTrait>(
+         return (Vec::new(), false);
+     }
+ 
++    // +spec:white-space-processing-p004 - §4.1.2 Phase II: "A sequence of collapsible spaces at the beginning of a line is removed."
+     // CSS Text Module Level 3 § 4.1.1: At the beginning of a line, white space
+     // is collapsed away. Skip leading whitespace at line start.
+     // https://www.w3.org/TR/css-text-3/#white-space-phase-2
+@@ -6468,6 +6504,15 @@ pub fn break_one_line<T: ParsedFontTrait>(
+         }
+     }
+ 
++    // +spec:white-space-processing-p004 - §4.1.2 Phase II: "A sequence of collapsible spaces at the end of a line is removed."
++    while let Some(last) = line_items.last() {
++        if is_word_separator(last) {
++            line_items.pop();
++        } else {
++            break;
++        }
++    }
++
+     (line_items, false)
+ }
+ 
+-- 
+2.39.5 (Apple Git-154)
+

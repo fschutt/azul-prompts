@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=98
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:height-calculation-p015` markers at three §10.6.7 implementation sites in `fc.rs`: inline-level children auto height (line box extents), block-level children auto height (margin edges), and BFC root float expansion. The existing implementation in `positioning.rs`, `sizing.rs`, and `geometry.rs` already had p015 markers covering §10.6.4 (6-rule dispatch), §10.6.5 (replaced elements), and §10.6.6 (auto margins → 0).

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=78
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The spec paragraph says float, clear, and vertical-align have no effect on flex items. Float/clear suppression was already annotated at two sites (fc.rs:480 and layout_tree.rs:1135). Added a new `+spec:floats-p049` marker for the vertical-align clause at the flex/grid dispatch point (fc.rs:484). The implementation is correct — flex items are laid out via Taffy (`layout_flex_grid`), which never consults float, clear, or vertical-align properties from the BFC path.

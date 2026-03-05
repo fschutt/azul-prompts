@@ -1,0 +1,44 @@
+From 76709d428337f54c633f2af82cd4542a1afcc363 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:13:25 +0100
+Subject: [PATCH 106/205] spec(display-property): annotate p028 - CSS-FLEXBOX-1
+ term cross-references to CSS-DISPLAY-4
+
+Add +spec:display-property-p028 markers at formatting context dispatch
+(fc.rs) and containing block resolution (mod.rs) for CSS-DISPLAY-4 terms
+referenced by CSS-FLEXBOX-1: formatting context, flow layout, in-flow,
+establishes an independent formatting context, containing block.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 1 +
+ layout/src/solver3/mod.rs | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 094949efe..b63b1147b 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -366,6 +366,7 @@ pub struct LayoutResult {
+ /// - CSS Grid § 5: Grid formatting contexts
+ // +spec:block-formatting-context-p025 - dispatches based on CSS-DISPLAY-4 terms: block formatting context, inline formatting context, display, flow layout
+ // +spec:block-formatting-context-p024 - references CSS-DISPLAY-4 terms: block formatting context, block layout, block-level, containing block, in-flow, out-of-flow
++// +spec:display-property-p028 - CSS-FLEXBOX-1 references CSS-DISPLAY-4 "formatting context", "flow layout", "in-flow", "establishes an independent formatting context" terms
+ pub fn layout_formatting_context<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     tree: &mut LayoutTree,
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index 8c194c9d6..fb4cb7f8a 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -741,6 +741,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+ }
+ 
+ // +spec:display-property-p022 - CSS-DISPLAY-4 defines "containing block" term referenced by CSS Grid
++// +spec:display-property-p028 - CSS-FLEXBOX-1 references CSS-DISPLAY-4 "containing block" term
+ // +spec:containing-block-p024 - §9.1.2: many box positions and sizes are calculated w.r.t. the edges of a containing block
+ // +spec:containing-block-p024 - §9.1.2: generated boxes act as containing blocks for descendant boxes; a box "establishes" the CB for its descendants
+ // +spec:containing-block-p024 - §9.1.2: "a box's containing block" = the CB in which the box lives, not the one it generates
+-- 
+2.39.5 (Apple Git-154)
+

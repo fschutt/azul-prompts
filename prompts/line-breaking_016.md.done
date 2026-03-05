@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=4
+elapsed_secs=204
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Added `LineBreakStrictness` enum (`Loose`, `Normal`, `Strict`, `Anywhere`) and `line_break` field to `UnifiedConstraints`. Implemented `line-break: anywhere` in `break_one_line` — it disables hyphenation and breaks at every single shaped item (character-level wrapping) via new `peek_next_single_item` on `BreakCursor`. For `loose`/`normal`/`strict`, existing UA behavior is preserved (spec-compliant since precise rules are UA-defined).

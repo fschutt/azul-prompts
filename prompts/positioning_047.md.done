@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=68
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`, `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Added `+spec:positioning-p047` markers at the `adjust_relative_positions` function and its call site. The implementation correctly handles §9.8.2: relative positioning is applied as a post-layout pass (so following content is unaffected), offsets are applied relative to the static/normal-flow position, nested relative elements accumulate offsets naturally, and large offsets can cause overlap without clamping.

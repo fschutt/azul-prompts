@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=118
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:table-layout-p039` markers at four implementation sites: the `is_cell_empty` function (empty-cells transparency through all six layers), `analyze_table_row` (missing cells rendered as anonymous table-cell boxes), the border-spacing area calculation (background always from table element), and `position_table_cells` (six-layer painting model documentation). The six-layer painting order itself is a rendering concern; the layout engine correctly positions cells in the grid and tracks empty cells, which is sufficient for the renderer to implement the layered background model.

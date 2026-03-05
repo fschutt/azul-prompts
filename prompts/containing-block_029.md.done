@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=4
+elapsed_secs=162
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Implemented the CSS 2.2 § 10.3.7 constraint equation for absolutely positioned, non-replaced elements. Added `solve_abs_horizontal_constraint()` which handles all cases: all-three-auto (left/width/right), the over-constrained case with auto margin centering, and the six rules for resolving one or two auto values including shrink-to-fit width and direction-aware static position. Updated `position_out_of_flow_elements` to use the new solver instead of the previous simplistic left/right offset logic.

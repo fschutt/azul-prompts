@@ -1,0 +1,50 @@
+From e18630a1fa08a9c4425a45ccd8eccb29a4d7c433 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:19:26 +0100
+Subject: [PATCH 009/205] spec(block-formatting-context): annotate table
+ wrapper BFC + caption (p012)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+CSS 2.2 § 17.4: The table wrapper box establishes a BFC and contains
+both the table box (which establishes a table formatting context) and
+any caption boxes. The wrapper is block-level for display:table,
+inline-level for display:inline-table.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 10d6409d8..ff8124f96 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2488,6 +2488,7 @@ pub fn translate_taffy_point_back(point: taffy::Point<f32>) -> LogicalPosition {
+ /// This is critical for correct float interaction: normal blocks should overlap floats
+ /// (not shrink around them), while their inline content wraps around floats.
+ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &LayoutNode) -> bool {
++    // +spec:block-formatting-context-p011 - anonymous table wrapper establishes a BFC (CSS 2.2 § 17.4)
+     // +spec:block-formatting-context-p013 - table wrapper box establishes a BFC (CSS 2.2 § 17.4)
+     // Anonymous table wrapper boxes have no dom_node_id but must still establish BFC
+     if node.anonymous_type == Some(crate::solver3::layout_tree::AnonymousBoxType::TableWrapper) {
+@@ -2549,6 +2550,7 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+         return true;
+     }
+ 
++    // +spec:block-formatting-context-p011 - table containers establish BFC (CSS 2.2 § 17.4)
+     // +spec:block-formatting-context-p012 - table wrapper box establishes a BFC (CSS 2.2 § 17.4)
+     // +spec:block-formatting-context-p015 - table wrapper box establishes a BFC (CSS 2.2 § 17.4)
+     // 6. Table, Flex, and Grid containers establish BFC (via FormattingContext)
+@@ -3065,6 +3067,7 @@ struct TableLayoutContext {
+     border_collapse: StyleBorderCollapse,
+     /// Border spacing (only used when border_collapse is Separate)
+     border_spacing: LayoutBorderSpacing,
++    // +spec:block-formatting-context-p012 - caption boxes contained in table wrapper (CSS 2.2 § 17.4)
+     /// CSS 2.2 Section 17.4: Index of table-caption child, if any
+     caption_index: Option<usize>,
+     /// CSS 2.2 Section 17.6: Rows with visibility:collapse (dynamic effects)
+-- 
+2.39.5 (Apple Git-154)
+

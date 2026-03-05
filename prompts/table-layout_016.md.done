@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=116
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:table-layout-p016` marker comments at all implementation sites for the §9.2.2.1 anonymous inline boxes (including anonymous table boxes) and §9.2.4 display property table-related values (table, inline-table, table-row-group, table-header-group, table-footer-group, table-row, table-column-group, table-column, table-cell, table-caption). The code correctly maps all table display values to their FormattingContext variants and generates anonymous table wrapper/row/cell boxes as needed.

@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=1
+elapsed_secs=240
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Added `WordBreak` enum (`Normal`, `BreakAll`, `KeepAll`) per CSS Text §5.2, wired it into `UnifiedConstraints` and `break_one_line`. `BreakAll` makes each cluster a separate breakable unit and disables hyphenation per spec; `KeepAll` suppresses breaks between letter-like characters; `Normal` preserves existing behavior. Annotated knuth-plass with `+spec:line-breaking-p008` marker.

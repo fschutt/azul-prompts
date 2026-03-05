@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=48
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added detail to existing `+spec:block-formatting-context-p032` marker at line 478, clarifying that inter-element whitespace is not a flex item and anonymous flex items are unstyleable but inherit styles (CSS Flexbox § 4). The three existing annotation sites (dispatch at line 478, margin collapse prevention at line 633, and `establishes_new_bfc` at line 2862) correctly implement the spec requirements — flex items establish independent formatting contexts and are flex-level boxes, not block-level.

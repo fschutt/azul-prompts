@@ -1,0 +1,43 @@
+From 04490c6071fed39cef64f2e202a8953f9918f3a0 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:02:47 +0100
+Subject: [PATCH] =?UTF-8?q?spec(height-calculation):=20annotate=20=C2=A78.?=
+ =?UTF-8?q?1=20box=20model=20areas=20on=20ResolvedBoxProps=20and=20resolve?=
+ =?UTF-8?q?=5Fpercentage=5Fwith=5Fbox=5Fmodel=20(height-calculation-p034)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 1 +
+ layout/src/solver3/sizing.rs   | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2b..c0f24eab 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -302,6 +302,7 @@ pub struct MarginAuto {
+ // +spec:box-model-p048 - §8.1 example: resolved per-element margin/padding/border for correct parent-child box nesting
+ // +spec:box-model-p049 - css-sizing-3 index: "border" from css-backgrounds-3; "border box", "content box", "margin", "padding" from css-box-4
+ // +spec:height-calculation-p013 - §8.1: perimeter of each of the four areas (content, padding, border, margin) is an "edge"
++// +spec:height-calculation-p034 - §8.1: resolved box has content area with optional surrounding padding, border, margin areas
+ // +spec:height-calculation-p044 - §8.1: resolved margin/padding/border define the four concentric box areas
+ /// A fully resolved representation of a node's box model properties.
+ ///
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..c7c1d6a7 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -101,6 +101,7 @@ use crate::{
+ // +spec:containing-block-p018 - §10.2: percentage width calculated with respect to width of generated box's containing block
+ // +spec:containing-block-p044 - css-sizing-3 references "containing block" (from css-display-3) for percentage resolution
+ // +spec:containing-block-p049 - css-sizing-3 index: "containing block" term defined by css-display-3, used here for percentage resolution
++// +spec:height-calculation-p034 - §8.1: box model areas (margin, border, padding) passed as per-side pairs for percentage resolution
+ pub fn resolve_percentage_with_box_model(
+     containing_block_dimension: f32,
+     percentage: f32,
+-- 
+2.39.5 (Apple Git-154)
+

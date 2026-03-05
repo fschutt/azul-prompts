@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=94
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added `+spec:inline-formatting-context-p014` markers at three implementation sites: the IFC dispatch in `fc.rs` (line 454), the `calculate_line_metrics` function in `cache.rs` (line 5971) which determines line box height from max ascent/descent, and the vertical stacking loop in `perform_fragment_layout` (line 6300) where `line_top_y` advances to form the vertical stack of line boxes. The code correctly implements the spec paragraph.

@@ -1,0 +1,40 @@
+From eeb34d9fb6645f60edd23e1c39f30606e7241d8f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:10:26 +0100
+Subject: [PATCH 100/205] spec(display-property): annotate display value
+ dispatch and list-item handling (p013)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:display-property-p013 markers at process_node dispatch sites for
+CSS2§9.2.4 display property values: block (principal block box), inline-block
+(inline-level block container), list-item (principal block box + marker box).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 2a9a810a7..e75ff3505 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -867,12 +867,14 @@ impl LayoutTreeBuilder {
+         let node_idx = self.create_node_from_dom(styled_dom, dom_id, parent_idx, debug_messages)?;
+         let display_type = get_display_type(styled_dom, dom_id);
+ 
++        // +spec:display-property-p013 - display:list-item generates a principal block box and a marker box (CSS2§9.2.4)
+         // If this is a list-item, inject a ::marker pseudo-element as its first child
+         // Per CSS spec, the ::marker is generated as the first child of the list-item
+         if display_type == LayoutDisplay::ListItem {
+             self.create_marker_pseudo_element(styled_dom, dom_id, node_idx);
+         }
+ 
++        // +spec:display-property-p013 - dispatch by display value: block generates principal block box, inline-block generates inline-level block container (CSS2§9.2.4)
+         match display_type {
+             LayoutDisplay::Block
+             | LayoutDisplay::InlineBlock
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,58 @@
+From ed7196e82c5f1850c9911d79bc6735311426433a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:49:00 +0100
+Subject: [PATCH] =?UTF-8?q?spec(box-model):=20annotate=20=C2=A710.8.1=20in?=
+ =?UTF-8?q?line=20box=20margin/border/padding=20line=20box=20behavior?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:box-model-p031 markers for CSS 2.2 §10.8.1 which states that
+margins, borders, and padding of non-replaced inline elements do not enter
+into line box height calculation but are still rendered around inline boxes,
+potentially bleeding into adjoining line boxes.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5ca9dffe..c1d4def2 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1518,6 +1518,7 @@ pub enum ObjectFit {
+ /// This stores the resolved border properties needed for rendering inline element borders.
+ /// Unlike block elements which render borders via paint_node_background_and_border(),
+ /// inline element borders must be rendered per glyph-run to handle line breaks correctly.
++// +spec:box-model-p031 - §10.8.1: margins, borders, padding are still rendered around inline boxes (even though they don't affect line box height)
+ #[derive(Debug, Clone, PartialEq)]
+ pub struct InlineBorderInfo {
+     /// Border widths in pixels for each side
+@@ -5880,6 +5881,7 @@ fn get_item_vertical_align(item: &ShapedItem) -> Option<VerticalAlign> {
+ 
+ /// Gets the ascent (distance from baseline to top) and descent (distance from baseline to bottom)
+ /// for a single item.
++// +spec:box-model-p031 - §10.8.1: margins, borders, padding of non-replaced elements do not enter into line box calculation
+ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+     // (ascent, descent)
+     match item {
+@@ -5931,6 +5933,7 @@ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+ 
+ /// Calculates the maximum ascent and descent for an entire line of items.
+ /// This determines the "line box" used for vertical alignment.
++// +spec:box-model-p031 - §10.8.1: line box height uses only font metrics, not vertical margin/border/padding of inline non-replaced elements
+ fn calculate_line_metrics(items: &[ShapedItem]) -> (f32, f32) {
+     // (max_ascent, max_descent)
+     items
+@@ -6255,6 +6258,7 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+                 item.position.x += column_start_x;
+             }
+ 
++            // +spec:box-model-p031 - §10.8.1: if line-height < content height, backgrounds/borders may bleed into adjoining line boxes (no clipping applied)
+             line_top_y += line_height.max(fragment_constraints.line_height);
+             line_index += 1;
+             positioned_items.extend(line_pos_items);
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=3
+elapsed_secs=264
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `css/src/props/style/text.rs`, `layout/src/solver3/fc.rs`, `layout/src/text3/cache.rs`, `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Added the missing `Manual` variant to `StyleHyphens` (the spec defines three values: `none`, `manual`, `auto` but only two were implemented), fixed the default from `None` to `Manual` per the spec's initial value, replaced the `bool` hyphenation field with a proper `Hyphens` enum in `UnifiedConstraints`, and ensured `hyphens: none` suppresses soft hyphen (U+00AD) break opportunities.

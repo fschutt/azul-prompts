@@ -1,0 +1,30 @@
+From ce65c9383c28139789e7eb42514a6f1f80995788 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:04:33 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-block):=20annotate=20=C2=A79.2.2.1?=
+ =?UTF-8?q?=20anonymous=20inline=20boxes=20and=20=C2=A79.2.4=20display:inl?=
+ =?UTF-8?q?ine-block=20definition=20(inline-block-p003)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..dd979a36 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -968,6 +968,7 @@ impl LayoutTreeBuilder {
+     ) -> Result<()> {
+         // +spec:display-property-p007 - display:none generates zero boxes (CSS2§9.1)
+         // +spec:display-property-p013 - display:none removes element and its content from formatting structure; descendants do not generate boxes either (CSS2§9.2.4)
++        // +spec:inline-block-p003 - display:none creates no box at all; element and content removed from formatting structure (CSS2§9.2.4)
+         // Filter out display: none children - they don't participate in layout
+         let children: Vec<NodeId> = parent_dom_id
+             .az_children(&styled_dom.node_hierarchy.as_container())
+-- 
+2.39.5 (Apple Git-154)
+

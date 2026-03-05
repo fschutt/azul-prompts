@@ -1,0 +1,92 @@
+From 811e4a6dc7cfa9a3407c280bd822268aea39fc77 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:46:03 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-height):=20annotate=20=C2=A710.8.1=20?=
+ =?UTF-8?q?aligned=20subtree,=20top/bottom=20vertical-align,=20and=20inlin?=
+ =?UTF-8?q?e-block=20baseline=20rules=20(line-height-p030)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Annotated implementation sites for CSS 2.2 §10.8.1 spec paragraph covering:
+- vertical-align: top/bottom should align the "aligned subtree" (element + children
+  whose vertical-align is not top/bottom) — current code uses simplified per-item alignment
+- Inline-block baseline should be last in-flow line box, or bottom margin edge if no
+  in-flow line boxes or overflow != visible — currently set externally via baseline_offset
+- Inline-table baseline (first row) not yet implemented
+- Line box height calculation should account for aligned subtree bounds
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs  | 13 ++++++++++++-
+ layout/src/text3/glyphs.rs |  2 ++
+ 2 files changed, 14 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..1a9f2917 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5899,6 +5899,9 @@ fn apply_text_orientation(
+ /// For `Object` items (inline-blocks, images), this returns the alignment stored
+ /// in the original `InlineContent`. For text clusters and other items, returns `None`
+ /// to indicate the global `constraints.vertical_align` should be used.
++// +spec:line-height-p030 - §10.8.1: per-item vertical-align extraction for inline-level boxes;
++//   the spec defines "aligned subtree" as the element plus children whose vertical-align
++//   is not top/bottom — this is not yet tracked (subtree bounds not computed)
+ fn get_item_vertical_align(item: &ShapedItem) -> Option<VerticalAlign> {
+     match item {
+         ShapedItem::Object { content, .. } => match content {
+@@ -5940,6 +5943,10 @@ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+                     (max_asc.max(item_asc), max_desc.max(item_desc))
+                 })
+         }
++        // +spec:line-height-p030 - §10.8.1: inline-block baseline should be the baseline of
++        //   its last in-flow line box, unless it has no in-flow line boxes or overflow != visible,
++        //   in which case the baseline is the bottom margin edge. Currently baseline_offset is
++        //   set externally by the caller; inline-table baseline (first row) also not yet handled.
+         ShapedItem::Object {
+             bounds,
+             baseline_offset,
+@@ -5966,6 +5973,8 @@ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+ 
+ /// Calculates the maximum ascent and descent for an entire line of items.
+ /// This determines the "line box" used for vertical alignment.
++// +spec:line-height-p030 - §10.8.1: line box height must account for aligned subtrees of top/bottom-aligned items;
++//   currently uses simple max(ascent)/max(descent) across all items (no subtree tracking)
+ // +spec:box-model-p026 - §10.6.1: only line-height (via font metrics) used for line box height, not vertical padding/border/margin of inline non-replaced boxes
+ // +spec:height-calculation-p030 - §10.8.1: line box height derived from item vertical metrics which exclude inline non-replaced margin/border/padding; if line-height < content height, backgrounds may bleed into adjoining line boxes
+ fn calculate_line_metrics(items: &[ShapedItem]) -> (f32, f32) {
+@@ -6915,6 +6924,8 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             let effective_align = get_item_vertical_align(&item)
+                 .unwrap_or(constraints.vertical_align);
+             // +spec:block-formatting-context-p039 - all vertical-align keyword values
++            // +spec:line-height-p030 - §10.8.1: top/bottom align the aligned subtree (not just the item) with the line box;
++            //   currently simplified to per-item alignment (aligned subtree not yet tracked)
+             let item_baseline_pos = match effective_align {
+                 // top: Align the top of the aligned subtree with the top of the line box.
+                 VerticalAlign::Top => line_top_y + item_ascent,
+@@ -6924,7 +6935,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+                     let half_x_height = line_ascent * 0.25; // x-height ≈ 0.5 * ascent
+                     line_baseline_y + half_x_height - (item_ascent + item_descent) / 2.0 + item_ascent
+                 }
+-                // bottom: Align bottom of aligned subtree with bottom of line box.
++                // +spec:line-height-p030 - §10.8.1: bottom aligns bottom of aligned subtree with bottom of line box
+                 VerticalAlign::Bottom => line_top_y + line_box_height - item_descent,
+                 // sub: Lower baseline to proper subscript position.
+                 // Typical subscript offset is ~0.3em (approximated from ascent).
+diff --git a/layout/src/text3/glyphs.rs b/layout/src/text3/glyphs.rs
+index 0d7f595f..6f1eca7a 100644
+--- a/layout/src/text3/glyphs.rs
++++ b/layout/src/text3/glyphs.rs
+@@ -77,6 +77,8 @@ pub fn get_glyph_runs_simple(layout: &UnifiedLayout) -> Vec<SimpleGlyphRun> {
+     let mut current_run: Option<SimpleGlyphRun> = None;
+ 
+     for item in &layout.items {
++        // +spec:line-height-p030 - §10.8.1: baseline position derived from vertical metrics
++        //   which for inline-blocks should use last line box baseline (or bottom margin edge)
+         let (item_ascent, _) = get_item_vertical_metrics(&item.item);
+         let baseline_y = item.position.y + item_ascent;
+ 
+-- 
+2.39.5 (Apple Git-154)
+

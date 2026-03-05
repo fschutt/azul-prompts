@@ -1,0 +1,129 @@
+From bca73023eaf59bc5d304ad543b3caaf3a7b06b45 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:51:50 +0100
+Subject: [PATCH] spec(display-property): annotate CSS-GRID-1
+ index-defined-elsewhere term cross-references (display-property-p023)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/layout_tree.rs | 9 +++++++++
+ layout/src/solver3/positioning.rs | 1 +
+ layout/src/solver3/sizing.rs      | 1 +
+ 4 files changed, 12 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..e942c949 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -122,6 +122,7 @@ impl BfcLayoutResult {
+ }
+ 
+ /// The CSS `overflow` property behavior.
++// +spec:display-property-p023 - CSS-GRID-1 index-defined-elsewhere references CSS-OVERFLOW-3 terms: "overflow", "scroll container", "scrollable overflow", "visible"
+ #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+ pub enum OverflowBehavior {
+     Visible,
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..9aecdac6 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -416,6 +416,7 @@ pub struct LayoutNode {
+     // +spec:display-property-p036 - "BFC", "block formatting context", "block formatting context root", "establish an independent formatting context" terms in CSS-DISPLAY-3 CR exit criteria index
+     // +spec:display-property-p033 - "BFC", "block formatting context", "formatting context" terms from CSS-DISPLAY-3 CR exit criteria index
+     // +spec:display-property-p041 - CSS-GRID-1 references CSS-DISPLAY-4 "block formatting context", "flow layout" terms (formatting context field)
++    // +spec:display-property-p023 - CSS-GRID-1 index-defined-elsewhere: "block formatting context", "establishes an independent formatting context", "flow layout", "block layout" terms (from CSS-DISPLAY)
+     pub formatting_context: FormattingContext,
+     /// Parent index (None for root)
+     /// (25 accesses)
+@@ -641,6 +642,7 @@ pub enum PseudoElement {
+ // +spec:display-property-p036 - "anonymous", "anonymous box", "block box", "block container", "block container box" terms in CSS-DISPLAY-3 CR exit criteria index
+ // +spec:display-property-p040 - property index references "anonymous box" definition (#anonymous) used throughout spec
+ // +spec:display-property-p044 - CSS-FLEXBOX-1 references CSS-DISPLAY-4 "anonymous block box" term (implemented as AnonymousBoxType)
++// +spec:display-property-p023 - CSS-GRID-1 index-defined-elsewhere: "anonymous block box", "block container", "block box", "display" terms (from CSS-DISPLAY)
+ /// Types of anonymous boxes that can be generated
+ #[derive(Debug, Clone, Copy, PartialEq)]
+ // +spec:display-property-p033 - "anonymous", "anonymous box" terms from CSS-DISPLAY-3 CR exit criteria index
+@@ -1124,6 +1126,7 @@ impl LayoutTreeBuilder {
+     }
+ 
+     // +spec:display-property-p049 - flex item determination and anonymous flex item generation (CSS-FLEXBOX-1 §4)
++    // +spec:display-property-p023 - CSS-GRID-1 index-defined-elsewhere references CSS-FLEXBOX-1 terms: "flex", "flex container", "flex item", "flex-flow", "inline-flex", "order"
+     /// Handles children of a flex container (display:flex or display:inline-flex).
+     ///
+     /// Per CSS Flexbox §4:
+@@ -1620,6 +1623,7 @@ impl LayoutTreeBuilder {
+ // +spec:display-property-p044 - CSS-FLEXBOX-1 references CSS-DISPLAY-4 "block-level" and "block-level box" terms (implemented here)
+ // +spec:display-property-p050 - glossary defines "block-level box": boxes with outer display type "block" (CSS-DISPLAY-3 property index / glossary)
+ // +spec:inline-block-p005 - block-level: content that participates in block layout (block-level boxes) (glossary)
++// +spec:display-property-p023 - CSS-GRID-1 index-defined-elsewhere: "block-level" term (from CSS-DISPLAY)
+ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     matches!(
+         get_display_type(styled_dom, node_id),
+@@ -1661,6 +1665,7 @@ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+ // +spec:display-property-p043 - property index: inline-level box classification per display keyword values
+ // +spec:display-property-p033 - "atomic inline", "atomic inline box", "inline-level" terms from CSS-DISPLAY-3 CR exit criteria index
+ // +spec:display-property-p050 - glossary defines "inline-level box": boxes with outer display type "inline" (CSS-DISPLAY-3 property index / glossary)
++// +spec:display-property-p023 - CSS-GRID-1 index-defined-elsewhere: "inline-level", "inline formatting context", "text node", "text sequence", "non-replaced element", "replaced element" terms (from CSS-DISPLAY)
+ // +spec:inline-block-p001 - inline-block is inline-level, formatted as atomic inline-level box (CSS2§9.2.4)
+ // +spec:inline-block-p003 - anonymous inline boxes inherit from block parent; inline-block is inline-level (CSS2§9.2.2.1/9.2.4)
+ // +spec:inline-block-p004 - inline-block is inline-level; atomic inline-level boxes participate in IFC as single opaque box (CSS2§9.2.2)
+@@ -1695,6 +1700,7 @@ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+ // +spec:display-property-p036 - "blockification", "blockify", "containing block", "display", "display type", "flow", "flow layout", "flow-root" terms in CSS-DISPLAY-3 CR exit criteria index
+ // +spec:display-property-p033 - "block container", "block container box", "block layout" terms from CSS-DISPLAY-3 CR exit criteria index
+ // +spec:display-property-p044 - CSS-FLEXBOX-1 references CSS-DISPLAY-4 "block container" and "containing block" terms (block container check here)
++// +spec:display-property-p023 - CSS-GRID-1 index-defined-elsewhere: "containing block" term (from CSS-DISPLAY)
+ fn has_only_inline_children(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     let hierarchy = styled_dom.node_hierarchy.as_container();
+     let node_hier = match hierarchy.get(node_id) {
+@@ -2192,6 +2198,7 @@ fn needs_table_parent_wrapper(
+ // +spec:display-property-p048 - clarified: table anonymous box generation occurs in place of computed value conversion for internal table elements (CSS-FLEXBOX-1 changes-2014)
+ // +spec:display-property-p040 - property index defines display (#propdef-display) with automatic box type transformations (§2.7) and box generation (§2.5)
+ // +spec:display-property-p041 - CSS-GRID-1 references CSS-DISPLAY-4 "display", "blockify" terms (defined here)
++// +spec:display-property-p023 - CSS-GRID-1 index-defined-elsewhere: "display", "blockify", "containing block", "in-flow", "out-of-flow" terms (from CSS-DISPLAY)
+ // +spec:display-property-p043 - property index: resolves the display property value (all keyword values from css-display-3 section 2)
+ // +spec:display-property-p044 - CSS-FLEXBOX-1 references CSS-DISPLAY-4 "display", "blockify", "block container" terms (implemented here)
+ // +spec:display-property-p046 - float still affects computed display on children of grid container (blockification occurs before grid item determination; CSS Grid 5.1)
+@@ -2286,6 +2293,7 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+ // +spec:display-property-p024 - "establishes an independent formatting context", "formatting context" terms defined by [CSS-DISPLAY-4]
+ // +spec:display-property-p032 - non-replaced inlines cannot establish independent FC; only blockified/block-level box types can (CSS-DISPLAY-3 Appendix C)
+ // +spec:display-property-p041 - CSS-GRID-1 references CSS-DISPLAY-4 "establishes an independent formatting context", "block formatting context" terms (defined here)
++// +spec:display-property-p023 - CSS-GRID-1 index-defined-elsewhere: "establishes an independent formatting context", "independent formatting context" terms (from CSS-DISPLAY)
+ fn establishes_new_block_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     let display = get_display_type(styled_dom, node_id);
+     if matches!(
+@@ -2335,6 +2343,7 @@ fn establishes_new_block_formatting_context(styled_dom: &StyledDom, node_id: Nod
+ // +spec:display-property-p007 - CSS2§9.1: positioning scheme (normal flow, floats, absolute) governs box layout
+ // +spec:containing-block-p046 - css-display-3 glossary: "formatting context" = layout system (BFC, IFC, table, flex, grid) in which boxes are laid out
+ // +spec:display-property-p022 - CSS-DISPLAY-4 defines "block formatting context", "inline formatting context", "flow layout", "text node"
++// +spec:display-property-p023 - CSS-GRID-1 index-defined-elsewhere: maps display values to formatting contexts; grid/inline-grid → Grid FC
+ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> FormattingContext {
+     // Special case: Text nodes should be treated as inline content.
+     // They participate in their parent's inline formatting context.
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..50b3a789 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -43,6 +43,7 @@ struct PositionOffsets {
+ }
+ 
+ /// Looks up the `position` property using the compact-cache-aware getter.
++// +spec:display-property-p023 - CSS-GRID-1 index-defined-elsewhere references CSS-POSITION-3 terms: "position", "relative", "static", "static position", "top", "right", "bottom", "left"
+ pub fn get_position_type(styled_dom: &StyledDom, dom_id: Option<NodeId>) -> LayoutPosition {
+     let Some(id) = dom_id else {
+         return LayoutPosition::Static;
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..d9ba1e71 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1103,6 +1103,7 @@ fn calculate_node_intrinsic_sizes_stub<T: ParsedFontTrait>(
+ 
+ /// Calculates the used size of a single node based on its CSS properties and
+ /// the available space provided by its containing block.
++// +spec:display-property-p023 - CSS-GRID-1 index-defined-elsewhere references CSS-SIZING-3 terms: "auto", "automatic size", "available space", "definite", "fit-content size", "behaves as auto"
+ ///
+ /// This implementation correctly handles writing modes and percentage-based sizes
+ /// according to the CSS specification:
+-- 
+2.39.5 (Apple Git-154)
+

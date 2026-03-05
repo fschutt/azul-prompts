@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=2
+elapsed_secs=180
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: Fixed `calculate_ifc_root_intrinsic_sizes` where `min_content_height` was incorrectly set from the min-content layout (taller due to text wrapping) instead of equaling `max_content_height`, as required by css-sizing-3 §2.1: "min-content block size: For block containers, tables, and inline boxes, this is equivalent to the max-content block size." Added `+spec:intrinsic-sizing-p032` markers at all implementation sites: the `IntrinsicSizes` struct, min/max content layout constraints, block intrinsic calculation, inline intrinsic calculation, and table intrinsic calculation.

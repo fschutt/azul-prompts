@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=122
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/glyphs.rs`
+- **DESCRIPTION**: Added `+spec:line-height-p008` markers at all four baseline calculation sites in `glyphs.rs` (`get_glyph_runs_simple`, `get_glyph_runs`, `get_glyph_runs_pdf`, `get_glyph_positions`). Each site computes `baseline_y = item.position.y + item_ascent`, which correctly reflects §10.8.1's half-leading model since `position.y` already incorporates leading distribution from the line layout phase.

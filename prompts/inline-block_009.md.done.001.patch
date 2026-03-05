@@ -1,0 +1,77 @@
+From 2f36ef59e7f7c57752899fd30de8e13b21c4b78d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:06:46 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-block):=20annotate=20=C2=A79.2.1.1?=
+ =?UTF-8?q?=20anonymous=20block=20boxes,=20=C2=A79.2.2=20inline-level=20el?=
+ =?UTF-8?q?ements,=20=C2=A79.2.2.1=20anonymous=20inline=20boxes=20(inline-?=
+ =?UTF-8?q?block-p009)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/layout_tree.rs | 4 ++++
+ layout/src/solver3/mod.rs         | 1 +
+ 3 files changed, 6 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..3e86ee61 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -5638,6 +5638,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+ 
+             if display != LayoutDisplay::Inline {
+                 // +spec:inline-block-p004 - atomic inline-level boxes (inline-block, replaced inline-level) participate in IFC as single opaque box (CSS2§9.2.2)
++                // +spec:inline-block-p009 - atomic inline-level boxes (inline-block, replaced inline-level, inline-table) participate in IFC as single opaque box (CSS2§9.2.2)
+                 // This is an atomic inline-level box (e.g., inline-block, image).
+                 // We must determine its size and baseline before passing it to text3.
+ 
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..3c725a06 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -953,6 +953,7 @@ impl LayoutTreeBuilder {
+     // +spec:block-formatting-context-p031 - block container generates anonymous block boxes to ensure only-inline or only-block constraint (CSS2§9.2.1.1)
+     // +spec:block-formatting-context-p033 - block container contains only inline-level or only block-level boxes (CSS-DISPLAY-3 glossary)
+     // +spec:inline-block-p005 - block container generates anonymous block boxes to ensure only-inline or only-block constraint (glossary: "possibly generating anonymous block boxes")
++    // +spec:inline-block-p009 - anonymous block boxes wrap inline chunks (C1, C2) around block-level elements in mixed content (CSS2§9.2.1.1)
+     // +spec:display-property-p004 - anonymous block boxes: block container with mixed inline/block content wraps inline runs in anonymous block boxes (CSS2§9.2.1.1)
+     // +spec:display-property-p018 - anonymous block boxes: inline content chunks around block-level elements get wrapped in anonymous block boxes (CSS2§9.2.1.1)
+     // +spec:display-property-p017 - if a block container has a block-level box inside it, force it to have only block-level boxes by wrapping inline runs in anonymous block boxes (CSS2§9.2.1.1)
+@@ -1432,6 +1433,7 @@ impl LayoutTreeBuilder {
+             dirty_flag: DirtyFlag::Layout,
+             unresolved_box_props: crate::solver3::geometry::UnresolvedBoxProps::default(),
+             ifc_id: None,
++            // +spec:inline-block-p009 - anonymous boxes inherit inheritable properties from enclosing non-anonymous box; non-inherited properties have initial value (CSS2§9.2.1.1)
+             is_anonymous: true,
+         });
+ 
+@@ -1664,9 +1666,11 @@ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+ // +spec:inline-block-p001 - inline-block is inline-level, formatted as atomic inline-level box (CSS2§9.2.4)
+ // +spec:inline-block-p003 - anonymous inline boxes inherit from block parent; inline-block is inline-level (CSS2§9.2.2.1/9.2.4)
+ // +spec:inline-block-p004 - inline-block is inline-level; atomic inline-level boxes participate in IFC as single opaque box (CSS2§9.2.2)
++// +spec:inline-block-p009 - inline-level elements: 'inline', 'inline-table', 'inline-block' make an element inline-level (CSS2§9.2.2)
+ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     // +spec:display-property-p015 - text nodes are anonymous inline boxes per CSS2§9.2.2.1
+     // +spec:inline-block-p004 - anonymous inline boxes: text directly in block container treated as anonymous inline element (CSS2§9.2.2.1)
++    // +spec:inline-block-p009 - text directly in a block container generates anonymous inline boxes; inherits inheritable properties from block parent (CSS2§9.2.2.1)
+     let node_data = &styled_dom.node_data.as_container()[node_id];
+     if matches!(node_data.get_node_type(), NodeType::Text(_)) {
+         return true;
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index e3bc9e34..43fd37d0 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -790,6 +790,7 @@ fn get_containing_block_for_node(
+ 
+             // +spec:display-property-p015 - anonymous block boxes are ignored for percentage
+             // resolution; CSS 2.2 §9.2.1.1: "the closest non-anonymous ancestor box is used"
++            // +spec:inline-block-p009 - anonymous block boxes ignored for percentage resolution; closest non-anonymous ancestor box used instead (CSS2§9.2.1.1)
+             if is_block_container_or_fc && !ancestor_node.is_anonymous {
+                 let pos = calculated_positions
+                     .get(idx)
+-- 
+2.39.5 (Apple Git-154)
+

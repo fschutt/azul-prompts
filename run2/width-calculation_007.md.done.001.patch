@@ -1,0 +1,136 @@
+From 7d268ff8d7db0f805d5102f3d15165df76f01e20 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:37:26 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20annotate=20=C2=A710.?=
+ =?UTF-8?q?3=20width/margin=20calculation=20dispatch=20and=20fix=20=C2=A71?=
+ =?UTF-8?q?0.3.1=20inline=20non-replaced=20width=20(width-calculation-p007?=
+ =?UTF-8?q?)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+§10.3.1 says the 'width' property does not apply to inline, non-replaced
+elements. The code previously applied explicit CSS width values to all
+elements regardless of display type. Now inline non-replaced elements
+force width to 'auto' (intrinsic), ignoring any explicit CSS width.
+
+Also annotated:
+- §10.3.2: inline replaced element intrinsic width rules
+- §10.3.3: block-level auto width = CB - margins - borders - padding
+- §10.3.1/§10.3.2: auto margin-left/margin-right → 0 for inline elements
+- §10.3 note: tentative width subject to min/max recalculation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs       |  1 +
+ layout/src/solver3/geometry.rs |  1 +
+ layout/src/solver3/sizing.rs   | 35 ++++++++++++++++++++++++++++++++--
+ 3 files changed, 35 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..45c1f79c4 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1830,6 +1830,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         // CSS 2.2 § 10.3.3: If margin-left and margin-right are both auto,
+         // their used values are equal, centering the element horizontally.
+         // +spec:box-model-p021 - §10.3.3 constraint: auto margins absorb remaining space after solving margin-left + border-left + padding-left + width + padding-right + border-right + margin-right = containing block width
++        // +spec:width-calculation-p007 - §10.3.3: block-level non-replaced elements auto margin centering
+         
+         let (child_cross_pos, mut child_main_pos) = if avoids_floats {
+             // BFC: Position in space between floats
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2bf..c68b9a294 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -157,6 +157,7 @@ impl UnresolvedMargin {
+             // +spec:height-calculation-p014 - §10.6.2/§10.6.3: if margin-top or margin-bottom are auto, their used value is 0
+             // +spec:height-calculation-p008 - §10.6: auto vertical margins resolve to 0 for most box categories (§10.6.2-§10.6.3, §10.6.6)
+             // +spec:height-calculation-p023 - §10.6: auto margin-top/margin-bottom used value is 0 for non-absolutely-positioned elements
++            // +spec:width-calculation-p007 - §10.3.1/§10.3.2: auto margin-left/margin-right on inline elements becomes 0
+             UnresolvedMargin::Auto => 0.0, // Auto is handled separately in layout
+             UnresolvedMargin::Length(pv) => pv.resolve_with_context(ctx, PropertyContext::Margin),
+         }
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6fd..f81be44fb 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -233,6 +233,10 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             // +spec:containing-block-p049 - css-sizing-3 index: "initial containing block" term defined by css-display-3, used for replaced element fallback
+             // +spec:height-calculation-p006 - §10.6.2: replaced elements use intrinsic height; intrinsic ratio fallback; 2:1 ratio fallback
+             // +spec:height-calculation-p014 - §10.6.2: height auto + width auto + intrinsic height → use intrinsic height; height auto + intrinsic ratio → (used width)/ratio; fallback 2:1 ≤150px
++            // +spec:width-calculation-p007 - §10.3.2: inline replaced element width from intrinsic
++            // dimensions; if width+height both auto and element has intrinsic width, use that;
++            // if no intrinsic width but has intrinsic height+ratio, use height*ratio;
++            // if no intrinsic height or width, undefined but suggested to use CB width constraint
+             // Images are replaced elements - get intrinsic size from the ImageRef
+             if let NodeType::Image(image_ref) = node_data.get_node_type() {
+                 let size = image_ref.get_size();
+@@ -242,9 +246,10 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+                 // For images with no valid size, use viewport width (initial CB inline dimension)
+                 // and compute height from aspect ratio if available, else use 2:1 fallback (300x150).
+                 let (width, height) = if size.width > 0.0 && size.height > 0.0 {
++                    // +spec:width-calculation-p007 - §10.3.2: both intrinsic width and height available
+                     (size.width, size.height)
+                 } else if size.width > 0.0 {
+-                    // Has intrinsic width but no height — use width as-is, height from aspect ratio or fallback
++                    // +spec:width-calculation-p007 - §10.3.2: has intrinsic width, use it directly
+                     (size.width, size.width / 2.0)
+                 } else if size.height > 0.0 {
+                     // Has intrinsic height but no width — use initial CB inline dimension
+@@ -1155,11 +1160,33 @@ pub fn calculate_used_size_for_node(
+     let float_prop = get_float(styled_dom, id, node_state).unwrap_or(LayoutFloat::None);
+     let position = get_position(styled_dom, id, node_state);
+ 
++    // +spec:width-calculation-p007 - §10.3: width/margin calculation depends on box type
++    // (inline/block/float/abspos/inline-block × replaced/non-replaced)
++    // Determine if this element is a replaced element (images, virtual views)
++    let node_data = &styled_dom.node_data.as_container()[id];
++    let is_replaced = matches!(
++        node_data.get_node_type(),
++        NodeType::Image(_) | NodeType::VirtualView(_)
++    );
++
++    // +spec:width-calculation-p007 - §10.3.1: the 'width' property does not apply to
++    // inline, non-replaced elements; auto margin-left/margin-right become 0
++    // For inline non-replaced elements, ignore the CSS width and use intrinsic width.
++    let effective_css_width = if display.unwrap_or_default() == LayoutDisplay::Inline
++        && !is_replaced
++        && float_prop == LayoutFloat::None
++        && !matches!(position.unwrap_or_default(), LayoutPosition::Absolute | LayoutPosition::Fixed)
++    {
++        LayoutWidth::Auto
++    } else {
++        css_width.unwrap_or_default()
++    };
++
+     // +spec:height-calculation-p039 - §10.2/§10.3: resolve CSS width property and calculate widths/margins
+     // +spec:containing-block-p018 - §10.2: width property specifies content width; percentages refer to containing block width (padding box for abs-pos per §10.3 note)
+     // Step 1: Resolve the CSS `width` property into a concrete pixel value.
+     // Percentage values for `width` are resolved against the containing block's width.
+-    let resolved_width = match css_width.unwrap_or_default() {
++    let resolved_width = match effective_css_width {
+         LayoutWidth::Auto => {
+             // +spec:box-model-p035 - §10.3.5: floating non-replaced elements with auto width use shrink-to-fit
+             // CSS 2.2 §10.3.5: For floats, the available width for shrink-to-fit is the
+@@ -1192,6 +1219,7 @@ pub fn calculate_used_size_for_node(
+                     // 'auto' width fills the containing block (minus margins, borders, padding).
+                     // CSS 2.1 Section 10.3.3: width = containing_block_width - margin_left -
+                     // margin_right - border_left - border_right - padding_left - padding_right
++                    // +spec:width-calculation-p007 - §10.3.3: block-level non-replaced auto width = CB width - margins - borders - padding
+                     // +spec:box-model-p021 - §10.3.3 constraint: margin-left + border-left + padding-left + width + padding-right + border-right + margin-right = containing block width (solved for width when width is auto)
+                     // +spec:box-model-p037 - §9.2 line-sizing: flex container available width = containing block width minus flex container margin, border, padding in horizontal dimension
+                     // +spec:box-model-p045 - §9.2 line-length: "subtract the flex container's margin, border, and padding from the space available to the flex container in that dimension"
+@@ -1384,6 +1412,9 @@ pub fn calculate_used_size_for_node(
+     // the resolved width feeds back into margin/width calculations.
+     // NOTE: for replaced elements with intrinsic ratios, the full 10-case constraint violation
+     // table should coordinate width and height together — currently handled independently (TODO).
++    // +spec:width-calculation-p007 - §10.3 note: "the used value of 'width' calculated below
++    // is a tentative value, and may have to be calculated multiple times, depending on
++    // 'min-width' and 'max-width'"
+     // Step 3: Apply min/max constraints (CSS 2.2 § 10.4 and § 10.7)
+     // "The tentative used width is calculated (without 'min-width' and 'max-width')
+     // ...If the tentative used width is greater than 'max-width', the rules above are
+-- 
+2.39.5 (Apple Git-154)
+

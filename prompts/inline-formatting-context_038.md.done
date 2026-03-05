@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=162
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:inline-formatting-context-p038` markers at all implementation sites for CSS 2.2 §9.2.1: `determine_formatting_context` (block container chooses IFC vs BFC based on children), `has_only_inline_children` (inline-only check), `process_block_children` (anonymous block box generation for mixed content), `create_anonymous_node` (property inheritance for anonymous boxes), and the IFC dispatch in `layout_formatting_context`. The code correctly implements the spec's requirement that block containers either contain only block-level boxes or establish an IFC with only inline-level boxes, with anonymous block boxes wrapping inline runs when mixed content is present.

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=78
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:width-calculation-p043` markers at four implementation sites: min-content IFC layout (§5.1 zero-CB shrink-to-fit), max-content IFC layout (§5.1 infinite available space), percentage width resolution (§4.1 resolves against containing block), and min-content/max-content keyword handling (§3.4 sizing values).

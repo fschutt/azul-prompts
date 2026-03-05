@@ -1,0 +1,42 @@
+From 422cfe80dc7d7408f1e40788215bcefcebbfde4f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:37:41 +0100
+Subject: [PATCH] spec(block-formatting-context): fix formatting of p039 marker
+ comments in fc.rs
+
+Fix two instances where +spec:block-formatting-context-p039 and
++spec:block-formatting-context-p022 markers were concatenated on a
+single line instead of being on separate comment lines.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..fcddf234 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -6158,7 +6158,8 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+             // Update the node in the tree with its now-known used size.
+             tree.get_mut(child_index).unwrap().used_size = Some(final_size);
+ 
+-            // +spec:block-formatting-context-p039 - inline-block baseline per § 10.8.1            // +spec:block-formatting-context-p022 - inline-block baseline: use last line box
++            // +spec:block-formatting-context-p039 - inline-block baseline per § 10.8.1
++            // +spec:block-formatting-context-p022 - inline-block baseline: use last line box
+             // baseline unless overflow != visible or no in-flow line boxes (CSS 2.2 § 10.8.1)
+             //
+             // `layout_result.output.baseline` returns the Y-position of the baseline measured
+@@ -6560,7 +6561,8 @@ fn collect_inline_span_recursive<T: ParsedFontTrait>(
+                 let final_size = LogicalSize::new(width, final_height);
+ 
+                 tree.get_mut(child_index).unwrap().used_size = Some(final_size);
+-                // +spec:block-formatting-context-p039 - inline-block baseline per § 10.8.1                // +spec:block-formatting-context-p022 - inline-block baseline: use last line box
++                // +spec:block-formatting-context-p039 - inline-block baseline per § 10.8.1
++                // +spec:block-formatting-context-p022 - inline-block baseline: use last line box
+                 // baseline unless overflow != visible or no in-flow line boxes
+                 let overflow_x = get_overflow_x(ctx.styled_dom, child_dom_id, &styled_node_state);
+                 let overflow_y = get_overflow_y(ctx.styled_dom, child_dom_id, &styled_node_state);
+-- 
+2.39.5 (Apple Git-154)
+

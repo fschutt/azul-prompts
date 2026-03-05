@@ -1,0 +1,141 @@
+From 31540f621badd6b177f39e7d4e04610915018275 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:13:55 +0100
+Subject: [PATCH] =?UTF-8?q?spec(table-layout):=20annotate=20=C2=A717.2=20C?=
+ =?UTF-8?q?SS=20table=20model=20and=20fix=20table-column=20child=20suppres?=
+ =?UTF-8?q?sion=20(table-layout-p022)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Add +spec:table-layout-p022 markers at display type mappings (Table, TableRowGroup,
+  TableRow, TableCell, TableColumnGroup, TableCaption) in determine_formatting_context
+- Add markers at anonymous table object generation (stages 1-2) in process_table_children
+  and process_table_row_children
+- Add markers at table structure analysis in analyze_table_structure (proper table children,
+  column group handling, caption rendering)
+- Fix: implement §17.2.1 rule that all children of table-column are treated as display:none
+  (previously fell through to default child processing)
+- Fix: implement §17.2.1 rule that non-table-column children of table-column-group are
+  treated as display:none (previously processed all children)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          |  3 +++
+ layout/src/solver3/layout_tree.rs | 28 ++++++++++++++++++++++++++++
+ 2 files changed, 31 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..ac58b0457 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -4312,10 +4312,12 @@ fn analyze_table_structure<T: ParsedFontTrait>(
+ 
+     let table_node = tree.get(table_index).ok_or(LayoutError::InvalidTree)?;
+ 
++    // +spec:table-layout-p022 - §17.2: proper table children are table-row, row group, table-column, table-column-group, or table-caption
+     // CSS 2.2 Section 17.4: A table may have one table-caption child.
+     // Traverse children to find caption, columns/colgroups, rows, and row groups
+     for &child_idx in tree.children(table_index) {
+         if let Some(child) = tree.get(child_idx) {
++            // +spec:table-layout-p022 - §17.2: all display:table-caption elements must be rendered (§17.4)
+             // Check if this is a table caption
+             if matches!(child.formatting_context, FormattingContext::TableCaption) {
+                 debug_log!(ctx, "Found table caption at index {}", child_idx);
+@@ -4323,6 +4325,7 @@ fn analyze_table_structure<T: ParsedFontTrait>(
+                 continue;
+             }
+ 
++            // +spec:table-layout-p022 - §17.2: table-column-group not rendered but useful for column styling
+             // CSS 2.2 Section 17.2: Check for column groups
+             if matches!(
+                 child.formatting_context,
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668e..14e1004f2 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -654,6 +654,7 @@ pub enum AnonymousBoxType {
+     // +spec:box-model-p034 - table wrapper box becomes the flex item; align-self applies to wrapper
+     /// Anonymous table wrapper
+     TableWrapper,
++    // +spec:table-layout-p022 - §17.2.1: missing elements generate anonymous table objects
+     /// Anonymous table row group (tbody)
+     TableRowGroup,
+     /// Anonymous table row
+@@ -921,6 +922,23 @@ impl LayoutTreeBuilder {
+             LayoutDisplay::TableRow => {
+                 self.process_table_row_children(styled_dom, dom_id, node_idx, debug_messages)?
+             }
++            // +spec:table-layout-p022 - §17.2.1: all child boxes of a table-column parent are treated as display:none
++            LayoutDisplay::TableColumn => {
++                // CSS 2.2 §17.2.1: "All child boxes of a 'table-column' parent are
++                // treated as if they had 'display: none'." - skip all children.
++            }
++            // +spec:table-layout-p022 - §17.2.1: non-table-column children of table-column-group treated as display:none
++            LayoutDisplay::TableColumnGroup => {
++                // CSS 2.2 §17.2.1: "If a child C of a 'table-column-group' parent is not
++                // a 'table-column' box, then it is treated as if it had 'display: none'."
++                for child_dom_id in dom_id.az_children(&styled_dom.node_hierarchy.as_container()) {
++                    let child_display = get_display_type(styled_dom, child_dom_id);
++                    if child_display == LayoutDisplay::TableColumn {
++                        self.process_node(styled_dom, child_dom_id, Some(node_idx), debug_messages)?;
++                    }
++                    // Non-table-column children are suppressed (treated as display:none)
++                }
++            }
+             // +spec:display-property-p049 - flex containers generate anonymous flex items around inline content (CSS-FLEXBOX-1 §4)
+             LayoutDisplay::Flex | LayoutDisplay::InlineFlex => {
+                 self.process_flex_children(styled_dom, dom_id, node_idx, debug_messages)?
+@@ -1261,7 +1279,9 @@ impl LayoutTreeBuilder {
+         let parent_display = get_display_type(styled_dom, parent_dom_id);
+         let mut row_children = Vec::new();
+ 
++        // +spec:table-layout-p022 - §17.2.1: anonymous table objects generated for missing elements
+         for child_id in parent_dom_id.az_children(&styled_dom.node_hierarchy.as_container()) {
++            // +spec:table-layout-p022 - §17.2.1 stage 1: remove irrelevant boxes
+             // CSS 2.2 Section 17.2.1, Stage 1: Skip whitespace-only text nodes
+             // "Remove all irrelevant boxes. These are boxes that do not contain table-related
+             // boxes and do not themselves have 'display' set to a table-related value."
+@@ -1271,6 +1291,7 @@ impl LayoutTreeBuilder {
+ 
+             let child_display = get_display_type(styled_dom, child_id);
+ 
++            // +spec:table-layout-p022 - §17.2.1 stage 2: generate missing child wrappers (anonymous table-row for consecutive cells)
+             // CSS 2.2 Section 17.2.1, Stage 2:
+             // "Generate missing child wrappers"
+             if child_display == LayoutDisplay::TableCell {
+@@ -1333,6 +1354,7 @@ impl LayoutTreeBuilder {
+         self.process_table_children(styled_dom, parent_dom_id, parent_idx, debug_messages)
+     }
+ 
++    // +spec:table-layout-p022 - §17.2.1 stage 2: generate anonymous table-cell wrappers for non-cell children of table-row
+     /// CSS 2.2 Section 17.2.1 - Anonymous box generation, Stage 2:
+     /// "Generate missing child wrappers. If a child C of a table-row parent P is not a
+     /// table-cell, then generate an anonymous table-cell box around C and all consecutive
+@@ -2385,17 +2407,23 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         // NOTE: currently we do not split into wrapper + table box; the table
+         // element acts as both, with FormattingContext::Table implying BFC via
+         // establishes_new_bfc() in fc.rs.
++        // +spec:table-layout-p022 - §17.2: display:table/inline-table maps to table formatting context
+         LayoutDisplay::Table | LayoutDisplay::InlineTable => FormattingContext::Table,
++        // +spec:table-layout-p022 - §17.2: display:table-row-group/header-group/footer-group maps to row group
+         LayoutDisplay::TableRowGroup
+         | LayoutDisplay::TableHeaderGroup
+         | LayoutDisplay::TableFooterGroup => FormattingContext::TableRowGroup,
++        // +spec:table-layout-p022 - §17.2: display:table-row maps to table row FC
+         LayoutDisplay::TableRow => FormattingContext::TableRow,
++        // +spec:table-layout-p022 - §17.2: display:table-cell maps to table cell FC
+         LayoutDisplay::TableCell => FormattingContext::TableCell,
+         // +spec:display-property-p013 - display:none causes element to generate no boxes; element and content removed from formatting structure entirely
+         // +spec:inline-block-p002 - display:none creates no box at all; descendants do not generate boxes either (CSS2§9.2.4)
+         LayoutDisplay::None => FormattingContext::None,
+         LayoutDisplay::Flex | LayoutDisplay::InlineFlex => FormattingContext::Flex,
++        // +spec:table-layout-p022 - §17.2: display:table-column-group (not rendered, but useful for column styling)
+         LayoutDisplay::TableColumnGroup => FormattingContext::TableColumnGroup,
++        // +spec:table-layout-p022 - §17.2: display:table-caption rendered per §17.4
+         LayoutDisplay::TableCaption => FormattingContext::TableCaption,
+         // +spec:block-formatting-context-p027 - inline-grid floated/abs-positioned computes to grid (both map to same FC)
+         // +spec:display-property-p046 - grid container establishes grid FC; sized per formatting context rules (CSS Grid 5.2)
+-- 
+2.39.5 (Apple Git-154)
+

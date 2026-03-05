@@ -1,0 +1,38 @@
+From 0836a924d75be8ad4cbbacb49b7093b44feccbb8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:36:48 +0100
+Subject: [PATCH 178/205] =?UTF-8?q?spec(height-calculation):=20annotate=20?=
+ =?UTF-8?q?=C2=A79.5.2=20clearance=20computation=20and=20clear=20property?=
+ =?UTF-8?q?=20logic=20(height-calculation-p021)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 96020b862..7c3d659fa 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1605,6 +1605,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+             // +spec:floats-p009 - §9.5.2: clearance inhibits sibling margin collapsing
+             // +spec:block-formatting-context-p003 - clearance inhibits sibling margin
+             // +spec:floats-p008 - §9.5.2: clearance inhibits sibling margin collapsing
++            // +spec:height-calculation-p021 - §9.5.2: clearance inhibits margin collapsing between siblings (margins no longer collapse when clearance is between them)
+             // +spec:height-calculation-p020 - §9.5.2: clearance inhibits margin collapsing between siblings; margins no longer collapse when clearance is introduced
+             // collapsing: previous bottom margin does not collapse with this top margin
+             if clearance_applied {
+@@ -6683,6 +6684,7 @@ fn get_float_property(styled_dom: &StyledDom, dom_id: Option<NodeId>) -> LayoutF
+ // +spec:floats-p008 - §9.5.2: clear property only applies to block-level elements in CSS 2.2 (note: CSS1 applied to all elements)
+ // +spec:floats-p005 - §9.5.2: clear property only applies to block-level elements in CSS 2.2
+ // +spec:height-calculation-p017 - §9.5.2: clear property only applies to block-level elements in CSS 2.2 (CSS1 applied to all elements)
++// +spec:height-calculation-p021 - §9.5.2: clear property (none/left/right/both) determines which floats element must be placed below
+ // +spec:height-calculation-p020 - §9.5.2: clear property only applies to block-level elements; CSS1 applied to all elements but CSS 2.2 restricts to block-level
+ fn get_clear_property(styled_dom: &StyledDom, dom_id: Option<NodeId>) -> LayoutClear {
+     let Some(id) = dom_id else {
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,38 @@
+From 77146fb438ab3636d4782fb6cd444f4f0d86d589 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:44:58 +0100
+Subject: [PATCH] =?UTF-8?q?spec(containing-block):=20annotate=20=C2=A710.1?=
+ =?UTF-8?q?=20CB=20examples=20and=20=C2=A710.2=20width=20property=20conten?=
+ =?UTF-8?q?t=20width=20(containing-block-p021)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..ae6ee3e1 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1157,6 +1157,7 @@ pub fn calculate_used_size_for_node(
+ 
+     // +spec:height-calculation-p039 - §10.2/§10.3: resolve CSS width property and calculate widths/margins
+     // +spec:containing-block-p018 - §10.2: width property specifies content width; percentages refer to containing block width (padding box for abs-pos per §10.3 note)
++    // +spec:containing-block-p021 - §10.2: width property specifies content width of boxes; percentage width calculated w.r.t. containing block width
+     // Step 1: Resolve the CSS `width` property into a concrete pixel value.
+     // Percentage values for `width` are resolved against the containing block's width.
+     let resolved_width = match css_width.unwrap_or_default() {
+@@ -1212,6 +1213,7 @@ pub fn calculate_used_size_for_node(
+                     available_width.max(0.0)
+                 }
+                 // +spec:inline-block-p001 - inline-block uses shrink-to-fit width as atomic inline-level box (CSS2§9.2.4)
++                // +spec:containing-block-p021 - §10.2: width does not apply to non-replaced inline elements; their content width is that of the rendered content
+                 LayoutDisplay::Inline | LayoutDisplay::InlineBlock => {
+                     // For inline-level elements, 'auto' width is the shrink-to-fit width,
+                     // which is the max-content width
+-- 
+2.39.5 (Apple Git-154)
+

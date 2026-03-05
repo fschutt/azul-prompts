@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=88
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: Added `+spec:containing-block-p025` marker to the auto margin → 0 resolution in `UnresolvedMargin::resolve()` (geometry.rs:160), covering §10.6.2/§10.6.3's rule that auto margin-top/margin-bottom have used value 0. The other implementation sites (sizing.rs for replaced element intrinsic height/fallback, fc.rs for block auto height calculation, positioning.rs for fixed CB and static position) already had markers from prior work.

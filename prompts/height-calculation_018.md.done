@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=224
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `geometry.rs`, `fc.rs`, `positioning.rs`, `sizing.rs`, `cache.rs`
+- **DESCRIPTION**: Added `+spec:height-calculation-p018` markers at 15 implementation sites covering §10.6.3 (auto height for block non-replaced elements, only normal flow children counted) and §10.6.4 (absolutely positioned non-replaced vertical constraint equation with all six resolution rules, static position definition, and fixed-position CB rule). The existing implementation correctly handles all spec requirements.

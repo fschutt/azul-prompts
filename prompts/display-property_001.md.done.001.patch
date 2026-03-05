@@ -1,0 +1,100 @@
+From 38025a8128b1a319a63489d0998e8547a217bc26 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:05:21 +0100
+Subject: [PATCH] =?UTF-8?q?spec(display-property):=20implement=20=C2=A72.7?=
+ =?UTF-8?q?=20automatic=20box=20type=20transformations?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Implement blockification in get_display_type() per css-display-3 §2.7-2.8:
+- Root element display is always blockified (§2.8)
+- Float or absolute positioning blockifies inline-level display types
+- Flex/grid parent blockifies children's inline-level display types
+- inline-block blockifies to block (loses flow-root nature, per spec)
+
+Extract blockify_display() helper for the inline->block-level mapping.
+
++spec:display-property-p001
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 60 +++++++++++++++++++++++++++++--
+ 1 file changed, 57 insertions(+), 3 deletions(-)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index c2de5502..ac0f7d7c 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1904,11 +1904,65 @@ fn needs_table_parent_wrapper(
+     }
+ }
+ 
+-// Determines the display type of a node based on its tag and CSS properties.
++// +spec:display-property-p001 - css-display-3 §2.7 automatic box type transformations (blockification/inlinification)
++// Determines the display type of a node based on its tag and CSS properties,
++// then applies blockification where required by the spec.
+ // Delegates to getters::get_display_property which uses the compact cache fast path.
+ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDisplay {
+-    use crate::solver3::getters::get_display_property;
+-    get_display_property(styled_dom, Some(node_id)).unwrap_or(LayoutDisplay::Inline)
++    use crate::solver3::getters::{get_display_property, get_float, get_position};
++    let specified = get_display_property(styled_dom, Some(node_id)).unwrap_or(LayoutDisplay::Inline);
++
++    // +spec:display-property-p001 - css-display-3 §2.8: "The root element's display type is always blockified"
++    if styled_dom.root.into_crate_internal() == Some(node_id) {
++        return blockify_display(specified);
++    }
++
++    // +spec:display-property-p001 - blockification applies to inline-level display values
++    let is_inline_level = matches!(
++        specified,
++        LayoutDisplay::Inline
++            | LayoutDisplay::InlineBlock
++            | LayoutDisplay::InlineTable
++            | LayoutDisplay::InlineFlex
++            | LayoutDisplay::InlineGrid
++    );
++
++    if is_inline_level {
++        if let Some(styled_node) = styled_dom.styled_nodes.as_container().get(node_id) {
++            let node_state = &styled_node.styled_node_state;
++            let float = get_float(styled_dom, node_id, node_state);
++            let position = get_position(styled_dom, node_id, node_state);
++
++            // +spec:display-property-p001 - "Absolute positioning or floating an element blockifies the box's display type"
++            if !float.is_none() || position.is_absolute_or_fixed() {
++                return blockify_display(specified);
++            }
++        }
++
++        // +spec:display-property-p001 - "A parent with a grid or flex display value blockifies the box's display type"
++        if let Some(parent_id) = styled_dom.node_hierarchy.as_container().get(node_id).and_then(|n| n.parent_id()) {
++            let parent_display = get_display_property(styled_dom, Some(parent_id)).unwrap_or(LayoutDisplay::Inline);
++            if matches!(parent_display, LayoutDisplay::Flex | LayoutDisplay::InlineFlex | LayoutDisplay::Grid | LayoutDisplay::InlineGrid) {
++                return blockify_display(specified);
++            }
++        }
++    }
++
++    specified
++}
++
++// +spec:display-property-p001 - css-display-3 §2.7: blockification transforms inline-level display to block-level equivalent
++// "if an inline block box (inline flow-root) is blockified, it becomes a block box (losing its flow-root nature)"
++fn blockify_display(display: LayoutDisplay) -> LayoutDisplay {
++    match display {
++        LayoutDisplay::InlineGrid => LayoutDisplay::Grid,
++        LayoutDisplay::InlineFlex => LayoutDisplay::Flex,
++        LayoutDisplay::InlineTable => LayoutDisplay::Table,
++        // +spec:display-property-p001 - inline-block loses flow-root nature and becomes plain block
++        LayoutDisplay::Inline | LayoutDisplay::InlineBlock => LayoutDisplay::Block,
++        // Non-inline-level values are already block-level; blockification is a no-op
++        other => other,
++    }
+ }
+ 
+ /// **Corrected:** Checks for all conditions that create a new Block Formatting Context.
+-- 
+2.39.5 (Apple Git-154)
+

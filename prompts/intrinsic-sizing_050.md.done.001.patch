@@ -1,0 +1,46 @@
+From b7564d56e145cbdf0e38f3e3f48e9a38e8f2c8b5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:23:05 +0100
+Subject: [PATCH] =?UTF-8?q?spec(intrinsic-sizing):=20annotate=20=C2=A75.2.?=
+ =?UTF-8?q?2=20compressible=20replaced=20elements=20(intrinsic-sizing-p050?=
+ =?UTF-8?q?)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+css-sizing-3 §5.2.2 defines "compressible" replaced elements (input, select,
+textarea, progress, meter, marquee) whose min-content inline size is zero.
+Images and VirtualViews are NOT compressible, so their min-content size correctly
+uses their intrinsic/natural dimensions. Added marker comments at both replaced
+element code paths (VirtualView and Image) confirming this behavior.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..8c561f55 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -209,6 +209,8 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+         // +spec:height-calculation-p005 - §10.6.2: replaced elements with intrinsic height use that as used height
+         // +spec:height-calculation-p010 - §10.6.5: abs-pos replaced elements use inline replaced height rules (§10.6.2)
+         // +spec:height-calculation-p014 - §10.6.2: inline replaced elements — intrinsic height fallback and 2:1 ratio default (300x150)
++        // +spec:intrinsic-sizing-p050 - css-sizing-3 §5.2.2: VirtualViews are NOT compressible replaced elements,
++        // so their min-content inline size is their intrinsic size (300px), not zero
+         // VirtualViews are replaced elements with a default intrinsic size of 300x150px
+         // (same as virtualized view elements)
+         if let Some(dom_id) = node.dom_node_id {
+@@ -233,6 +235,8 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             // +spec:containing-block-p049 - css-sizing-3 index: "initial containing block" term defined by css-display-3, used for replaced element fallback
+             // +spec:height-calculation-p006 - §10.6.2: replaced elements use intrinsic height; intrinsic ratio fallback; 2:1 ratio fallback
+             // +spec:height-calculation-p014 - §10.6.2: height auto + width auto + intrinsic height → use intrinsic height; height auto + intrinsic ratio → (used width)/ratio; fallback 2:1 ≤150px
++            // +spec:intrinsic-sizing-p050 - css-sizing-3 §5.2.2: images are NOT compressible replaced elements,
++            // so their min-content inline size equals their natural (intrinsic) width, not zero
+             // Images are replaced elements - get intrinsic size from the ImageRef
+             if let NodeType::Image(image_ref) = node_data.get_node_type() {
+                 let size = image_ref.get_size();
+-- 
+2.39.5 (Apple Git-154)
+

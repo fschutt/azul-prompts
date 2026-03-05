@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=40
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED` (fixed misplaced marker)
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The `position_float` function correctly implements §9.5.1 — left floats go as far left as possible (`avail_start`), right floats as far right as possible (`avail_end - total_cross`), and a higher position is always preferred (only moves down when no horizontal space fits). Fixed a misplaced `+spec:floats-p033` marker that was after a `break` statement (dead code) in the left-float branch; moved it to the right-float `else` branch where it belongs.

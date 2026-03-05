@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=6
+elapsed_secs=120
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added `FullWidth` variant to `TextTransform` enum and implemented `apply_text_transform()` that runs after Phase I collapsing but before Phase II trimming in `split_text_for_whitespace()`. The full-width transform correctly maps U+0020→U+3000 (only surviving preserved spaces) and ASCII printable chars to their fullwidth equivalents.

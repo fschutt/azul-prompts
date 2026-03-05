@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=86
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:margin-collapsing-p015` markers at the collapse-through code path (line ~1341) where empty blocks' top and bottom margins collapse with each other, and at the `is_empty_block()` function (line ~6868) that checks the conditions for collapse-through per CSS 2.2 §8.3.1.

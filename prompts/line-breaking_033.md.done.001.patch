@@ -1,0 +1,45 @@
+From 0986ced8464d35c425c4fc1c356b7a32d66586ed Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:31:23 +0100
+Subject: [PATCH] spec(line-breaking): annotate soft wrap opportunity and soft
+ wrap break implementation sites (line-breaking-p033)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/knuth_plass.rs | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..9c93a078 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -105,7 +105,8 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+ 
+     while let Some(item) = item_iter.next() {
+         match item {
+-            item if is_word_separator(item) => {
++            // +spec:line-breaking-p033 - soft wrap opportunity: word separators create Glue+Penalty(0) = soft wrap opportunity per §5
++        item if is_word_separator(item) => {
+                 let width = get_item_measure(item, is_vertical);
+                 nodes.push(LayoutNode::Glue {
+                     item: item.clone(),
+@@ -164,7 +165,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                         }
+                         current_item_cursor += num_items_in_syllable;
+ 
+-                        // Add the hyphen penalty
++                        // +spec:line-breaking-p033 - soft wrap opportunity at hyphenation points (word-break/overflow-wrap §5.2/§5.5)
+                         let hyphen_measure = get_item_measure(&b.hyphen_item, is_vertical);
+                         nodes.push(LayoutNode::Penalty {
+                             item: Some(b.hyphen_item.clone()),
+@@ -204,6 +205,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     shrink: bounds.width * 0.33,
+                 });
+             }
++            // +spec:line-breaking-p033 - soft wrap break: forced line breaks modeled as Penalty(-INF) per §5
+             ShapedItem::Break { .. } => {
+                 nodes.push(LayoutNode::Penalty {
+                     item: None,
+-- 
+2.39.5 (Apple Git-154)
+

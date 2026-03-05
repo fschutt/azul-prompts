@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=94
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:display-property-p036` markers to three additional implementation sites: `LayoutTree` struct (box tree/element tree/document order terms), `get_display_type` function (display/blockification/flex/flow-root/contents terms), and `establishes_new_block_formatting_context` function (BFC/independent formatting context terms). The existing 5 markers plus these 3 new ones now cover all key CSS-DISPLAY-3 CR exit criteria index terms.

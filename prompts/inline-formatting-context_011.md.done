@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=90
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:inline-formatting-context-p011` markers at 7 sites covering §17.5.3 table cell baseline calculation, vertical-align ordering (baseline→top→expand→remaining), visibility:collapse row handling (§17.5.5), and border-collapse property (§17.6). Noted that baseline vertical-align currently falls back to middle alignment since per-cell baseline tracking (first in-flow line box) is not yet implemented.

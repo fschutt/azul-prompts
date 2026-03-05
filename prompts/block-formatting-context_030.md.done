@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=54
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added marker annotation for vertical-align and ::first-line/::first-letter not applying to grid containers. All key requirements from CSS Grid 5.1 (independent formatting context, no float intrusion, no margin collapse, float/clear/vertical-align no effect on grid items, inline-grid→grid blockification) were already correctly implemented across `fc.rs` and `layout_tree.rs`.

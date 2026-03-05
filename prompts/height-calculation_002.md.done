@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=84
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:height-calculation-p002` markers at two inline-block auto-height calculation sites in `fc.rs` (BFC and IFC code paths) where the §10.5 "auto height depends on other properties" rule is applied. The existing markers in `sizing.rs` already correctly cover percentage height resolution, the auto fallback when CB height is indefinite, and negative value clamping.

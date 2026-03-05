@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=80
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Added `+spec:inline-block-p011` markers at the three key implementation sites: `calculate_line_metrics` (where inline-block objects expand line box height beyond uniform line-height), `get_item_vertical_metrics` for `ShapedItem::Object` (where inline-block contributes full box height instead of font metrics), and the cross-axis pen advancement in `knuth_plass.rs` (where uniform line-height spacing occurs when no inline-blocks are present). The existing code correctly implements the spec note's behavior.

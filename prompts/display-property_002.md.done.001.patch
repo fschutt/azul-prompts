@@ -1,0 +1,91 @@
+From caaa7487067c63f7f7fcee7f114b365c7c8aacd7 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:03:18 +0100
+Subject: [PATCH] spec(display-property): annotate p002 glossary terms
+ (principal box, block/inline-level, atomic inline, block container)
+
+Added +spec:display-property-p002 marker comments at all implementation sites
+for the CSS Display glossary definitions: principal box generation, additional
+boxes (marker), block-level/inline-level classification, inline box vs atomic
+inline formatting context, and block container anonymous box constraint.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index c2de5502..780f5458 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -618,6 +618,7 @@ pub enum PseudoElement {
+     After,
+ }
+ 
++// +spec:display-property-p002 - anonymous box types for block container constraint and table fixup
+ /// Types of anonymous boxes that can be generated
+ #[derive(Debug, Clone, Copy, PartialEq)]
+ pub enum AnonymousBoxType {
+@@ -859,6 +860,7 @@ impl LayoutTreeBuilder {
+         debug_messages: &mut Option<Vec<LayoutDebugMessage>>,
+     ) -> Result<usize> {
+         let node_data = &styled_dom.node_data.as_container()[dom_id];
++        // +spec:display-property-p002 - principal box: the main box generated for this element
+         let node_idx = self.create_node_from_dom(styled_dom, dom_id, parent_idx, debug_messages)?;
+         let display_type = get_display_type(styled_dom, dom_id);
+ 
+@@ -914,6 +916,8 @@ impl LayoutTreeBuilder {
+         Ok(node_idx)
+     }
+ 
++    // +spec:display-property-p002 - block container: generates anonymous block boxes to ensure
++    // it contains only inline-level or only block-level children
+     /// Handles children of a block-level element, creating anonymous block
+     /// wrappers for consecutive runs of inline-level children if necessary.
+     fn process_block_children(
+@@ -1267,6 +1271,7 @@ impl LayoutTreeBuilder {
+         index
+     }
+ 
++    // +spec:display-property-p002 - additional boxes: list-item marker placed w.r.t. principal box
+     /// Creates a ::marker pseudo-element as the first child of a list-item.
+     ///
+     /// Per CSS Lists Module Level 3, Section 3.1:
+@@ -1431,6 +1436,7 @@ impl LayoutTreeBuilder {
+     }
+ }
+ 
++// +spec:display-property-p002 - block-level: content that participates in block layout
+ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     matches!(
+         get_display_type(styled_dom, node_id),
+@@ -1446,6 +1452,7 @@ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     )
+ }
+ 
++// +spec:display-property-p002 - inline-level: content that participates in inline layout
+ /// Checks if a node is inline-level (including text nodes).
+ /// According to CSS spec, inline-level content includes:
+ ///
+@@ -1971,8 +1978,10 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+     let display_type = get_display_type(styled_dom, node_id);
+ 
+     match display_type {
++        // +spec:display-property-p002 - inline box: non-replaced inline-level box with inner display flow
+         LayoutDisplay::Inline => FormattingContext::Inline,
+ 
++        // +spec:display-property-p002 - block container: contains only inline-level (IFC) or only block-level (BFC)
+         // CSS 2.2 Section 9.4.2: "An inline formatting context is established by a
+         // block container box that contains no block-level boxes."
+         // Check if this block container has only inline-level children.
+@@ -1989,6 +1998,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+                 }
+             }
+         }
++        // +spec:display-property-p002 - atomic inline: inline-level box that establishes new formatting context
+         LayoutDisplay::InlineBlock => FormattingContext::InlineBlock,
+         LayoutDisplay::Table | LayoutDisplay::InlineTable => FormattingContext::Table,
+         LayoutDisplay::TableRowGroup
+-- 
+2.39.5 (Apple Git-154)
+

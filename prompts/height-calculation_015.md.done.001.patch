@@ -1,0 +1,46 @@
+From 64d82aac0ec9f62a10f3b13626177adf96d4c12d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:00:33 +0100
+Subject: [PATCH] =?UTF-8?q?spec(height-calculation):=20annotate=20=C2=A710?=
+ =?UTF-8?q?.6.7=20auto=20heights=20for=20BFC=20roots=20(height-calculation?=
+ =?UTF-8?q?-p015)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..b3ea2ab5 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2311,6 +2311,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+     // (like escaped margins).
+ 
+     // +spec:height-calculation-p008 - §10.6: auto height for block-level non-replaced (§10.6.3/§10.6.7) differs from inline/float/abspos/replaced
++    // +spec:height-calculation-p015 - §10.6.7: block-level children auto height = top margin-edge of topmost to bottom margin-edge of bottommost block-level child
+     // +spec:height-calculation-p003 - §10.6.7: block-level children auto height = top margin-edge of topmost to bottom margin-edge of bottommost block-level child; abspos children ignored, relpos considered without offset
+     // +spec:block-formatting-context-p045 - §10.5: content-box height for auto-height BFC containers
+     // +spec:block-formatting-context-p046 - §10.6.3: block-level non-replaced auto height = bottom edge of last in-flow child
+@@ -2322,6 +2323,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+     // +spec:containing-block-p025 - §10.6.3: block non-replaced auto height = bottom edge of last in-flow child; only normal flow children count
+     // +spec:height-calculation-p014 - §10.6.3: auto height = distance from top content edge to bottom edge of last in-flow child; only normal flow children (floats/abspos ignored, relpos without offset)
+     let mut content_box_height = main_pen - total_escaped_top_margin;
++    // +spec:height-calculation-p015 - §10.6.7: BFC root auto height increased to include floating descendants whose bottom margin edge exceeds bottom content edge
+     // +spec:floats-p001 - §9.5/§10.6.7: BFC roots expand to enclose floating descendants
+     // +spec:block-formatting-context-p040 - §10.6.7: BFC roots must expand height to include floating descendants
+     // +spec:block-formatting-context-p047 - §10.6.7: BFC roots must expand to enclose floating descendants
+@@ -2667,6 +2669,7 @@ fn layout_ifc<T: ParsedFontTrait>(
+ 
+         // Extract the overall size and baseline for the IFC root.
+         // +spec:height-calculation-p008 - §10.6: auto height for inline-level children (§10.6.7) uses line box extents
++        // +spec:height-calculation-p015 - §10.6.7: inline-level children auto height = top of topmost line box to bottom of bottommost line box
+         // +spec:block-formatting-context-p047 - §10.6.7: inline-level children auto height = top of topmost line box to bottom of bottommost line box
+         output.overflow_size = LogicalSize::new(frag_bounds.width, frag_bounds.height);
+         output.baseline = main_frag.last_baseline();
+-- 
+2.39.5 (Apple Git-154)
+

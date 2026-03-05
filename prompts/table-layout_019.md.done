@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=2
+elapsed_secs=166
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Fixed `LayoutDisplay::TableColumn` incorrectly mapping to `FormattingContext::Block` instead of `TableColumnGroup` (spec says table-column/table-column-group are not rendered, only used for styling). Added `+spec:table-layout-p019` marker comments at all implementation sites: display-to-FC mapping for all 10 table display types, table structure analysis (caption, column groups, rows, row groups, cells), and BFC establishment for table-cells/table-captions.

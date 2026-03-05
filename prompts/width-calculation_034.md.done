@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=1
+elapsed_secs=150
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added shrink-to-fit width handling for absolutely positioned non-replaced elements per §10.3.7. When `width: auto` and at least one of `left`/`right` is also `auto`, the element now uses shrink-to-fit (`min(max(preferred_minimum, available), preferred)`) instead of falling through to block/inline display logic. When both `left` and `right` are specified, width fills the remaining available space. Also moved `is_absolutely_positioned` earlier so it's available during width resolution.

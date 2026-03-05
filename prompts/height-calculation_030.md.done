@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=60
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/display_list.rs`
+- **DESCRIPTION**: Added a `+spec:height-calculation-p030` marker at the inline background/border painting site (display_list.rs:3439), which implements the spec requirement that margins, borders, and padding of non-replaced inline elements are "still rendered around inline boxes" even though they don't enter line box height calculation — and may bleed into adjoining line boxes. Three prior markers (cache.rs:5917, cache.rs:5970, display_list.rs:2029) already correctly covered the other requirements (exclusion from line box calculation, document-order painting).

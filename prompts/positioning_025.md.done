@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=44
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The extracted spec paragraph is the CSS stylesheet of the W3C spec document itself (css-display-3.html), not normative spec text about positioning behavior. Added a marker comment noting this is non-normative content with no layout engine requirements.

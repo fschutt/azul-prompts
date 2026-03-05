@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=256
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added `+spec:box-model-p033` markers at 5 implementation sites covering CSS 2.2 §9.4.2 inline formatting context behavior: the IFC dispatch point in `layout_formatting_context`, two inline-block margin-box sizing locations in `collect_and_measure_inline_content` (where horizontal margins are included in shape sizes), the `InlineBorderInfo` struct definition (stores horizontal borders/padding for inline boxes), and its `left_inset()`/`right_inset()` methods (compute effective horizontal border+padding insets). The existing implementation correctly handles the spec requirement that horizontal margins, borders, and padding are respected between inline-level boxes.

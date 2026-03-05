@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=52
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Refined existing `+spec:containing-block-p036` markers and added two new ones at the key implementation sites: the block-container/FC check condition (line 786) and the content-edge calculation (line 804), precisely matching the §10.1 spec wording about forming the CB from the content edge of the nearest ancestor that is a block container or establishes a formatting context.

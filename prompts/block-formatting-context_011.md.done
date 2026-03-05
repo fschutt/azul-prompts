@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=82
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:block-formatting-context-p011` markers at three additional implementation sites: `TableColumnInfo` struct (§17.3 width property on columns), `is_visibility_collapsed` function (§17.3 visibility:collapse on columns), and `analyze_table_colgroup` function (§17.3 column group analysis). Existing markers at `establishes_new_bfc` and `layout_tree.rs` already correctly covered the §17.4 table wrapper BFC establishment.

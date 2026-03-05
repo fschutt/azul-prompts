@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=3
+elapsed_secs=252
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added `+spec:inline-block-p029` markers at text-indent resolution and application sites. Fixed a bug where percentage `text-indent` was resolved against `f32::MAX/2` during intrinsic sizing (MinContent/MaxContent) instead of being treated as 0, as required by CSS Text 3 §8.1.

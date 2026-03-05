@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=68
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:display-property-p021` markers for "containing block" (at `resolve_box_props_with_containing_block`) and "block container" (at block/inline-block dispatch) terms defined by CSS-DISPLAY-3. The existing 5 markers already covered the other key terms (anonymous block box, block-level, inline-level, display, blockify, formatting context, etc.).

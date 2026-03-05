@@ -1,0 +1,30 @@
+From 6e242f05c68e4107ffe1f50f4862a298a58ceb20 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:40:13 +0100
+Subject: [PATCH] =?UTF-8?q?spec(box-model):=20annotate=20=C2=A79.5.2=20cle?=
+ =?UTF-8?q?arance=5Foffset=20with=20box-model-p015=20marker=20(box-model-p?=
+ =?UTF-8?q?015)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..7bbaf7a3 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -352,6 +352,7 @@ impl FloatingContext {
+     //   alternative since spec proves C2 < C1); negative clearance supported (e.g. -1em)
+     // +spec:floats-p031 - §9.5.2: clear:both requires top border edge below bottom outer edge of all left-floating AND right-floating boxes from earlier in source
+     // +spec:height-calculation-p021 - §9.5.2: clearance_offset computes bottom outer edge of lowest float to be cleared; uses simpler alternative allowed by spec
++    // +spec:box-model-p015 - §9.5.2: clearance_offset implements the "simpler alternative" (clearance placed exactly at float bottom outer edge)
+     /// Returns the main-axis offset needed to be clear of floats of the given type.
+     pub fn clearance_offset(
+         &self,
+-- 
+2.39.5 (Apple Git-154)
+

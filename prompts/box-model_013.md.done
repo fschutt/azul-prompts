@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=6
+elapsed_secs=76
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The spec paragraph §17.6.1 states "Lengths may not be negative" for border-spacing. The existing code resolved border-spacing values without clamping, so negative values could produce incorrect table layouts. Added `.max(0.0)` at both resolution sites (table size calculation at line ~4172 and cell positioning at line ~5229) to enforce this requirement. Existing `+spec:box-model-p013` markers were already present at all key implementation sites.

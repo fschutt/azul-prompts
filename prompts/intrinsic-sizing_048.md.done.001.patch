@@ -1,0 +1,86 @@
+From 4f7d6659dde1d73072c4c554a323806c1448d384 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:22:34 +0100
+Subject: [PATCH] spec(intrinsic-sizing): annotate css-sizing-3 index terms
+ (min-content, max-content, intrinsic size, auto box sizes)
+ (intrinsic-sizing-p048)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 3 +++
+ layout/src/solver3/sizing.rs   | 6 ++++++
+ 2 files changed, 9 insertions(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2b..db6112f1 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -359,10 +359,13 @@ pub use azul_css::props::layout::{LayoutClear, LayoutFloat};
+ /// Represents the intrinsic sizing information for an element, calculated
+ /// without knowledge of the final containing block size.
+ #[derive(Debug, Clone, Copy, Default)]
++// +spec:intrinsic-sizing-p048 - css-sizing-3 index: min-content, max-content, intrinsic size terms defined here
+ pub struct IntrinsicSizes {
+     /// The narrowest possible width, e.g., the width of the longest word.
++    // +spec:intrinsic-sizing-p048 - css-sizing-3 §5.1: min-content size in inline axis
+     pub min_content_width: f32,
+     /// The preferred width if infinite horizontal space is available.
++    // +spec:intrinsic-sizing-p048 - css-sizing-3 §5.1: max-content size in inline axis
+     pub max_content_width: f32,
+     /// The width specified by CSS properties, if any.
+     pub preferred_width: Option<f32>,
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..382c298f 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -115,6 +115,7 @@ pub fn resolve_percentage_with_box_model(
+ }
+ 
+ /// Phase 2a: Calculate intrinsic sizes (bottom-up pass)
++// +spec:intrinsic-sizing-p048 - css-sizing-3 §5.1: intrinsic sizes (min-content, max-content) entry point
+ pub fn calculate_intrinsic_sizes<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     tree: &mut LayoutTree,
+@@ -447,6 +448,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+         // Get pre-loaded fonts from font manager
+         let loaded_fonts = self.ctx.font_manager.get_loaded_fonts();
+ 
++        // +spec:intrinsic-sizing-p048 - css-sizing-3 §5.1: min-content inline size measurement
+         // Layout with "min-content" constraints (wrap at every opportunity)
+         let min_fragments = vec![LayoutFragment {
+             id: "min".to_string(),
+@@ -478,6 +480,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             }
+         };
+ 
++        // +spec:intrinsic-sizing-p048 - css-sizing-3 §5.1: max-content inline size measurement
+         // Layout with "max-content" constraints (infinite width, no wrapping)
+         let max_fragments = vec![LayoutFragment {
+             id: "max".to_string(),
+@@ -1159,6 +1162,7 @@ pub fn calculate_used_size_for_node(
+     // +spec:containing-block-p018 - §10.2: width property specifies content width; percentages refer to containing block width (padding box for abs-pos per §10.3 note)
+     // Step 1: Resolve the CSS `width` property into a concrete pixel value.
+     // Percentage values for `width` are resolved against the containing block's width.
++    // +spec:intrinsic-sizing-p048 - css-sizing-3 §2.1: auto box sizes resolution
+     let resolved_width = match css_width.unwrap_or_default() {
+         LayoutWidth::Auto => {
+             // +spec:box-model-p035 - §10.3.5: floating non-replaced elements with auto width use shrink-to-fit
+@@ -1260,6 +1264,7 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:intrinsic-sizing-p048 - css-sizing-3 §3.2: min-content and max-content sizing values
+         LayoutWidth::MinContent => intrinsic.min_content_width,
+         LayoutWidth::MaxContent => intrinsic.max_content_width,
+         LayoutWidth::Calc(_) => intrinsic.max_content_width, // TODO: resolve calc
+@@ -1371,6 +1376,7 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:intrinsic-sizing-p048 - css-sizing-3 §3.2: min-content and max-content sizing values (block axis)
+         LayoutHeight::MinContent => intrinsic.min_content_height,
+         LayoutHeight::MaxContent => intrinsic.max_content_height,
+         LayoutHeight::Calc(_) => intrinsic.max_content_height, // TODO: resolve calc
+-- 
+2.39.5 (Apple Git-154)
+

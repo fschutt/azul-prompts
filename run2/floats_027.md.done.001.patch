@@ -1,0 +1,35 @@
+From f6c5061e99fd017bbea83ea86eca580f0f2b4856 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:55:31 +0100
+Subject: [PATCH] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.5=20content?=
+ =?UTF-8?q?=20displacement=20and=20reflow=20around=20floats=20(floats-p027?=
+ =?UTF-8?q?)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:floats-p027 marker to text3 exclusion reflow loop where inline
+content is narrowed by float exclusion zones, implementing the spec's
+"content to the left of the float is displaced and reflowed down its right
+side" behavior.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..8361b1e6 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7496,6 +7496,7 @@ fn get_line_constraints(
+         )));
+     }
+ 
++    // +spec:floats-p027 - §9.5: content displaced by a float is reflowed down its right side; exclusions narrow available segments so inline content reflows around floats
+     // +spec:floats-p048 - §9.5: inline-level boxes already on the line are moved to the other side of the float (exclusions narrow available segments so content reflows around floats)
+     for (idx, exclusion) in constraints.shape_exclusions.iter().enumerate() {
+         if let Some(msgs) = debug_messages {
+-- 
+2.39.5 (Apple Git-154)
+

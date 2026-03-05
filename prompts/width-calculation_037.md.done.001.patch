@@ -1,0 +1,64 @@
+From c1e041719f17028d42f970275472d13e40fc45d5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:43:05 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20annotate=20=C2=A79.8?=
+ =?UTF-8?q?=20definite/indefinite=20sizes=20and=20=C2=A79.9=20intrinsic=20?=
+ =?UTF-8?q?sizes=20for=20flex=20containers=20(width-calculation-p037)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs           | 1 +
+ layout/src/solver3/sizing.rs       | 2 ++
+ layout/src/solver3/taffy_bridge.rs | 1 +
+ 3 files changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..980007d59 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -526,6 +526,7 @@ fn layout_flex_grid<T: ParsedFontTrait>(
+     node_index: usize,
+     constraints: &LayoutConstraints,
+ ) -> Result<BfcLayoutResult> {
++    // +spec:width-calculation-p037 - css-flexbox-1 §9.8/§9.9: flex container available space derived from containing block; definite sizes resolved before child layout
+     // +spec:box-model-p037 - §9.2 line-sizing: available space for flex layout derived from containing block minus container's margin/border/padding (already subtracted in sizing.rs)
+     // +spec:box-model-p045 - §9.2 line-length: "if that dimension of the flex container's content box is a definite size, use that; otherwise subtract margin, border, padding"
+     // +spec:box-model-p047 - §9.2 line-sizing: available space passed to Taffy; definite container size used directly, otherwise margin/border/padding already subtracted
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6fd..2f765cca6 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1162,6 +1162,7 @@ pub fn calculate_used_size_for_node(
+     let resolved_width = match css_width.unwrap_or_default() {
+         LayoutWidth::Auto => {
+             // +spec:box-model-p035 - §10.3.5: floating non-replaced elements with auto width use shrink-to-fit
++            // +spec:width-calculation-p037 - css-flexbox-1 §9.9: floated flex container uses shrink-to-fit (fit-content formula) for intrinsic sizing
+             // CSS 2.2 §10.3.5: For floats, the available width for shrink-to-fit is the
+             // containing block width minus used margins, borders, padding (and scrollbars).
+             // shrink-to-fit = min(max(preferred minimum width, available width), preferred width)
+@@ -1198,6 +1199,7 @@ pub fn calculate_used_size_for_node(
+                     // +spec:box-model-p047 - §9.2 line-sizing: for auto-sized flex container, available space = containing block minus container's margin, border, padding
+                     //
+                     // Note: Flex/Grid CONTAINERS behave like blocks for sizing purposes.
++                    // +spec:width-calculation-p037 - css-flexbox-1 §9.9: flex container intrinsic sizing uses content-based automatic sizing (shrink-to-fit / fit-content formula)
+                     // +spec:display-property-p047 - grid container auto inline size calculated as for non-replaced block boxes (CSS Grid 5.2)
+                     // Flex/Grid ITEMS have different sizing, but that's handled by Taffy
+                     // during the formatting context layout, not here.
+diff --git a/layout/src/solver3/taffy_bridge.rs b/layout/src/solver3/taffy_bridge.rs
+index 64a712341..27fbcc571 100644
+--- a/layout/src/solver3/taffy_bridge.rs
++++ b/layout/src/solver3/taffy_bridge.rs
+@@ -1619,6 +1619,7 @@ impl<'a, 'b, T: ParsedFontTrait> TaffyBridge<'a, 'b, T> {
+             text_align: fc_text_align,
+             containing_block_size: available_size,
+             available_width_type,
++            // +spec:width-calculation-p037 - css-flexbox-1 §9.8: within flex layout, sizes are definite (layout has been performed by Taffy before children are measured)
+             containing_block_height_definite: true, // Taffy containers have definite sizes
+         };
+ 
+-- 
+2.39.5 (Apple Git-154)
+

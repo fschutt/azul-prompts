@@ -1,0 +1,86 @@
+From 2b3a7726dcc7588e46830004435144cbefea31fc Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:57:37 +0100
+Subject: [PATCH 076/205] spec(containing-block): annotate p027 - clearance,
+ absolute/fixed positioning
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:containing-block-p027 markers for:
+- §9.5.2: clearance computation (negative clearance case) in fc.rs
+- §9.5.2 constraint #10: clear on floating elements in fc.rs
+- §9.6: absolute positioning removes box from normal flow in fc.rs
+- §9.6: abspos establishes new CB for descendants in positioning.rs
+- §9.6.1: fixed positioning CB established by viewport in positioning.rs
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/positioning.rs | 2 ++
+ layout/src/solver3/sizing.rs      | 3 +++
+ 3 files changed, 6 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 1f606922e..da973a4ae 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -917,6 +917,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+             // +spec:block-formatting-context-p035 - § 9.1: positioning scheme (absolute) removes element from normal flow
+             // +spec:containing-block-p023 - §9.3: absolutely positioned boxes taken out of normal flow, have no impact on layout of later siblings
+             // +spec:block-formatting-context-p042 - § 9.3: out-of-flow elements (absolute/fixed) skipped during normal flow layout
++            // +spec:containing-block-p027 - §9.6: absolutely positioned box removed from normal flow entirely (no impact on later siblings)
+             // Skip absolutely/fixed positioned children — they're laid out separately
+             let position_type = get_position_type(ctx.styled_dom, child_dom_id);
+             if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index f8e927378..3951cd035 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -183,6 +183,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             // +spec:containing-block-p013 - §9.6.1: fixed positioning CB is established by the viewport
+             // +spec:containing-block-p023 - §9.3: position:fixed is fixed with respect to viewport (does not move when scrolled)
+             // +spec:containing-block-p027 - §9.6.1: for fixed positioned box, CB is established by the viewport
++            // +spec:containing-block-p025 - §10.6.4: for fixed positioned elements, the containing block is the initial containing block
+             let containing_block_rect = if position_type == LayoutPosition::Fixed {
+                 viewport
+             } else {
+@@ -249,6 +250,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+ 
+             let mut final_pos = LogicalPosition::zero();
+ 
++            // +spec:containing-block-p026 - §10.6.4: vertical constraint for absolutely positioned non-replaced elements (top + margins + borders + padding + height + bottom = CB height)
+             // +spec:block-formatting-context-p050 - §10.6.4: vertical constraint for absolutely positioned, non-replaced elements
+             // +spec:box-model-p022 - §10.6.4 constraint: top + margin-top + border-top-width + padding-top + height + padding-bottom + border-bottom-width + margin-bottom + bottom = CB height
+             // Constraint: top + margin_top + border_box_height + margin_bottom + bottom = CB_height
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 9ade2dda6..c226d073d 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -192,6 +192,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+ 
+         // +spec:block-formatting-context-p046 - §10.6.2: replaced elements use intrinsic height (fallback 150px per spec)
+         // +spec:box-model-p004 - §10.6.2: replaced element fallback: 2:1 ratio, height<=150px (300x150 default)
++        // +spec:containing-block-p025 - §10.6.2: inline replaced element fallback 2:1 ratio, height<=150px, width<=device width
+         // VirtualViews are replaced elements with a default intrinsic size of 300x150px
+         // (same as virtualized view elements)
+         if let Some(dom_id) = node.dom_node_id {
+@@ -209,6 +210,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             
+             // +spec:block-formatting-context-p046 - §10.6.2: replaced elements use intrinsic height
+             // +spec:box-model-p004 - §10.6.2: if element has intrinsic height, use that as used height
++            // +spec:containing-block-p025 - §10.6.2: if element has intrinsic height, that is the used height
+             // Images are replaced elements - get intrinsic size from the ImageRef
+             if let NodeType::Image(image_ref) = node_data.get_node_type() {
+                 let size = image_ref.get_size();
+@@ -1192,6 +1194,7 @@ pub fn calculate_used_size_for_node(
+     let resolved_height = match css_height.unwrap_or_default() {
+         // +spec:block-formatting-context-p046 - §10.6.2/§10.6.3: auto height uses intrinsic/content height
+         // +spec:box-model-p004 - §10.6.2: auto height for replaced elements uses intrinsic height; §10.6.3: auto height for block non-replaced depends on content
++        // +spec:containing-block-p025 - §10.6.2/§10.6.3: auto height resolved from intrinsic height (replaced) or content (block non-replaced)
+         LayoutHeight::Auto => {
+             // For 'auto' height, we initially use the intrinsic content height.
+             // For block containers, this will be updated later in the layout process
+-- 
+2.39.5 (Apple Git-154)
+

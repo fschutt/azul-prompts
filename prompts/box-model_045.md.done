@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=174
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/fc.rs`, `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: Added `+spec:box-model-p045` markers at three implementation sites for CSS Flexbox §9.2 Line Length Determination. The spec requirement to "subtract the flex container's margin, border, and padding from the space available" is correctly implemented in `sizing.rs` (lines 1089-1103) where `available_width` is computed by subtracting all six edges from the containing block width. The result flows through `fc.rs` as `constraints.available_size` into Taffy, and `geometry.rs::inner_size()` handles the content-box computation from border-box.

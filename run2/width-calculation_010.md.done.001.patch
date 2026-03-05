@@ -1,0 +1,129 @@
+From 6057ca929832aebe252ad3753fd8128bee9d3ec7 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:37:36 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20implement=20=C2=A710?=
+ =?UTF-8?q?.3.8=20abs-pos=20replaced=20element=20horizontal=20constraint?=
+ =?UTF-8?q?=20with=20auto=20margins=20(width-calculation-p010)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The spec says for absolutely positioned replaced elements:
+- Width is determined as for inline replaced elements (§10.3.2)
+- Auto margin-left/margin-right are resolved by the horizontal constraint equation:
+  left + margin-left + border-box-width + margin-right + right = CB width
+
+Previously, horizontal positioning for abs-pos elements was a simple
+left/right/static fallback that ignored auto margins entirely. Now it
+properly solves the constraint equation, splitting remaining space equally
+when both margins are auto (centering), or solving for whichever margin
+is auto.
+
+Added +spec:width-calculation-p010 markers at:
+- positioning.rs: horizontal constraint solving for abs-pos elements
+- sizing.rs: replaced element intrinsic width (VirtualView and Image)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 55 +++++++++++++++++++++++++++----
+ layout/src/solver3/sizing.rs      |  2 ++
+ 2 files changed, 50 insertions(+), 7 deletions(-)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e033..1c672d9c6 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -27,7 +27,7 @@ use crate::{
+         getters::{
+             get_direction_property, get_writing_mode, get_position, MultiValue,
+             get_css_top, get_css_bottom, get_css_left, get_css_right,
+-            get_css_height,
++            get_css_height, get_css_width,
+         },
+         layout_tree::LayoutTree,
+         LayoutContext, LayoutError, Result,
+@@ -406,14 +406,55 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             // +spec:floats-p044 - §9.8.4: left offset positions abs element relative to CB left edge (e.g. left:-1em for change bars)
+             // +spec:containing-block-p012 - §9.8.4: top/left offsets position box relative to its containing block
+             // +spec:containing-block-p022 - §9.8.4: top/left offsets position the box relative to its containing block (e.g. top:200px, left:200px from CB edges)
+-            // Horizontal Positioning
+-            if let Some(left) = offsets.left {
+-                final_pos.x = containing_block_rect.origin.x + left;
+-            } else if let Some(right) = offsets.right {
+-                final_pos.x = containing_block_rect.origin.x + containing_block_rect.size.width
+-                    - element_size.width
++            // +spec:width-calculation-p010 - §10.3.8: abs-pos replaced elements use inline replaced width (§10.3.2); auto margin-left/margin-right resolved by horizontal constraint
++            // Horizontal Positioning — constraint: left + margin-left + border-box-width + margin-right + right = CB width
++            // (border-box-width = element_size.width already includes border + padding + content width)
++            let margin_left = node_for_margin.box_props.margin.left;
++            let margin_right = node_for_margin.box_props.margin.right;
++            let margin_left_auto = node_for_margin.box_props.margin_auto.left;
++            let margin_right_auto = node_for_margin.box_props.margin_auto.right;
++            let cb_width = containing_block_rect.size.width;
++            let border_box_width = element_size.width;
++            let left_val = offsets.left;
++            let right_val = offsets.right;
++            let left_is_auto = left_val.is_none();
++            let right_is_auto = right_val.is_none();
++
++            // Check if CSS width property is auto
++            let width_is_auto = get_css_width(ctx.styled_dom, dom_id, node_state).is_auto();
++
++            if !left_is_auto && !right_is_auto && !width_is_auto {
++                // +spec:width-calculation-p010 - §10.3.8: none of left/width/right auto — solve auto margins or over-constrained
++                let left = left_val.unwrap();
++                let right = right_val.unwrap();
++                let remaining = cb_width - left - border_box_width - right;
++
++                if margin_left_auto && margin_right_auto {
++                    // Both auto margins: split remaining space equally (centering)
++                    let each_margin = remaining / 2.0;
++                    final_pos.x = containing_block_rect.origin.x + left + each_margin;
++                } else if margin_left_auto {
++                    let solved_margin_left = remaining - margin_right;
++                    final_pos.x = containing_block_rect.origin.x + left + solved_margin_left;
++                } else if margin_right_auto {
++                    final_pos.x = containing_block_rect.origin.x + left + margin_left;
++                } else {
++                    // Over-constrained: ignore right value
++                    final_pos.x = containing_block_rect.origin.x + left + margin_left;
++                }
++            } else if let Some(left) = left_val {
++                // left specified, position from left edge
++                let m_left = if margin_left_auto { 0.0 } else { margin_left };
++                final_pos.x = containing_block_rect.origin.x + left + m_left;
++            } else if let Some(right) = right_val {
++                // right specified, position from right edge
++                let m_right = if margin_right_auto { 0.0 } else { margin_right };
++                final_pos.x = containing_block_rect.origin.x + cb_width
++                    - border_box_width
++                    - m_right
+                     - right;
+             } else {
++                // Both left and right auto: use static position
+                 final_pos.x = static_pos.x;
+             }
+ 
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6fd..6681483c2 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -209,6 +209,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+         // +spec:height-calculation-p005 - §10.6.2: replaced elements with intrinsic height use that as used height
+         // +spec:height-calculation-p010 - §10.6.5: abs-pos replaced elements use inline replaced height rules (§10.6.2)
+         // +spec:height-calculation-p014 - §10.6.2: inline replaced elements — intrinsic height fallback and 2:1 ratio default (300x150)
++        // +spec:width-calculation-p010 - §10.3.8: abs-pos replaced elements use inline replaced width rules (§10.3.2); intrinsic width used here
+         // VirtualViews are replaced elements with a default intrinsic size of 300x150px
+         // (same as virtualized view elements)
+         if let Some(dom_id) = node.dom_node_id {
+@@ -233,6 +234,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             // +spec:containing-block-p049 - css-sizing-3 index: "initial containing block" term defined by css-display-3, used for replaced element fallback
+             // +spec:height-calculation-p006 - §10.6.2: replaced elements use intrinsic height; intrinsic ratio fallback; 2:1 ratio fallback
+             // +spec:height-calculation-p014 - §10.6.2: height auto + width auto + intrinsic height → use intrinsic height; height auto + intrinsic ratio → (used width)/ratio; fallback 2:1 ≤150px
++            // +spec:width-calculation-p010 - §10.3.8/§10.3.2: abs-pos replaced image width from intrinsic size (same rules as inline replaced)
+             // Images are replaced elements - get intrinsic size from the ImageRef
+             if let NodeType::Image(image_ref) = node_data.get_node_type() {
+                 let size = image_ref.get_size();
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,77 @@
+From 732aaefae85fd10dec338f7fe500535b0b03bb3d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:31:02 +0100
+Subject: [PATCH 172/205] =?UTF-8?q?spec(height-calculation):=20annotate=20?=
+ =?UTF-8?q?=C2=A710.6.5=20abs-pos=20replaced=20element=20height=20and=20au?=
+ =?UTF-8?q?to=20margin=20rules=20(height-calculation-p010)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/geometry.rs    | 1 +
+ layout/src/solver3/positioning.rs | 2 ++
+ layout/src/solver3/sizing.rs      | 1 +
+ 4 files changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 810bff6f5..f59ddf405 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -342,6 +342,7 @@ impl FloatingContext {
+     // the element itself or in other BFCs (guaranteed by float context scoping).
+     // +spec:floats-p007 - §9.5.2: clear on floating elements adds constraint #10; clear:left => below earlier left floats, clear:right => below earlier right floats, clear:both => below all
+     // +spec:floats-p017 - §9.5.2 Controlling flow next to floats: the 'clear' property
++    // +spec:height-calculation-p017 - §9.5.2: clearance computation; C = max(C1,C2), negative clearance supported (e.g. clearance = 2em - 3em = -1em)
+     // +spec:floats-p022 - §9.8.3: clear:right on sibling pushes it below float:right elements
+     // +spec:floats-p008 - §9.5.2: clearance computation (C = max(C1,C2), uses simpler C1-only
+     //   alternative since spec proves C2 < C1); negative clearance supported (e.g. -1em)
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index e5a750dd5..d63a8610f 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -285,6 +285,7 @@ pub struct MarginAuto {
+ // +spec:box-model-p006 - §8.1: perimeter of each of the four areas is an "edge"; each box has four edges
+ // +spec:box-model-p048 - §8.1 example: resolved per-element margin/padding/border for correct parent-child box nesting
+ // +spec:box-model-p049 - css-sizing-3 index: "border" from css-backgrounds-3; "border box", "content box", "margin", "padding" from css-box-4
++// +spec:height-calculation-p013 - §8.1: perimeter of each of the four areas (content, padding, border, margin) is an "edge"
+ /// A fully resolved representation of a node's box model properties.
+ ///
+ /// All values are in pixels. This is the result of resolving `UnresolvedBoxProps`
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 517468e1e..dd2b7447e 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -265,6 +265,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+ 
+             let mut final_pos = LogicalPosition::zero();
+ 
++            // +spec:height-calculation-p008 - §10.6: absolutely positioned non-replaced elements use §10.6.4 rules
+             // +spec:height-calculation-p009 - §10.6.4: constraint equation for abs-pos non-replaced: top + margin-top + border-top-width + padding-top + height + padding-bottom + border-bottom-width + margin-bottom + bottom = CB height
+             // +spec:containing-block-p026 - §10.6.4: vertical constraint for absolutely positioned non-replaced elements (top + margins + borders + padding + height + bottom = CB height)
+             // +spec:block-formatting-context-p050 - §10.6.4: vertical constraint for absolutely positioned, non-replaced elements
+@@ -303,6 +304,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 final_pos.y = static_pos.y;
+             } else if !top_is_auto && !bottom_is_auto && !height_is_auto {
+                 // +spec:height-calculation-p009 - §10.6.4: none of top/height/bottom are auto — solve for auto margins or handle over-constrained case
++                // +spec:height-calculation-p010 - §10.6.5: abs-pos replaced elements also use this constraint; auto margin-top/margin-bottom resolved here
+                 // +spec:containing-block-p026 - §10.6.4: none of top/height/bottom are auto - handle auto margins or over-constrained
+                 // +spec:block-formatting-context-p050 - §10.6.4: none of top/height/bottom are auto (over-constrained or auto margins)
+                 let top = top_val.unwrap();
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 3fcc7cac9..f64ff55a9 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -199,6 +199,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+         // +spec:height-calculation-p006 - §10.6.2: replaced element fallback 2:1 ratio, height<=150px, width<=device width
+         // +spec:height-calculation-p005 - §10.6.2: replaced elements with intrinsic height use that as used height
+         // +spec:height-calculation-p010 - §10.6.5: abs-pos replaced elements use inline replaced height rules (§10.6.2)
++        // +spec:height-calculation-p014 - §10.6.2: inline replaced elements — intrinsic height fallback and 2:1 ratio default (300x150)
+         // VirtualViews are replaced elements with a default intrinsic size of 300x150px
+         // (same as virtualized view elements)
+         if let Some(dom_id) = node.dom_node_id {
+-- 
+2.39.5 (Apple Git-154)
+

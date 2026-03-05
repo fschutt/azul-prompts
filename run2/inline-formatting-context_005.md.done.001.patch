@@ -1,0 +1,67 @@
+From 89757c8eefe80ffb2848d3454ae7a9617ba0ba16 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 07:59:03 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A79.4.2=20IFC=20establishment,=20horizontal=20layout,=20and?=
+ =?UTF-8?q?=20line=20boxes=20(inline-formatting-context-p005)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 3 +++
+ layout/src/solver3/layout_tree.rs | 2 ++
+ 2 files changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..c2bccf01 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -254,6 +254,7 @@ impl FloatingContext {
+         self.floats.push(FloatBox { kind, rect, margin });
+     }
+ 
++    // +spec:inline-formatting-context-p005 - §9.4.2: the rectangular area containing boxes that form a line is called a line box
+     // +spec:floats-p045 - §9.4.2: line boxes generally span full containing block width (left edge to right edge), but floats may reduce available width
+     // +spec:floats-p041 - §9.5: line boxes to the right of a float are shortened due to float's presence, resume normal width after the float
+     // +spec:floats-p037 - §9.8.3: line boxes to the left of the float are shortened; remaining text flows into them
+@@ -451,6 +452,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:block-formatting-context-p017 - normal flow includes inline formatting of inline-level boxes
+         // +spec:block-formatting-context-p019 - IFC: boxes laid out horizontally from top of containing block
+         // +spec:box-model-p033 - §9.4.2: IFC established by block container with no block-level boxes; boxes laid out horizontally
++        // +spec:inline-formatting-context-p005 - §9.4.2: IFC established by block container with no block-level boxes; boxes laid out horizontally beginning at top of containing block
+         FormattingContext::Inline => layout_ifc(ctx, text_cache, tree, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
+         // +spec:block-formatting-context-p031 - atomic inline: inline-level box that establishes new formatting context, cannot split across lines
+@@ -2524,6 +2526,7 @@ fn layout_ifc<T: ParsedFontTrait>(
+     //     → reshape + shift, skip layout_flow().
+     //   Otherwise → full layout_flow() below.
+ 
++    // +spec:inline-formatting-context-p005 - §9.4.2: boxes laid out horizontally one after another; horizontal margins, borders, padding respected; vertical alignment (baseline/top/bottom); line boxes formed
+     // Phase 2: Translate constraints and define a single layout fragment for text3.
+     let text3_constraints =
+         translate_to_text3_constraints(ctx, constraints, ctx.styled_dom, ifc_root_dom_id);
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..b77b19f5 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1695,6 +1695,7 @@ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+ // +spec:display-property-p036 - "blockification", "blockify", "containing block", "display", "display type", "flow", "flow layout", "flow-root" terms in CSS-DISPLAY-3 CR exit criteria index
+ // +spec:display-property-p033 - "block container", "block container box", "block layout" terms from CSS-DISPLAY-3 CR exit criteria index
+ // +spec:display-property-p044 - CSS-FLEXBOX-1 references CSS-DISPLAY-4 "block container" and "containing block" terms (block container check here)
++// +spec:inline-formatting-context-p005 - §9.4.2: IFC established by block container box that contains no block-level boxes
+ fn has_only_inline_children(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     let hierarchy = styled_dom.node_hierarchy.as_container();
+     let node_hier = match hierarchy.get(node_id) {
+@@ -2360,6 +2361,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         LayoutDisplay::Block | LayoutDisplay::FlowRoot | LayoutDisplay::ListItem => {
+             if has_only_inline_children(styled_dom, node_id) {
+                 // +spec:display-property-p011 - block container with only inline content establishes new IFC
++                // +spec:inline-formatting-context-p005 - §9.4.2: block container with no block-level boxes establishes IFC
+                 FormattingContext::Inline
+             } else {
+                 // +spec:display-property-p011 - block container establishes new BFC if parent FC is not BFC, or based on overflow/position/float
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=134
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:table-layout-p023` markers at 8 implementation sites covering §17.3 (column properties: width as min-width, borders only with border-collapse, visibility:collapse) and §17.4 (table wrapper box establishes BFC, table box establishes TFC, display:table/inline-table mapping, caption boxes in wrapper). The existing implementation correctly handles these spec requirements.

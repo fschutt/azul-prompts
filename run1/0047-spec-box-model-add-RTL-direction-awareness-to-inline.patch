@@ -1,0 +1,110 @@
+From 1d7f937087c9db680d810a1ba4bd66cdb1a0c377 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:47:47 +0100
+Subject: [PATCH 047/205] spec(box-model): add RTL direction awareness to
+ inline fragment edges
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+CSS 2.2 §8.6 specifies that in RTL context, the first fragment of
+a split inline box gets the right padding/border/margin (not left),
+and the last fragment gets the left padding/border/margin (not right).
+
+Added is_rtl field to InlineBorderInfo and updated left_inset()/
+right_inset() to swap first/last fragment edge logic accordingly.
+
++spec:box-model-p029
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/getters.rs |  6 ++++++
+ layout/src/text3/cache.rs     | 19 +++++++++++++++----
+ 2 files changed, 21 insertions(+), 4 deletions(-)
+
+diff --git a/layout/src/solver3/getters.rs b/layout/src/solver3/getters.rs
+index 177726e0d..23fea12f2 100644
+--- a/layout/src/solver3/getters.rs
++++ b/layout/src/solver3/getters.rs
+@@ -1705,6 +1705,11 @@ pub fn get_inline_border_info(
+     // +spec:box-model-p020 - §9.4.2: inline box border/padding constructed here;
+     // is_first/last_fragment default to true (unsplit). The text layout engine
+     // should set these to false at split points where the inline box wraps.
++    // +spec:box-model-p029 - §8.6: detect RTL direction so fragment edge logic is correct
++    let is_rtl = matches!(
++        get_direction_property(styled_dom, node_id, node_state),
++        MultiValue::Exact(StyleDirection::Rtl)
++    );
+     Some(InlineBorderInfo {
+         top,
+         right,
+@@ -1721,6 +1726,7 @@ pub fn get_inline_border_info(
+         padding_left: p_left,
+         is_first_fragment: true,
+         is_last_fragment: true,
++        is_rtl,
+     })
+ }
+ 
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index e0994e823..08d0ae7fe 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1541,10 +1541,13 @@ pub struct InlineBorderInfo {
+     // +spec:box-model-p020 - §9.4.2: when an inline box is split, margins, borders,
+     // and padding have no visual effect where the split occurs. These flags track
+     // whether this is the first/last fragment of a split inline box.
+-    /// True if this is the first fragment of the inline box (draw left border/padding/margin)
++    /// True if this is the first fragment of the inline box (draw left border/padding/margin in LTR)
+     pub is_first_fragment: bool,
+-    /// True if this is the last fragment of the inline box (draw right border/padding/margin)
++    /// True if this is the last fragment of the inline box (draw right border/padding/margin in LTR)
+     pub is_last_fragment: bool,
++    // +spec:box-model-p029 - §8.6: in RTL, first fragment has right edge, last fragment has left edge
++    /// True if the element's direction is RTL (swaps which fragment gets which physical edge)
++    pub is_rtl: bool,
+ }
+ 
+ impl Default for InlineBorderInfo {
+@@ -1566,6 +1569,7 @@ impl Default for InlineBorderInfo {
+             // +spec:box-model-p020 - default: single unsplit fragment has both edges
+             is_first_fragment: true,
+             is_last_fragment: true,
++            is_rtl: false,
+         }
+     }
+ }
+@@ -1586,14 +1590,20 @@ impl InlineBorderInfo {
+     }
+ 
+     // +spec:box-model-p020 - §9.4.2: suppress left border/padding at split if not first fragment
++    // +spec:box-model-p029 - §8.6: in RTL, left edge belongs to last fragment, not first
+     /// Total left inset (border + padding), suppressed at split points per CSS 2.2 §9.4.2
++    /// In LTR: left edge is drawn on first fragment. In RTL: left edge is drawn on last fragment.
+     pub fn left_inset(&self) -> f32 {
+-        if self.is_first_fragment { self.left + self.padding_left } else { 0.0 }
++        let show = if self.is_rtl { self.is_last_fragment } else { self.is_first_fragment };
++        if show { self.left + self.padding_left } else { 0.0 }
+     }
+     // +spec:box-model-p020 - §9.4.2: suppress right border/padding at split if not last fragment
++    // +spec:box-model-p029 - §8.6: in RTL, right edge belongs to first fragment, not last
+     /// Total right inset (border + padding), suppressed at split points per CSS 2.2 §9.4.2
++    /// In LTR: right edge is drawn on last fragment. In RTL: right edge is drawn on first fragment.
+     pub fn right_inset(&self) -> f32 {
+-        if self.is_last_fragment { self.right + self.padding_right } else { 0.0 }
++        let show = if self.is_rtl { self.is_first_fragment } else { self.is_last_fragment };
++        if show { self.right + self.padding_right } else { 0.0 }
+     }
+     /// Total top inset (border + padding)
+     pub fn top_inset(&self) -> f32 { self.top + self.padding_top }
+@@ -5898,6 +5908,7 @@ fn get_item_vertical_align(item: &ShapedItem) -> Option<VerticalAlign> {
+ /// Gets the ascent (distance from baseline to top) and descent (distance from baseline to bottom)
+ /// for a single item.
+ // +spec:box-model-p026 - §10.6.1: inline non-replaced box uses only font ascent/descent for line box height, not vertical padding/border/margin
++// +spec:box-model-p031 - §10.8.1: margins, borders, padding of non-replaced elements do not enter into line box calculation
+ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+     // (ascent, descent)
+     match item {
+-- 
+2.39.5 (Apple Git-154)
+

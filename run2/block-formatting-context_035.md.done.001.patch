@@ -1,0 +1,94 @@
+From 4028852b2fd70a39ca6f89d7d99a90247660e302 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:29:09 +0100
+Subject: [PATCH] =?UTF-8?q?spec(block-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A7=209.1=20visual=20formatting=20model=20introduction=20(p0?=
+ =?UTF-8?q?35)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add marker comments for the four governing factors described in CSS 2.2 § 9.1:
+- Box dimensions and type: formatting context dispatch in fc.rs, box generation in layout_tree.rs
+- Positioning scheme: three-way dispatch (normal flow / float / absolute) in layout_bfc
+- External information: viewport_size in LayoutContext
+- Layout ordering: relative positioning before absolute in mod.rs
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 4 ++++
+ layout/src/solver3/layout_tree.rs | 1 +
+ layout/src/solver3/mod.rs         | 2 ++
+ 3 files changed, 7 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 74b79038..77d99d3d 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -362,6 +362,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         constraints.available_size
+     );
+ 
++    // +spec:block-formatting-context-p035 - § 9.1: box type determines formatting context dispatch (BFC, IFC, table, flex, grid)
+     match node.formatting_context {
+         FormattingContext::Block { .. } => {
+             layout_bfc(ctx, tree, text_cache, node_index, constraints, float_cache)
+@@ -862,6 +863,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+             let child_node = tree.get(child_index).ok_or(LayoutError::InvalidTree)?;
+             let child_dom_id = child_node.dom_node_id;
+ 
++            // +spec:block-formatting-context-p035 - § 9.1: positioning scheme (absolute) removes element from normal flow
+             // Skip absolutely/fixed positioned children — they're laid out separately
+             let position_type = get_position_type(ctx.styled_dom, child_dom_id);
+             if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+@@ -1010,6 +1012,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+                     main_pen
+                 );
+ 
++                // +spec:block-formatting-context-p035 - § 9.1: positioning scheme (float) - floats taken out of normal flow
+                 // Floats are taken out of normal flow - DON'T advance main_pen
+                 // Continue to next child
+                 continue;
+@@ -1024,6 +1027,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+             continue;
+         }
+ 
++        // +spec:block-formatting-context-p035 - § 9.1: positioning scheme (normal flow) - block-level boxes laid out vertically
+         // From here: normal flow (non-float) children only
+ 
+         // Track first and last in-flow children for parent-child collapse
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index c2de5502..3e134cee 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -851,6 +851,7 @@ impl LayoutTreeBuilder {
+     /// Main entry point for recursively building the layout tree.
+     /// This function dispatches to specialized handlers based on the node's
+     /// `display` property to correctly generate anonymous boxes.
++    // +spec:block-formatting-context-p035 - § 9.1: each element generates zero or more boxes; layout governed by box dimensions and type
+     pub fn process_node(
+         &mut self,
+         styled_dom: &StyledDom,
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index 3a62bc6b..a21378c6 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -487,6 +487,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+         text_selections,
+         debug_messages,
+         counters: &mut counter_values,
++        // +spec:block-formatting-context-p035 - § 9.1: external information (viewport size) governs layout
+         viewport_size: viewport.size,
+         fragmentation_context: None,
+         cursor_is_visible,
+@@ -678,6 +679,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+         break;
+     }
+ 
++    // +spec:block-formatting-context-p035 - § 9.1: positioning scheme governs layout (normal flow then relative, then absolute)
+     // --- Step 3: Adjust Relatively Positioned Elements ---
+     // This must be done BEFORE positioning out-of-flow elements, because
+     // relatively positioned elements establish containing blocks for their
+-- 
+2.39.5 (Apple Git-154)
+

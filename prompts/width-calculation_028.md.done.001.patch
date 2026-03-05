@@ -1,0 +1,130 @@
+From 60808671ab7f513862f6ec9e4ef382527a7d7bd9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:42:08 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20implement=20=C2=A710?=
+ =?UTF-8?q?.3.7=20abs-pos=20horizontal=20constraint=20with=20auto=20margin?=
+ =?UTF-8?q?s=20(width-calculation-p028)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The horizontal positioning for absolutely positioned elements was simplified
+and did not account for margins or the full six-rule dispatch from CSS 2.2
+§10.3.7. The previous code only checked left/right offsets without considering
+margin-left/margin-right auto values.
+
+Now implements:
+- Full constraint equation: left + margin-left + border-box-width + margin-right + right = CB width
+- When none of left/width/right are auto: solve for auto margins (centering) or handle over-constrained
+- Otherwise: set auto margin-left/margin-right to 0 and dispatch to the appropriate rule
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 83 +++++++++++++++++++++++++++----
+ 1 file changed, 74 insertions(+), 9 deletions(-)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e033..90c7423e3 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -27,7 +27,7 @@ use crate::{
+         getters::{
+             get_direction_property, get_writing_mode, get_position, MultiValue,
+             get_css_top, get_css_bottom, get_css_left, get_css_right,
+-            get_css_height,
++            get_css_height, get_css_width,
+         },
+         layout_tree::LayoutTree,
+         LayoutContext, LayoutError, Result,
+@@ -406,15 +406,80 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             // +spec:floats-p044 - §9.8.4: left offset positions abs element relative to CB left edge (e.g. left:-1em for change bars)
+             // +spec:containing-block-p012 - §9.8.4: top/left offsets position box relative to its containing block
+             // +spec:containing-block-p022 - §9.8.4: top/left offsets position the box relative to its containing block (e.g. top:200px, left:200px from CB edges)
+-            // Horizontal Positioning
+-            if let Some(left) = offsets.left {
+-                final_pos.x = containing_block_rect.origin.x + left;
+-            } else if let Some(right) = offsets.right {
+-                final_pos.x = containing_block_rect.origin.x + containing_block_rect.size.width
+-                    - element_size.width
+-                    - right;
++            // Horizontal Positioning — §10.3.7 absolutely positioned, non-replaced elements
++            // Constraint: left + margin-left + border-left + padding-left + width + padding-right + border-right + margin-right + right = CB width
++            // Since element_size.width is the border-box width (includes border + padding + content),
++            // the constraint simplifies to: left + margin-left + element_size.width + margin-right + right = CB width
++            let margin_left = node_for_margin.box_props.margin.left;
++            let margin_right = node_for_margin.box_props.margin.right;
++            let margin_left_auto = node_for_margin.box_props.margin_auto.left;
++            let margin_right_auto = node_for_margin.box_props.margin_auto.right;
++            let cb_width = containing_block_rect.size.width;
++            let border_box_width = element_size.width;
++
++            let width_is_auto = get_css_width(ctx.styled_dom, dom_id, node_state).is_auto();
++
++            let left_val = offsets.left;
++            let right_val = offsets.right;
++            let left_is_auto = left_val.is_none();
++            let right_is_auto = right_val.is_none();
++
++            if !left_is_auto && !width_is_auto && !right_is_auto {
++                // §10.3.7: none of left/width/right are auto — solve for auto margins or handle over-constrained
++                let left = left_val.unwrap();
++                let right = right_val.unwrap();
++                let remaining = cb_width - left - border_box_width - right;
++
++                if margin_left_auto && margin_right_auto {
++                    // Both margins auto: distribute remaining space equally (centering)
++                    let each_margin = (remaining / 2.0).max(0.0);
++                    final_pos.x = containing_block_rect.origin.x + left + each_margin;
++                } else if margin_left_auto {
++                    let solved_margin_left = remaining - margin_right;
++                    final_pos.x = containing_block_rect.origin.x + left + solved_margin_left;
++                } else if margin_right_auto {
++                    final_pos.x = containing_block_rect.origin.x + left + margin_left;
++                } else {
++                    // Over-constrained: ignore right (for LTR), position from left
++                    final_pos.x = containing_block_rect.origin.x + left + margin_left;
++                }
+             } else {
+-                final_pos.x = static_pos.x;
++                // +spec:width-calculation-p028 - §10.3.7: otherwise, set auto margin-left and margin-right to 0, pick from six rules
++                let m_left = if margin_left_auto { 0.0 } else { margin_left };
++                let m_right = if margin_right_auto { 0.0 } else { margin_right };
++
++                if left_is_auto && width_is_auto && right_is_auto {
++                    // Rule: all three auto — set left to static position, width from content (already resolved), solve for right
++                    final_pos.x = static_pos.x;
++                } else if !left_is_auto && !width_is_auto && right_is_auto {
++                    // Rule: right is auto — position from left
++                    let left = left_val.unwrap();
++                    final_pos.x = containing_block_rect.origin.x + left + m_left;
++                } else if left_is_auto && !width_is_auto && !right_is_auto {
++                    // Rule: left is auto — solve for left
++                    let right = right_val.unwrap();
++                    let solved_left = cb_width - m_left - border_box_width - m_right - right;
++                    final_pos.x = containing_block_rect.origin.x + solved_left + m_left;
++                } else if left_is_auto && width_is_auto && !right_is_auto {
++                    // Rule: left+width auto, right not auto — width from content, solve for left
++                    let right = right_val.unwrap();
++                    let solved_left = cb_width - m_left - border_box_width - m_right - right;
++                    final_pos.x = containing_block_rect.origin.x + solved_left + m_left;
++                } else if !left_is_auto && width_is_auto && right_is_auto {
++                    // Rule: width+right auto, left not auto — width from content (already resolved), solve for right
++                    let left = left_val.unwrap();
++                    final_pos.x = containing_block_rect.origin.x + left + m_left;
++                } else if left_is_auto && !width_is_auto && right_is_auto {
++                    // Rule: left+right auto — set left to static position, solve for right
++                    final_pos.x = static_pos.x;
++                } else if !left_is_auto && width_is_auto && !right_is_auto {
++                    // Rule: width auto, left+right not auto — solve for width (already done), position from left
++                    let left = left_val.unwrap();
++                    final_pos.x = containing_block_rect.origin.x + left + m_left;
++                } else {
++                    // Fallback
++                    final_pos.x = static_pos.x;
++                }
+             }
+ 
+             calculated_positions.insert(node_index, final_pos);
+-- 
+2.39.5 (Apple Git-154)
+

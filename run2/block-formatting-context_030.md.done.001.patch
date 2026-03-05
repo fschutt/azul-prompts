@@ -1,0 +1,38 @@
+From 0d9046dda9145e3584f9cd1e02a25c9c0d6d7332 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:37:04 +0100
+Subject: [PATCH] =?UTF-8?q?spec(block-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A75.1=20grid=20container=20establishes=20independent=20form?=
+ =?UTF-8?q?atting=20context=20(block-formatting-context-p030)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Added annotation for vertical-align/::first-line/::first-letter not applying
+to grid containers (CSS Grid 5.1). Existing markers already cover:
+- Grid container establishes independent FC (same as independent BFC)
+- Floats do not intrude into grid container
+- Grid container margins do not collapse with contents
+- float/clear have no effect on grid items
+- inline-grid → grid blockification when floated/abs-positioned
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..8980885e 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -475,6 +475,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:block-formatting-context-p027 - float/clear have no effect on grid items (handled by Taffy, not BFC float logic)
+         // +spec:display-property-p046 - float/clear have no effect on grid items; vertical-align has no effect on grid items (CSS Grid 5.1)
+         // +spec:block-formatting-context-p030 - grid container establishes independent formatting context (floats do not intrude)
++        // +spec:block-formatting-context-p030 - vertical-align has no effect on grid items; ::first-line/::first-letter do not apply to grid containers (CSS Grid 5.1)
+         // +spec:block-formatting-context-p032 - flex items are flex-level boxes, not block-level;
+         // +spec:display-property-p042 - float and clear have no effect on a flex item (do not take it out-of-flow)
+         // +spec:floats-p049 - float and clear do not create floating or clearance of flex item, do not take it out-of-flow (Flexbox §3)
+-- 
+2.39.5 (Apple Git-154)
+

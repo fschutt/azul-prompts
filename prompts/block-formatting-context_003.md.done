@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=76
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:block-formatting-context-p003` marker to `get_clear_property()` function. The implementation of CSS 2.2 §9.5.2 (clear property and clearance computation) is already correct and comprehensive, with markers at all key sites: `clearance_offset()`, clearance introduction logic, and margin collapsing inhibition for both parent-child and sibling cases.

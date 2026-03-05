@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=188
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added 6 `+spec:display-property-p014` marker comments at all implementation sites for CSS2§9.2.2: inline box generation (`is_inline_level`, `determine_formatting_context` for `display:inline`), atomic inline-level boxes (`InlineBlock`), anonymous inline boxes (text nodes in block containers), whitespace collapsing suppressing anonymous inline box generation, and `display:none` producing no boxes. The existing implementation correctly handles all requirements in this spec paragraph.

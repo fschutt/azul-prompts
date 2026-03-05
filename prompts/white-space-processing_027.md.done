@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=68
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The `split_text_for_whitespace` function correctly implements segment break handling — line feeds (`\n`) are treated as segment breaks and interpreted per the `white-space` property: preserved as forced line breaks for `pre`/`pre-wrap`/`break-spaces`/`pre-line`, and collapsed into spaces for `normal`/`nowrap`. Added `+spec:white-space-processing-p027` markers at the function definition and each `white-space` match arm.

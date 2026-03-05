@@ -1,0 +1,47 @@
+From 2c171c71d06ec335d6a9bbdff6d1545fb64a27c7 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:22:09 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate flex container BFC
+ establishment (p021)
+
+Add +spec:block-formatting-context-p021 markers at three implementation sites:
+- Flex/Grid dispatch in layout_formatting_context (establishes flex FC)
+- vertical_margins_are_collapsible: Line::FALSE (margin collapse prevention)
+- establishes_bfc() match for Flex/Grid (float exclusion, overflow)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 74b79038..c3d38c96 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -378,6 +378,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         }
+         FormattingContext::Table => layout_table_fc(ctx, tree, text_cache, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
++        // +spec:block-formatting-context-p021 - flex container establishes a new flex formatting context (same as BFC, but using flex layout)
+         FormattingContext::Flex | FormattingContext::Grid => {
+             layout_flex_grid(ctx, tree, text_cache, node_index, constraints)
+         }
+@@ -516,6 +517,7 @@ fn layout_flex_grid<T: ParsedFontTrait>(
+         run_mode: taffy::RunMode::PerformLayout,
+         sizing_mode,
+         axis: taffy::RequestedAxis::Both,
++        // +spec:block-formatting-context-p021 - flex container's margins do not collapse with the margins of its contents
+         // Flex and Grid containers establish a new BFC, preventing margin collapse.
+         vertical_margins_are_collapsible: Line::FALSE,
+     };
+@@ -2482,6 +2484,7 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+         return true;
+     }
+ 
++    // +spec:block-formatting-context-p021 - flex container establishes BFC (floats do not intrude, overflow applies)
+     // 6. Table, Flex, and Grid containers establish BFC (via FormattingContext)
+     if matches!(
+         node.formatting_context,
+-- 
+2.39.5 (Apple Git-154)
+

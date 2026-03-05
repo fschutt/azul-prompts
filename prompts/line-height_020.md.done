@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=1
+elapsed_secs=116
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Fixed table cell vertical-align where `sub`, `super`, `text-top`, `text-bottom` were incorrectly mapped to middle alignment (0.5) instead of baseline (0.0) per CSS 2.2 §17.5.3. Added `+spec:line-height-p020` markers at all implementation sites: row height calculation, rowspan distribution, table height summation, and the vertical-align dispatch.

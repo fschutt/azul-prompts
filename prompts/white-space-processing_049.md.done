@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=98
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/text3/default.rs`
+- **DESCRIPTION**: Added `+spec:white-space-processing-p049` markers at three sites in `fc.rs` (white-space→TextWrap mapping, bidi direction passed to text3, and the Phase 2 IFC layout entry point) and one site in `default.rs` (text shaping with bidi direction), covering the §4.1.2 Phase II requirements that inlines are laid out taking bidi reordering into account and wrapping as specified by white-space.

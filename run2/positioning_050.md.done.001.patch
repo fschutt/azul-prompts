@@ -1,0 +1,89 @@
+From f112e6ea74dee3393858cbb614578d0b4b811d79 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:07:47 +0100
+Subject: [PATCH] =?UTF-8?q?spec(positioning):=20annotate=20=C2=A79.8.3=20f?=
+ =?UTF-8?q?loat=20line-box=20shortening=20/=20clear=20property=20and=20?=
+ =?UTF-8?q?=C2=A79.8.4=20absolute=20positioning=20CB=20from=20nearest=20po?=
+ =?UTF-8?q?sitioned=20ancestor=20(positioning-p050)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 2 ++
+ layout/src/solver3/mod.rs         | 1 +
+ layout/src/solver3/positioning.rs | 4 ++++
+ 3 files changed, 7 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..589192e7 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -259,6 +259,7 @@ impl FloatingContext {
+     // +spec:floats-p037 - §9.8.3: line boxes to the left of the float are shortened; remaining text flows into them
+     // +spec:floats-p025 - §9.8.3: line boxes to the left of a right float are shortened; remaining text flows into them
+     // +spec:floats-p023 - §9.8.3: line boxes to the left of a right float are shortened, remaining text flows into them
++    // +spec:positioning-p050 - §9.8.3: float:right pulls box out of flow, line boxes to the left are shortened, remaining text flows into them
+     // +spec:floats-p001 - §9.5: line boxes next to a float are shortened due to float's presence, resume normal width after the float
+     // +spec:block-formatting-context-p041 - §9.5: line boxes next to a float are shortened due to float's presence
+     // +spec:floats-p004 - line boxes next to a float are shortened; resume normal width after the float
+@@ -328,6 +329,7 @@ impl FloatingContext {
+     // +spec:floats-p023 - §9.8.3: clear:right on sibling causes sibling content to begin flowing below the float
+     // +spec:floats-p024 - §9.8.3: clear:right on sibling prevents position next to right floats; content begins below
+     // +spec:floats-p021 - §9.8.3: clear:right on sibling causes content to begin flowing below the float instead of alongside it
++    // +spec:positioning-p050 - §9.8.3: clear:right on sibling causes content to begin below the float instead of alongside
+     // +spec:floats-p014 - §9.5: content may be prohibited from flowing alongside a float by the 'clear' property
+     // +spec:floats-p012 - §9.5: clear:left causes element to be "pushed down" below the float; clearance added above its top margin
+     // +spec:floats-p001 - §9.5: clear property prevents content from flowing next to a float ("pushed down" below float with clearance)
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index e3bc9e34..415e543d 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -683,6 +683,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+ 
+     // +spec:floats-p019 - §9.1: layout governed by positioning scheme (normal flow, float, absolute positioning)
+     // +spec:block-formatting-context-p017 - normal flow includes relative positioning of block-level and inline-level boxes
++    // +spec:positioning-p050 - §9.8.4: relative positioning applied first so relatively positioned boxes serve as CB for absolutely positioned descendants
+     // +spec:containing-block-p022 - §9.8.4: relative positioning applied first so relatively positioned boxes serve as CB for absolutely positioned descendants
+     // --- Step 3: Adjust Relatively Positioned Elements ---
+     // This must be done BEFORE positioning out-of-flow elements, because
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..3e76f732 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -120,6 +120,7 @@ fn resolve_position_offsets(
+     offsets
+ }
+ 
++// +spec:positioning-p050 - §9.8.4: absolute positioning positions box w.r.t. its containing block (nearest positioned ancestor or initial CB)
+ // +spec:floats-p022 - §9.8.4: absolute positioning positions box w.r.t. its containing block (nearest positioned ancestor or initial CB)
+ // +spec:floats-p024 - §9.8.4: absolute positioning: CB established by nearest positioned ancestor or initial CB; position:relative makes box serve as CB
+ // +spec:box-model-p014 - §9.6/§9.6.1: absolute positioning removes box from normal flow,
+@@ -402,6 +403,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 final_pos.y = static_pos.y;
+             }
+ 
++            // +spec:positioning-p050 - §9.8.4: top:200px means top side is 200px below top of CB; left:200px means left side is 200px from left of CB
+             // +spec:floats-p022 - §9.8.4: top side of outer box is 'top' below top of CB, left side is 'left' from left side of CB
+             // +spec:floats-p044 - §9.8.4: left offset positions abs element relative to CB left edge (e.g. left:-1em for change bars)
+             // +spec:containing-block-p012 - §9.8.4: top/left offsets position box relative to its containing block
+@@ -580,6 +582,7 @@ fn find_absolute_containing_block_rect(
+         // +spec:floats-p044 - §9.8.4: CB for abs-pos change bars is established by the relatively positioned P (in its final position after offset)
+         // +spec:containing-block-p030 - §10.1 example: nearest positioned ancestor becomes CB for positioned descendant
+         if get_position_type(styled_dom, parent_node.dom_node_id) != LayoutPosition::Static {
++            // +spec:positioning-p050 - §9.8.4: position:relative makes a box serve as CB for positioned descendants
+             // +spec:floats-p022 - §9.8.4: setting position:relative means the box may serve as CB for positioned descendants
+             // +spec:floats-p021 - §9.8.4: setting position:relative means the box may serve as CB for positioned descendants; if not positioned, CB is initial CB
+             // +spec:containing-block-p017 - §9.8.4: position:relative makes a box serve as CB for positioned descendants
+@@ -625,6 +628,7 @@ fn find_absolute_containing_block_rect(
+         current_parent_idx = parent_node.parent;
+     }
+ 
++    // +spec:positioning-p050 - §9.8.4: if no positioned ancestor exists, CB is the initial containing block
+     // +spec:floats-p022 - §9.8.4: if we do not position the outer box, the CB for inner becomes the initial containing block
+     // +spec:floats-p021 - §9.8.4: if outer box is not positioned, CB for inner becomes the initial containing block
+     // +spec:containing-block-p018 - §10.1: no positioned ancestor means abs-pos CB = initial containing block
+-- 
+2.39.5 (Apple Git-154)
+

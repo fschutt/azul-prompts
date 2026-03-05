@@ -1,0 +1,42 @@
+From b693cba67d79d0b7ea4564084a9a07753f78635d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:54:48 +0100
+Subject: [PATCH 066/205] spec(containing-block): annotate initial CB fallback
+ for p008
+
+Mark the code paths where, if no positioned ancestor exists, the
+containing block falls back to the initial containing block (viewport).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs         | 1 +
+ layout/src/solver3/positioning.rs | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index 7ea5ad42a..90399599b 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -796,6 +796,7 @@ fn get_containing_block_for_node(
+     // +spec:block-formatting-context-p049 - §10.1: initial containing block = viewport dimensions for root element
+     // +spec:containing-block-p005 - initial containing block: CB of root element, establishes a BFC, dimensions = viewport
+     // +spec:containing-block-p006 - glossary: initial containing block = CB of root element; establishes a BFC; values taken from root element unless otherwise specified
++    // +spec:containing-block-p008 - §10.1: if there is no ancestor, the containing block is the initial containing block (viewport)
+     // Do NOT subtract margin here - margins are handled in calculate_used_size().
+     // The margin creates space between viewport edge and element's border-box,
+     // but the available space for calculating width/height percentages
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 52bfe66eb..4cfe2166a 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -481,6 +481,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+ // +spec:containing-block-p005 - absolutely positioned element CB = padding edges of closest positioned ancestor (not necessarily parent)
+ // +spec:containing-block-p006 - glossary: containing block chain = sequence of successive CBs forming ancestor-descendant chain; abspos CB = padding edges of closest positioned ancestor
+ // +spec:containing-block-p009 - §10.1: walks ancestors to find positioned box; if none found, falls back to initial containing block
++// +spec:containing-block-p012 - §9.8.4: containing block for positioned box = nearest positioned ancestor; if none, initial containing block
+ fn find_absolute_containing_block_rect(
+     tree: &LayoutTree,
+     node_index: usize,
+-- 
+2.39.5 (Apple Git-154)
+

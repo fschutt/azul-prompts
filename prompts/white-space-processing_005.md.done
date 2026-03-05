@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=82
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added `+spec:white-space-processing-p005` markers at 7 implementation sites covering §3 (white-space property → TextWrap mapping + overflow behavior), §4.1.1 Phase I (collapsing/transformation for normal/nowrap + pre-line), §4.1.2 Phase II (leading whitespace trimming at line start), §4.1.3 (segment break transformation per white-space value), and §4.2 (tab-size property for tab character width).

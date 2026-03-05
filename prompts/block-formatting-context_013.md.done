@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=5
+elapsed_secs=362
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Fixed `establishes_new_bfc()` to return `true` for anonymous table wrapper boxes. Previously, these boxes (which have no `dom_node_id`) hit an early `return false` guard, violating CSS 2.2 § 17.4 which states "The table wrapper box establishes a block formatting context." Added an explicit check for `AnonymousBoxType::TableWrapper` before the `dom_node_id` guard.

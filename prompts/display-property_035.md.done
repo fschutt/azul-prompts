@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=76
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added a 5th `+spec:display-property-p035` marker at `process_block_children` (line 959) noting that per CSS-DISPLAY-3 §5, run-in sequence fixup must occur *before* the anonymous block/inline box fixup. The existing 4 markers already cover run-in blockification when floated/abs-positioned, run-in fallthrough in child processing, and anonymous block generation for run-in sequences not followed by a block. Run-in layout itself remains unimplemented (falls back to block), consistent with browser behavior.

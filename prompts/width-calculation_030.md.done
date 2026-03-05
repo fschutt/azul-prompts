@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=50
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The code at `fc.rs:1859` already correctly implements "both margins auto => equal used values" by computing `remaining_space / 2.0` for each side, which horizontally centers the element. Added `+spec:width-calculation-p030` marker.

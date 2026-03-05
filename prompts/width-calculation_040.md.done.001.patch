@@ -1,0 +1,146 @@
+From 7cb09618bb181a6e6be0cca66048cd2dd7145fd2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:46:09 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20annotate=20and=20fix?=
+ =?UTF-8?q?=20css-sizing-3=20=C2=A72.1=20auto=20box=20sizes=20(width-calcu?=
+ =?UTF-8?q?lation-p040)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Annotate shrink-to-fit formula (fit-content = clamp(min-content, stretch-fit, max-content))
+- Annotate IntrinsicSizes struct as css-sizing-3 intrinsic size definition
+- Annotate min-content and max-content measurement in IFC root
+- Fix inline-block auto width: was using max-content only, now uses proper
+  fit-content formula clamp(min-content, stretch-fit, max-content) per §2.1
+- Fix block intrinsic size aggregation: child contributions now include
+  outer size (margin+border+padding) per §2.2, with auto margins as zero
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs |  1 +
+ layout/src/solver3/sizing.rs   | 52 ++++++++++++++++++++++++++--------
+ 2 files changed, 41 insertions(+), 12 deletions(-)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2bf..1a132ef36 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -359,6 +359,7 @@ pub use azul_css::props::layout::{LayoutClear, LayoutFloat};
+ /// Represents the intrinsic sizing information for an element, calculated
+ /// without knowledge of the final containing block size.
+ #[derive(Debug, Clone, Copy, Default)]
++// +spec:width-calculation-p040 - css-sizing-3 §2.1: intrinsic size = max-content or min-content size
+ pub struct IntrinsicSizes {
+     /// The narrowest possible width, e.g., the width of the longest word.
+     pub min_content_width: f32,
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6fd..489194cb0 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -400,11 +400,11 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+                     // InlineBlock with inline children - measure as IFC root
+                     let mut intrinsic = self.calculate_ifc_root_intrinsic_sizes(tree, node_index)?;
+                     
+-                    // FIX: Add padding and border to the intrinsic size.
++                    // +spec:width-calculation-p040 - css-sizing-3 §2.2: intrinsic size contributions based on outer size; auto margins as zero
++                    // Add padding and border to the intrinsic size.
+                     // The measurement above only accounts for the text content.
+                     // Since this node is an InlineBlock, it is a box that includes its own chrome.
+-                    // We use the resolved box_props (resolved during tree generation).
+-                    let h_extras = node.box_props.padding.left + node.box_props.padding.right 
++                    let h_extras = node.box_props.padding.left + node.box_props.padding.right
+                                  + node.box_props.border.left + node.box_props.border.right;
+                     // +spec:height-calculation-p034 - §8.1: padding and border areas surround content area vertically
+                     let v_extras = node.box_props.padding.top + node.box_props.padding.bottom
+@@ -447,6 +447,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+         // Get pre-loaded fonts from font manager
+         let loaded_fonts = self.ctx.font_manager.get_loaded_fonts();
+ 
++        // +spec:width-calculation-p040 - css-sizing-3 §2.1: min-content size (under min-content constraint)
+         // Layout with "min-content" constraints (wrap at every opportunity)
+         let min_fragments = vec![LayoutFragment {
+             id: "min".to_string(),
+@@ -478,6 +479,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             }
+         };
+ 
++        // +spec:width-calculation-p040 - css-sizing-3 §2.1: max-content size (otherwise, no constraint)
+         // Layout with "max-content" constraints (infinite width, no wrapping)
+         let max_fragments = vec![LayoutFragment {
+             id: "max".to_string(),
+@@ -582,18 +584,34 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+         let mut max_child_max_cross = 0.0f32;
+         let mut total_main_size = 0.0;
+ 
++        // +spec:width-calculation-p040 - css-sizing-3 §2.2: intrinsic size contributions are based
++        // on the outer size of the box; for this purpose auto margins are treated as zero.
+         for &child_index in tree.children(node_index) {
+             if let Some(child_intrinsic) = child_intrinsics.get(&child_index) {
++                // Get child's margin/border/padding to compute outer size contribution.
++                // Auto margins are treated as zero per spec (and resolved box_props
++                // already stores 0.0 for auto margins at this stage).
++                let child_bp = tree.get(child_index)
++                    .map(|c| &c.box_props)
++                    .cloned()
++                    .unwrap_or_default();
++                let h_outer = child_bp.margin.left + child_bp.margin.right
++                    + child_bp.border.left + child_bp.border.right
++                    + child_bp.padding.left + child_bp.padding.right;
++                let v_outer = child_bp.margin.top + child_bp.margin.bottom
++                    + child_bp.border.top + child_bp.border.bottom
++                    + child_bp.padding.top + child_bp.padding.bottom;
++
+                 let (child_min_cross, child_max_cross, child_main_size) = match writing_mode {
+                     LayoutWritingMode::HorizontalTb => (
+-                        child_intrinsic.min_content_width,
+-                        child_intrinsic.max_content_width,
+-                        child_intrinsic.max_content_height,
++                        child_intrinsic.min_content_width + h_outer,
++                        child_intrinsic.max_content_width + h_outer,
++                        child_intrinsic.max_content_height + v_outer,
+                     ),
+                     _ => (
+-                        child_intrinsic.min_content_height,
+-                        child_intrinsic.max_content_height,
+-                        child_intrinsic.max_content_width,
++                        child_intrinsic.min_content_height + v_outer,
++                        child_intrinsic.max_content_height + v_outer,
++                        child_intrinsic.max_content_width + h_outer,
+                     ),
+                 };
+ 
+@@ -1176,6 +1194,7 @@ pub fn calculate_used_size_for_node(
+                     - _box_props.padding.left
+                     - _box_props.padding.right)
+                     .max(0.0);
++                // +spec:width-calculation-p040 - css-sizing-3 §2.1: fit-content = clamp(min-content, stretch-fit, max-content)
+                 // shrink-to-fit = min(max(preferred_minimum, available), preferred)
+                 let preferred_minimum = intrinsic.min_content_width;
+                 let preferred = intrinsic.max_content_width;
+@@ -1212,10 +1231,19 @@ pub fn calculate_used_size_for_node(
+                     available_width.max(0.0)
+                 }
+                 // +spec:inline-block-p001 - inline-block uses shrink-to-fit width as atomic inline-level box (CSS2§9.2.4)
++                // +spec:width-calculation-p040 - css-sizing-3 §2.1: fit-content = clamp(min-content, stretch-fit, max-content)
+                 LayoutDisplay::Inline | LayoutDisplay::InlineBlock => {
+-                    // For inline-level elements, 'auto' width is the shrink-to-fit width,
+-                    // which is the max-content width
+-                    intrinsic.max_content_width
++                    // For inline-level elements, 'auto' width is the shrink-to-fit width.
++                    // fit-content = clamp(min-content, stretch-fit, max-content)
++                    let stretch_fit = (containing_block_size.width
++                        - _box_props.margin.left
++                        - _box_props.margin.right
++                        - _box_props.border.left
++                        - _box_props.border.right
++                        - _box_props.padding.left
++                        - _box_props.padding.right)
++                        .max(0.0);
++                    intrinsic.min_content_width.max(stretch_fit).min(intrinsic.max_content_width).max(0.0)
+                 }
+                 // Table and other display types use intrinsic sizing
+                 _ => intrinsic.max_content_width,
+-- 
+2.39.5 (Apple Git-154)
+

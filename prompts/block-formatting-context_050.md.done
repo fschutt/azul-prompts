@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=2
+elapsed_secs=364
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Implemented the full CSS 2.2 §10.6.4 vertical constraint equation for absolutely positioned, non-replaced elements. The previous code had a simplified 3-branch if/else that ignored margins entirely and didn't handle auto margin centering or the over-constrained case. Now implements all six rules plus the "none auto" case with proper auto margin resolution (equal margins for vertical centering), over-constrained handling (ignore bottom), and margin-aware positioning throughout.

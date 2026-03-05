@@ -1,0 +1,63 @@
+From dbeaba00be0daae6c8f3f79eaaa19335495ae092 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:35:17 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-breaking):=20annotate=20=C2=A71=20Int?=
+ =?UTF-8?q?roduction=20typesetting=20controls=20in=20knuth=5Fplass.rs=20(l?=
+ =?UTF-8?q?ine-breaking-p048)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/knuth_plass.rs | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..af931fb5 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -49,6 +49,7 @@ struct Breakpoint {
+     line: usize,
+ }
+ 
++// +spec:line-breaking-p048 - text wrapping, line breaking rules, hyphenation, alignment, justification, spacing
+ /// Main entry point for the Knuth-Plass layout algorithm.
+ ///
+ /// This implements optimal line-breaking as described in "Breaking Paragraphs into Lines"
+@@ -93,6 +94,7 @@ pub(crate) fn kp_layout<T: ParsedFontTrait>(
+     Ok(final_layout)
+ }
+ 
++// +spec:line-breaking-p048 - line breaking rules: convert text into box/glue/penalty model for optimal break detection
+ /// Converts a slice of ShapedItems into the Box/Glue/Penalty model.
+ fn convert_items_to_nodes<T: ParsedFontTrait>(
+     items: &[ShapedItem],
+@@ -132,6 +134,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     }
+                 }
+ 
++                // +spec:line-breaking-p048 - hyphenation: find soft hyphen opportunities within words
+                 // 2. Try to find all hyphenation opportunities for this word.
+                 let hyphenation_breaks = hyphenator.and_then(|h| {
+                     crate::text3::cache::find_all_hyphenation_breaks(
+@@ -374,6 +377,7 @@ fn position_lines_from_breaks(
+         let mut extra_per_space = 0.0;
+         let line_width: f32 = line_items.iter().map(|i| get_item_measure(i, false)).sum();
+ 
++        // +spec:line-breaking-p048 - alignment and justification: apply text-align and text-justify
+         let should_justify = constraints.text_justify != JustifyContent::None
+             && (!is_last_line || constraints.text_align == TextAlign::JustifyAll);
+ 
+@@ -464,7 +468,7 @@ fn position_lines_from_breaks(
+ 
+             main_axis_pen += item_advance;
+ 
+-            //Apply extra spacing to the pen
++            // +spec:line-breaking-p048 - spacing: extra inter-word spacing for justification
+             if is_word_separator(&item) {
+                 main_axis_pen += extra_per_space;
+             }
+-- 
+2.39.5 (Apple Git-154)
+

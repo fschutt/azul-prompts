@@ -1,0 +1,124 @@
+From a476502854e931b4d39c6fc27908ae1434c38656 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:12:33 +0100
+Subject: [PATCH] =?UTF-8?q?spec(intrinsic-sizing):=20fix=20min-content=20b?=
+ =?UTF-8?q?lock=20size=20and=20annotate=20=C2=A73.2=20sizing=20values=20(i?=
+ =?UTF-8?q?ntrinsic-sizing-p014)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Fix: LayoutHeight::MinContent was incorrectly resolving to
+intrinsic.min_content_height (height when laid out at min-content width),
+but css-sizing-3 §3.2 says "for a box's block size, unless otherwise
+specified, [min-content] is equivalent to its automatic size." Changed to
+use intrinsic.max_content_height (the automatic block size) in both the
+main size resolution and inline content collection paths.
+
+Annotated all implementation sites for §3.2 sizing values:
+- auto → automatic size (width fills CB, height from content)
+- none → no limit (max-width/max-height default)
+- min-content → min-content inline size, automatic block size
+- max-content → max-content inline size, automatic block size
+- auto min-width/min-height → resolves to 0 for CSS2 backwards-compat
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 23 +++++++++++++++++++++--
+ 1 file changed, 21 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..dbcaf22b 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -937,7 +937,9 @@ fn process_layout_children<T: ParsedFontTrait>(
+                         _ => intrinsic_sizes.max_content_width,
+                     }
+                 }
++                // +spec:intrinsic-sizing-p014 - css-sizing-3 §3.2: min-content uses min-content size
+                 MultiValue::Exact(LayoutWidth::MinContent) => intrinsic_sizes.min_content_width,
++                // +spec:intrinsic-sizing-p014 - css-sizing-3 §3.2: max-content uses max-content size
+                 MultiValue::Exact(LayoutWidth::MaxContent) => intrinsic_sizes.max_content_width,
+                 // For Auto or other values, use intrinsic size
+                 _ => intrinsic_sizes.max_content_width,
+@@ -957,7 +959,11 @@ fn process_layout_children<T: ParsedFontTrait>(
+                         _ => intrinsic_sizes.max_content_height,
+                     }
+                 }
+-                MultiValue::Exact(LayoutHeight::MinContent) => intrinsic_sizes.min_content_height,
++                // +spec:intrinsic-sizing-p014 - css-sizing-3 §3.2: min-content for block size
++                // is equivalent to automatic size
++                MultiValue::Exact(LayoutHeight::MinContent) => intrinsic_sizes.max_content_height,
++                // +spec:intrinsic-sizing-p014 - css-sizing-3 §3.2: max-content for block size
++                // is equivalent to automatic size
+                 MultiValue::Exact(LayoutHeight::MaxContent) => intrinsic_sizes.max_content_height,
+                 _ => intrinsic_sizes.max_content_height,
+             };
+@@ -1159,6 +1165,7 @@ pub fn calculate_used_size_for_node(
+     // +spec:containing-block-p018 - §10.2: width property specifies content width; percentages refer to containing block width (padding box for abs-pos per §10.3 note)
+     // Step 1: Resolve the CSS `width` property into a concrete pixel value.
+     // Percentage values for `width` are resolved against the containing block's width.
++    // +spec:intrinsic-sizing-p014 - css-sizing-3 §3.2: auto for width specifies automatic inline size
+     let resolved_width = match css_width.unwrap_or_default() {
+         LayoutWidth::Auto => {
+             // +spec:box-model-p035 - §10.3.5: floating non-replaced elements with auto width use shrink-to-fit
+@@ -1260,7 +1267,9 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:intrinsic-sizing-p014 - css-sizing-3 §3.2: min-content uses min-content size in relevant axis
+         LayoutWidth::MinContent => intrinsic.min_content_width,
++        // +spec:intrinsic-sizing-p014 - css-sizing-3 §3.2: max-content uses max-content size in relevant axis
+         LayoutWidth::MaxContent => intrinsic.max_content_width,
+         LayoutWidth::Calc(_) => intrinsic.max_content_width, // TODO: resolve calc
+     };
+@@ -1286,6 +1295,7 @@ pub fn calculate_used_size_for_node(
+         position,
+         MultiValue::Exact(LayoutPosition::Absolute) | MultiValue::Exact(LayoutPosition::Fixed)
+     );
++    // +spec:intrinsic-sizing-p014 - css-sizing-3 §3.2: auto for height specifies automatic block size
+     let resolved_height = match css_height.unwrap_or_default() {
+         // +spec:block-formatting-context-p046 - §10.6.2/§10.6.3: auto height uses intrinsic/content height
+         // +spec:box-model-p004 - §10.6.2: auto height for replaced elements uses intrinsic height; §10.6.3: auto height for block non-replaced depends on content
+@@ -1371,7 +1381,11 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
+-        LayoutHeight::MinContent => intrinsic.min_content_height,
++        // +spec:intrinsic-sizing-p014 - css-sizing-3 §3.2: min-content for block size is
++        // equivalent to automatic size (not min_content_height which is height at min-content width)
++        LayoutHeight::MinContent => intrinsic.max_content_height,
++        // +spec:intrinsic-sizing-p014 - css-sizing-3 §3.2: max-content for block size is
++        // equivalent to automatic size
+         LayoutHeight::MaxContent => intrinsic.max_content_height,
+         LayoutHeight::Calc(_) => intrinsic.max_content_height, // TODO: resolve calc
+     };
+@@ -1489,6 +1503,8 @@ fn apply_width_constraints(
+ 
+     use crate::solver3::getters::{get_css_max_width, get_css_min_width, MultiValue};
+ 
++    // +spec:intrinsic-sizing-p014 - css-sizing-3 §3.2: auto for min-width resolves to 0
++    // for backwards-compat with CSS2 display types (block, inline, inline-block, table)
+     // Resolve min-width (default is 0)
+     let min_width = match get_css_min_width(styled_dom, id, node_state) {
+         MultiValue::Exact(mw) => {
+@@ -1523,6 +1539,7 @@ fn apply_width_constraints(
+         _ => 0.0,
+     };
+ 
++    // +spec:intrinsic-sizing-p014 - css-sizing-3 §3.2: none means no limit on box size
+     // Resolve max-width (default is infinity/none)
+     let max_width = match get_css_max_width(styled_dom, id, node_state) {
+         MultiValue::Exact(mw) => {
+@@ -1614,6 +1631,8 @@ pub(crate) fn apply_height_constraints(
+ 
+     use crate::solver3::getters::{get_css_max_height, get_css_min_height, MultiValue};
+ 
++    // +spec:intrinsic-sizing-p014 - css-sizing-3 §3.2: auto for min-height resolves to 0
++    // for backwards-compat with CSS2 display types (block, inline, inline-block, table)
+     // Resolve min-height (default is 0)
+     let min_height = match get_css_min_height(styled_dom, id, node_state) {
+         MultiValue::Exact(mh) => {
+-- 
+2.39.5 (Apple Git-154)
+

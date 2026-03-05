@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=50
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added p041 marker at the `resolve_box_props_with_containing_block` function to complete coverage of CSS-DISPLAY-4 terms referenced by CSS-GRID-1's cross-reference index. The other 6 markers already covered anonymous/block box/block container/block formatting context/block layout/block-level/blockify/display/flow layout/independent formatting context terms.

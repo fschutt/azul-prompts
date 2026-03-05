@@ -1,0 +1,30 @@
+From 6cdef306afb86179fc64435b088265e3210affd6 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:13:23 +0100
+Subject: [PATCH 143/205] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.5.2?=
+ =?UTF-8?q?=20clearance=20computation=20and=20clear=20property=20logic=20(?=
+ =?UTF-8?q?floats-p008)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index e66727b5d..41baced3f 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -766,6 +766,7 @@ fn position_float(
+                 break avail_start + margin.cross_start(wm);
+             } else {
+                 // +spec:floats-p023 - §9.8.3: float:right positions box at right margin of containing block
++                // +spec:floats-p024 - §9.8.3: float:right positions box at right margin of containing block
+                 // +spec:floats-p003 - Rule 1 (analogous): "right outer edge of right-floating box may not be to the right of the right edge of its containing block"
+                 // +spec:block-formatting-context-p043 - analogous rule: right outer edge of right float may not exceed containing block right edge
+                 // +spec:floats-p002 - §9.5.1 Rule 1 (analogous): right outer edge of right-floating box may not exceed containing block right edge
+-- 
+2.39.5 (Apple Git-154)
+

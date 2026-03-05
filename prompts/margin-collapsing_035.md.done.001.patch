@@ -1,0 +1,43 @@
+From c443ac71ce3c6859b84b4d364e578615d39ba93a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 12:54:39 +0100
+Subject: [PATCH] =?UTF-8?q?spec(margin-collapsing):=20annotate=20=C2=A74.5?=
+ =?UTF-8?q?=20content=20size=20suggestion=20for=20flex=20item=20automatic?=
+ =?UTF-8?q?=20minimum=20size=20(margin-collapsing-p035)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs           | 1 +
+ layout/src/solver3/taffy_bridge.rs | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..c0c1ab06 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -505,6 +505,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+ // +spec:box-model-p007 - CSS Flexbox substantive changes: flex layout delegated to Taffy
+ // (handles table-as-flex-item wrapper, auto margins as zero for abspos static position,
+ // intrinsic size clamping by min/max main size)
++// +spec:margin-collapsing-p035 - §4.5 content size suggestion for flex items: Taffy computes min-content main-axis size clamped by definite min/max cross sizes through aspect ratio
+ // +spec:box-model-p043 - Flexbox §4.1: abspos flex children excluded from flex layout;
+ // main-axis static-position = where margin edges would be if sole flex item (auto margins = 0)
+ /// Lays out a Flex or Grid formatting context using the Taffy layout engine.
+diff --git a/layout/src/solver3/taffy_bridge.rs b/layout/src/solver3/taffy_bridge.rs
+index 64a71234..beb3a26b 100644
+--- a/layout/src/solver3/taffy_bridge.rs
++++ b/layout/src/solver3/taffy_bridge.rs
+@@ -673,6 +673,7 @@ impl<'a, 'b, T: ParsedFontTrait> TaffyBridge<'a, 'b, T> {
+         // NOTE: In CSS, the default min-width/min-height for flex items is `auto`
+         // (which resolves to `min-content`), preventing them from shrinking below
+         // their content size. We must map Auto to Dimension::Auto, NOT to 0px.
++        // +spec:margin-collapsing-p035 - §4.5 content size suggestion: min-size auto delegates to Taffy which computes min-content size in main axis, clamped by definite min/max cross sizes through aspect ratio
+         let min_width_css = get_css_min_width(styled_dom, id, node_state);
+         let min_height_css = get_css_min_height(styled_dom, id, node_state);
+ 
+-- 
+2.39.5 (Apple Git-154)
+

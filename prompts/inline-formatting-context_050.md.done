@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=52
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/knuth_plass.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The spec paragraph states that when all inline boxes share the same `line-height` and font, baselines of successive lines are exactly `line-height` apart. This is correctly implemented: `knuth_plass.rs:474` advances the cross-axis pen by exactly `constraints.line_height` per line, and `fc.rs:3373` resolves the CSS `line-height` property relative to `font-size`. Added `+spec:inline-formatting-context-p050` markers at both sites.

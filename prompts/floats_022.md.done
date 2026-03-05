@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=56
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:floats-p022` marker at the line-box shortening site for right floats in `available_line_box_space()`, complementing existing p022 markers at the `clearance_offset` function (clear:right behavior) and in `positioning.rs` (§9.8.4 absolute positioning examples).

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=50
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`, `layout/src/solver3/positioning.rs` (already had markers)
+- **DESCRIPTION**: Added a p017 marker in `mod.rs` at the step ordering relative positioning before absolute positioning. The implementation in `positioning.rs` (lines 567-639) correctly implements §9.8.4: walking ancestors to find the nearest positioned box as CB, `position:relative` establishing CB for descendants, and falling back to the initial containing block when no positioned ancestor exists. The inline-box-split-across-lines case is noted as TODO.

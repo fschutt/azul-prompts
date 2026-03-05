@@ -1,0 +1,102 @@
+From 24352756a6551e3771cf60d854c3cc8d2d04c805 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:42:19 +0100
+Subject: [PATCH 188/205] =?UTF-8?q?spec(height-calculation):=20annotate=20?=
+ =?UTF-8?q?=C2=A710.8.1=20inline=20non-replaced=20margin/border/padding=20?=
+ =?UTF-8?q?excluded=20from=20line=20box=20height=20(p030)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs |  1 +
+ layout/src/solver3/layout_tree.rs  | 18 ++++++++++++++++++
+ layout/src/solver3/taffy_bridge.rs |  2 ++
+ layout/src/text3/cache.rs          |  2 ++
+ 4 files changed, 23 insertions(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index f225c7455..276c5650c 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -2026,6 +2026,7 @@ where
+     }
+ 
+     /// Paints the content and non-stacking-context children.
++    // +spec:height-calculation-p030 - §10.8.1: render inline boxes in document order so that borders on subsequent lines paint over borders/text of previous lines
+     fn paint_in_flow_descendants(
+         &mut self,
+         builder: &mut DisplayListBuilder,
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index b2b634038..4397bc7ec 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1967,6 +1967,24 @@ fn collect_box_props(
+             bottom: UnresolvedMargin::Zero,
+             left: UnresolvedMargin::Zero,
+         },
++        // +spec:height-calculation-p032 - §8.3: vertical margins have no effect on non-replaced inline elements
++        // "These properties apply to all elements, but vertical margins will not have
++        //  any effect on non-replaced inline elements."
++        LayoutDisplay::Inline => {
++            let is_replaced = matches!(
++                node_data.get_node_type(),
++                NodeType::Image(_) | NodeType::VirtualView(_)
++            );
++            if is_replaced {
++                unresolved_margin
++            } else {
++                UnresolvedEdge {
++                    top: UnresolvedMargin::Zero,
++                    bottom: UnresolvedMargin::Zero,
++                    ..unresolved_margin
++                }
++            }
++        },
+         _ => unresolved_margin,
+     };
+ 
+diff --git a/layout/src/solver3/taffy_bridge.rs b/layout/src/solver3/taffy_bridge.rs
+index 2f03f884b..2f5ca225d 100644
+--- a/layout/src/solver3/taffy_bridge.rs
++++ b/layout/src/solver3/taffy_bridge.rs
+@@ -474,6 +474,7 @@ fn multi_value_to_lpa_margin(mv: MultiValue<PixelValue>) -> taffy::LengthPercent
+         MultiValue::Auto => {
+             // +spec:box-model-p038 - preserve auto so Taffy distributes free space to auto margins (overflowing boxes ignore auto margins, overflow in end direction)
+             // +spec:box-model-p040 - auto margins absorb free space; used for separating flex items into distinct groups (e.g. left/right aligned action bars)
++            // +spec:height-calculation-p035 - Flexbox §1.1: auto margin preserved for Taffy to distribute free space (e.g. margin-top:auto pushes button to bottom)
+             taffy::LengthPercentageAuto::auto() // Preserve auto for flexbox centering
+         }
+         MultiValue::Initial | MultiValue::Inherit => {
+@@ -717,6 +718,7 @@ impl<'a, 'b, T: ParsedFontTrait> TaffyBridge<'a, 'b, T> {
+ 
+         // +spec:box-model-p036 - Flexbox §8.1: pass auto margins to Taffy so free space is distributed to them before justify-content/align-self
+         // +spec:box-model-p040 - Flexbox §8.1: auto margins on flex items absorb free space, overriding alignment properties
++        // +spec:height-calculation-p035 - Flexbox §1.1: margin-top:auto on flex items pushes content to bottom by absorbing free cross-axis space
+         taffy_style.margin = taffy::Rect {
+             left: multi_value_to_lpa_margin(margin_left_css),
+             right: multi_value_to_lpa_margin(margin_right_css),
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 30975134b..664036436 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5914,6 +5914,7 @@ fn get_item_vertical_align(item: &ShapedItem) -> Option<VerticalAlign> {
+ /// for a single item.
+ // +spec:box-model-p026 - §10.6.1: inline non-replaced box uses only font ascent/descent for line box height, not vertical padding/border/margin
+ // +spec:box-model-p031 - §10.8.1: margins, borders, padding of non-replaced elements do not enter into line box calculation
++// +spec:height-calculation-p030 - §10.8.1: margins, borders, padding of non-replaced inline elements do not enter line box height calculation; only font metrics (ascent/descent) are used for text clusters
+ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+     // (ascent, descent)
+     match item {
+@@ -5966,6 +5967,7 @@ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+ /// Calculates the maximum ascent and descent for an entire line of items.
+ /// This determines the "line box" used for vertical alignment.
+ // +spec:box-model-p026 - §10.6.1: only line-height (via font metrics) used for line box height, not vertical padding/border/margin of inline non-replaced boxes
++// +spec:height-calculation-p030 - §10.8.1: line box height derived from item vertical metrics which exclude inline non-replaced margin/border/padding; if line-height < content height, backgrounds may bleed into adjoining line boxes
+ fn calculate_line_metrics(items: &[ShapedItem]) -> (f32, f32) {
+     // (max_ascent, max_descent)
+     items
+-- 
+2.39.5 (Apple Git-154)
+

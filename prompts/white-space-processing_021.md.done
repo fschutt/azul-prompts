@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=94
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:white-space-processing-p021` markers at four implementation sites in `split_text_for_whitespace`: the function-level doc, the `pre/pre-wrap/break-spaces` branch (non-breaking spaces), the `pre-line` branch (collapsible spaces with preserved segment breaks), and the `normal/nowrap` branch (full Phase I collapsing: segment break transformation, tab-to-space conversion, consecutive space collapsing). Also clarified the step comments to match spec ordering.

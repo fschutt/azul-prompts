@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=108
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`, `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:containing-block-p018` markers for: §10.1 example showing how `position:absolute` changes the containing block chain (nearest positioned ancestor becomes CB, or initial CB if none), §10.2 width property not applying to non-replaced inline elements, and §10.2 negative width values being illegal. Existing markers in `positioning.rs` (abs-pos CB uses padding box, fallback to initial CB) and `sizing.rs` (percentage width resolution, content width definition) were already correct.

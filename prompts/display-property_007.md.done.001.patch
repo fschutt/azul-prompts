@@ -1,0 +1,30 @@
+From 7fbe4ec04ef87bce57e821e523599e5d161433f8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:47:11 +0100
+Subject: [PATCH] =?UTF-8?q?spec(display-property):=20annotate=20=C2=A79.1?=
+ =?UTF-8?q?=20display-to-formatting-context=20mapping=20(display-property-?=
+ =?UTF-8?q?p007)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..66809948 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2347,6 +2347,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+ 
+     let display_type = get_display_type(styled_dom, node_id);
+ 
++    // +spec:display-property-p007 - CSS2§9.1: layout governed by box type; display property determines formatting context
+     // +spec:display-property-p013 - display property values: block, inline, inline-block, list-item, none, table mapped to formatting contexts (CSS2§9.2.4)
+     // +spec:inline-block-p002 - §9.2.4 display property value meanings: block→block box, inline-block→inline-level block container, inline→inline boxes, none→no boxes, etc.
+     match display_type {
+-- 
+2.39.5 (Apple Git-154)
+

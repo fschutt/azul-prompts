@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=1
+elapsed_secs=128
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/positioning.rs`, `layout/src/solver3/fc.rs`, `layout/src/solver3/taffy_bridge.rs`
+- **DESCRIPTION**: Fixed a bug where `position_out_of_flow_elements` was unconditionally overriding Taffy's grid-area-aware positioning of abspos elements in flex/grid containers with CSS2 rules (nearest positioned ancestor's padding box). Now abspos children of flex/grid containers are skipped since Taffy already handles their CB correctly per CSS Grid §9.1.

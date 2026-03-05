@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=110
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:inline-formatting-context-p010` marker comments at 7 implementation sites in `fc.rs` where CSS Text Level 3 index-defined terms are resolved: `translate_to_text3_constraints` (function-level + text-align, text-justify, text-indent, white-space, vertical-align/baseline), `layout_ifc` (IFC establishment), and `split_text_for_whitespace` (white-space processing).

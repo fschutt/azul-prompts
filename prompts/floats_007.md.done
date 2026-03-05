@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=60
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The spec paragraph's requirements (constraint #10 for clear on floats, negative clearance computation, clear only applying to block-level elements, clearance inhibiting margin collapsing, absolute/fixed positioning basics) are all correctly implemented and were already annotated with `floats-p007` markers at multiple sites. Added one additional annotation at the `clearance_offset` function body referencing the spec's negative clearance example (clearance = 2em - 3em = -1em).

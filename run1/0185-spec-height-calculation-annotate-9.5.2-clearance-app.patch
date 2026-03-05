@@ -1,0 +1,30 @@
+From f47d209035f7eb7341bc41d215f19c2872581c7b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:40:56 +0100
+Subject: [PATCH 185/205] =?UTF-8?q?spec(height-calculation):=20annotate=20?=
+ =?UTF-8?q?=C2=A79.5.2=20clearance=20application=20site=20(height-calculat?=
+ =?UTF-8?q?ion-p019)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 162dd185e..7de6a37ee 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1402,6 +1402,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+                 cleared_offset,
+                 main_pen
+             );
++            // +spec:height-calculation-p019 - §9.5.2: clearance applied when hypothetical position is not past floats; clearance = distance_to_clear - margin_top (can be negative, e.g. 2em - 3em = -1em)
+             if cleared_offset > main_pen {
+                 debug_info!(
+                     ctx,
+-- 
+2.39.5 (Apple Git-154)
+

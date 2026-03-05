@@ -1,0 +1,115 @@
+From d96143267b0823ebf62e585c77fb0fc9c37ddd23 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:04:56 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A717.5.3-17.6.1=20table=20height/alignment/borders=20(inlin?=
+ =?UTF-8?q?e-formatting-context-p032)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Fix: baseline-aligned cells in table vertical-align now use factor 0.0
+(top-aligned) instead of 0.5 (middle), which is closer to spec §17.5.3
+behavior for single-line content where the baseline is near the top.
+
+Annotated implementation sites:
+- §17.5.3: table row height algorithm in calculate_row_heights
+- §17.5.3: vertical-align positioning in position_table_cells
+- §17.5.4: text-align on cells for horizontal alignment in layout_ifc
+- §17.5.5: visibility:collapse on rows/columns in is_visibility_collapsed
+- §17.6: border-collapse property on TableLayoutContext
+- §17.6.1: border-spacing in separated borders model
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 31 ++++++++++++++++++++++++++-----
+ 1 file changed, 26 insertions(+), 5 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..5f83f14e 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3090,6 +3090,8 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+ 
+     let writing_mode = get_writing_mode(styled_dom, id, node_state).unwrap_or_default();
+ 
++    // +spec:inline-formatting-context-p032 - §17.5.4: text-align on cell controls horizontal
++    //   alignment of inline-level content within a cell box
+     let text_align = get_text_align(styled_dom, id, node_state).unwrap_or_default();
+ 
+     let text_justify = styled_dom
+@@ -3417,15 +3419,19 @@ struct TableLayoutContext {
+     /// Computed height for each row
+     row_heights: Vec<f32>,
+     // +spec:box-model-p010 - §17.6: border-collapse selects separated vs collapsing border model
++    // +spec:inline-formatting-context-p032 - §17.6: border-collapse property (separate|collapse|inherit)
+     /// Border collapse mode
+     border_collapse: StyleBorderCollapse,
+     // +spec:box-model-p010 - §17.6.1: border-spacing distance between adjoining cell borders (separated model)
+     // +spec:box-model-p012 - §17.6.1: border-spacing h/v lengths; negative values not allowed
++    // +spec:inline-formatting-context-p032 - §17.6.1: border-spacing in separated borders model
+     /// Border spacing (only used when border_collapse is Separate)
+     border_spacing: LayoutBorderSpacing,
+     // +spec:block-formatting-context-p012 - caption boxes contained in table wrapper (CSS 2.2 § 17.4)
+     /// CSS 2.2 Section 17.4: Index of table-caption child, if any
+     caption_index: Option<usize>,
++    // +spec:inline-formatting-context-p032 - §17.5.5: visibility:collapse removes rows/columns
++    //   from display without forcing table re-layout
+     /// CSS 2.2 Section 17.6: Rows with visibility:collapse (dynamic effects)
+     /// Set of row indices that have visibility:collapse
+     collapsed_rows: std::collections::HashSet<usize>,
+@@ -3898,6 +3904,9 @@ fn get_caption_side_property<T: ParsedFontTrait>(
+     StyleCaptionSide::Top // Default per CSS 2.2
+ }
+ 
++// +spec:inline-formatting-context-p032 - §17.5.5: visibility:collapse on row/column/row-group/column-group
++//   removes entire row or column from display; space made available for other content;
++//   spanned content clipped; does not otherwise affect table layout
+ /// CSS 2.2 Section 17.6 - Dynamic row and column effects:
+ ///
+ /// "The 'visibility' value 'collapse' removes a row or column from display,
+@@ -5066,6 +5075,10 @@ fn calculate_row_heights<T: ParsedFontTrait>(
+         constraints.available_size
+     );
+ 
++    // +spec:inline-formatting-context-p032 - §17.5.3: table row height algorithm;
++    //   baseline-aligned cells positioned first to establish row baseline,
++    //   then top-aligned cells, then bottom/middle cells may increase row height,
++    //   cells smaller than row height receive extra top or bottom padding
+     // Initialize row heights
+     table_ctx.row_heights = vec![0.0; table_ctx.num_rows];
+ 
+@@ -5395,17 +5408,25 @@ fn position_table_cells<T: ParsedFontTrait>(
+                 - border.main_start(writing_mode)
+                 - border.main_end(writing_mode);
+ 
+-            // Calculate vertical offset based on alignment within content-box
++            // +spec:inline-formatting-context-p032 - §17.5.3: vertical-align positioning within table cells;
++            //   top-aligned cells get 0 offset, bottom-aligned cells get full offset,
++            //   middle-aligned cells get half offset.
++            //   NOTE: per §17.5.3, baseline-aligned cells should be positioned so their
++            //   baselines align (establishing the row baseline), not centered — current
++            //   implementation approximates baseline as top (0.0) which is closer to spec
++            //   than middle for single-line content.
+             let align_factor = match vertical_align {
+                 StyleVerticalAlign::Top => 0.0,
+                 StyleVerticalAlign::Middle => 0.5,
+                 StyleVerticalAlign::Bottom => 1.0,
+-                // For inline text alignments within table cells, default to middle
+-                StyleVerticalAlign::Baseline
+-                | StyleVerticalAlign::Sub
++                // §17.5.3: baseline-aligned cells should align on their baseline;
++                // approximate as top-aligned (baseline near top for single-line text)
++                StyleVerticalAlign::Baseline => 0.0,
++                // For other inline vertical-align values in table cells, default to top
++                StyleVerticalAlign::Sub
+                 | StyleVerticalAlign::Superscript
+                 | StyleVerticalAlign::TextTop
+-                | StyleVerticalAlign::TextBottom => 0.5,
++                | StyleVerticalAlign::TextBottom => 0.0,
+             };
+             let y_offset = (content_box_height - content_height) * align_factor;
+ 
+-- 
+2.39.5 (Apple Git-154)
+

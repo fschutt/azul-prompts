@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=48
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/display_list.rs` (added p029 marker; existing markers in `text3/cache.rs` and `solver3/getters.rs` already present)
+- **DESCRIPTION**: The §8.6 bidirectional inline box model is already correctly implemented: `InlineBorderInfo.is_rtl` flag controls which fragment (first/last) gets which physical edge (left/right) for border, padding, and margin. Added missing p029 marker to the display list rendering path in `display_list.rs`.

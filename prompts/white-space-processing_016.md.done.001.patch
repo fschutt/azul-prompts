@@ -1,0 +1,72 @@
+From f326736dd088d75fc581ea8568e74deb3dac6d46 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:24:55 +0100
+Subject: [PATCH] =?UTF-8?q?spec(white-space-processing):=20implement=20?=
+ =?UTF-8?q?=C2=A74.1.2=20Phase=20II=20trailing=20whitespace=20removal=20at?=
+ =?UTF-8?q?=20end=20of=20line=20(white-space-processing-p016)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add trailing collapsible whitespace stripping in break_one_line(). The spec
+requires that "a sequence of collapsible spaces at the end of a line is removed"
+(including U+1680 OGHAM SPACE MARK for normal/nowrap/pre-line). Previously only
+leading whitespace was stripped; trailing whitespace was left in the line items,
+which could affect alignment calculations and visible rendering.
+
+Also annotates the existing leading whitespace stripping code with the spec marker,
+and documents missing pre-wrap hanging and break-spaces behaviors.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 20 ++++++++++++++++++--
+ 1 file changed, 18 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 664036436..03cd8a5eb 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6378,7 +6378,8 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+ /// - \u274c word-break property (normal, break-all, keep-all)
+ /// - \u274c line-break property (auto, loose, normal, strict, anywhere)
+ /// - \u274c overflow-wrap: anywhere vs break-word distinction
+-/// - \u274c white-space: break-spaces handling
++/// - \u274c white-space: break-spaces handling (break-spaces prevents hanging/collapsing per §4.1.2)
++/// - \u274c white-space: pre-wrap hanging behavior (unconditional hang unless followed by forced break)
+ pub fn break_one_line<T: ParsedFontTrait>(
+     cursor: &mut BreakCursor,
+     line_constraints: &LineConstraints,
+@@ -6393,7 +6394,8 @@ pub fn break_one_line<T: ParsedFontTrait>(
+         return (Vec::new(), false);
+     }
+ 
+-    // CSS Text Module Level 3 § 4.1.1: At the beginning of a line, white space
++    // +spec:white-space-processing-p016 - §4.1.2 Phase II: leading whitespace at line start is collapsed
++    // CSS Text Module Level 3 § 4.1.2: At the beginning of a line, white space
+     // is collapsed away. Skip leading whitespace at line start.
+     // https://www.w3.org/TR/css-text-3/#white-space-phase-2
+     while !cursor.is_done() {
+@@ -6468,6 +6470,20 @@ pub fn break_one_line<T: ParsedFontTrait>(
+         }
+     }
+ 
++    // +spec:white-space-processing-p016 - §4.1.2 Phase II: remove collapsible spaces at end of line
++    // "A sequence of collapsible spaces at the end of a line is removed, as well as
++    // any trailing U+1680 OGHAM SPACE MARK whose white-space property is normal, nowrap, or pre-line."
++    // For normal/nowrap (the modes that reach this code path), trailing whitespace is collapsible
++    // and must be stripped. Note: pre-wrap and break-spaces have different handling (hanging/preserving)
++    // which is not yet implemented here.
++    while let Some(last) = line_items.last() {
++        if is_word_separator(last) {
++            line_items.pop();
++        } else {
++            break;
++        }
++    }
++
+     (line_items, false)
+ }
+ 
+-- 
+2.39.5 (Apple Git-154)
+

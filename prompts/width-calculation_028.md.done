@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=0
+elapsed_secs=170
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Replaced the simplified abs-pos horizontal positioning (which only checked left/right offsets) with the full CSS 2.2 §10.3.7 constraint equation implementation. Now handles auto margin-left/margin-right (set to 0 for the six-rule dispatch), all combinations of auto left/width/right, and the over-constrained case. Added `// +spec:width-calculation-p028` marker at the "otherwise" clause.

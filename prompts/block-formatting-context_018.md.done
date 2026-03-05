@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=60
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:block-formatting-context-p018` marker at the Grid/InlineGrid→FormattingContext::Grid mapping site in layout_tree.rs. The existing implementation correctly ensures grid items participate in their container's grid formatting context (not a BFC), with markers already present in fc.rs at the dispatch site (line 473), Taffy layout params (line 632), and `creates_new_bfc` (line 2858).

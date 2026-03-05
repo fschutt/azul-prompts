@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=4
+elapsed_secs=168
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Fixed `is_whitespace_only_text()` to check the `white-space` CSS property before deciding whether whitespace-only text should be skipped. Previously, whitespace-only text nodes were always treated as collapsible, but with `white-space: pre`, `pre-wrap`, or `break-spaces`, whitespace is preserved and should generate anonymous inline boxes per CSS2§9.2.2.1.

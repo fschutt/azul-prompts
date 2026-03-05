@@ -1,0 +1,46 @@
+From e9f4280bc8004ea086c9fae1b48f1224fa758c6d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:36:22 +0100
+Subject: [PATCH] =?UTF-8?q?spec(block-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A79.4.3=20relative=20positioning=20and=20=C2=A79.5=20float?=
+ =?UTF-8?q?=20positioning/non-overlap=20(block-formatting-context-p016)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..8c97fba1 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -794,6 +794,7 @@ fn position_float(
+ 
+         // +spec:floats-p032 - §9.5.1: right outer edge of left float may not exceed left outer edge of adjacent right float (if not enough space, move down)
+         // +spec:floats-p036 - §9.5: outer edge touches containing block edge (avail_start/avail_end) or outer edge of another float (space narrowed by existing floats)
++        // +spec:block-formatting-context-p016 - §9.5: floated box shifted left/right until outer edge touches containing block edge or another float
+         if available_width >= total_cross {
+             // Found space that fits
+             if float_type == LayoutFloat::Left {
+@@ -819,6 +820,7 @@ fn position_float(
+ 
+         // +spec:floats-p033 - §9.5.1: higher position preferred over further left/right — only move down when no horizontal space fits
+         // +spec:floats-p042 - §9.5.1: when left outer edge cannot be right of earlier float's right outer edge (no horizontal space), top is moved lower than earlier float's bottom
++        // +spec:block-formatting-context-p016 - §9.5: if not enough horizontal room for float, shifted downward until it fits or no more floats
+         // Not enough space at this Y, move down past the lowest overlapping float
+         let next_main = float_ctx
+             .floats
+@@ -1775,6 +1777,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         } else {
+             // +spec:floats-p041 - §9.5: normal flow block boxes resume normal (containing block) width; line boxes shorten only where float is present
+             // +spec:floats-p010 - §9.5: normal flow block boxes flow vertically as if float did not exist; only line boxes (inline content) shorten around floats
++            // +spec:block-formatting-context-p016 - §9.5: non-positioned block boxes flow vertically as if float did not exist
+             // Normal flow: Overlaps floats, positioned at full width
+             // +spec:floats-p043 - §9.4.1: normal flow box left outer edge at start=0 (touching containing block left edge even with floats)
+             // Only the child's INLINE CONTENT (if any) wraps around floats
+-- 
+2.39.5 (Apple Git-154)
+

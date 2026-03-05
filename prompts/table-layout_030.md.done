@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=96
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/layout/display.rs`, `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:table-layout-p030` markers at the `LayoutDisplay` enum definition (where `TableRow`, `TableCell`, `TableCaption` are defined as layout-internal display types), at the blockification logic (where layout-internal types are converted to block when floated/abs-positioned), and at the internal table element margin suppression check.

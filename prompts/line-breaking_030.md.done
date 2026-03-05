@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=72
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Added `+spec:line-breaking-p030` markers at 5 implementation sites: the white-space→TextWrap mapping (controls whether soft wraps are allowed), the `split_text_for_whitespace` branches for `pre`/`pre-wrap`/`break-spaces` (preserve whitespace, forced breaks) and `normal`/`nowrap` (collapse whitespace), and the Knuth-Plass node conversion for soft wrap opportunities at word separators and forced line breaks at `ShapedItem::Break`.

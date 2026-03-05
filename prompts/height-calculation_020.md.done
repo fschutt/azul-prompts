@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=60
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added p020 marker to the `clearance_offset` function documenting that the implementation uses the C1 formula (flush with float bottom) since the spec proves C2 < C1, making C = C1. Existing markers at 4 other sites (float clear constraint #10, non-float clearance application, sibling margin collapse inhibition, clear property getter) were already present and correct.

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=108
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:inline-block-p039` markers at 7 implementation sites covering §9.2.1's requirements: block container generation for `block`/`list-item`/`inline-block` display values, the only-block-or-only-inline constraint, anonymous block box wrapping for mixed content, anonymous box property inheritance, and the distinction that inline-blocks are block containers but not block-level (not "block boxes"). The existing implementation correctly handles all requirements of this paragraph.

@@ -1,0 +1,47 @@
+From 146b3b601895bd89b526cbfb90fab8802a9681c2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:47:31 +0100
+Subject: [PATCH] =?UTF-8?q?spec(display-property):=20annotate=20=C2=A79.2.?=
+ =?UTF-8?q?1=20block-level/block-container/block-box=20distinctions=20and?=
+ =?UTF-8?q?=20anonymous=20block=20box=20generation=20(display-property-p00?=
+ =?UTF-8?q?4)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..847e55d6 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -904,6 +904,7 @@ impl LayoutTreeBuilder {
+         // +spec:inline-block-p003 - display:inline-block causes element to generate principal inline-level block container (CSS2§9.2.4)
+         // +spec:inline-block-p004 - display:inline-block generates principal inline-level block container (CSS2§9.2.4)
+         // +spec:inline-block-p005 - principal box generation: element generates principal box containing descendant boxes and generated content (glossary)
++        // +spec:display-property-p004 - not all block container boxes are block-level: inline-block is block container but not block-level (CSS2§9.2.1)
+         match display_type {
+         // +spec:display-property-p043 - property index: principal box generation dispatched by display keyword
+             LayoutDisplay::Block
+@@ -1620,6 +1621,7 @@ impl LayoutTreeBuilder {
+ // +spec:display-property-p044 - CSS-FLEXBOX-1 references CSS-DISPLAY-4 "block-level" and "block-level box" terms (implemented here)
+ // +spec:display-property-p050 - glossary defines "block-level box": boxes with outer display type "block" (CSS-DISPLAY-3 property index / glossary)
+ // +spec:inline-block-p005 - block-level: content that participates in block layout (block-level boxes) (glossary)
++// +spec:display-property-p004 - block-level boxes: elements with display block/list-item/table generate block-level principal boxes (CSS2§9.2.1)
+ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     matches!(
+         get_display_type(styled_dom, node_id),
+@@ -2357,6 +2359,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         // block container box that contains no block-level boxes."
+         // Check if this block container has only inline-level children.
+         // +spec:display-property-p011 - block box = block-level + block container; establishes IFC if only inline children, else BFC
++        // +spec:display-property-p004 - block-level boxes that are also block containers are called block boxes (CSS2§9.2.1)
+         LayoutDisplay::Block | LayoutDisplay::FlowRoot | LayoutDisplay::ListItem => {
+             if has_only_inline_children(styled_dom, node_id) {
+                 // +spec:display-property-p011 - block container with only inline content establishes new IFC
+-- 
+2.39.5 (Apple Git-154)
+

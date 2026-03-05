@@ -1,0 +1,79 @@
+From a66bc157ac38c0b1c2d6bbf9e06994301ca2f5d0 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 12:59:29 +0100
+Subject: [PATCH] =?UTF-8?q?spec(positioning):=20annotate=20css-grid-1=20?=
+ =?UTF-8?q?=C2=A79.1=20abspos=20items=20with=20grid=20container=20as=20con?=
+ =?UTF-8?q?taining=20block=20(positioning-p012)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Annotated code paths handling the CSS Grid spec requirement that:
+- By default, abspos items' containing block = padding edges of grid container
+  (same as block containers) — handled by find_absolute_containing_block_rect
+- Absolute positioning occurs after grid layout and does not affect grid track
+  sizing — handled by ordering in mod.rs (step 3.5 after step 2)
+- Abspos children are skipped during normal flow layout — handled in fc.rs
+
+Note: grid-placement properties (grid-row-start, etc.) on abspos children
+that narrow the CB to specific grid lines are not yet implemented (would
+require Taffy integration).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/mod.rs         | 1 +
+ layout/src/solver3/positioning.rs | 6 ++++++
+ 3 files changed, 8 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..5ad5e191 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1027,6 +1027,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+             // +spec:containing-block-p023 - §9.3: absolutely positioned boxes taken out of normal flow, have no impact on layout of later siblings
+             // +spec:block-formatting-context-p042 - § 9.3: out-of-flow elements (absolute/fixed) skipped during normal flow layout
+             // +spec:containing-block-p027 - §9.6: absolutely positioned box removed from normal flow entirely (no impact on later siblings)
++            // +spec:positioning-p012 - css-grid-1 §9.1: abspos items do not contribute to sizing of any grid tracks or affect grid size/configuration
+             // Skip absolutely/fixed positioned children — they're laid out separately
+             let position_type = get_position_type(ctx.styled_dom, child_dom_id);
+             if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index e3bc9e34..6b3d4512 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -700,6 +700,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+     )?;
+ 
+     // +spec:floats-p019 - §9.1: absolute positioning is one of the three positioning schemes
++    // +spec:positioning-p012 - css-grid-1 §9.1: absolute positioning occurs after layout of the grid and its in-flow contents, does not contribute to grid track sizing
+     // --- Step 3.5: Position Out-of-Flow Elements ---
+     // This must be done AFTER adjusting relative positions, so that absolutely
+     // positioned elements are positioned relative to the final (post-adjustment)
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..902bd021 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -620,6 +620,11 @@ fn find_absolute_containing_block_rect(
+                     - parent_node.box_props.border.bottom,
+             );
+ 
++            // +spec:positioning-p012 - css-grid-1 §9.1: by default (auto grid-placement), abspos CB = padding edges of grid container, same as block containers
++            // NOTE: grid-placement properties (grid-row-start, etc.) on abspos children can
++            // narrow the CB to specific grid lines — not yet implemented (requires Taffy integration).
++            // Absolute positioning occurs after grid layout and does not affect grid sizing (handled
++            // by ordering in mod.rs: position_out_of_flow_elements runs after layout pass).
+             return Ok(LogicalRect::new(padding_box_pos, padding_box_size));
+         }
+         current_parent_idx = parent_node.parent;
+@@ -632,6 +637,7 @@ fn find_absolute_containing_block_rect(
+     // +spec:containing-block-p008 - §10.1: if there is no positioned ancestor, the containing block is the initial containing block
+     // +spec:containing-block-p009 - §10.1: when no positioned ancestor boxes exist, CB becomes the initial containing block
+     // +spec:containing-block-p012 - §9.8.4: if no positioned ancestor exists, use initial containing block
++    // +spec:positioning-p012 - css-grid-1 §9.1: if no positioned ancestor, abspos CB = initial CB (grid containers also default to padding edges like block containers)
+     // +spec:containing-block-p017 - §9.8.4: if no positioned ancestor, CB becomes the initial containing block
+     // +spec:containing-block-p022 - §9.8.4: if outer box is not positioned, CB for inner becomes the initial containing block
+     // +spec:height-calculation-p049 - §10.1: no positioned ancestor found, abs-pos CB falls back to initial containing block (viewport)
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=68
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The spec paragraph is the internal CSS stylesheet of the `css-display-3.html` document (not normative table layout spec), containing `display: table`, `display: table-cell`, and `border-spacing` usage in examples. Added `+spec:table-layout-p041` markers at three implementation sites: the `FormattingContext::Table` dispatch, the BFC establishment for `TableCell`/`TableCaption`, and the `border_spacing` field in `TableLayoutContext`.

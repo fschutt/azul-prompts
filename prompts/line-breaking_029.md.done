@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=102
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/knuth_plass.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added `+spec:line-breaking-p029` markers at three implementation sites: soft wrap opportunities at word separators in Knuth-Plass (matching `normal`/`pre-wrap`/`pre-line` wrapping), forced line breaks for `ShapedItem::Break` (matching `pre`/`pre-wrap`/`pre-line` segment break preservation), and leading whitespace collapse in the greedy line breaker (matching `normal` white-space collapsing at line start).

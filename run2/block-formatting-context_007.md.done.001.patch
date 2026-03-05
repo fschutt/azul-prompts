@@ -1,0 +1,38 @@
+From 6275d48b57b3c0a0f6bdb1524a21e1fa47a6515a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:34:25 +0100
+Subject: [PATCH] =?UTF-8?q?spec(block-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A710.1=20initial=20containing=20block=20definition=20(block?=
+ =?UTF-8?q?-formatting-context-p007)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index e3bc9e34..1b03770f 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -748,6 +748,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+ // +spec:containing-block-p024 - §9.1.2: many box positions and sizes are calculated w.r.t. the edges of a containing block
+ // +spec:containing-block-p024 - §9.1.2: generated boxes act as containing blocks for descendant boxes; a box "establishes" the CB for its descendants
+ // +spec:containing-block-p024 - §9.1.2: "a box's containing block" = the CB in which the box lives, not the one it generates
++// +spec:block-formatting-context-p007 - §10.1: containing block of element defined by its position scheme; root element CB = initial containing block (viewport-sized)
+ // +spec:containing-block-p003 - §10.1: for relative/static, CB is content edge of nearest block container or formatting context ancestor; for root, CB is initial containing block (viewport)
+ // +spec:box-model-p009 - §10.1: for relative/static, CB is content edge of nearest block container ancestor; for root, CB is initial containing block (viewport)
+ // +spec:box-model-p011 - §10.1: for relative/static, containing block = content edge of nearest block container or formatting context ancestor
+@@ -830,6 +831,7 @@ fn get_containing_block_for_node(
+         }
+     }
+     
++    // +spec:block-formatting-context-p007 - §10.1: initial containing block has viewport dimensions, anchored at canvas origin; direction same as root element
+     // +spec:containing-block-p042 - css-sizing-3 cross-references "initial containing block" term defined in CSS2 §10.1
+     // +spec:containing-block-p010 - §9.1.1: initial containing block dimensions derived from viewport; layout changes when viewport is resized
+     // +spec:containing-block-p003 - §10.1: initial containing block has dimensions of viewport, anchored at canvas origin
+-- 
+2.39.5 (Apple Git-154)
+

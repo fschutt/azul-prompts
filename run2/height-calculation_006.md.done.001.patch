@@ -1,0 +1,60 @@
+From 1f239b92b49304da1cd66f52f14647b45d8ed31a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:58:31 +0100
+Subject: [PATCH] =?UTF-8?q?spec(height-calculation):=20annotate=20=C2=A710?=
+ =?UTF-8?q?.6.1=20inline=20non-replaced=20height=20and=20=C2=A710.6.3=20bl?=
+ =?UTF-8?q?ock=20non-replaced=20overflow=20propagation=20(height-calculati?=
+ =?UTF-8?q?on-p006)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 2 ++
+ layout/src/solver3/layout_tree.rs | 2 ++
+ 2 files changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..25c90d98 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2311,6 +2311,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+     // (like escaped margins).
+ 
+     // +spec:height-calculation-p008 - §10.6: auto height for block-level non-replaced (§10.6.3/§10.6.7) differs from inline/float/abspos/replaced
++    // +spec:height-calculation-p006 - §10.6.3: block-level non-replaced in normal flow with overflow:visible — auto height from content; also applies when overflow!=visible but propagated to viewport
+     // +spec:height-calculation-p003 - §10.6.7: block-level children auto height = top margin-edge of topmost to bottom margin-edge of bottommost block-level child; abspos children ignored, relpos considered without offset
+     // +spec:block-formatting-context-p045 - §10.5: content-box height for auto-height BFC containers
+     // +spec:block-formatting-context-p046 - §10.6.3: block-level non-replaced auto height = bottom edge of last in-flow child
+@@ -6390,6 +6391,7 @@ fn collect_inline_span_recursive<T: ParsedFontTrait>(
+             .unwrap_or_default();
+ 
+         // +spec:height-calculation-p026 - §10.6.1: content area height of inline non-replaced elements determined by font metrics
++        // +spec:height-calculation-p006 - §10.6.1: height property does not apply to inline non-replaced; height based on font
+         // Get the element's font size and line height
+         let node_data = &ctx.styled_dom.node_data.as_container()[span_dom_id];
+         let font_size = ctx.styled_dom.css_property_cache.ptr
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..81dccc8f 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -169,6 +169,7 @@ pub struct InlineItemMetrics {
+     /// Advance width of this item (glyph run width, inline-block width, etc.)
+     pub advance_width: f32,
+     // +spec:height-calculation-p026 - §10.6.1: content area height of inline non-replaced elements is based on font metrics (UA-chosen measure; CSS3 may add a property for this)
++    // +spec:height-calculation-p006 - §10.6.1: height property does not apply to inline non-replaced; content area height based on font metrics
+     /// Advance height contribution from this item to its line box.
+     pub line_height_contribution: f32,
+     /// Whether this item can participate in line breaking.
+@@ -290,6 +291,7 @@ impl CachedInlineLayout {
+                 source_node_id,
+                 advance_width: bounds.width,
+                 // +spec:height-calculation-p026 - §10.6.1: inline non-replaced content height = ascent + descent (font metric chosen by UA)
++                // +spec:height-calculation-p006 - §10.6.1: inline non-replaced height = font-based (ascent+descent); height property does not apply
+                 line_height_contribution: ascent + descent,
+                 can_break,
+                 line_index: positioned_item.line_index as u32,
+-- 
+2.39.5 (Apple Git-154)
+

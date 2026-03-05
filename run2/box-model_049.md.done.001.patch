@@ -1,0 +1,55 @@
+From bee0fd3f50a0cbc5c1789610c8216fe4c88ce7f8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:43:45 +0100
+Subject: [PATCH] spec(box-model): annotate css-sizing-3 index terms for
+ margin/padding/border properties (box-model-p049)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/getters.rs     | 3 +++
+ layout/src/solver3/layout_tree.rs | 1 +
+ 2 files changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/getters.rs b/layout/src/solver3/getters.rs
+index 647e5892..8ae87f50 100644
+--- a/layout/src/solver3/getters.rs
++++ b/layout/src/solver3/getters.rs
+@@ -2391,6 +2391,7 @@ get_css_property_pixel!(
+     compact_i16 = get_bottom
+ );
+ 
++// +spec:box-model-p049 - css-sizing-3 index: "margin properties" from css-box-4
+ /// Get margin properties - returns MultiValue<PixelValue>
+ get_css_property_pixel!(
+     get_css_margin_left,
+@@ -2417,6 +2418,7 @@ get_css_property_pixel!(
+     compact_i16 = get_margin_bottom_raw
+ );
+ 
++// +spec:box-model-p049 - css-sizing-3 index: "padding properties" from css-box-4
+ /// Get padding properties - returns MultiValue<PixelValue>
+ get_css_property_pixel!(
+     get_css_padding_left,
+@@ -2476,6 +2478,7 @@ get_css_property!(
+     compact_u32_struct = get_max_height_raw
+ );
+ 
++// +spec:box-model-p049 - css-sizing-3 index: "border" from css-backgrounds-3
+ /// Get border width properties (no UA CSS fallback needed, defaults to 0)
+ get_css_property_pixel!(
+     get_css_border_left_width,
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..f9a496eb 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2004,6 +2004,7 @@ fn collect_box_props(
+     };
+ 
+     // Build the UnresolvedBoxProps
++    // +spec:box-model-p049 - css-sizing-3 index: assembles margin/padding/border properties (css-box-4 terms)
+     let unresolved = UnresolvedBoxProps {
+         margin: unresolved_margin,
+         padding: unresolved_padding,
+-- 
+2.39.5 (Apple Git-154)
+

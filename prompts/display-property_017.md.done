@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=52
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/cache.rs`
+- **DESCRIPTION**: Added `+spec:display-property-p017` marker to the anonymous block box splitting logic in `cache.rs` (the incremental reconciliation path). The spec paragraph's requirements — anonymous block wrapping for mixed inline/block content, property inheritance for anonymous boxes, inline-level element classification, and percentage resolution skipping anonymous boxes — were already implemented across `layout_tree.rs` (lines 958, 1401, 1649) and `mod.rs` (line 779).

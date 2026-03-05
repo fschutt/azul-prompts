@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=132
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:table-layout-p032` markers at 4 sites where layout-internal display types (table-row, table-cell, table-caption, table-row-group, etc.) are handled: margin suppression, anonymous box parent generation, blockification detection, and blockification result mapping. The existing implementation correctly recognizes all CSS Display 3 §2.4 layout-internal types.

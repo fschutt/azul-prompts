@@ -1,0 +1,48 @@
+From e4f68fe6c4e12cb3b8886508c317bf5631e7dc90 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:00:38 +0100
+Subject: [PATCH] spec(containing-block): annotate containing block and initial
+ containing block resolution
+
+Mark code implementing css-display-3 / css-box-4 term definitions referenced
+by css-sizing-3 paragraph p045: containing block resolution uses parent's
+content box, and initial containing block is the viewport.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index 3a62bc6b..cc50ada2 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -735,7 +735,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+     Ok(display_list)
+ }
+ 
+-// STUB: This helper is required by the main loop
++// +spec:containing-block-p045 - resolves containing block per css-display-3 definitions
+ fn get_containing_block_for_node(
+     tree: &LayoutTree,
+     styled_dom: &StyledDom,
+@@ -750,6 +750,7 @@ fn get_containing_block_for_node(
+                 .copied()
+                 .unwrap_or_default();
+             let size = parent_node.used_size.unwrap_or_default();
++            // +spec:containing-block-p045 - containing block is content box of parent (css-box-4 content box)
+             // Position in calculated_positions is the margin-box position
+             // To get content-box, add: border + padding (NOT margin, that's already in pos)
+             let content_pos = LogicalPosition::new(
+@@ -775,7 +776,7 @@ fn get_containing_block_for_node(
+         }
+     }
+     
+-    // For ROOT nodes: the containing block is the viewport.
++    // +spec:containing-block-p045 - initial containing block is the viewport (css-display-3)
+     // Do NOT subtract margin here - margins are handled in calculate_used_size().
+     // The margin creates space between viewport edge and element's border-box,
+     // but the available space for calculating width/height percentages
+-- 
+2.39.5 (Apple Git-154)
+

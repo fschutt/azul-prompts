@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=68
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:height-calculation-p003` markers at three additional implementation sites: the IFC auto height calculation (§10.6.7 inline-level children case) and both inline-block margin-box-for-line-box-height sites (§10.6.6). The existing code already correctly implements all requirements from this spec paragraph.

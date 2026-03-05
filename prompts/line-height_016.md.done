@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=6
+elapsed_secs=150
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Fixed `get_item_vertical_metrics()` for `ShapedItem::Cluster` to apply the CSS half-leading model: `leading = line-height - (ascent + descent)`, with half-leading added above and below the content area. Previously only raw font metrics were used, ignoring the CSS `line-height` property. Also annotated the two inline-block margin-box height sites in `fc.rs` where replaced/inline-block elements correctly use margin-box height per §10.8.

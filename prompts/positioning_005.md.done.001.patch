@@ -1,0 +1,62 @@
+From 82108a8464a0f0af8e1e85aa4992efdaad7a3cfe Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 12:57:27 +0100
+Subject: [PATCH] =?UTF-8?q?spec(positioning):=20annotate=20=C2=A79.3.2=20b?=
+ =?UTF-8?q?ox=20offsets=20top/right/bottom/left=20and=20positioned=20eleme?=
+ =?UTF-8?q?nt=20definition=20(positioning-p005)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..56ddb905 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -34,6 +34,7 @@ use crate::{
+     },
+ };
+ 
++// +spec:positioning-p005 - §9.3.2: box offset properties top/right/bottom/left; initial value is 'auto' (None = auto here)
+ #[derive(Debug, Default)]
+ struct PositionOffsets {
+     top: Option<f32>,
+@@ -42,6 +43,7 @@ struct PositionOffsets {
+     left: Option<f32>,
+ }
+ 
++// +spec:positioning-p005 - §9.3.2: "an element is said to be positioned if its position property has a value other than static"
+ /// Looks up the `position` property using the compact-cache-aware getter.
+ pub fn get_position_type(styled_dom: &StyledDom, dom_id: Option<NodeId>) -> LayoutPosition {
+     let Some(id) = dom_id else {
+@@ -94,6 +96,7 @@ fn resolve_position_offsets(
+ 
+     let mut offsets = PositionOffsets::default();
+ 
++    // +spec:positioning-p005 - §9.3.2: top/bottom percentages refer to height of containing block; left/right percentages refer to width of containing block
+     // Resolve offsets using compact-cache-aware getters
+     // top/bottom use Height context (% refers to containing block height)
+     offsets.top = match get_css_top(styled_dom, id, node_state) {
+@@ -244,6 +247,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 size
+             };
+ 
++            // +spec:positioning-p005 - §9.3.2: for absolutely positioned boxes, top specifies how far top margin edge is offset below top edge of CB
+             // Resolve offsets using the now-known containing block size.
+             let offsets =
+                 resolve_position_offsets(ctx.styled_dom, Some(dom_id), containing_block_rect.size);
+@@ -479,6 +483,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+         let initial_pos = *current_pos;
+ 
+         // +spec:containing-block-p023 - §9.3: position:relative offsets box from normal flow position; following boxes calculated as if B were not offset
++        // +spec:positioning-p005 - §9.3.2: for relatively positioned boxes, the offset is with respect to the edges of the box itself
+         // top/bottom/left/right offsets are applied relative to the static position.
+         let mut delta_x = 0.0;
+         let mut delta_y = 0.0;
+-- 
+2.39.5 (Apple Git-154)
+

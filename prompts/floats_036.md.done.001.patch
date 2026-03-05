@@ -1,0 +1,30 @@
+From 6e7de7be7363771d2006f8180dd4ef5278fe1a91 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:56:19 +0100
+Subject: [PATCH] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.5=20float=20?=
+ =?UTF-8?q?outer-top=20aligned=20with=20current=20line=20box=20top=20(floa?=
+ =?UTF-8?q?ts-p036)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..29cdda0b 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -768,6 +768,7 @@ fn position_float(
+     wm: LayoutWritingMode,
+ ) -> LogicalRect {
+     // +spec:floats-p003 - Rule 4: "A floating box's outer top may not be higher than the top of its containing block"
++    // +spec:floats-p036 - §9.5: if there is a line box, outer top of floated box is aligned with top of current line box (current_main_offset is the current line/block position)
+     // Start at the current main-axis position (Y in horizontal-tb), clamped to 0 (containing block top)
+     let mut main_start = current_main_offset.max(0.0);
+ 
+-- 
+2.39.5 (Apple Git-154)
+

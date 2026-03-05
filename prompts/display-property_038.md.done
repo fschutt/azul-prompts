@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=58
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added two additional `+spec:display-property-p038` marker comments for "containing block"/"containing block chain" terms (at `resolve_box_props_with_containing_block`) and "box"/"element"/"element tree"/"box tree"/"document order" terms (at `LayoutNode` struct definition). Five markers already existed covering BFC, anonymous box, block-level, inline-level, and display/blockification terms. Total: 7 markers now cover all index terms from the CSS-DISPLAY-3 CR exit criteria paragraph.

@@ -1,0 +1,54 @@
+From 4aab3c6aa481752617efc2e4a9c15830612474f5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:43:45 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-height):=20annotate=20=C2=A710.8.1=20?=
+ =?UTF-8?q?note=20on=20uniform=20baseline=20spacing=20(line-height-p023)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+When all inline boxes in a block container share the same font and
+line-height (no replaced/inline-block elements), baselines of successive
+lines are exactly line-height apart. This emergent property is correctly
+implemented via:
+- calculate_line_metrics returning identical (ascent, descent) per line
+- line_top_y advancing by max(line_box_height, line_height)
+- baseline_y = line_top_y + constant ascent
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..4d537ac1 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5968,6 +5968,7 @@ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+ /// This determines the "line box" used for vertical alignment.
+ // +spec:box-model-p026 - §10.6.1: only line-height (via font metrics) used for line box height, not vertical padding/border/margin of inline non-replaced boxes
+ // +spec:height-calculation-p030 - §10.8.1: line box height derived from item vertical metrics which exclude inline non-replaced margin/border/padding; if line-height < content height, backgrounds may bleed into adjoining line boxes
++// +spec:line-height-p023 - §10.8.1 note: when all inline boxes share the same font and line-height (no replaced/inline-block elements), this returns identical metrics for every line, ensuring baselines of successive lines are exactly line-height apart
+ fn calculate_line_metrics(items: &[ShapedItem]) -> (f32, f32) {
+     // (max_ascent, max_descent)
+     items
+@@ -6297,6 +6298,7 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+             }
+ 
+             // +spec:box-model-p026 - §10.6.1: line box height determined by line-height, not by vertical padding/border/margin of inline non-replaced boxes
++            // +spec:line-height-p023 - §10.8.1 note: successive lines advance by max(line_box_height, line_height), so when all inline boxes share the same font/line-height, baselines are exactly line-height apart (important for table column alignment)
+             line_top_y += line_height.max(fragment_constraints.line_height);
+             line_index += 1;
+             positioned_items.extend(line_pos_items);
+@@ -6766,7 +6768,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+     let (line_ascent, line_descent) = calculate_line_metrics(&line_items);
+     let line_box_height = line_ascent + line_descent;
+ 
+-    // The baseline for the entire line is determined by its tallest item.
++    // +spec:line-height-p023 - §10.8.1 note: baseline = line_top_y + line_ascent; when all items share font/line-height, line_ascent is constant across lines, so baselines are uniformly spaced
+     let line_baseline_y = line_top_y + line_ascent;
+ 
+     // --- Segment-Aware Positioning ---
+-- 
+2.39.5 (Apple Git-154)
+

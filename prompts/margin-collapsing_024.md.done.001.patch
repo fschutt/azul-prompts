@@ -1,0 +1,72 @@
+From efe74eda546923e848f14cdb47ee66c07067d38e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 12:53:22 +0100
+Subject: [PATCH] =?UTF-8?q?spec(margin-collapsing):=20annotate=20=C2=A76.4?=
+ =?UTF-8?q?.1=20expanding=20and=20compressing=20text=20justification=20(ma?=
+ =?UTF-8?q?rgin-collapsing-p024)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs        | 2 ++
+ layout/src/text3/cache.rs       | 2 ++
+ layout/src/text3/knuth_plass.rs | 1 +
+ 3 files changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..24e4eb91 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3354,6 +3354,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             StyleHyphens::Auto => true,
+         },
+         text_orientation,
++        // +spec:margin-collapsing-p024 - §6.4.1 text-align:justify distributes remaining space throughout line content
+         text_align: match text_align {
+             StyleTextAlign::Start => text3::cache::TextAlign::Start,
+             StyleTextAlign::End => text3::cache::TextAlign::End,
+@@ -3362,6 +3363,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             StyleTextAlign::Center => text3::cache::TextAlign::Center,
+             StyleTextAlign::Justify => text3::cache::TextAlign::Justify,
+         },
++        // +spec:margin-collapsing-p024 - §6.4.1 text-justify controls how remaining space is distributed (inter-word, inter-character, etc.)
+         text_justify: match text_justify {
+             LayoutTextJustify::None => text3::cache::JustifyContent::None,
+             LayoutTextJustify::Auto => text3::cache::JustifyContent::None,
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..b11ea4af 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6797,6 +6797,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             continue;
+         }
+ 
++        // +spec:margin-collapsing-p024 - §6.4.1 takes remaining space between line contents and line box edges, distributes throughout content
+         // 2. Calculate justification spacing *for this segment only*.
+         let (extra_word_spacing, extra_char_spacing) = if constraints.text_justify
+             != JustifyContent::None
+@@ -7080,6 +7081,7 @@ fn calculate_alignment_offset(
+     }
+ }
+ 
++/// +spec:margin-collapsing-p024 - §6.4.1 core justification: distributes remaining space so contents exactly fill the line box
+ /// Calculates the extra spacing needed for justification without modifying the items.
+ ///
+ /// This function is pure and does not mutate any state, making it safe to use
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..a4162bdb 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -374,6 +374,7 @@ fn position_lines_from_breaks(
+         let mut extra_per_space = 0.0;
+         let line_width: f32 = line_items.iter().map(|i| get_item_measure(i, false)).sum();
+ 
++        // +spec:margin-collapsing-p024 - §6.4.1 justification distributes remaining space throughout line content
+         let should_justify = constraints.text_justify != JustifyContent::None
+             && (!is_last_line || constraints.text_align == TextAlign::JustifyAll);
+ 
+-- 
+2.39.5 (Apple Git-154)
+

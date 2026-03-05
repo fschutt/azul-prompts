@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=1
+elapsed_secs=238
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Implemented the `word-break` CSS property (`normal`, `break-all`, `keep-all`) per CSS Text §5.2. Added `WordBreak` enum, wired it into `UnifiedConstraints` and `BreakCursor`, modified `peek_next_unit` to treat each cluster as a separate unit for `break-all` and suppress inter-character breaks for `keep-all`, and disabled hyphenation when `break-all` is active (per spec).

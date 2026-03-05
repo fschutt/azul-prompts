@@ -1,0 +1,184 @@
+From f0b2e394ffb84122af9f7fe6ce8ec3491d2ea302 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:23:18 +0100
+Subject: [PATCH] spec(floats): fix float margin box overlap and add
+ block-level replaced avoidance
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Fix available_line_box_space to use float MARGIN BOX (not content box)
+  for overlap checks, matching CSS 2.2 §9.5 requirement
+- Add is_block_level_replaced() function so block-level replaced elements
+  (e.g. images) also avoid overlapping float margin boxes
+- Add "clear below if insufficient space" logic: when a BFC-establishing
+  or replaced element doesn't fit next to floats, move it below them
+- Add +spec:floats-p004 markers at all implementation sites
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 100 ++++++++++++++++++++++++++++++++++-----
+ 1 file changed, 87 insertions(+), 13 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 74b79038..759f64a7 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -244,6 +244,7 @@ impl FloatingContext {
+         self.floats.push(FloatBox { kind, rect, margin });
+     }
+ 
++    // +spec:floats-p004 - line boxes next to a float are shortened; resume normal width after the float
+     /// Finds the available space on the cross-axis for a line box at a given main-axis range.
+     ///
+     /// Returns a tuple of (`cross_start_offset`, `cross_end_offset`) relative to the
+@@ -258,16 +259,22 @@ impl FloatingContext {
+         let mut available_cross_start = 0.0_f32;
+         let mut available_cross_end = bfc_cross_size;
+ 
++        // +spec:floats-p004 - floats with zero outer height do not shorten line boxes (zero-height margin box has main_end == main_start, so overlap check naturally fails)
+         for float in &self.floats {
+-            // Get the logical main-axis span of the existing float.
+-            let float_main_start = float.rect.origin.main(wm);
+-            let float_main_end = float_main_start + float.rect.size.main(wm);
++            // +spec:floats-p004 - use float margin box for overlap checks (border box must not overlap MARGIN BOX of floats)
++            // Get the logical main-axis span of the existing float's MARGIN BOX.
++            let float_main_start = float.rect.origin.main(wm) - float.margin.main_start(wm);
++            let float_main_end = float_main_start + float.rect.size.main(wm)
++                + float.margin.main_start(wm) + float.margin.main_end(wm);
+ 
+             // Check for overlap on the main axis.
+             if main_end > float_main_start && main_start < float_main_end {
+                 // The float overlaps with the main-axis range of the element we're placing.
+-                let float_cross_start = float.rect.origin.cross(wm);
+-                let float_cross_end = float_cross_start + float.rect.size.cross(wm);
++                // CSS 2.2 § 9.5: border box must not overlap MARGIN BOX of floats,
++                // so we include the float's margins in the cross-axis bounds.
++                let float_cross_start = float.rect.origin.cross(wm) - float.margin.cross_start(wm);
++                let float_cross_end = float_cross_start + float.rect.size.cross(wm)
++                    + float.margin.cross_start(wm) + float.margin.cross_end(wm);
+ 
+                 if float.kind == LayoutFloat::Left {
+                     // "line-left", i.e., cross-start
+@@ -641,6 +648,7 @@ fn position_float(
+     let total_main = size.main(wm) + margin.main_start(wm) + margin.main_end(wm);
+     let total_cross = size.cross(wm) + margin.cross_start(wm) + margin.cross_end(wm);
+ 
++    // +spec:floats-p004 - several floats may be adjacent; model applies to adjacent floats in the same line
+     // Find a position where the float fits
+     let cross_start = loop {
+         let (avail_start, avail_end) = float_ctx.available_line_box_space(
+@@ -965,6 +973,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+                 let child_node = tree.get(child_index).ok_or(LayoutError::InvalidTree)?;
+                 let float_margin = &child_node.box_props.margin;
+ 
++                // +spec:floats-p004 - §9.5: margins of floating boxes never collapse with margins of adjacent boxes
+                 // CSS 2.2 § 9.5: Float margins don't collapse with any other margins.
+                 // If there's a previous in-flow element with a bottom margin, we must
+                 // include it in the Y position calculation for this float.
+@@ -1435,22 +1444,59 @@ fn layout_bfc<T: ParsedFontTrait>(
+         // formatting context as the element itself."
+ 
+         let child_node = tree.get(child_index).ok_or(LayoutError::InvalidTree)?;
+-        let establishes_bfc = establishes_new_bfc(ctx, child_node);
++        // +spec:floats-p004 - border box of table, block-level replaced element, or BFC-establishing element must not overlap float margin boxes
++        let avoids_floats = establishes_new_bfc(ctx, child_node)
++            || is_block_level_replaced(ctx, child_node);
+ 
+-        // Query available space considering floats ONLY if child establishes new BFC
+-        let (cross_start, cross_end, available_cross) = if establishes_bfc {
+-            // New BFC: Must shrink or move down to avoid overlapping floats
+-            let (start, end) = float_context.available_line_box_space(
++        // Query available space considering floats ONLY if child avoids floats
++        let (cross_start, cross_end, available_cross) = if avoids_floats {
++            // New BFC / replaced / table: Must shrink or move down to avoid overlapping floats
++            let child_cross_needed = child_size.cross(writing_mode);
++            let bfc_cross = constraints.available_size.cross(writing_mode);
++
++            let (mut start, mut end) = float_context.available_line_box_space(
+                 main_pen,
+                 main_pen + child_size.main(writing_mode),
+-                constraints.available_size.cross(writing_mode),
++                bfc_cross,
+                 writing_mode,
+             );
+-            let available = end - start;
++            let mut available = end - start;
++
++            // +spec:floats-p004 - if insufficient space adjacent to floats, clear below preceding floats; may place adjacent if sufficient space
++            // CSS 2.2 § 9.5: "If necessary, implementations should clear the said element
++            // by placing it below any preceding floats, but may place it adjacent to such
++            // floats if there is sufficient space."
++            if available < child_cross_needed && !float_context.floats.is_empty() {
++                let clear_to = float_context.floats.iter()
++                    .filter(|f| {
++                        let f_main_start = f.rect.origin.main(writing_mode) - f.margin.main_start(writing_mode);
++                        let f_main_end = f_main_start + f.rect.size.main(writing_mode)
++                            + f.margin.main_start(writing_mode) + f.margin.main_end(writing_mode);
++                        f_main_end > main_pen && f_main_start < main_pen + child_size.main(writing_mode)
++                    })
++                    .map(|f| {
++                        f.rect.origin.main(writing_mode) + f.rect.size.main(writing_mode)
++                            + f.margin.main_end(writing_mode)
++                    })
++                    .fold(main_pen, f32::max);
++
++                if clear_to > main_pen {
++                    main_pen = clear_to;
++                    let (s, e) = float_context.available_line_box_space(
++                        main_pen,
++                        main_pen + child_size.main(writing_mode),
++                        bfc_cross,
++                        writing_mode,
++                    );
++                    start = s;
++                    end = e;
++                    available = end - start;
++                }
++            }
+ 
+             debug_info!(
+                 ctx,
+-                "[layout_bfc] Child {} establishes BFC: shrinking to avoid floats, \
++                "[layout_bfc] Child {} avoids floats: shrinking to avoid floats, \
+                  cross_range={}..{}, available_cross={}",
+                 child_index,
+                 start,
+@@ -2494,6 +2540,34 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+     false
+ }
+ 
++// +spec:floats-p004 - block-level replaced elements must not overlap float margin boxes (CSS 2.2 § 9.5)
++/// CSS 2.2 § 9.5: "The border box of a table, a block-level replaced element, or an element
++/// in the normal flow that establishes a new block formatting context [...] must not overlap
++/// the margin box of any floats in the same block formatting context as the element itself."
++fn is_block_level_replaced<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &LayoutNode) -> bool {
++    let Some(dom_id) = node.dom_node_id else {
++        return false;
++    };
++
++    // Check display is block-level
++    let display = get_display_property(ctx.styled_dom, Some(dom_id));
++    let is_block_level = matches!(
++        display,
++        MultiValue::Exact(LayoutDisplay::Block | LayoutDisplay::ListItem | LayoutDisplay::FlowRoot)
++    );
++
++    if !is_block_level {
++        return false;
++    }
++
++    // Check if the element is a replaced element (image, video, etc.)
++    let node_data = &ctx.styled_dom.node_data.as_container()[dom_id];
++    matches!(
++        node_data.get_node_type(),
++        NodeType::Image(_)
++    )
++}
++
+ /// Translates solver3 layout constraints into the text3 engine's unified constraints.
+ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+-- 
+2.39.5 (Apple Git-154)
+

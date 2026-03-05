@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=7
+elapsed_secs=229
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/getters.rs`, `layout/src/solver3/display_list.rs`
+- **DESCRIPTION**: Added `get_empty_cells` getter and implemented §17.6.1.1 logic: when all cells in a row have `empty-cells: hide` and are empty in the separated border model, the row gets zero height. Added `+spec:table-layout-p035` markers at all relevant sites (border-spacing fields, table dimension calculation, cell positioning, display list painting).

@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=6
+elapsed_secs=232
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/text3/glyphs.rs`, `layout/src/solver3/display_list.rs`, `layout/src/solver3/getters.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added `is_first_fragment`/`is_last_fragment` tracking to `SimpleGlyphRun` and a post-processing pass in `get_glyph_runs_simple` to detect split inline boxes (multiple runs from same `source_node_id`). The display list now suppresses left border/padding on continuation fragments and right border/padding on broken-off fragments, implementing CSS 2.2 § 9.4.2's rule that margins/borders/padding have no visible effect at inline box split points (`box-decoration-break: slice`).

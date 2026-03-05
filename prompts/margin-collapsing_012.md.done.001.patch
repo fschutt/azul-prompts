@@ -1,0 +1,30 @@
+From 7c2ce46235702abffd6aec7aebab380eac3bc4a4 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 12:51:48 +0100
+Subject: [PATCH] spec(margin-collapsing): annotate grid layout establishing
+ independent formatting context (margin-collapsing-p012)
+
+Grid Layout controls content through its own grid coordinate system,
+not through block flow. This means grid containers prevent margin
+collapsing between their contents and the container itself.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..e7f6de8a 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -633,6 +633,7 @@ fn layout_flex_grid<T: ParsedFontTrait>(
+         // +spec:block-formatting-context-p032 - flex items establish an independent formatting
+         // context for their contents (CSS Flexbox § 4)
+         // context for their contents (not a block formatting context)
++        // +spec:margin-collapsing-p012 - grid layout uses its own coordinate system, not block flow margin collapsing
+         // Flex and Grid containers establish a new BFC, preventing margin collapse.
+         vertical_margins_are_collapsible: Line::FALSE,
+     };
+-- 
+2.39.5 (Apple Git-154)
+

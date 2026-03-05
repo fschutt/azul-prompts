@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=96
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Added `+spec:line-breaking-p026` markers at all implementation sites that distinguish forced line breaks (explicit controls like preserved newlines or `<br>`) from soft wrap breaks (UA-created breaks to fit content within the measure). The codebase correctly implements both via `BreakType::Hard`/`ShapedItem::Break` for forced breaks and word-boundary penalties for soft wraps.

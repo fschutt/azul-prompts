@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=6
+elapsed_secs=221
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/getters.rs`
+- **DESCRIPTION**: Added `get_empty_cells_property()` getter function and `StyleEmptyCells` extraction support (the CSS type existed but had no layout-side getter). Annotated all existing implementation sites for §17.6 separated borders model (border-collapse, border-spacing, table width calculation, cell positioning, empty-cells helper) with `+spec:table-layout-p034` markers.

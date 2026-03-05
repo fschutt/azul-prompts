@@ -1,0 +1,56 @@
+From bd80dfc58ffb624528275deca2d263094042dc8e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:44:46 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-height):=20annotate=20=C2=A79.4.2=20l?=
+ =?UTF-8?q?ine=20box=20height,=20vertical-align,=20and=20stacking=20(line-?=
+ =?UTF-8?q?height-p026)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..a0a5aba9 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5968,6 +5968,7 @@ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+ /// This determines the "line box" used for vertical alignment.
+ // +spec:box-model-p026 - §10.6.1: only line-height (via font metrics) used for line box height, not vertical padding/border/margin of inline non-replaced boxes
+ // +spec:height-calculation-p030 - §10.8.1: line box height derived from item vertical metrics which exclude inline non-replaced margin/border/padding; if line-height < content height, backgrounds may bleed into adjoining line boxes
++// +spec:line-height-p026 - §9.4.2: line box is always tall enough for all boxes it contains (max ascent/descent across all items)
+ fn calculate_line_metrics(items: &[ShapedItem]) -> (f32, f32) {
+     // (max_ascent, max_descent)
+     items
+@@ -6297,6 +6298,7 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+             }
+ 
+             // +spec:box-model-p026 - §10.6.1: line box height determined by line-height, not by vertical padding/border/margin of inline non-replaced boxes
++            // +spec:line-height-p026 - §9.4.2: line boxes are vertically stacked with no separation and never overlap
+             line_top_y += line_height.max(fragment_constraints.line_height);
+             line_index += 1;
+             positioned_items.extend(line_pos_items);
+@@ -6762,6 +6764,8 @@ pub fn position_one_line<T: ParsedFontTrait>(
+     let mut positioned = Vec::new();
+     let is_vertical = constraints.is_vertical();
+ 
++    // +spec:line-height-p026 - §9.4.2: line box is always tall enough for all boxes it contains;
++    // may be taller than tallest box when baselines are aligned (max ascent + max descent)
+     // The line box is calculated once for all items on the line, regardless of segment.
+     let (line_ascent, line_descent) = calculate_line_metrics(&line_items);
+     let line_box_height = line_ascent + line_descent;
+@@ -6900,6 +6904,8 @@ pub fn position_one_line<T: ParsedFontTrait>(
+         };
+ 
+         // +spec:block-formatting-context-p039 - vertical-align positioning per CSS 2.2 § 10.8.1
++        // +spec:line-height-p026 - §9.4.2: when height of box B < line box height, vertical
++        // alignment of B within the line box is determined by the 'vertical-align' property
+         // 4. Position the items belonging to this segment.
+         //
+         // Vertical alignment positioning (CSS vertical-align)
+-- 
+2.39.5 (Apple Git-154)
+

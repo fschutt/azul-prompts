@@ -1,0 +1,78 @@
+From 2b4e6486fea0ea72db3ff2a5a30c5db63e308dc7 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:18:41 +0100
+Subject: [PATCH 122/205] spec(display-property): annotate p048 flex container
+ clarifications
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:display-property-p048 markers for CSS-FLEXBOX-1 changes-2014
+clarifications:
+- Whitespace-only anonymous flex items not rendered (display:none)
+- Inline-level→block-level conversion for flex children was reverted
+- ::first-line/::first-letter don't apply to flex containers
+- stretch checks computed cross-size auto (not percentage-as-auto)
+- overflow applies to flex containers
+- Table anonymous box generation in place of computed value conversion
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 4 ++++
+ layout/src/solver3/layout_tree.rs | 4 ++++
+ 2 files changed, 8 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 71c15bcc2..6989d0efe 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -224,6 +224,7 @@ pub enum TextAlign {
+     Justify,
+ }
+ 
++// +spec:floats-p001 - §9.5: float data structure tracks float kind (left/right) and margin box for positioning
+ /// Represents a single floated element within a BFC.
+ #[derive(Debug, Clone, Copy)]
+ struct FloatBox {
+@@ -248,6 +249,7 @@ impl FloatingContext {
+         self.floats.push(FloatBox { kind, rect, margin });
+     }
+ 
++    // +spec:floats-p001 - §9.5: line boxes next to a float are shortened due to float's presence, resume normal width after the float
+     // +spec:block-formatting-context-p041 - §9.5: line boxes next to a float are shortened due to float's presence
+     /// Finds the available space on the cross-axis for a line box at a given main-axis range.
+     ///
+@@ -292,6 +294,7 @@ impl FloatingContext {
+         (available_cross_start, available_cross_end)
+     }
+ 
++    // +spec:floats-p001 - §9.5: clear property prevents content from flowing next to a float ("pushed down" below float with clearance)
+     // +spec:box-model-p014 - §9.5.2: clearance computation (including negative clearance case)
+     // +spec:box-model-p015 - §9.5.2: clear property values (left/right/both/none) and clearance computation
+     // +spec:block-formatting-context-p041 - §9.5: clear property prevents content from flowing next to a float
+@@ -678,6 +681,7 @@ fn resolve_explicit_dimension_height<T: ParsedFontTrait>(
+         .unwrap_or((None, false))
+ }
+ 
++// +spec:floats-p001 - §9.5: float positioning (float:left positions at line-left, content flows to the right)
+ // +spec:block-formatting-context-p041 - §9.5: float positioning (float:left positions at line-left, content flows to the right)
+ /// Position a float within a BFC, considering existing floats.
+ /// Returns the LogicalRect (margin box) for the float.
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index ab6205923..a7420291e 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2041,6 +2041,10 @@ fn needs_table_parent_wrapper(
+ // +spec:display-property-p034 - "display", "display type", "blockify", "blockification", "flow", "flow-root", "flex", "grid", "contents", "hidden" terms from CSS-DISPLAY-3 defined-here index
+ // +spec:display-property-p042 - inline-level display on flex children computing to block-level was REVERTED (no blockification of flex children by parent context)
+ // +spec:display-property-p042 - ::first-line and ::first-letter pseudo-elements do not apply to flex containers (not block containers)
++// +spec:display-property-p048 - clarified: inline-level→block-level conversion for flex children was reverted; ::first-line/::first-letter don't apply to flex containers (CSS-FLEXBOX-1 changes-2014)
++// +spec:display-property-p048 - clarified: stretch checks computed value of cross-size property being auto, not percentage-that-behaves-as-auto (CSS-FLEXBOX-1 changes-2014)
++// +spec:display-property-p048 - clarified: overflow property applies to flex containers (CSS-FLEXBOX-1 changes-2014)
++// +spec:display-property-p048 - clarified: table anonymous box generation occurs in place of computed value conversion for internal table elements (CSS-FLEXBOX-1 changes-2014)
+ // +spec:display-property-p040 - property index defines display (#propdef-display) with automatic box type transformations (§2.7) and box generation (§2.5)
+ // +spec:display-property-p041 - CSS-GRID-1 references CSS-DISPLAY-4 "display", "blockify" terms (defined here)
+ // +spec:display-property-p043 - property index: resolves the display property value (all keyword values from css-display-3 section 2)
+-- 
+2.39.5 (Apple Git-154)
+

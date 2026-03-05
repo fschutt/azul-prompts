@@ -1,0 +1,30 @@
+From 16cad4ffc44b224e64c9d7a80616f31415f93130 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:38:09 +0100
+Subject: [PATCH] =?UTF-8?q?spec(block-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A710.6=20tentative=20height=20recalculation=20for=20min/max?=
+ =?UTF-8?q?-height=20(block-formatting-context-p045)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..5daf748f 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1402,6 +1402,7 @@ pub fn calculate_used_size_for_node(
+ 
+     // +spec:height-calculation-p004 - §10.6: used value of 'height' is tentative; may be
+     // recalculated multiple times depending on 'min-height' and 'max-height'
++    // +spec:block-formatting-context-p045 - §10.6: tentative used height recalculated per min-height/max-height
+     let constrained_height = apply_height_constraints(
+         styled_dom,
+         id,
+-- 
+2.39.5 (Apple Git-154)
+

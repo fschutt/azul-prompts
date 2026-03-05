@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=78
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:table-layout-p048` markers at 6 sites covering the `visibility:collapse` implementation for table rows and columns — the `is_visibility_collapsed` utility function, the `collapsed_rows`/`collapsed_columns` fields in `TableLayoutContext`, and the collapse detection in `analyze_table_row` and `analyze_table_colgroup`. These implement the CSS 2.2 §17.6 behavior that the Flexbox §4.4 spec references as analogous to flex item collapse.

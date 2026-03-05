@@ -1,0 +1,61 @@
+From d09273f4e10b2067e83854c9b1029d9965f31dbc Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:28:53 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-breaking):=20annotate=20=C2=A75.6=20s?=
+ =?UTF-8?q?haping=20across=20intra-word=20breaks=20(line-breaking-p024)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The spec requires that when breaking within words (hyphenation,
+word-break: break-all, overflow-wrap: break-word, etc.), characters
+in shaping scripts like Arabic must retain their joining forms as if
+the word were still whole.
+
+The current implementation correctly handles this: text is shaped as
+complete words upstream in the shaping pipeline, and the line-breaking
+code (both knuth_plass.rs and cache.rs) operates on pre-shaped items,
+splitting them at break points without re-shaping. This preserves
+the joining forms computed during initial shaping.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs       | 1 +
+ layout/src/text3/knuth_plass.rs | 2 ++
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..2768b951 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6488,6 +6488,7 @@ pub struct HyphenationBreak {
+ }
+ 
+ /// A "word" is defined as a sequence of one or more adjacent ShapedClusters.
++// +spec:line-breaking-p024 - operates on pre-shaped clusters so joining forms are preserved across intra-word breaks (§5.6)
+ pub fn find_all_hyphenation_breaks<T: ParsedFontTrait>(
+     word_clusters: &[ShapedCluster],
+     hyphenator: &Standard,
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..f02b1016 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -132,6 +132,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     }
+                 }
+ 
++                // +spec:line-breaking-p024 - clusters are pre-shaped as whole word; splitting preserves joining forms (§5.6)
+                 // 2. Try to find all hyphenation opportunities for this word.
+                 let hyphenation_breaks = hyphenator.and_then(|h| {
+                     crate::text3::cache::find_all_hyphenation_breaks(
+@@ -481,6 +482,7 @@ fn position_lines_from_breaks(
+ }
+ 
+ /// A helper to split a ShapedCluster at a specific glyph index for hyphenation.
++// +spec:line-breaking-p024 - splits pre-shaped cluster preserving joining forms (§5.6 shaping across intra-word breaks)
+ fn split_cluster_for_hyphenation(
+     cluster: &ShapedCluster,
+     glyph_break_index: usize,
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=64
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:inline-formatting-context-p029` markers at three sites: the table cell vertical-align dispatch (§17.5), the baseline approximation note (baseline treated as middle since full cross-cell baseline alignment requires a row-level pass), and the vertical-align property retrieval used for inline content including within table cells.

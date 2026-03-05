@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=2
+elapsed_secs=172
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The remaining space calculation for auto margin centering in `layout_bfc` only subtracted the child's content-box width from the containing block width, missing the child's border and padding. This meant the overconstrained check (`.max(0.0)`) wouldn't fire when `border + padding + content_width > CB_width`, incorrectly centering instead of treating auto margins as zero per §10.3.3. Fixed by extracting and subtracting `child_border + child_padding` in the remaining space formula.

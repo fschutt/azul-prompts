@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=120
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added `+spec:width-calculation-p045` markers at 5 sites in positioning.rs covering: abs-pos horizontal positioning with left/right offsets and explicit width, containing block resolution for abs-pos elements (nearest positioned ancestor or initial CB fallback), width calculation for unsized abs-pos elements, and relative positioning with margin-right/left (change bars example).

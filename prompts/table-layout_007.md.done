@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=98
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `core/src/dom.rs`, `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:table-layout-p007` markers at all sites where css-display-3 §2.2/§2.4 table display types (`table`, `table-row`, `table-cell`, `table-column`, `table-column-group`, `table-header-group`, `table-footer-group`, `table-row-group`, `table-caption`) are mapped to their corresponding `FormattingContext` variants. All nine table display values are correctly represented in both the enum definition and the `determine_formatting_context` dispatch.

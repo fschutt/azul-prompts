@@ -1,0 +1,30 @@
+From 439892326acefaa4cdfa6b7d4f06f00b5a2e1a74 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:54:19 +0100
+Subject: [PATCH] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.8.3=20float?=
+ =?UTF-8?q?=20flow-around=20and=20=C2=A79.8.4=20abs-pos=20containing=20blo?=
+ =?UTF-8?q?ck=20(floats-p021)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..c554602d 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -255,6 +255,7 @@ impl FloatingContext {
+     }
+ 
+     // +spec:floats-p045 - §9.4.2: line boxes generally span full containing block width (left edge to right edge), but floats may reduce available width
++    // +spec:floats-p021 - §9.8.3: remaining text flows into vacated space when a box is floated; line boxes shortened alongside floats
+     // +spec:floats-p041 - §9.5: line boxes to the right of a float are shortened due to float's presence, resume normal width after the float
+     // +spec:floats-p037 - §9.8.3: line boxes to the left of the float are shortened; remaining text flows into them
+     // +spec:floats-p025 - §9.8.3: line boxes to the left of a right float are shortened; remaining text flows into them
+-- 
+2.39.5 (Apple Git-154)
+

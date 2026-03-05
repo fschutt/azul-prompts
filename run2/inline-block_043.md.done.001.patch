@@ -1,0 +1,71 @@
+From 65387c887249beb84168e82cc2e98f25aa7fac29 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 07:55:26 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-block):=20fix=20=C2=A710.3.9=20inli?=
+ =?UTF-8?q?ne-block=20non-replaced=20auto=20width=20to=20use=20shrink-to-f?=
+ =?UTF-8?q?it=20(inline-block-p043)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The spec says inline-block non-replaced elements with width:auto should use
+the shrink-to-fit formula: min(max(preferred_minimum, available), preferred).
+The code was incorrectly just returning max_content_width (the "preferred"
+width) without clamping to the available width.
+
+Also split the Inline|InlineBlock match arm so each gets correct behavior.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs |  1 +
+ layout/src/solver3/sizing.rs   | 22 +++++++++++++++++++---
+ 2 files changed, 20 insertions(+), 3 deletions(-)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2b..4e1ded58 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -157,6 +157,7 @@ impl UnresolvedMargin {
+             // +spec:height-calculation-p014 - §10.6.2/§10.6.3: if margin-top or margin-bottom are auto, their used value is 0
+             // +spec:height-calculation-p008 - §10.6: auto vertical margins resolve to 0 for most box categories (§10.6.2-§10.6.3, §10.6.6)
+             // +spec:height-calculation-p023 - §10.6: auto margin-top/margin-bottom used value is 0 for non-absolutely-positioned elements
++            // +spec:inline-block-p043 - §10.3.9: auto margins on inline-block non-replaced elements become 0
+             UnresolvedMargin::Auto => 0.0, // Auto is handled separately in layout
+             UnresolvedMargin::Length(pv) => pv.resolve_with_context(ctx, PropertyContext::Margin),
+         }
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..293bb775 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1212,9 +1212,25 @@ pub fn calculate_used_size_for_node(
+                     available_width.max(0.0)
+                 }
+                 // +spec:inline-block-p001 - inline-block uses shrink-to-fit width as atomic inline-level box (CSS2§9.2.4)
+-                LayoutDisplay::Inline | LayoutDisplay::InlineBlock => {
+-                    // For inline-level elements, 'auto' width is the shrink-to-fit width,
+-                    // which is the max-content width
++                // +spec:inline-block-p043 - §10.3.9: inline-block non-replaced auto width uses shrink-to-fit
++                LayoutDisplay::InlineBlock => {
++                    // CSS 2.2 §10.3.9: "If 'width' is 'auto', the used value is the
++                    // shrink-to-fit width as for floating elements."
++                    // shrink-to-fit = min(max(preferred_minimum, available), preferred)
++                    let available_width = (containing_block_size.width
++                        - _box_props.margin.left
++                        - _box_props.margin.right
++                        - _box_props.border.left
++                        - _box_props.border.right
++                        - _box_props.padding.left
++                        - _box_props.padding.right)
++                        .max(0.0);
++                    let preferred_minimum = intrinsic.min_content_width;
++                    let preferred = intrinsic.max_content_width;
++                    preferred_minimum.max(available_width).min(preferred).max(0.0)
++                }
++                LayoutDisplay::Inline => {
++                    // Pure inline boxes use max-content width
+                     intrinsic.max_content_width
+                 }
+                 // Table and other display types use intrinsic sizing
+-- 
+2.39.5 (Apple Git-154)
+

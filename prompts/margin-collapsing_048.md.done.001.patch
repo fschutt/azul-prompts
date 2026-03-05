@@ -1,0 +1,30 @@
+From 0130dbd4d59e02d9ed20e1d1739b9d045f4b5d0b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 12:56:27 +0100
+Subject: [PATCH] =?UTF-8?q?spec(margin-collapsing):=20annotate=20=C2=A75.1?=
+ =?UTF-8?q?=20flex-direction=20property=20and=20=C2=A75=20ordering=20deleg?=
+ =?UTF-8?q?ation=20to=20Taffy=20(margin-collapsing-p048)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..f648fe27 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -507,6 +507,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+ // intrinsic size clamping by min/max main size)
+ // +spec:box-model-p043 - Flexbox §4.1: abspos flex children excluded from flex layout;
+ // main-axis static-position = where margin edges would be if sole flex item (auto margins = 0)
++// +spec:margin-collapsing-p048 - Flexbox §5.1 flex-direction (row|row-reverse|column|column-reverse) mapped to Taffy in taffy_bridge.rs; §5 order property affects only visual rendering (handled by Taffy)
+ /// Lays out a Flex or Grid formatting context using the Taffy layout engine.
+ ///
+ /// # CSS Spec References
+-- 
+2.39.5 (Apple Git-154)
+

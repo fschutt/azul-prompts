@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=60
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added `+spec:positioning-p037` marker comments at the key implementation sites for CSS-POSITION-3 terms (position property, top/right/bottom/left offsets, relative positioning, and static position concept). The code correctly implements all referenced terms.

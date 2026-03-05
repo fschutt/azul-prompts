@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=46
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Added `+spec:containing-block-p045` markers at three sites in `get_containing_block_for_node`: the function header (containing block resolution), the parent content-box calculation (css-box-4 content box definition), and the root/viewport fallback (initial containing block per css-display-3). The existing implementation correctly matches the spec's cross-referenced term definitions.

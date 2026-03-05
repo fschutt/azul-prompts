@@ -1,0 +1,52 @@
+From 2299a55104813c0744c5a5c0f60a364d8ef67be2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:14:16 +0100
+Subject: [PATCH 147/205] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.5.2?=
+ =?UTF-8?q?=20clear=20constraint=20#10,=20negative=20clearance,=20and=20?=
+ =?UTF-8?q?=C2=A79.6=20absolute=20positioning=20(floats-p007)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 2 ++
+ layout/src/solver3/positioning.rs | 2 ++
+ 2 files changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 935cac56a..ce2283e40 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -331,6 +331,7 @@ impl FloatingContext {
+     // +spec:floats-p022 - §9.8.3: clear:right on sibling pushes it below float:right elements
+     // +spec:floats-p008 - §9.5.2: clearance computation (C = max(C1,C2), uses simpler C1-only
+     //   alternative since spec proves C2 < C1); negative clearance supported (e.g. -1em)
++    // +spec:floats-p031 - §9.5.2: clear:both requires top border edge below bottom outer edge of all left-floating AND right-floating boxes from earlier in source
+     /// Returns the main-axis offset needed to be clear of floats of the given type.
+     pub fn clearance_offset(
+         &self,
+@@ -774,6 +775,7 @@ fn position_float(
+                 // +spec:floats-p003 - Rule 1 (analogous): "right outer edge of right-floating box may not be to the right of the right edge of its containing block"
+                 // +spec:block-formatting-context-p043 - analogous rule: right outer edge of right float may not exceed containing block right edge
+                 // +spec:floats-p002 - §9.5.1 Rule 1 (analogous): right outer edge of right-floating box may not exceed containing block right edge
++                // +spec:floats-p030 - §9.5.1 (analogous): right outer edge of right-floating box may not be to the right of containing block right edge
+                 break avail_end - total_cross + margin.cross_start(wm);
+             }
+         }
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2e0fc79ed..ffeb93a81 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -124,6 +124,8 @@ fn resolve_position_offsets(
+ // +spec:floats-p024 - §9.8.4: absolute positioning: CB established by nearest positioned ancestor or initial CB; position:relative makes box serve as CB
+ // +spec:box-model-p014 - §9.6/§9.6.1: absolute positioning removes box from normal flow,
+ // establishes new containing block; fixed positioning uses viewport as containing block
++// +spec:floats-p007 - §9.6: absolutely positioned box removed from normal flow entirely, establishes new CB for normal flow children and absolutely (but not fixed) positioned descendants
++// +spec:floats-p007 - §9.6.1: fixed positioning is subcategory of absolute; CB established by the viewport
+ // +spec:containing-block-p027 - §9.6: absolutely positioned box removed from normal flow, establishes new CB for normal flow children and absolutely (but not fixed) positioned descendants
+ // +spec:containing-block-p027 - §9.6.1: fixed positioning CB is established by the viewport
+ /// After the main layout pass, this function iterates through the tree and correctly
+-- 
+2.39.5 (Apple Git-154)
+

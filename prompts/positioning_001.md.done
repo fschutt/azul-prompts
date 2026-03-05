@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=138
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`, `layout/src/solver3/mod.rs`, `layout/src/solver3/fc.rs`, `layout/src/solver3/getters.rs`
+- **DESCRIPTION**: Added `+spec:positioning-p001` markers at all key implementation sites for the CSS 2.2 Chapter 9 overview: position property getter (§9.3.1), box offset resolution (§9.3.2), BFC/IFC formatting context dispatch (§9.4), relative positioning (§9.4.3), absolute/fixed positioning (§9.6), and the orchestration in `layout_document()` (§9.3). All four position values (static/relative/absolute/fixed) are correctly implemented in the `LayoutPosition` enum.

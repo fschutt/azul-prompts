@@ -1,0 +1,43 @@
+From 2ffa58102fc653c8da9dc18027d52dfbef243a9a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:18:27 +0100
+Subject: [PATCH 121/205] spec(display-property): annotate p040 property index
+ cross-references
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add marker at process_node dispatch point, which implements box generation
+based on the display property value as defined in the CSS-DISPLAY-3 property
+index (§2 box layout modes, §2.5 box generation, §2.7 automatic
+transformations).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index e2341a74a..ab6205923 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -877,7 +877,7 @@ impl LayoutTreeBuilder {
+     /// This function dispatches to specialized handlers based on the node's
+     /// `display` property to correctly generate anonymous boxes.
+     // +spec:block-formatting-context-p029 - CSS 2.2 § 9.1: each element generates zero or more boxes according to the box model
+-    pub fn process_node(
++    // +spec:display-property-p040 - property index: dispatches by display value to generate boxes per §2 box layout modes    pub fn process_node(
+         &mut self,
+         styled_dom: &StyledDom,
+         dom_id: NodeId,
+@@ -924,6 +924,7 @@ impl LayoutTreeBuilder {
+                 // +spec:display-property-p007 - display:none generates zero boxes (CSS2§9.1)
+                 // Filter out display: none children - they don't participate in layout
+                 // +spec:display-property-p042 - anonymous flex item containing only white space is not rendered (as if display:none)
++                // +spec:display-property-p048 - clarified: anonymous flex item with only white space (characters affected by white-space property) is not rendered (CSS-FLEXBOX-1 §4)
+                 // ALSO filter out whitespace-only text nodes for Flex/Grid/etc containers
+                 // to prevent them from becoming unwanted anonymous items.
+                 let children: Vec<NodeId> = dom_id
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,32 @@
+From f060b80d46c071a61b7cefc1e969e83648f5b830 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:14:51 +0100
+Subject: [PATCH 150/205] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.5.1?=
+ =?UTF-8?q?=20float=20outer=20edge=20clamping=20to=20containing=20block=20?=
+ =?UTF-8?q?(floats-p030)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index ee4b8def6..874058a81 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -796,7 +796,8 @@ fn position_float(
+         if let Some(next) = next_main {
+             main_start = next;
+         } else {
+-            // +spec:floats-p030 - §9.5.1: clamp float to containing block edges (fallback when no overlapping floats)            // +spec:block-formatting-context-p043 - no overlapping floats; clamp to containing block edges
++            // +spec:block-formatting-context-p043 - no overlapping floats; clamp to containing block edges
++            // +spec:floats-p030 - §9.5.1: clamp float to containing block edges (fallback when no overlapping floats)
+             if float_type == LayoutFloat::Left {
+                 break avail_start.max(0.0) + margin.cross_start(wm);
+             } else {
+-- 
+2.39.5 (Apple Git-154)
+

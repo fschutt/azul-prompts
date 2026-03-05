@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=64
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Added `+spec:line-breaking-p001` marker comments at 5 implementation sites in the Knuth-Plass line breaker: the main entry point (line breaking process), word separator handling (soft wrap opportunity), hyphenation break discovery (hyphenation opportunity), forced break handling (line break), and the optimal breakpoint finder (soft wrap break selection).

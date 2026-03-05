@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=78
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added two new `+spec:display-property-p022` marker comments: one at the replaced/non-replaced element distinction in margin handling (line ~1988), and one at the inline run grouping logic for the "text sequence" term (line ~1022). The paragraph is a CSS-GRID-1 cross-reference index listing terms defined by CSS-DISPLAY-4; 7 existing markers already covered the core terms (anonymous, block-level, inline-level, display, blockify, formatting contexts, containing block).

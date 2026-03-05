@@ -1,0 +1,57 @@
+From 237a9a4d2882a0c201934263d51a2986e2aeb5c6 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:26:23 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate grid item FC and
+ blockification sites (p034)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark implementation sites for CSS Grid §6 spec paragraph:
+- Grid/flex containers dispatch to independent formatting context (fc.rs)
+- Grid containers establish BFC for their contents (fc.rs establishes_new_bfc)
+- Display blockification for grid/flex children via taffy bridge mapping
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs           | 3 +++
+ layout/src/solver3/taffy_bridge.rs | 2 ++
+ 2 files changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 74b79038..21eebdd9 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -378,6 +378,8 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         }
+         FormattingContext::Table => layout_table_fc(ctx, tree, text_cache, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
++        // +spec:block-formatting-context-p034 - grid items establish independent formatting
++        // context; grid items are grid-level boxes participating in grid FC, not BFC
+         FormattingContext::Flex | FormattingContext::Grid => {
+             layout_flex_grid(ctx, tree, text_cache, node_index, constraints)
+         }
+@@ -2482,6 +2484,7 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+         return true;
+     }
+ 
++    // +spec:block-formatting-context-p034 - grid items establish independent formatting context
+     // 6. Table, Flex, and Grid containers establish BFC (via FormattingContext)
+     if matches!(
+         node.formatting_context,
+diff --git a/layout/src/solver3/taffy_bridge.rs b/layout/src/solver3/taffy_bridge.rs
+index f913ab97..047691a6 100644
+--- a/layout/src/solver3/taffy_bridge.rs
++++ b/layout/src/solver3/taffy_bridge.rs
+@@ -157,6 +157,8 @@ fn minmax(min: MinTrackSizingFunction, max: MaxTrackSizingFunction) -> taffy::Tr
+     TrackSizingFunction { min, max }
+ }
+ 
++// +spec:block-formatting-context-p034 - grid/flex children get display blockified:
++// inline display values map to Block when child of grid/flex container (CSS Grid §6.1)
+ pub fn layout_display_to_taffy(val: LayoutDisplayValue) -> taffy::Display {
+     match val.get_property_or_default().unwrap_or_default() {
+         LayoutDisplay::None => taffy::Display::None,
+-- 
+2.39.5 (Apple Git-154)
+

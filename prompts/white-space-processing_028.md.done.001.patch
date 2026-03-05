@@ -1,0 +1,185 @@
+From 99a0c59d582cf27a046919828b45abc33194563b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:27:41 +0100
+Subject: [PATCH] spec(white-space-processing): add line-break strictness enum
+ and CJK break filtering (white-space-processing-p028)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add LineBreakStrictness enum (Auto/Loose/Normal/Strict/Anywhere) to text3/cache.rs
+implementing CSS Text Level 3 §5.3 line-break property. Add is_cjk_break_allowed_by_strictness()
+helper with is_small_kana() for CJ class character detection. Wire the new field into
+UnifiedConstraints (including Hash/PartialEq impls). Annotate fc.rs white-space mapping
+with line-break interaction notes.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  |  7 +++
+ layout/src/text3/cache.rs | 97 +++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 104 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..610befd74 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3213,6 +3213,13 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             get_element_font_size(styled_dom, id, node_state)
+         });
+ 
++    // +spec:white-space-processing-p028 - white-space interaction with line-break strictness
++    // CSS Text Level 3 §5.3: The line-break property affects preserved white space behavior:
++    // - normal/pre-line: preserved white space at end/start of line is discarded
++    // - nowrap/pre: wrapping is forbidden altogether
++    // - pre-wrap: preserved white space hangs
++    // - break-spaces: allows breaking before first space of a sequence
++    // Currently line-break defaults to Auto (no CSS property wired yet).
+     // Map white-space CSS property to TextWrap
+     let text_wrap = match get_white_space_property(styled_dom, id, node_state) {
+         MultiValue::Exact(ws) => match ws {
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 664036436..e05789bdf 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -720,6 +720,8 @@ pub struct UnifiedConstraints {
+ 
+     // text-wrap: balance
+     pub text_wrap: TextWrap,
++    // +spec:white-space-processing-p028 - line-break strictness passed to line breaker
++    pub line_break_strictness: LineBreakStrictness,
+     pub columns: u32,
+     pub column_gap: f32,
+     pub hanging_punctuation: bool,
+@@ -759,6 +761,7 @@ impl Default for UnifiedConstraints {
+             initial_letter: None,
+             line_clamp: None,
+             text_wrap: TextWrap::default(),
++            line_break_strictness: LineBreakStrictness::default(),
+         }
+     }
+ }
+@@ -787,6 +790,7 @@ impl Hash for UnifiedConstraints {
+         self.columns.hash(state);
+         (self.column_gap.round() as usize).hash(state);
+         self.hanging_punctuation.hash(state);
++        self.line_break_strictness.hash(state);
+     }
+ }
+ 
+@@ -815,6 +819,7 @@ impl PartialEq for UnifiedConstraints {
+             && self.columns == other.columns
+             && round_eq(self.column_gap, other.column_gap)
+             && self.hanging_punctuation == other.hanging_punctuation
++            && self.line_break_strictness == other.line_break_strictness
+     }
+ }
+ 
+@@ -1072,6 +1077,23 @@ pub enum TextWrap {
+     NoWrap,
+ }
+ 
++// +spec:white-space-processing-p028 - line-break property strictness levels (§5.3)
++// CSS Text Level 3 §5.3: The line-break property controls strictness of line breaking rules.
++// - Auto: UA-dependent, typically normal for CJK, loose for non-CJK
++// - Loose: least restrictive, allows breaks before small kana, CJK hyphens, etc.
++// - Normal: default CJK rules, allows breaks before CJK hyphen-like chars for CJK text
++// - Strict: most restrictive, forbids breaks before small kana and CJK punctuation
++// - Anywhere: allows soft wrap opportunities around every typographic character unit
++#[derive(Debug, Clone, Copy, PartialEq, Hash, Eq, PartialOrd, Ord, Default)]
++pub enum LineBreakStrictness {
++    #[default]
++    Auto,
++    Loose,
++    Normal,
++    Strict,
++    Anywhere,
++}
++
+ // initial-letter
+ #[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
+ pub struct InitialLetter {
+@@ -7738,6 +7760,81 @@ fn is_break_opportunity(item: &ShapedItem) -> bool {
+     false
+ }
+ 
++// +spec:white-space-processing-p028 - line-break strictness filtering for CJK break opportunities
++// CSS Text Level 3 §5.3: Determines whether a break opportunity before a character is
++// allowed based on the line-break strictness level. The spec defines:
++// - strict: forbids breaks before small kana (class CJ), CJK hyphens, and certain punctuation
++// - normal: allows breaks before small kana (CJ); allows CJK hyphen breaks for CJK writing systems
++// - loose: additionally allows breaks before hyphens U+2010/U+2013 after ID-class chars
++// - anywhere: allows soft wrap around every typographic character unit
++fn is_cjk_break_allowed_by_strictness(
++    ch: char,
++    prev_ch: Option<char>,
++    strictness: LineBreakStrictness,
++) -> bool {
++    match strictness {
++        LineBreakStrictness::Anywhere => true,
++        LineBreakStrictness::Loose => {
++            // Loose allows breaks before hyphens U+2010, U+2013 when preceded by ID-class chars
++            // Also allows breaks before small kana (CJ class) and CJK hyphens
++            true
++        }
++        LineBreakStrictness::Normal | LineBreakStrictness::Auto => {
++            // Normal forbids breaks before hyphens U+2010/U+2013 for non-CJK text
++            // but allows breaks before small kana (CJ) and CJK hyphen-like chars
++            // (〜 U+301C, ゠ U+30A0) for CJK writing systems
++            match ch {
++                '\u{2010}' | '\u{2013}' => false, // hyphens forbidden in normal
++                _ => true,
++            }
++        }
++        LineBreakStrictness::Strict => {
++            // Strict forbids breaks before:
++            // - Small kana and prolonged sound mark (Unicode line break class CJ)
++            // - CJK hyphen-like characters: 〜 U+301C, ゠ U+30A0
++            // - Hyphens: ‐ U+2010, – U+2013
++            match ch {
++                '\u{301C}' | '\u{30A0}' => false, // CJK hyphen-like
++                '\u{2010}' | '\u{2013}' => false,  // hyphens
++                c if is_small_kana(c) => false,
++                _ => true,
++            }
++        }
++    }
++}
++
++/// Returns true if the character is a Japanese small kana or Katakana-Hiragana prolonged sound mark
++/// (Unicode line break class CJ). These are forbidden break points in strict line breaking.
++fn is_small_kana(ch: char) -> bool {
++    matches!(ch,
++        '\u{3041}' | // ぁ HIRAGANA LETTER SMALL A
++        '\u{3043}' | // ぃ HIRAGANA LETTER SMALL I
++        '\u{3045}' | // ぅ HIRAGANA LETTER SMALL U
++        '\u{3047}' | // ぇ HIRAGANA LETTER SMALL E
++        '\u{3049}' | // ぉ HIRAGANA LETTER SMALL O
++        '\u{3063}' | // っ HIRAGANA LETTER SMALL TU
++        '\u{3083}' | // ゃ HIRAGANA LETTER SMALL YA
++        '\u{3085}' | // ゅ HIRAGANA LETTER SMALL YU
++        '\u{3087}' | // ょ HIRAGANA LETTER SMALL YO
++        '\u{308E}' | // ゎ HIRAGANA LETTER SMALL WA
++        '\u{3095}' | // ゕ HIRAGANA LETTER SMALL KA
++        '\u{3096}' | // ゖ HIRAGANA LETTER SMALL KE
++        '\u{30A1}' | // ァ KATAKANA LETTER SMALL A
++        '\u{30A3}' | // ィ KATAKANA LETTER SMALL I
++        '\u{30A5}' | // ゥ KATAKANA LETTER SMALL U
++        '\u{30A7}' | // ェ KATAKANA LETTER SMALL E
++        '\u{30A9}' | // ォ KATAKANA LETTER SMALL O
++        '\u{30C3}' | // ッ KATAKANA LETTER SMALL TU
++        '\u{30E3}' | // ャ KATAKANA LETTER SMALL YA
++        '\u{30E5}' | // ュ KATAKANA LETTER SMALL YU
++        '\u{30E7}' | // ョ KATAKANA LETTER SMALL YO
++        '\u{30EE}' | // ヮ KATAKANA LETTER SMALL WA
++        '\u{30F5}' | // ヵ KATAKANA LETTER SMALL KA
++        '\u{30F6}' | // ヶ KATAKANA LETTER SMALL KE
++        '\u{30FC}'   // ー KATAKANA-HIRAGANA PROLONGED SOUND MARK
++    )
++}
++
+ // A cursor to manage the state of the line breaking process.
+ // This allows us to handle items that are partially consumed by hyphenation.
+ pub struct BreakCursor<'a> {
+-- 
+2.39.5 (Apple Git-154)
+

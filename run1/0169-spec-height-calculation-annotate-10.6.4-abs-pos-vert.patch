@@ -1,0 +1,46 @@
+From abb82ac7d71d69b8527dc5815c4c25044075f287 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:27:16 +0100
+Subject: [PATCH 169/205] =?UTF-8?q?spec(height-calculation):=20annotate=20?=
+ =?UTF-8?q?=C2=A710.6.4=20abs-pos=20vertical=20constraint=20equation=20(he?=
+ =?UTF-8?q?ight-calculation-p009)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index f9cf283fa..a14d10daf 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -265,6 +265,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+ 
+             let mut final_pos = LogicalPosition::zero();
+ 
++            // +spec:height-calculation-p009 - §10.6.4: constraint equation for abs-pos non-replaced: top + margin-top + border-top-width + padding-top + height + padding-bottom + border-bottom-width + margin-bottom + bottom = CB height
+             // +spec:containing-block-p026 - §10.6.4: vertical constraint for absolutely positioned non-replaced elements (top + margins + borders + padding + height + bottom = CB height)
+             // +spec:block-formatting-context-p050 - §10.6.4: vertical constraint for absolutely positioned, non-replaced elements
+             // +spec:box-model-p022 - §10.6.4 constraint: top + margin-top + border-top-width + padding-top + height + padding-bottom + border-bottom-width + margin-bottom + bottom = CB height
+@@ -276,6 +277,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             let margin_top_auto = node_for_margin.box_props.margin_auto.top;
+             let margin_bottom_auto = node_for_margin.box_props.margin_auto.bottom;
+             let cb_height = containing_block_rect.size.height;
++            // +spec:height-calculation-p009 - §10.6.4: border_box_height combines border-top-width + padding-top + height + padding-bottom + border-bottom-width
+             // +spec:box-model-p022 - border_box_height = border-top-width + padding-top + height + padding-bottom + border-bottom-width
+             let border_box_height = element_size.height;
+ 
+@@ -299,6 +301,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 // Set top to static position, auto margins to 0, solve for bottom.
+                 final_pos.y = static_pos.y;
+             } else if !top_is_auto && !bottom_is_auto && !height_is_auto {
++                // +spec:height-calculation-p009 - §10.6.4: none of top/height/bottom are auto — solve for auto margins or handle over-constrained case
+                 // +spec:containing-block-p026 - §10.6.4: none of top/height/bottom are auto - handle auto margins or over-constrained
+                 // +spec:block-formatting-context-p050 - §10.6.4: none of top/height/bottom are auto (over-constrained or auto margins)
+                 let top = top_val.unwrap();
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=5
+elapsed_secs=178
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added zeroing of vertical margins (top/bottom) for non-replaced inline elements in `collect_box_props`, per CSS 2.2 §8.3 which states "vertical margins will not have any effect on non-replaced inline elements." Replaced elements (images, virtual views) retain their vertical margins. The implementation sits alongside the existing table-element margin zeroing logic.

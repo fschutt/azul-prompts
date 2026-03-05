@@ -1,0 +1,47 @@
+From 5534b48edb676c8ee9d6b6871d3eb5d3824d665a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:58:05 +0100
+Subject: [PATCH] spec(containing-block): annotate initial containing block
+ fallback for absolute positioning
+
+Mark code paths where absolutely positioned elements fall back to
+the initial containing block (viewport) when no positioned ancestor
+is found, per CSS 2.2 Section 9.8.4.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 29253ce1..5bae4d68 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -163,7 +163,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 })
+             };
+ 
+-            // Determine containing block FIRST (before calculating size)
++            // +spec:containing-block-p032 - determine CB: fixed uses viewport, absolute walks ancestors
+             let containing_block_rect = if position_type == LayoutPosition::Fixed {
+                 viewport
+             } else {
+@@ -371,6 +371,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+ /// Helper to find the containing block for an absolutely positioned element.
+ /// CSS 2.1 Section 10.1: The containing block for absolutely positioned elements
+ /// is the padding box of the nearest positioned ancestor.
++// +spec:containing-block-p032 - walks ancestors to find positioned CB, falls back to initial CB
+ fn find_absolute_containing_block_rect(
+     tree: &LayoutTree,
+     node_index: usize,
+@@ -414,5 +415,6 @@ fn find_absolute_containing_block_rect(
+         current_parent_idx = parent_node.parent;
+     }
+ 
+-    Ok(viewport) // Fallback to the initial containing block.
++    // +spec:containing-block-p032 - no positioned ancestor found, use initial containing block (viewport)
++    Ok(viewport)
+ }
+-- 
+2.39.5 (Apple Git-154)
+

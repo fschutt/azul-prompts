@@ -1,0 +1,91 @@
+From 57a1b2fe24e1a92456f7fe5b5138a09c2695b116 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 12:58:42 +0100
+Subject: [PATCH] =?UTF-8?q?spec(positioning):=20annotate=20=C2=A79.3.1=20f?=
+ =?UTF-8?q?ixed=20positioning=20model=20and=20=C2=A79.3.2=20box=20offsets?=
+ =?UTF-8?q?=20(positioning-p007)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 2 ++
+ layout/src/solver3/positioning.rs | 6 ++++++
+ 2 files changed, 8 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..638c0c62 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1027,6 +1027,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+             // +spec:containing-block-p023 - §9.3: absolutely positioned boxes taken out of normal flow, have no impact on layout of later siblings
+             // +spec:block-formatting-context-p042 - § 9.3: out-of-flow elements (absolute/fixed) skipped during normal flow layout
+             // +spec:containing-block-p027 - §9.6: absolutely positioned box removed from normal flow entirely (no impact on later siblings)
++            // +spec:positioning-p007 - §9.3.1: fixed/absolute boxes' margins do not collapse with any other margins (skipped from BFC)
+             // Skip absolutely/fixed positioned children — they're laid out separately
+             let position_type = get_position_type(ctx.styled_dom, child_dom_id);
+             if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+@@ -1110,6 +1111,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         // +spec:height-calculation-p019 - §9.6: absolutely positioned box removed from normal flow entirely (no impact on later siblings)
+         let position_type = get_position_type(ctx.styled_dom, child_dom_id);
+         // +spec:containing-block-p023 - §9.3: absolutely positioned elements taken out of normal flow, skipped during block positioning
++        // +spec:positioning-p007 - §9.3.1: fixed/absolute margins do not collapse (elements excluded from normal flow margin collapsing)
+         if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+             continue;
+         }
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..9a72373b 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -42,6 +42,7 @@ struct PositionOffsets {
+     left: Option<f32>,
+ }
+ 
++// +spec:positioning-p007 - §9.3.2: an element is "positioned" if its position property has a value other than 'static'
+ /// Looks up the `position` property using the compact-cache-aware getter.
+ pub fn get_position_type(styled_dom: &StyledDom, dom_id: Option<NodeId>) -> LayoutPosition {
+     let Some(id) = dom_id else {
+@@ -94,6 +95,7 @@ fn resolve_position_offsets(
+ 
+     let mut offsets = PositionOffsets::default();
+ 
++    // +spec:positioning-p007 - §9.3.2: top/bottom percentages refer to height of containing block
+     // Resolve offsets using compact-cache-aware getters
+     // top/bottom use Height context (% refers to containing block height)
+     offsets.top = match get_css_top(styled_dom, id, node_state) {
+@@ -106,6 +108,7 @@ fn resolve_position_offsets(
+         _ => None,
+     };
+ 
++    // +spec:positioning-p007 - §9.3.2: left/right percentages refer to width of containing block
+     // left/right use Width context (% refers to containing block width)
+     offsets.left = match get_css_left(styled_dom, id, node_state) {
+         MultiValue::Exact(pv) => Some(pv.resolve_with_context(&resolution_context, PropertyContext::Width)),
+@@ -195,6 +198,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             // +spec:containing-block-p025 - §10.6.4: for fixed positioned elements, the containing block is the initial containing block
+             // +spec:containing-block-p033 - §10.1: position:fixed CB = viewport (continuous media) or page area (paged media)
+             // +spec:height-calculation-p049 - §10.1: position:fixed CB = viewport (continuous media) or page area (paged media)
++            // +spec:positioning-p007 - §9.3.1: fixed positioning is calculated per absolute model but fixed w.r.t. viewport; for print media, fixed w.r.t. page box
+             let containing_block_rect = if position_type == LayoutPosition::Fixed {
+                 // For paged media, use the page area instead of the viewport
+                 if let Some(ref frag_ctx) = ctx.fragmentation_context {
+@@ -402,6 +406,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 final_pos.y = static_pos.y;
+             }
+ 
++            // +spec:positioning-p007 - §9.3.2: top specifies how far abs-pos box's top margin edge is offset below top of CB; right specifies offset from right edge of CB
+             // +spec:floats-p022 - §9.8.4: top side of outer box is 'top' below top of CB, left side is 'left' from left side of CB
+             // +spec:floats-p044 - §9.8.4: left offset positions abs element relative to CB left edge (e.g. left:-1em for change bars)
+             // +spec:containing-block-p012 - §9.8.4: top/left offsets position box relative to its containing block
+@@ -489,6 +494,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+         //   - In LTR: if both specified, `left` wins and `right` is ignored
+         //   - In RTL: if both specified, `right` wins and `left` is ignored
+ 
++        // +spec:positioning-p007 - §9.3.2: for relatively positioned boxes, top/bottom/left/right offsets are w.r.t. the box itself (offset from normal flow position)
+         // +spec:block-formatting-context-p016 - §9.4.3: top moves boxes down, bottom moves up;
+         // both auto → 0; one auto → negative of other; neither auto → bottom ignored (top wins)
+         // Vertical positioning: `top` takes precedence over `bottom`
+-- 
+2.39.5 (Apple Git-154)
+

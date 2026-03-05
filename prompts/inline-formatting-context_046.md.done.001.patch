@@ -1,0 +1,65 @@
+From 2ac6453d6eef6f3a35e59cf8314efcf822171e0e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:07:25 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A710.8.1=20inline-block=20baseline=20rule=20(inline-formatt?=
+ =?UTF-8?q?ing-context-p046)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Annotated three implementation sites in fc.rs that handle the CSS 2.2 §10.8.1
+rule: "The baseline of an inline-block is the baseline of its last line box
+in the normal flow, unless it has either no in-flow line boxes or if its
+overflow property has a computed value other than visible, in which case the
+baseline is the bottom margin edge."
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 16 ++++++++++------
+ 1 file changed, 10 insertions(+), 6 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..db7f9e94 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -5727,8 +5727,8 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+ 
+                 // +spec:block-formatting-context-p022 - inline-block baseline: use last line box
+                 // +spec:block-formatting-context-p039 - inline-block baseline per § 10.8.1:
+-                // baseline of last in-flow line box, or bottom margin edge if overflow != visible
+-                // or no in-flow line boxes
++                // +spec:inline-formatting-context-p046 - inline-block baseline: last in-flow line box,
++                // or bottom margin edge if overflow != visible or no in-flow line boxes
+                 let overflow_x = get_overflow_x(ctx.styled_dom, dom_id, &styled_node_state);
+                 let overflow_y = get_overflow_y(ctx.styled_dom, dom_id, &styled_node_state);
+                 let overflow_not_visible = !matches!(
+@@ -6158,8 +6158,10 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+             // Update the node in the tree with its now-known used size.
+             tree.get_mut(child_index).unwrap().used_size = Some(final_size);
+ 
+-            // +spec:block-formatting-context-p039 - inline-block baseline per § 10.8.1            // +spec:block-formatting-context-p022 - inline-block baseline: use last line box
+-            // baseline unless overflow != visible or no in-flow line boxes (CSS 2.2 § 10.8.1)
++            // +spec:block-formatting-context-p039 - inline-block baseline per § 10.8.1
++            // +spec:block-formatting-context-p022 - inline-block baseline: use last line box
++            // +spec:inline-formatting-context-p046 - inline-block baseline: last in-flow line box,
++            // or bottom margin edge if overflow != visible or no in-flow line boxes (CSS 2.2 § 10.8.1)
+             //
+             // `layout_result.output.baseline` returns the Y-position of the baseline measured
+             // from the TOP of the content box. `baseline_offset` is distance from BOTTOM.
+@@ -6560,8 +6562,10 @@ fn collect_inline_span_recursive<T: ParsedFontTrait>(
+                 let final_size = LogicalSize::new(width, final_height);
+ 
+                 tree.get_mut(child_index).unwrap().used_size = Some(final_size);
+-                // +spec:block-formatting-context-p039 - inline-block baseline per § 10.8.1                // +spec:block-formatting-context-p022 - inline-block baseline: use last line box
+-                // baseline unless overflow != visible or no in-flow line boxes
++                // +spec:block-formatting-context-p039 - inline-block baseline per § 10.8.1
++                // +spec:block-formatting-context-p022 - inline-block baseline: use last line box
++                // +spec:inline-formatting-context-p046 - inline-block baseline: last in-flow line box,
++                // or bottom margin edge if overflow != visible or no in-flow line boxes
+                 let overflow_x = get_overflow_x(ctx.styled_dom, child_dom_id, &styled_node_state);
+                 let overflow_y = get_overflow_y(ctx.styled_dom, child_dom_id, &styled_node_state);
+                 let overflow_not_visible = !matches!(
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,80 @@
+From 8ae158791e01b4aa169ba23265979b6d8ef045ad Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:21:34 +0100
+Subject: [PATCH] spec(intrinsic-sizing): annotate css-sizing-3 index terms
+ (min-content, max-content, box-sizing, intrinsic size)
+ (intrinsic-sizing-p042)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 1 +
+ layout/src/solver3/sizing.rs   | 6 ++++++
+ 2 files changed, 7 insertions(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2b..a09b1b83 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -356,6 +356,7 @@ pub type BoxProps = ResolvedBoxProps;
+ pub use azul_css::props::layout::{LayoutClear, LayoutFloat};
+ 
+ // +spec:box-model-p046 - css-sizing-3 references: intrinsic sizes (min-content, max-content) defined by css-sizing-3
++// +spec:intrinsic-sizing-p042 - css-sizing-3 index: min-content, max-content, intrinsic size terms defined by this struct
+ /// Represents the intrinsic sizing information for an element, calculated
+ /// without knowledge of the final containing block size.
+ #[derive(Debug, Clone, Copy, Default)]
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..fb093cd4 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -115,6 +115,7 @@ pub fn resolve_percentage_with_box_model(
+ }
+ 
+ /// Phase 2a: Calculate intrinsic sizes (bottom-up pass)
++// +spec:intrinsic-sizing-p042 - css-sizing-3 index: §5.1 intrinsic sizes entry point (min-content, max-content computation)
+ pub fn calculate_intrinsic_sizes<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     tree: &mut LayoutTree,
+@@ -447,6 +448,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+         // Get pre-loaded fonts from font manager
+         let loaded_fonts = self.ctx.font_manager.get_loaded_fonts();
+ 
++        // +spec:intrinsic-sizing-p042 - css-sizing-3 §4.1/§5.1: min-content size = layout with all soft wrap opportunities taken
+         // Layout with "min-content" constraints (wrap at every opportunity)
+         let min_fragments = vec![LayoutFragment {
+             id: "min".to_string(),
+@@ -478,6 +480,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             }
+         };
+ 
++        // +spec:intrinsic-sizing-p042 - css-sizing-3 §4.1/§5.1: max-content size = layout with no soft wrapping (infinite available width)
+         // Layout with "max-content" constraints (infinite width, no wrapping)
+         let max_fragments = vec![LayoutFragment {
+             id: "max".to_string(),
+@@ -1260,6 +1263,7 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:intrinsic-sizing-p042 - css-sizing-3 §3.2: min-content/max-content sizing values resolve to intrinsic sizes
+         LayoutWidth::MinContent => intrinsic.min_content_width,
+         LayoutWidth::MaxContent => intrinsic.max_content_width,
+         LayoutWidth::Calc(_) => intrinsic.max_content_width, // TODO: resolve calc
+@@ -1371,6 +1375,7 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:intrinsic-sizing-p042 - css-sizing-3 §3.2: min-content/max-content sizing values resolve to intrinsic sizes
+         LayoutHeight::MinContent => intrinsic.min_content_height,
+         LayoutHeight::MaxContent => intrinsic.max_content_height,
+         LayoutHeight::Calc(_) => intrinsic.max_content_height, // TODO: resolve calc
+@@ -1414,6 +1419,7 @@ pub fn calculate_used_size_for_node(
+     );
+ 
+     // +spec:height-calculation-p013 - §8.1: width/height define content edge; padding/border/margin are optional surrounding areas
++    // +spec:intrinsic-sizing-p042 - css-sizing-3 §3.3: box-sizing property determines whether width/height set content-box or border-box
+     // Step 4: Convert to border-box dimensions, respecting box-sizing property
+     // CSS box-sizing:
+     // - content-box (default): width/height set content size, border+padding are added
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,60 @@
+From faea781ecbacba238b34bdb6da3bfc77ca6639e4 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:01:07 +0100
+Subject: [PATCH] =?UTF-8?q?spec(positioning):=20annotate=20=C2=A79.5.2=20c?=
+ =?UTF-8?q?learance=20computation=20and=20=C2=A79.6/=C2=A79.6.1=20absolute?=
+ =?UTF-8?q?/fixed=20positioning=20(positioning-p020)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 2 ++
+ layout/src/solver3/positioning.rs | 3 +++
+ 2 files changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..ac721066 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -345,6 +345,7 @@ impl FloatingContext {
+     // the element itself or in other BFCs (guaranteed by float context scoping).
+     // +spec:floats-p007 - §9.5.2: clear on floating elements adds constraint #10; clear:left => below earlier left floats, clear:right => below earlier right floats, clear:both => below all
+     // +spec:floats-p017 - §9.5.2 Controlling flow next to floats: the 'clear' property
++    // +spec:positioning-p020 - §9.5.2: clearance computation; negative clearance (e.g. clearance = 2em - 3em = -1em); constraint #10 for clear on floats
+     // +spec:height-calculation-p017 - §9.5.2: clearance computation; C = max(C1,C2), negative clearance supported (e.g. clearance = 2em - 3em = -1em)
+     // +spec:height-calculation-p019 - §9.5.2: clearance computation; clearance + margin-top = distance to clear; can be negative (e.g. clearance = 2em - 3em = -1em)
+     // +spec:floats-p022 - §9.8.3: clear:right on sibling pushes it below float:right elements
+@@ -1027,6 +1028,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+             // +spec:containing-block-p023 - §9.3: absolutely positioned boxes taken out of normal flow, have no impact on layout of later siblings
+             // +spec:block-formatting-context-p042 - § 9.3: out-of-flow elements (absolute/fixed) skipped during normal flow layout
+             // +spec:containing-block-p027 - §9.6: absolutely positioned box removed from normal flow entirely (no impact on later siblings)
++            // +spec:positioning-p020 - §9.6: absolutely positioned box removed from normal flow entirely; has no impact on later siblings
+             // Skip absolutely/fixed positioned children — they're laid out separately
+             let position_type = get_position_type(ctx.styled_dom, child_dom_id);
+             if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..965755fe 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -132,6 +132,8 @@ fn resolve_position_offsets(
+ // +spec:height-calculation-p019 - §9.6.1: fixed positioning is subcategory of absolute positioning; CB established by viewport
+ // +spec:containing-block-p027 - §9.6: absolutely positioned box removed from normal flow, establishes new CB for normal flow children and absolutely (but not fixed) positioned descendants
+ // +spec:containing-block-p027 - §9.6.1: fixed positioning CB is established by the viewport
++// +spec:positioning-p020 - §9.6: absolute positioning removes box from normal flow, establishes new CB for normal flow children and absolutely (but not fixed) positioned descendants; contents may obscure other boxes
++// +spec:positioning-p020 - §9.6.1: fixed positioning is subcategory of absolute; CB established by viewport; fixed boxes do not move when scrolled
+ /// After the main layout pass, this function iterates through the tree and correctly
+ /// calculates the final positions of out-of-flow elements (`absolute`, `fixed`).
+ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+@@ -195,6 +197,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             // +spec:containing-block-p025 - §10.6.4: for fixed positioned elements, the containing block is the initial containing block
+             // +spec:containing-block-p033 - §10.1: position:fixed CB = viewport (continuous media) or page area (paged media)
+             // +spec:height-calculation-p049 - §10.1: position:fixed CB = viewport (continuous media) or page area (paged media)
++            // +spec:positioning-p020 - §9.6.1: fixed positioning CB = viewport (continuous media); fixed boxes do not move when scrolled
+             let containing_block_rect = if position_type == LayoutPosition::Fixed {
+                 // For paged media, use the page area instead of the viewport
+                 if let Some(ref frag_ctx) = ctx.fragmentation_context {
+-- 
+2.39.5 (Apple Git-154)
+

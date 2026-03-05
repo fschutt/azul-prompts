@@ -1,0 +1,64 @@
+From 0e45fc93ab233b4db05055b32675ca81a79bd262 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:33:01 +0100
+Subject: [PATCH] =?UTF-8?q?spec(white-space-processing):=20annotate=20?=
+ =?UTF-8?q?=C2=A73=20hanging=20preserved=20whitespace=20and=20intrinsic=20?=
+ =?UTF-8?q?sizing=20(white-space-processing-p048)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Annotate locations where preserved white space at end of line can "hang"
+and affect intrinsic sizing measurement per CSS Text 3 §3 note.
+
+Markers added at:
+- text3/cache.rs break_one_line: where leading whitespace is collapsed (related)
+- text3/cache.rs UnifiedLayout::bounds(): where all items including trailing
+  preserved whitespace are measured for width/height
+- solver3/sizing.rs: where intrinsic min/max content widths are read from bounds
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 3 +++
+ layout/src/text3/cache.rs    | 4 ++++
+ 2 files changed, 7 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6fd..54a4f8fdb 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -727,6 +727,9 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             }
+         };
+ 
++        // +spec:white-space-processing-p048 - intrinsic sizing reads bounds which currently
++        // includes preserved trailing whitespace; per CSS Text 3 §3 note, hanging preserved
++        // whitespace at end of line should not affect intrinsic size measurement
+         let min_width = min_layout
+             .fragment_layouts
+             .get("min")
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 664036436..0df3e4bde 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -3290,6 +3290,9 @@ pub struct UnifiedLayout {
+ impl UnifiedLayout {
+     /// Calculate the bounding box of all positioned items.
+     /// This is computed on-demand rather than cached.
++    // +spec:white-space-processing-p048 - bounds() includes all items (including trailing preserved
++    // whitespace); per CSS Text 3 §4.1.3, preserved whitespace that hangs at end of line should
++    // not be measured for intrinsic sizing. Currently this is not excluded here.
+     pub fn bounds(&self) -> Rect {
+         if self.items.is_empty() {
+             return Rect::default();
+@@ -6396,6 +6399,7 @@ pub fn break_one_line<T: ParsedFontTrait>(
+     // CSS Text Module Level 3 § 4.1.1: At the beginning of a line, white space
+     // is collapsed away. Skip leading whitespace at line start.
+     // https://www.w3.org/TR/css-text-3/#white-space-phase-2
++    // +spec:white-space-processing-p048 - preserved white space at end of line can hang (not yet excluded from intrinsic sizing measurement)
+     while !cursor.is_done() {
+         let next_unit = cursor.peek_next_unit();
+         if next_unit.is_empty() {
+-- 
+2.39.5 (Apple Git-154)
+

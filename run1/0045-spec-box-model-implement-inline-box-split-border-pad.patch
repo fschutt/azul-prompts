@@ -1,0 +1,176 @@
+From f23e503c173b390c94d358d9e40711bac734e605 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:46:26 +0100
+Subject: [PATCH 045/205] spec(box-model): implement inline box split
+ border/padding suppression (p020)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+CSS 2.2 §9.4.2: "When an inline box is split, margins, borders, and
+padding have no visual effect where the split occurs."
+
+Added is_first_fragment/is_last_fragment fields to InlineBorderInfo to
+track whether a glyph run is the first/last fragment of a split inline
+box. When not the first fragment, left border/padding is suppressed;
+when not the last, right border/padding is suppressed.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 16 +++++++++++-----
+ layout/src/solver3/getters.rs      |  5 +++++
+ layout/src/text3/cache.rs          | 28 ++++++++++++++++++++++++----
+ 3 files changed, 40 insertions(+), 9 deletions(-)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index ad662a96a..018821ffd 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -1000,20 +1000,25 @@ impl DisplayListBuilder {
+         }
+ 
+         // Paint border if present
++        // +spec:box-model-p020 - §9.4.2: suppress left/right border at inline box split points
+         if let Some(border) = border {
+-            if border.top > 0.0 || border.right > 0.0 || border.bottom > 0.0 || border.left > 0.0 {
++            // Suppress left border if this is not the first fragment of a split inline box
++            let effective_left = if border.is_first_fragment { border.left } else { 0.0 };
++            // Suppress right border if this is not the last fragment of a split inline box
++            let effective_right = if border.is_last_fragment { border.right } else { 0.0 };
++            if border.top > 0.0 || effective_right > 0.0 || border.bottom > 0.0 || effective_left > 0.0 {
+                 let border_widths = StyleBorderWidths {
+                     top: Some(CssPropertyValue::Exact(LayoutBorderTopWidth {
+                         inner: PixelValue::px(border.top),
+                     })),
+                     right: Some(CssPropertyValue::Exact(LayoutBorderRightWidth {
+-                        inner: PixelValue::px(border.right),
++                        inner: PixelValue::px(effective_right),
+                     })),
+                     bottom: Some(CssPropertyValue::Exact(LayoutBorderBottomWidth {
+                         inner: PixelValue::px(border.bottom),
+                     })),
+                     left: Some(CssPropertyValue::Exact(LayoutBorderLeftWidth {
+-                        inner: PixelValue::px(border.left),
++                        inner: PixelValue::px(effective_left),
+                     })),
+                 };
+                 let border_colors = StyleBorderColors {
+@@ -3404,8 +3409,9 @@ where
+                     LogicalSize::new(run_width, font_size),
+                 );
+ 
+-                // Expand run_bounds by padding + border so the background/border
+-                // rect covers the full inline box, not just the glyph area.
++                // +spec:box-model-p020 - §9.4.2: expand run_bounds by padding + border,
++                // but left_inset/right_inset return 0 at split points (non-first/last fragments)
++                // so margins, borders, padding have no visual effect where the split occurs.
+                 if let Some(border) = &glyph_run.border {
+                     let left_inset = border.left_inset();
+                     let right_inset = border.right_inset();
+diff --git a/layout/src/solver3/getters.rs b/layout/src/solver3/getters.rs
+index 81abd36ba..177726e0d 100644
+--- a/layout/src/solver3/getters.rs
++++ b/layout/src/solver3/getters.rs
+@@ -1702,6 +1702,9 @@ pub fn get_inline_border_info(
+         return None;
+     }
+ 
++    // +spec:box-model-p020 - §9.4.2: inline box border/padding constructed here;
++    // is_first/last_fragment default to true (unsplit). The text layout engine
++    // should set these to false at split points where the inline box wraps.
+     Some(InlineBorderInfo {
+         top,
+         right,
+@@ -1716,6 +1719,8 @@ pub fn get_inline_border_info(
+         padding_right: p_right,
+         padding_bottom: p_bottom,
+         padding_left: p_left,
++        is_first_fragment: true,
++        is_last_fragment: true,
+     })
+ }
+ 
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index caba59f25..e0994e823 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1518,6 +1518,7 @@ pub enum ObjectFit {
+ /// This stores the resolved border properties needed for rendering inline element borders.
+ /// Unlike block elements which render borders via paint_node_background_and_border(),
+ /// inline element borders must be rendered per glyph-run to handle line breaks correctly.
++// +spec:box-model-p020 - §9.4.2: inline box borders rendered per glyph-run to handle line splits
+ #[derive(Debug, Clone, PartialEq)]
+ pub struct InlineBorderInfo {
+     /// Border widths in pixels for each side
+@@ -1537,6 +1538,13 @@ pub struct InlineBorderInfo {
+     pub padding_right: f32,
+     pub padding_bottom: f32,
+     pub padding_left: f32,
++    // +spec:box-model-p020 - §9.4.2: when an inline box is split, margins, borders,
++    // and padding have no visual effect where the split occurs. These flags track
++    // whether this is the first/last fragment of a split inline box.
++    /// True if this is the first fragment of the inline box (draw left border/padding/margin)
++    pub is_first_fragment: bool,
++    /// True if this is the last fragment of the inline box (draw right border/padding/margin)
++    pub is_last_fragment: bool,
+ }
+ 
+ impl Default for InlineBorderInfo {
+@@ -1555,6 +1563,9 @@ impl Default for InlineBorderInfo {
+             padding_right: 0.0,
+             padding_bottom: 0.0,
+             padding_left: 0.0,
++            // +spec:box-model-p020 - default: single unsplit fragment has both edges
++            is_first_fragment: true,
++            is_last_fragment: true,
+         }
+     }
+ }
+@@ -1574,10 +1585,16 @@ impl InlineBorderInfo {
+             || self.padding_left > 0.0
+     }
+ 
+-    /// Total left inset (border + padding)
+-    pub fn left_inset(&self) -> f32 { self.left + self.padding_left }
+-    /// Total right inset (border + padding)
+-    pub fn right_inset(&self) -> f32 { self.right + self.padding_right }
++    // +spec:box-model-p020 - §9.4.2: suppress left border/padding at split if not first fragment
++    /// Total left inset (border + padding), suppressed at split points per CSS 2.2 §9.4.2
++    pub fn left_inset(&self) -> f32 {
++        if self.is_first_fragment { self.left + self.padding_left } else { 0.0 }
++    }
++    // +spec:box-model-p020 - §9.4.2: suppress right border/padding at split if not last fragment
++    /// Total right inset (border + padding), suppressed at split points per CSS 2.2 §9.4.2
++    pub fn right_inset(&self) -> f32 {
++        if self.is_last_fragment { self.right + self.padding_right } else { 0.0 }
++    }
+     /// Total top inset (border + padding)
+     pub fn top_inset(&self) -> f32 { self.top + self.padding_top }
+     /// Total bottom inset (border + padding)
+@@ -5880,6 +5897,7 @@ fn get_item_vertical_align(item: &ShapedItem) -> Option<VerticalAlign> {
+ 
+ /// Gets the ascent (distance from baseline to top) and descent (distance from baseline to bottom)
+ /// for a single item.
++// +spec:box-model-p026 - §10.6.1: inline non-replaced box uses only font ascent/descent for line box height, not vertical padding/border/margin
+ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+     // (ascent, descent)
+     match item {
+@@ -5931,6 +5949,7 @@ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+ 
+ /// Calculates the maximum ascent and descent for an entire line of items.
+ /// This determines the "line box" used for vertical alignment.
++// +spec:box-model-p026 - §10.6.1: only line-height (via font metrics) used for line box height, not vertical padding/border/margin of inline non-replaced boxes
+ fn calculate_line_metrics(items: &[ShapedItem]) -> (f32, f32) {
+     // (max_ascent, max_descent)
+     items
+@@ -6255,6 +6274,7 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+                 item.position.x += column_start_x;
+             }
+ 
++            // +spec:box-model-p026 - §10.6.1: line box height determined by line-height, not by vertical padding/border/margin of inline non-replaced boxes
+             line_top_y += line_height.max(fragment_constraints.line_height);
+             line_index += 1;
+             positioned_items.extend(line_pos_items);
+-- 
+2.39.5 (Apple Git-154)
+

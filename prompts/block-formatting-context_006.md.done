@@ -1,0 +1,21 @@
+action=IMPLEMENTED
+patches=1
+slot=5
+elapsed_secs=115
+
+--- AGENT OUTPUT ---
+**IMPLEMENTED**: yes (already implemented across multiple functions)
+
+**LOCATION**: 
+- `sizing.rs:1047` — `calculate_used_size_for_node` (§10.2/10.3 width, §10.5/10.6 height)
+- `sizing.rs:1283` — `apply_width_constraints` (§10.4)
+- `sizing.rs:1384` — `apply_height_constraints` (§10.7)
+- `fc.rs:747` — `layout_bfc` (§10.1 containing block, §10.6.7 auto heights)
+
+**VERDICT**: `PASS`
+
+**DETAILS**: Paragraph 6 is the table of contents for CSS 2.2 Section 10, not a normative requirement itself. It outlines subsections for width/height calculation, margins, min/max constraints, and line height. The codebase correctly implements the referenced subsections: `calculate_used_size_for_node` dispatches width resolution (§10.3.3 block-level auto width fills containing block), height resolution (§10.6 auto height from intrinsics), and min/max clamping (§10.4/§10.7 where min overrides max). `layout_bfc` handles the BFC-specific containing block setup (§10.1) and auto height calculation (§10.6.7). All key dispatch points annotated with markers.
+
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:block-formatting-context-p006` markers at the four main §10 implementation sites — the used-size calculator, width/height constraint functions, and BFC layout entry point.

@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=2
+elapsed_secs=180
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `get_empty_cells_property()` getter and wired the previously dead `is_cell_empty()` function into `calculate_row_heights()` to zero out row heights when all cells in a row have `empty-cells: hide` and no visible content (§17.6.1.1). Added p012 markers for empty-cells behavior, cell emptiness criteria, and the rule that rows/columns/rowgroups/colgroups cannot have borders in the separated border model.

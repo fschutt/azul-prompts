@@ -1,0 +1,32 @@
+From 706bd93fa64b92af966f7a78249dd737394dc3cb Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:37:09 +0100
+Subject: [PATCH] =?UTF-8?q?spec(block-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A74=20flex=20items=20establish=20independent=20FC,=20are=20?=
+ =?UTF-8?q?flex-level=20not=20block-level=20(block-formatting-context-p032?=
+ =?UTF-8?q?)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..7e53756d 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -476,6 +476,8 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:display-property-p046 - float/clear have no effect on grid items; vertical-align has no effect on grid items (CSS Grid 5.1)
+         // +spec:block-formatting-context-p030 - grid container establishes independent formatting context (floats do not intrude)
+         // +spec:block-formatting-context-p032 - flex items are flex-level boxes, not block-level;
++        // they participate in flex FC, not BFC; inter-element whitespace is not a flex item;
++        // anonymous flex items are unstyleable but inherit styles (CSS Flexbox § 4)
+         // +spec:display-property-p042 - float and clear have no effect on a flex item (do not take it out-of-flow)
+         // +spec:floats-p049 - float and clear do not create floating or clearance of flex item, do not take it out-of-flow (Flexbox §3)
+         // +spec:floats-p016 - float and clear do not create floating or clearance of flex item (Flexbox §3)
+-- 
+2.39.5 (Apple Git-154)
+

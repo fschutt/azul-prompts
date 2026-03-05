@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=82
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added marker comment for §9.5's statement that "a float can overlap other boxes in the normal flow (e.g., when a normal flow box next to a float has negative margins)". The other aspects of this spec paragraph (line box shortening, clear property, float positioning, margin non-collapsing) were already annotated at their respective implementation sites. Stacking/paint-order behavior ("floats rendered in front of non-positioned blocks, behind inlines") is not handled in the layout solver as it's a rendering concern.

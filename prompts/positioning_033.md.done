@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=98
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`, `layout/src/solver3/taffy_bridge.rs`, `layout/src/solver3/cache.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:positioning-p033` markers at all implementation sites handling abspos flex child static positioning: Taffy's `Position::Absolute` mapping (excludes from flex layout), static position set to parent content-box origin in `process_out_of_flow_children`, and the vertical/horizontal static position fallbacks in `adjust_absolute_positions` when both top/bottom or left/right are auto.

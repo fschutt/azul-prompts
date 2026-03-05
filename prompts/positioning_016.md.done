@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=6
+elapsed_secs=204
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/getters.rs`, `layout/src/solver3/display_list.rs`, `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Fixed `establishes_stacking_context()` which incorrectly treated all `position:absolute` elements as establishing stacking contexts. Per §9.9.1, `z-index:auto` does NOT establish a stacking context (except for `position:fixed` or root). Added `is_z_index_auto()` helper to distinguish `auto` from explicit integer values, and annotated all implementation sites for the change bars example and z-index layered presentation rules.

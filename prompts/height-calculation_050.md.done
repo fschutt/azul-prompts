@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=72
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/display_list.rs`
+- **DESCRIPTION**: Added p050 marker at `push_backgrounds_and_border()` for the §8.1 requirement that background covers content/padding/border areas while margin backgrounds are always transparent. Previous p050 markers already covered the box model structure (geometry.rs) and content height factors (sizing.rs).

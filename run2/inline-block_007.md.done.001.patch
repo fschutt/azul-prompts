@@ -1,0 +1,71 @@
+From c87ca095060d16829d9134131de2404672d0367d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:05:39 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-block):=20annotate=20=C2=A7index-de?=
+ =?UTF-8?q?fined-here=20CSS-DISPLAY-3=20term=20definitions=20(inline-block?=
+ =?UTF-8?q?-p007)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark implementation sites for CSS-DISPLAY-3 index terms: "inline block",
+"inline-block", "atomic inline", "atomic inline box", "block container",
+"block container box", and "BFC" / "block formatting context".
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 2 ++
+ layout/src/solver3/layout_tree.rs | 3 +++
+ 2 files changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..bd12ccc3 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -459,6 +459,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:inline-block-p003 - inside of inline-block is formatted as a block box (CSS2§9.2.4)
+         // +spec:inline-block-p004 - inside of inline-block formatted as block box; element itself is atomic inline-level box (CSS2§9.2.2/9.2.4)
+         // +spec:inline-block-p006 - atomic inline: inline-block establishes new formatting context and cannot split across lines (CSS-DISPLAY-3 glossary)
++        // +spec:inline-block-p007 - "inline block" / "inline-block" term: inline-level block container (CSS-DISPLAY-3 §index-defined-here, §2.6)
+         FormattingContext::InlineBlock => {
+             // CSS 2.2 § 9.4.1: "inline-blocks... establish new block formatting contexts"
+             // InlineBlock ALWAYS establishes a BFC for its contents.
+@@ -2818,6 +2819,7 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+     }
+ 
+     // +spec:inline-block-p004 - inline-blocks are block containers that are not block boxes, so they establish BFC (CSS2§9.4.1/9.2.2)
++    // +spec:inline-block-p007 - "BFC", "block formatting context" terms: inline-block establishes BFC (CSS-DISPLAY-3 §index-defined-here)
+     // 3. Inline-blocks, table-cells, table-captions establish BFC
+     let display = get_display_property(ctx.styled_dom, Some(dom_id));
+     if matches!(
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..00812413 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -636,6 +636,7 @@ pub enum PseudoElement {
+ // +spec:display-property-p022 - CSS-DISPLAY-4 defines "anonymous": boxes not associated with any element
+ // +spec:display-property-p031 - "box", "box tree", "collapse", "contents" terms defined in CSS-DISPLAY-3 index
+ // +spec:display-property-p034 - "anonymous", "anonymous box", "block box", "block container", "block container box" terms from CSS-DISPLAY-3 defined-here index
++// +spec:inline-block-p007 - "block container", "block container box" terms defined in CSS-DISPLAY-3 index (§index-defined-here)
+ // +spec:display-property-p038 - CSS-DISPLAY-3 CR index defines "anonymous", "anonymous box", "block box", "block container box" terms (all implemented here)
+ // +spec:display-property-p041 - CSS-GRID-1 references CSS-DISPLAY-4 "anonymous", "block box", "block container" terms (defined here)
+ // +spec:display-property-p036 - "anonymous", "anonymous box", "block box", "block container", "block container box" terms in CSS-DISPLAY-3 CR exit criteria index
+@@ -1664,6 +1665,7 @@ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+ // +spec:inline-block-p001 - inline-block is inline-level, formatted as atomic inline-level box (CSS2§9.2.4)
+ // +spec:inline-block-p003 - anonymous inline boxes inherit from block parent; inline-block is inline-level (CSS2§9.2.2.1/9.2.4)
+ // +spec:inline-block-p004 - inline-block is inline-level; atomic inline-level boxes participate in IFC as single opaque box (CSS2§9.2.2)
++// +spec:inline-block-p007 - "inline block", "inline-block", "atomic inline", "atomic inline box" terms defined in CSS-DISPLAY-3 index (§index-defined-here)
+ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     // +spec:display-property-p015 - text nodes are anonymous inline boxes per CSS2§9.2.2.1
+     // +spec:inline-block-p004 - anonymous inline boxes: text directly in block container treated as anonymous inline element (CSS2§9.2.2.1)
+@@ -1689,6 +1691,7 @@ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+ // +spec:block-formatting-context-p031 - block container: contains only inline-level boxes (IFC) or only block-level boxes (BFC)
+ // +spec:display-property-p011 - block container contains only inline-level boxes (IFC) or only block-level boxes (BFC)
+ // +spec:inline-block-p005 - block container: contains only inline-level boxes (IFC) or only block-level boxes (BFC), possibly generating anonymous block boxes (glossary)
++// +spec:inline-block-p007 - "block container", "block container box" terms: block container contains only inline-level or only block-level boxes (CSS-DISPLAY-3 index)
+ // +spec:display-property-p024 - "block container", "in-flow", "flow layout" terms defined by [CSS-DISPLAY-4]
+ // +spec:display-property-p031 - "in flow", "in-flow", "flow", "flow layout", "flow-root" terms defined in CSS-DISPLAY-3 index
+ // +spec:display-property-p041 - CSS-GRID-1 references CSS-DISPLAY-4 "block layout", "flow layout" terms (block container check)
+-- 
+2.39.5 (Apple Git-154)
+

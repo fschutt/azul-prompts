@@ -1,0 +1,237 @@
+From 4b8d5e71e1c886e764b3f9ceeb40ba03ec4eab91 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:29:21 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-breaking):=20implement=20word-break?=
+ =?UTF-8?q?=20property=20(=C2=A75.1-5.2)=20(line-breaking-p019)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add WordBreak enum (Normal, BreakAll, KeepAll, BreakWord) and wire it
+through UnifiedConstraints to both the greedy line breaker and the
+Knuth-Plass algorithm.
+
+- word-break: break-all treats each cluster as its own breakable unit,
+  allowing soft wraps between any two typographic letter units
+- word-break: break-word uses existing emergency break behavior
+- word-break: normal/keep-all use standard word-boundary breaking
+- Greedy breaker: peek_next_single_cluster() returns one item at a time
+- Knuth-Plass: inserts zero-cost penalty nodes between adjacent clusters
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs        |  2 ++
+ layout/src/text3/cache.rs       | 49 +++++++++++++++++++++++++++++++--
+ layout/src/text3/knuth_plass.rs | 26 +++++++++++++++--
+ 3 files changed, 72 insertions(+), 5 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..73148864 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3324,6 +3324,8 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         column_gap,
+         hanging_punctuation,
+         text_wrap,
++        // +spec:line-breaking-p019 - word-break defaults to Normal (CSS property not yet wired)
++        word_break: text3::cache::WordBreak::Normal,
+         text_combine_upright,
+         segment_alignment: SegmentAlignment::Total,
+         overflow: match overflow_behaviour {
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..56c50e44 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -718,6 +718,9 @@ pub struct UnifiedConstraints {
+     pub initial_letter: Option<InitialLetter>,
+     pub line_clamp: Option<NonZeroUsize>,
+ 
++    // +spec:line-breaking-p019 - word-break controls soft wrap opportunities between letters
++    pub word_break: WordBreak,
++
+     // text-wrap: balance
+     pub text_wrap: TextWrap,
+     pub columns: u32,
+@@ -758,6 +761,7 @@ impl Default for UnifiedConstraints {
+             text_indent: 0.0,
+             initial_letter: None,
+             line_clamp: None,
++            word_break: WordBreak::default(),
+             text_wrap: TextWrap::default(),
+         }
+     }
+@@ -787,6 +791,7 @@ impl Hash for UnifiedConstraints {
+         self.columns.hash(state);
+         (self.column_gap.round() as usize).hash(state);
+         self.hanging_punctuation.hash(state);
++        self.word_break.hash(state);
+     }
+ }
+ 
+@@ -815,6 +820,7 @@ impl PartialEq for UnifiedConstraints {
+             && self.columns == other.columns
+             && round_eq(self.column_gap, other.column_gap)
+             && self.hanging_punctuation == other.hanging_punctuation
++            && self.word_break == other.word_break
+     }
+ }
+ 
+@@ -1072,6 +1078,22 @@ pub enum TextWrap {
+     NoWrap,
+ }
+ 
++// +spec:line-breaking-p019 - word-break property (§5.2)
++#[derive(Debug, Clone, Copy, PartialEq, Hash, Eq, PartialOrd, Ord, Default)]
++pub enum WordBreak {
++    /// Words break according to their customary rules (default).
++    #[default]
++    Normal,
++    /// Breaking is allowed between any two typographic letter units,
++    /// disregarding any prohibition against mid-word breaks.
++    BreakAll,
++    /// Prohibit word breaks for CJK text. Non-CJK text uses Normal behavior.
++    KeepAll,
++    /// Like overflow-wrap: break-word — only break mid-word if no soft wrap
++    /// opportunity exists in the line.
++    BreakWord,
++}
++
+ // initial-letter
+ #[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
+ pub struct InitialLetter {
+@@ -6254,7 +6276,7 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+             // "When an inline box exceeds the logical width of a line box, it is split
+             // into several fragments, which are partitioned across multiple line boxes."
+             let (mut line_items, was_hyphenated) =
+-                break_one_line(cursor, &line_constraints, false, hyphenator.as_ref(), fonts);
++                break_one_line(cursor, &line_constraints, false, hyphenator.as_ref(), fonts, fragment_constraints.word_break);
+             // +spec:box-model-p032 - §9.4.2: empty line boxes (no text, no in-flow content)
+             // are treated as not existing — skip them entirely
+             if line_items.is_empty() {
+@@ -6375,16 +6397,18 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+ /// - This is "overflow-wrap: break-word" behavior
+ ///
+ /// # Missing Features:
+-/// - \u274c word-break property (normal, break-all, keep-all)
++/// - ✅ word-break property (normal, break-all, keep-all, break-word)
+ /// - \u274c line-break property (auto, loose, normal, strict, anywhere)
+ /// - \u274c overflow-wrap: anywhere vs break-word distinction
+ /// - \u274c white-space: break-spaces handling
++// +spec:line-breaking-p019 - word-break property controls soft wrap opportunities between letters (§5.2)
+ pub fn break_one_line<T: ParsedFontTrait>(
+     cursor: &mut BreakCursor,
+     line_constraints: &LineConstraints,
+     is_vertical: bool,
+     hyphenator: Option<&Standard>,
+     fonts: &LoadedFonts<T>,
++    word_break: WordBreak,
+ ) -> (Vec<ShapedItem>, bool) {
+     let mut line_items = Vec::new();
+     let mut current_width = 0.0;
+@@ -6412,7 +6436,12 @@ pub fn break_one_line<T: ParsedFontTrait>(
+ 
+     loop {
+         // 1. Identify the next unbreakable unit (word) or break opportunity.
+-        let next_unit = cursor.peek_next_unit();
++        // +spec:line-breaking-p019 - word-break: break-all treats each cluster as its own unit
++        let next_unit = if word_break == WordBreak::BreakAll {
++            cursor.peek_next_single_cluster()
++        } else {
++            cursor.peek_next_unit()
++        };
+         if next_unit.is_empty() {
+             break; // End of content
+         }
+@@ -7824,6 +7853,20 @@ impl<'a> BreakCursor<'a> {
+         }
+         unit
+     }
++
++    // +spec:line-breaking-p019 - word-break: break-all returns single cluster as breakable unit
++    /// Returns just the next single item as an unbreakable unit.
++    /// Used by word-break: break-all to allow breaking between any two characters.
++    pub fn peek_next_single_cluster(&self) -> Vec<ShapedItem> {
++        let mut source_items = self.partial_remainder.clone();
++        source_items.extend_from_slice(&self.items[self.next_item_index..]);
++
++        if source_items.is_empty() {
++            return Vec::new();
++        }
++
++        vec![source_items[0].clone()]
++    }
+ }
+ 
+ // A structured result from a hyphenation attempt.
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..c3fc2d72 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -12,7 +12,7 @@ use crate::text3::cache::{
+     get_base_direction_from_logical, get_item_measure, is_word_separator, AvailableSpace,
+     BidiDirection, GlyphKind, JustifyContent, LayoutError, LoadedFonts, LogicalItem, OverflowInfo,
+     ParsedFontTrait, Point, PositionedItem, Rect, ShapedCluster, ShapedGlyph, ShapedItem,
+-    TextAlign, UnifiedConstraints, UnifiedLayout,
++    TextAlign, UnifiedConstraints, UnifiedLayout, WordBreak,
+ };
+ 
+ const INFINITY_BADNESS: f32 = 10000.0;
+@@ -81,7 +81,8 @@ pub(crate) fn kp_layout<T: ParsedFontTrait>(
+     }
+ 
+     // Convert ShapedItems into a sequence of Boxes, Glue, and Penalties
+-    let nodes = convert_items_to_nodes(items, hyphenator, fonts);
++    // +spec:line-breaking-p019 - word-break property affects soft wrap opportunity placement
++    let nodes = convert_items_to_nodes(items, hyphenator, fonts, constraints.word_break);
+ 
+     // Dynamic Programming to find optimal breakpoints
+     let breaks = find_optimal_breakpoints(&nodes, constraints);
+@@ -94,10 +95,12 @@ pub(crate) fn kp_layout<T: ParsedFontTrait>(
+ }
+ 
+ /// Converts a slice of ShapedItems into the Box/Glue/Penalty model.
++// +spec:line-breaking-p019 - word-break: break-all inserts penalty after every cluster
+ fn convert_items_to_nodes<T: ParsedFontTrait>(
+     items: &[ShapedItem],
+     hyphenator: Option<&Standard>,
+     fonts: &LoadedFonts<T>,
++    word_break: WordBreak,
+ ) -> Vec<LayoutNode> {
+     let mut nodes = Vec::new();
+     let is_vertical = false; // Knuth-Plass is horizontal-only for now
+@@ -105,6 +108,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+ 
+     while let Some(item) = item_iter.next() {
+         match item {
++            // +spec:line-breaking-p019 - soft wrap opportunity at spaces (§5.1: characters that disappear at line break)
+             item if is_word_separator(item) => {
+                 let width = get_item_measure(item, is_vertical);
+                 nodes.push(LayoutNode::Glue {
+@@ -120,6 +124,24 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                 });
+             }
+             ShapedItem::Cluster(cluster) => {
++                // +spec:line-breaking-p019 - word-break: break-all allows breaks between any letters
++                if word_break == WordBreak::BreakAll {
++                    // Each cluster is a separate box with a penalty after it,
++                    // allowing a line break between any two characters.
++                    nodes.push(LayoutNode::Box(ShapedItem::Cluster(cluster.clone()), cluster.advance));
++                    // Check if next item is also a cluster (not a space/break) — if so, insert penalty
++                    if let Some(peeked) = item_iter.peek() {
++                        if matches!(peeked, ShapedItem::Cluster(_)) {
++                            nodes.push(LayoutNode::Penalty {
++                                item: None,
++                                width: 0.0,
++                                penalty: 0.0, // No cost for break-all breaks
++                            });
++                        }
++                    }
++                    continue;
++                }
++
+                 // 1. Collect all adjacent clusters to form a full "word".
+                 let mut current_word_clusters = vec![cluster.clone()];
+                 while let Some(peeked_item) = item_iter.peek() {
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,55 @@
+From 00595eaece6e5310660a95ffdd289bca9feecb51 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:36:28 +0100
+Subject: [PATCH] =?UTF-8?q?spec(block-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A710.8.1=20inline-block=20baseline=20and=20vertical-align?=
+ =?UTF-8?q?=20top/bottom=20(block-formatting-context-p022)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 6 ++++--
+ layout/src/text3/cache.rs | 1 +
+ 2 files changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..d9abfab8 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -6158,7 +6158,8 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+             // Update the node in the tree with its now-known used size.
+             tree.get_mut(child_index).unwrap().used_size = Some(final_size);
+ 
+-            // +spec:block-formatting-context-p039 - inline-block baseline per § 10.8.1            // +spec:block-formatting-context-p022 - inline-block baseline: use last line box
++            // +spec:block-formatting-context-p039 - inline-block baseline per § 10.8.1
++            // +spec:block-formatting-context-p022 - inline-block baseline: last in-flow line box or bottom margin edge
+             // baseline unless overflow != visible or no in-flow line boxes (CSS 2.2 § 10.8.1)
+             //
+             // `layout_result.output.baseline` returns the Y-position of the baseline measured
+@@ -6560,7 +6561,8 @@ fn collect_inline_span_recursive<T: ParsedFontTrait>(
+                 let final_size = LogicalSize::new(width, final_height);
+ 
+                 tree.get_mut(child_index).unwrap().used_size = Some(final_size);
+-                // +spec:block-formatting-context-p039 - inline-block baseline per § 10.8.1                // +spec:block-formatting-context-p022 - inline-block baseline: use last line box
++                // +spec:block-formatting-context-p039 - inline-block baseline per § 10.8.1
++                // +spec:block-formatting-context-p022 - inline-block baseline: last in-flow line box or bottom margin edge
+                 // baseline unless overflow != visible or no in-flow line boxes
+                 let overflow_x = get_overflow_x(ctx.styled_dom, child_dom_id, &styled_node_state);
+                 let overflow_y = get_overflow_y(ctx.styled_dom, child_dom_id, &styled_node_state);
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..60cd81a2 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6915,6 +6915,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             let effective_align = get_item_vertical_align(&item)
+                 .unwrap_or(constraints.vertical_align);
+             // +spec:block-formatting-context-p039 - all vertical-align keyword values
++            // +spec:block-formatting-context-p022 - vertical-align top/bottom use aligned subtree bounds
+             let item_baseline_pos = match effective_align {
+                 // top: Align the top of the aligned subtree with the top of the line box.
+                 VerticalAlign::Top => line_top_y + item_ascent,
+-- 
+2.39.5 (Apple Git-154)
+

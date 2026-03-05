@@ -1,0 +1,50 @@
+From a975091d6c2df15c4bd501d4786662f35a95cc30 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:42:56 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-height):=20annotate=20=C2=A710.8.1=20?=
+ =?UTF-8?q?percentage=20vertical-align=20offset=20resolution=20(line-heigh?=
+ =?UTF-8?q?t-p022)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The spec says percentage vertical-align values raise (positive) or lower
+(negative) the box by that percentage of the line-height value, with 0%
+meaning the same as baseline.
+
+The VerticalAlign::Offset(f32) variant in cache.rs correctly handles this
+at layout time (line_baseline_y - offset), raising for positive and lowering
+for negative values. Added +spec:line-height-p022 markers at:
+- VerticalAlign::Offset enum variant definition
+- The Offset match arm in vertical alignment positioning
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..57915672 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1478,7 +1478,8 @@ pub enum VerticalAlign {
+     Sub,
+     // Superscript alignment
+     Super,
+-    // Custom offset from baseline
++    // +spec:line-height-p022 - percentage vertical-align resolves to offset: percentage of line-height value, 0% = baseline
++    // Custom offset from baseline (pre-resolved from <length> or <percentage> of line-height)
+     Offset(f32),
+ }
+ 
+@@ -6936,6 +6937,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+                 VerticalAlign::TextTop => line_top_y + item_ascent,
+                 // text-bottom: Align bottom of box with bottom of parent's content area.
+                 VerticalAlign::TextBottom => line_top_y + line_box_height - item_descent,
++                // +spec:line-height-p022 - percentage vertical-align: raise (positive) or lower (negative) by offset (percentage of line-height, pre-resolved to px)
+                 // <length>/<percentage>: Raise (positive) or lower (negative) the box.
+                 // 0 means same as baseline.
+                 VerticalAlign::Offset(offset) => line_baseline_y - offset,
+-- 
+2.39.5 (Apple Git-154)
+

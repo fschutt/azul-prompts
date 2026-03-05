@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=104
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/layout/position.rs`, `layout/src/solver3/getters.rs`, `layout/src/solver3/positioning.rs`, `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:positioning-p006` markers at all implementation sites for §9.3 (three positioning schemes: normal flow, floats, absolute) and §9.3.1 (position property with static/relative/absolute/fixed values). The code correctly implements all spec requirements: static boxes skip offset properties, relative boxes are offset after normal flow layout, and absolute/fixed boxes are removed from flow and positioned relative to their containing block.

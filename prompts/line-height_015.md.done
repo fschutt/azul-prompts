@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=4
+elapsed_secs=144
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Implemented the strut in `position_one_line`'s line box height calculation. Previously `calculate_line_metrics` only considered content items' ascent/descent; now the line ascent and descent are each ensured to be at least half the parent's `line_height` (the strut), so the line box height correctly includes the strut as required by CSS 2.2 §10.8. Added `+spec:line-height-p015` markers at `calculate_line_metrics`, `get_item_vertical_metrics`, and the strut enforcement in `position_one_line`.

@@ -1,0 +1,78 @@
+From 419642257ef84c68e50307bad2a6a407cdec4269 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:18:29 +0100
+Subject: [PATCH] =?UTF-8?q?spec(table-layout):=20annotate=20=C2=A717.5.1?=
+ =?UTF-8?q?=20table=20layers,=20transparency,=20and=20missing=20cells=20(t?=
+ =?UTF-8?q?able-layout-p040)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..e893dcd18 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3451,6 +3451,8 @@ impl TableLayoutContext {
+     }
+ }
+ 
++// +spec:table-layout-p040 - §17.5.1: table layer painting order (bottom to top):
++//   table → column groups → columns → row groups → rows → cells
+ /// Source of a border in the border conflict resolution algorithm
+ #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+ pub enum BorderSource {
+@@ -3924,6 +3926,8 @@ fn is_visibility_collapsed<T: ParsedFontTrait>(
+ }
+ 
+ // +spec:box-model-p010 - §17.6.1.1: empty-cells controls rendering in separated border model
++// +spec:table-layout-p040 - §17.5.1: in separated borders model with empty-cells:hide,
++//   empty cells are transparent through cell, row, row group, column, column group backgrounds
+ /// CSS 2.2 Section 17.6.1.1 - Borders and Backgrounds around empty cells
+ ///
+ /// In the separated borders model, the 'empty-cells' property controls the rendering of
+@@ -4337,6 +4341,8 @@ fn analyze_table_structure<T: ParsedFontTrait>(
+                 FormattingContext::TableRow => {
+                     analyze_table_row(tree, child_idx, &mut table_ctx, ctx)?;
+                 }
++                // +spec:table-layout-p040 - §17.5.1: row group layer extends from top-left of
++                //   topmost cell in first column to bottom-right of bottommost cell in last column
+                 FormattingContext::TableRowGroup => {
+                     // Process rows within the row group
+                     for &row_idx in tree.children(child_idx) {
+@@ -4368,6 +4374,9 @@ fn analyze_table_structure<T: ParsedFontTrait>(
+     Ok(table_ctx)
+ }
+ 
++// +spec:table-layout-p040 - §17.5.1: column group layer extends from top of top-row cells to
++//   bottom of bottom-row cells, left of leftmost column to right of rightmost column;
++//   background covers full area of all cells originating in the column group (even spanning)
+ /// Analyze a table column group to identify columns and track collapsed columns
+ ///
+ /// - CSS 2.2 Section 17.2: Column groups contain columns
+@@ -4408,6 +4417,10 @@ fn analyze_table_colgroup<T: ParsedFontTrait>(
+     Ok(())
+ }
+ 
++// +spec:table-layout-p040 - §17.5.1: missing cells (grid slots not occupied by an element)
++//   are rendered as if an anonymous table-cell box occupied their position in the grid.
++//   NOTE: currently missing cells are left as empty gaps; anonymous box generation is not
++//   yet implemented (rendering treats unoccupied slots as transparent).
+ /// Analyze a table row to identify cells and update column count
+ fn analyze_table_row<T: ParsedFontTrait>(
+     tree: &LayoutTree,
+@@ -5253,6 +5266,7 @@ fn position_table_cells<T: ParsedFontTrait>(
+     //   (table padding is already accounted for by the containing block; h_spacing is the border-spacing)
+     // +spec:box-model-p013 - §17.6.1: distance from table border to edge cells = padding + border-spacing
+     // (padding already handled by content-box coordinates; x_offset starts at border-spacing)
++    // +spec:table-layout-p040 - §17.5.1: border-spacing area background is always the table element's background
+     // Calculate cumulative column positions (x-offsets) with spacing
+     let mut col_positions = vec![0.0; table_ctx.columns.len()];
+     let mut x_offset = h_spacing; // Start with spacing on the left
+-- 
+2.39.5 (Apple Git-154)
+

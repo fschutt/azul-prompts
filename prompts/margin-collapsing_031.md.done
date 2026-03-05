@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=54
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added marker comment for non-normative Privacy and Security Considerations paragraph from css-sizing-3.html. This paragraph has no implementable layout requirements — it only notes that CSS sizing can expose content information to scripts, which is inherent to any layout engine.

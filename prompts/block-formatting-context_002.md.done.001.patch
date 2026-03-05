@@ -1,0 +1,85 @@
+From b2c84c6b41e8f353923b20396dcb25d2422f2bd6 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 11:21:23 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate glossary definitions
+ (p002)
+
+Add +spec:block-formatting-context-p002 markers at all implementation sites
+for the CSS Display Level 3 glossary definitions of BFC, BFC root,
+out-of-flow, and in-flow concepts:
+
+- establishes_new_bfc(): BFC root detection (floats, abspos, inline-blocks,
+  overflow, flow-root, table/flex/grid)
+- layout_bfc(): main BFC layout entry point
+- Pass 1 & 2 abspos skip: out-of-flow handling for absolutely positioned boxes
+- Pass 2 float detection: out-of-flow handling for floated boxes
+- BFC float exclusion: new BFC children shrink to avoid overlapping floats
+- Flex/Grid margin collapse suppression: BFC prevents margin collapsing
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 74b79038..f04169b4 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -516,7 +516,7 @@ fn layout_flex_grid<T: ParsedFontTrait>(
+         run_mode: taffy::RunMode::PerformLayout,
+         sizing_mode,
+         axis: taffy::RequestedAxis::Both,
+-        // Flex and Grid containers establish a new BFC, preventing margin collapse.
++        // +spec:block-formatting-context-p002 - BFC suppresses margin collapsing (Flex/Grid establish new BFC)
+         vertical_margins_are_collapsible: Line::FALSE,
+     };
+ 
+@@ -743,6 +743,7 @@ fn position_float(
+ ///
+ /// This approach is compliant with the CSS visual formatting model and works within
+ /// the constraints of the existing layout engine architecture.
++// +spec:block-formatting-context-p002 - BFC: layout of block-level boxes in a block formatting context
+ fn layout_bfc<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     tree: &mut LayoutTree,
+@@ -862,6 +863,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+             let child_node = tree.get(child_index).ok_or(LayoutError::InvalidTree)?;
+             let child_dom_id = child_node.dom_node_id;
+ 
++            // +spec:block-formatting-context-p002 - out-of-flow: absolutely positioned boxes are out-of-flow
+             // Skip absolutely/fixed positioned children — they're laid out separately
+             let position_type = get_position_type(ctx.styled_dom, child_dom_id);
+             if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+@@ -932,11 +934,13 @@ fn layout_bfc<T: ParsedFontTrait>(
+         let child_node = tree.get(child_index).ok_or(LayoutError::InvalidTree)?;
+         let child_dom_id = child_node.dom_node_id;
+ 
++        // +spec:block-formatting-context-p002 - out-of-flow: skip absolutely positioned (out-of-flow) boxes
+         let position_type = get_position_type(ctx.styled_dom, child_dom_id);
+         if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+             continue;
+         }
+ 
++        // +spec:block-formatting-context-p002 - out-of-flow: floated boxes are out-of-flow, positioned separately
+         // Check if this child is a float - if so, position it at current main_pen
+         let is_float = if let Some(node_id) = child_dom_id {
+             let float_type = get_float_property(ctx.styled_dom, Some(node_id));
+@@ -1435,6 +1439,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         // formatting context as the element itself."
+ 
+         let child_node = tree.get(child_index).ok_or(LayoutError::InvalidTree)?;
++        // +spec:block-formatting-context-p002 - BFC excludes external floats (new BFC must not overlap floats)
+         let establishes_bfc = establishes_new_bfc(ctx, child_node);
+ 
+         // Query available space considering floats ONLY if child establishes new BFC
+@@ -2412,6 +2417,7 @@ pub fn translate_taffy_point_back(point: taffy::Point<f32>) -> LogicalPosition {
+     }
+ }
+ 
++// +spec:block-formatting-context-p002 - BFC root: a block container that establishes a new BFC
+ /// Checks if a node establishes a new Block Formatting Context (BFC).
+ ///
+ /// Per CSS 2.2 § 9.4.1, a BFC is established by:
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=4
+elapsed_secs=227
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:width-calculation-p006` markers at all implementation sites for §10.3.2 (inline replaced element width rules — intrinsic width cascading and 300px fallback) and §10.3.3 (block-level constraint equation and auto margin resolution). Fixed the over-constrained case in BFC layout: when no margins are auto and values don't sum to containing block width, RTL direction now correctly ignores margin-left instead of margin-right.

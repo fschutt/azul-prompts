@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=52
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/glyphs.rs`
+- **DESCRIPTION**: Added `+spec:line-height-p039` marker comments at all four baseline calculation sites in `get_glyph_runs_simple`, `get_glyph_runs`, `get_glyph_runs_pdf`, and `get_glyph_positions`, where the CSS-INLINE-3 "baseline" concept is used to position glyphs relative to the line box ascent.

@@ -1,0 +1,45 @@
+From 93e9de4e1ff970f78d417cd2bb013aa34866a15d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:40:14 +0100
+Subject: [PATCH] =?UTF-8?q?spec(box-model):=20annotate=20=C2=A79.5.2=20cle?=
+ =?UTF-8?q?ar=20on=20block-level=20elements=20and=20=C2=A79.6=20abspos=20n?=
+ =?UTF-8?q?o-flow-around=20(box-model-p014)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/positioning.rs | 3 ++-
+ 2 files changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..81f9c9a2 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -6697,6 +6697,7 @@ fn get_float_property(styled_dom: &StyledDom, dom_id: Option<NodeId>) -> LayoutF
+     get_float(styled_dom, id, node_state).unwrap_or(LayoutFloat::None)
+ }
+ 
++// +spec:box-model-p014 - §9.5.2 note: clear only applies to block-level elements in CSS 2.2; inline clear not supported
+ // +spec:box-model-p015 - §9.5.2: clear property getter (none/left/right/both, applies to block-level elements)
+ // +spec:floats-p007 - §9.5.2: clear property only applies to block-level elements in CSS 2.2; CSS1 applied to all elements
+ // +spec:floats-p009 - §9.5.2: clear property values (left/right/both/none) determine which floats to clear
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..3e0759e9 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -123,7 +123,8 @@ fn resolve_position_offsets(
+ // +spec:floats-p022 - §9.8.4: absolute positioning positions box w.r.t. its containing block (nearest positioned ancestor or initial CB)
+ // +spec:floats-p024 - §9.8.4: absolute positioning: CB established by nearest positioned ancestor or initial CB; position:relative makes box serve as CB
+ // +spec:box-model-p014 - §9.6/§9.6.1: absolute positioning removes box from normal flow,
+-// establishes new containing block; fixed positioning uses viewport as containing block
++// establishes new containing block; fixed positioning uses viewport as containing block;
++// contents of absolutely positioned element do not flow around other boxes
+ // +spec:floats-p007 - §9.6: absolutely positioned box removed from normal flow entirely, establishes new CB for normal flow children and absolutely (but not fixed) positioned descendants
+ // +spec:height-calculation-p017 - §9.6: absolutely positioned box removed from normal flow, establishes new CB; contents do not flow around other boxes
+ // +spec:height-calculation-p019 - §9.6: absolutely positioned box removed from normal flow entirely; establishes new CB for normal flow children and absolutely (but not fixed) positioned descendants
+-- 
+2.39.5 (Apple Git-154)
+

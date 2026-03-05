@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=84
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:white-space-processing-p023` markers at 5 implementation sites in `split_text_for_whitespace` and the white-space-to-TextWrap mapping, covering the CSS Text Level 3 defined terms: `white-space` property values (§3), `preserved`/`preserved white space` (§3), `segment break` (§4), `white space characters`/`spaces`/`tabs` (§4.1), and `soft wrap` (§5).

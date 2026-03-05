@@ -1,0 +1,70 @@
+From d6e96dd8248b792ee75045abfb1569aaf7877c52 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 07:56:06 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-block):=20annotate=20=C2=A78.1=20te?=
+ =?UTF-8?q?xt-indent=20inheritance=20on=20inline-blocks=20and=20fix=20perc?=
+ =?UTF-8?q?entage=20text-indent=20for=20intrinsic=20sizing=20(inline-block?=
+ =?UTF-8?q?-p029)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The spec (CSS Text 3 §8.1) states:
+- text-indent inherits, so it affects descendant inline-block elements
+  (since inline-blocks are block containers)
+- Percentage text-indent must be treated as 0 for intrinsic size contributions
+
+Added spec markers at text-indent resolution (fc.rs) and application (cache.rs).
+Fixed a bug where percentage text-indent was resolved against f32::MAX/2
+during intrinsic sizing instead of being treated as 0.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 11 +++++++++++
+ layout/src/text3/cache.rs |  1 +
+ 2 files changed, 12 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..73716ed4 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3158,13 +3158,24 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+     );
+ 
+     // +spec:floats-p029 - resolve text-indent property value for first-line indentation (CSS Text 3 §8.1)
++    // +spec:inline-block-p029 - text-indent inherits and applies to inline-block descendants since they are block containers (CSS Text 3 §8.1)
++    // +spec:inline-block-p029 - percentage text-indent treated as 0 for intrinsic size contributions (CSS Text 3 §8.1)
+     // Get text-indent
++    let is_intrinsic_sizing = matches!(
++        constraints.available_width_type,
++        Text3AvailableSpace::MinContent | Text3AvailableSpace::MaxContent
++    );
+     let text_indent = styled_dom
+         .css_property_cache
+         .ptr
+         .get_text_indent(node_data, &id, node_state)
+         .and_then(|s| s.get_property())
+         .map(|ti| {
++            // CSS Text 3 §8.1: "Percentages must be treated as 0 for the purpose
++            // of calculating intrinsic size contributions"
++            if is_intrinsic_sizing && ti.inner.to_percent().is_some() {
++                return 0.0;
++            }
+             let context = ResolutionContext {
+                 element_font_size: get_element_font_size(styled_dom, id, node_state),
+                 parent_font_size: get_parent_font_size(styled_dom, id, node_state),
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..27fd8667 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6872,6 +6872,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+         }
+ 
+         // +spec:floats-p029 - text-indent applied to first line; adds to start_x which already accounts for float exclusions
++        // +spec:inline-block-p029 - text-indent applies to first formatted line of block containers including inline-blocks (CSS Text 3 §8.1)
+         // Apply text-indent only to the very first segment of the first line.
+         if is_first_line_of_para && segment_idx == 0 {
+             main_axis_pen += constraints.text_indent;
+-- 
+2.39.5 (Apple Git-154)
+

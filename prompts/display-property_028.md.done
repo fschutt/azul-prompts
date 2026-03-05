@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=56
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/getters.rs`
+- **DESCRIPTION**: Added missing `+spec:display-property-p028` marker at the `get_visibility` getter in getters.rs, completing the annotation set for CSS-FLEXBOX-1's references to CSS-DISPLAY-4 terms (anonymous box, block-level, inline-level, display/blockify, formatting context, containing block, and now visibility).

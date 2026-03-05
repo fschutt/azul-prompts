@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=44
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added `+spec:containing-block-p019` markers at three sites in `find_absolute_containing_block_rect`: the function itself (which walks ancestors to find the nearest positioned one), the `!= Static` check (which correctly matches relative/absolute/fixed ancestors as containing block establishers), and the viewport fallback (initial containing block when no positioned ancestor exists). The implementation correctly matches the spec paragraph's requirement that "the containing block for a positioned box is established by the nearest positioned ancestor (or, if none exists, the initial containing block)."

@@ -1,0 +1,66 @@
+From 161a91eb4417e03cd1a1a90e315b4d53b423d0a6 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:27:30 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate p037 block container
+ / BFC establishment
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark implementation sites for spec paragraph p037 (Appendix A glossary):
+- process_block_children: anonymous block box generation (CSS2§9.2.1.1)
+- has_only_inline_children: block container with inline-only content → IFC
+- determine_formatting_context: BFC establishment vs continuation logic
+- establishes_new_bfc: property-based BFC establishment checks
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 2 ++
+ layout/src/solver3/layout_tree.rs | 4 ++++
+ 2 files changed, 6 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 74b79038..35ca240a 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2412,6 +2412,8 @@ pub fn translate_taffy_point_back(point: taffy::Point<f32>) -> LogicalPosition {
+     }
+ }
+ 
++// +spec:block-formatting-context-p037 - determines whether block container establishes new BFC
++// (based on overflow, position, float, display properties) or continues parent's BFC
+ /// Checks if a node establishes a new Block Formatting Context (BFC).
+ ///
+ /// Per CSS 2.2 § 9.4.1, a BFC is established by:
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index c2de5502..dc344ac7 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -914,6 +914,8 @@ impl LayoutTreeBuilder {
+         Ok(node_idx)
+     }
+ 
++    // +spec:block-formatting-context-p037 - block container generates anonymous block boxes
++    // to ensure it contains only block-level or only inline-level boxes (CSS2§9.2.1.1)
+     /// Handles children of a block-level element, creating anonymous block
+     /// wrappers for consecutive runs of inline-level children if necessary.
+     fn process_block_children(
+@@ -1470,6 +1472,7 @@ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     )
+ }
+ 
++// +spec:block-formatting-context-p037 - block container with only inline-level content establishes IFC
+ /// Checks if a block container has only inline-level children.
+ /// According to CSS 2.2 Section 9.4.2: "An inline formatting context is established
+ /// by a block container box that contains no block-level boxes."
+@@ -1957,6 +1960,7 @@ fn establishes_new_block_formatting_context(styled_dom: &StyledDom, node_id: Nod
+     false
+ }
+ 
++// +spec:block-formatting-context-p037 - block container establishes new BFC or continues parent's BFC
+ /// The logic now correctly identifies all BFC roots.
+ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> FormattingContext {
+     // Special case: Text nodes should be treated as inline content.
+-- 
+2.39.5 (Apple Git-154)
+

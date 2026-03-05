@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=134
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`, `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:intrinsic-sizing-p036` markers at all implementation sites corresponding to the css-sizing-3 issues index cross-references: the `IntrinsicSizes` struct (§5.1 definitions), `width: auto` resolution (`#valdef-width-auto`, `#automatic-size`), `min-content`/`max-content` keyword handling for both width and height, `max-width: none` default (`#valdef-max-width-none`), `min-width: 0` default (`#automatic-minimum-size`), and the IFC root min/max-content measurement passes.

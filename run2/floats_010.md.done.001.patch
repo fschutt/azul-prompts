@@ -1,0 +1,38 @@
+From fe24951c170c8107c5fb6eba1674120bb2bd7d7c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:53:48 +0100
+Subject: [PATCH] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.5=20float=20?=
+ =?UTF-8?q?line-box=20alignment=20and=20content=20reflow=20(floats-p010)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..e0c7b239 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -768,6 +768,8 @@ fn position_float(
+     wm: LayoutWritingMode,
+ ) -> LogicalRect {
+     // +spec:floats-p003 - Rule 4: "A floating box's outer top may not be higher than the top of its containing block"
++    // +spec:floats-p010 - §9.5: "If there is a line box, the outer top of the floated box is aligned with the top of the current line box"
++    // (current_main_offset is the main_pen / line-box top passed by the caller)
+     // Start at the current main-axis position (Y in horizontal-tb), clamped to 0 (containing block top)
+     let mut main_start = current_main_offset.max(0.0);
+ 
+@@ -2922,6 +2924,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+     dom_id: NodeId,
+ ) -> UnifiedConstraints {
+     // +spec:floats-p027 - §9.5: content displaced by a float is reflowed; floats become exclusion zones so text reflows around them
++    // +spec:floats-p010 - §9.5: "Any content in the current line before a floated box is reflowed in the same line on the other side of the float"
+     // Convert floats into exclusion zones for text3 to flow around.
+     let mut shape_exclusions = if let Some(ref bfc_state) = constraints.bfc_state {
+         debug_info!(
+-- 
+2.39.5 (Apple Git-154)
+

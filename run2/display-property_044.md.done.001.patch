@@ -1,0 +1,31 @@
+From 719473ca8b8c1b62bd0633a145cfb20cf4c2cc22 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:51:17 +0100
+Subject: [PATCH] spec(display-property): annotate CSS-FLEXBOX-1 references to
+ CSS-DISPLAY-4 terms (display-property-p044)
+
+Added +spec:display-property-p044 marker to get_containing_block_for_node in mod.rs,
+complementing existing markers in layout_tree.rs for "anonymous block box" (AnonymousBoxType),
+"block-level"/"block-level box" (is_block_level), "block container" (has_only_inline_children),
+and "display"/"blockify" (get_display_type).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index e3bc9e34..8c3fa28f 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -764,6 +764,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+ // +spec:containing-block-p049 - css-sizing-3 index: "containing block", "initial containing block", "formatting context" terms defined by css-display-3
+ // +spec:containing-block-p046 - css-display-3 glossary: "containing block" = rectangle w.r.t. which box positions/sizes are calculated
+ // +spec:containing-block-p050 - css-display-3 property index: cross-references "containing block", "initial containing block", and "formatting context" definitions
++// +spec:display-property-p044 - CSS-FLEXBOX-1 references CSS-DISPLAY-4 "containing block" term (containing block resolution implemented here)
+ // +spec:height-calculation-p049 - §10.1: containing block determination (static/relative→content edge of nearest block container; absolute→nearest positioned ancestor; root→initial CB)
+ fn get_containing_block_for_node(
+     tree: &LayoutTree,
+-- 
+2.39.5 (Apple Git-154)
+

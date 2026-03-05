@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=94
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:box-model-p025` markers at the `parent_has_top_blocker` check (line 1082) and the `has_margin_collapse_blocker` function (line 6849), which implement the §10.6.3 requirement that auto height depends on "whether it has padding or borders." Existing markers at `geometry.rs:151` (auto margins → 0) and `fc.rs:2320` (auto height calculation) were already correct.

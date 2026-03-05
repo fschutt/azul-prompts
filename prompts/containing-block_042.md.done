@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=50
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:containing-block-p042` marker in `sizing.rs` at the replaced element intrinsic size fallback code, where css-sizing-3's cross-referenced terms ("replaced element", "natural size", "natural aspect ratio", "initial containing block") are actually used. An existing marker was already present in `mod.rs:833`.

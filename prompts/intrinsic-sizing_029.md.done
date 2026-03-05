@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=168
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: Added `+spec:intrinsic-sizing-p029` markers at 9 implementation sites corresponding to the css-sizing-3 Issues Index cross-references: intrinsic sizes entry point (§5.1), min-content/max-content IFC measurement (§5.1), min-content/max-content sizing values for width and height (§3.2), percentage-sized box contributions (§5.2.1), min-width and min-height constraint application (§3.1.2), box-sizing property (§3.3), and the `IntrinsicSizes` struct definition.

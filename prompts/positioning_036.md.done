@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=126
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/taffy_bridge.rs`, `layout/src/solver3/cache.rs`, `layout/src/solver3/positioning.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The abspos flex child static position logic from positioning-p036 is delegated to Taffy, which computes static positions based on adjacent in-flow flex items or justify-content. Annotated all implementation sites: the position mapping to Taffy's `Position::Absolute`, the `set_unrounded_layout` callback where Taffy's computed positions are stored, the fallback static position in `cache.rs`, the horizontal/vertical static position usage in `positioning.rs`, and the flex layout entry point in `fc.rs`.

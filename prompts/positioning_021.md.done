@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=100
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`, `layout/src/solver3/fc.rs`, `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Added `+spec:positioning-p021` markers at all implementation sites for §9.6 (absolute positioning: box removed from normal flow, explicitly offset w.r.t. containing block, establishes new CB for normal flow children and absolutely but not fixed positioned descendants) and §9.6.1 (fixed positioning: subcategory of absolute positioning, CB = viewport for continuous media or page area for paged media). The existing implementation correctly handles all spec requirements.

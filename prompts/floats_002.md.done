@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=76
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:floats-p002` marker comments for two previously unannotated requirements from §9.5: (1) float contents stacked as if generating new stacking contexts / paint order (floats in front of non-positioned blocks, behind inlines — implementation in `display_list.rs`), and (2) floats can overlap normal flow boxes when adjacent boxes have negative margins. All other requirements in the paragraph (float property values, Rule 1 left/right edge constraints, margin non-collapsing, clear property, absolutely-positioned exclusion) were already correctly annotated.

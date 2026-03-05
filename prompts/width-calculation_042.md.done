@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=90
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`, `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:width-calculation-p042` markers at all implementation sites for CSS 2.2 §8.1 box dimensions — the `PositionedRectangle` struct (content/padding/border/margin areas), `EdgeSizes` (per-side segments), `ResolvedBoxProps::inner_size()` (content edge from border-box), inline-block intrinsic size padding/border addition, and content-box to border-box conversion in `calculate_used_size()`. The existing implementation correctly models all four box areas and their edges as described in the spec.

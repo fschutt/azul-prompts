@@ -1,0 +1,71 @@
+From 6fef4d22db9259e276a4cf6a3260f78bb378c43f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:11:24 +0100
+Subject: [PATCH] spec(display-property): fix missing
+ TableHeaderGroup/TableFooterGroup in is_block_level
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add TableHeaderGroup and TableFooterGroup to is_block_level() — these
+are structurally equivalent to TableRowGroup and should be classified
+as block-level per CSS Display 3 §2.1. Also route them through
+process_table_row_group_children in process_subtree_from_dom.
+
+Added +spec:display-property-p027 markers at all implementation sites
+for block-level, inline-level, and principal box determination.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index c2de5502..298dcd1a 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -878,7 +878,10 @@ impl LayoutTreeBuilder {
+             LayoutDisplay::Table => {
+                 self.process_table_children(styled_dom, dom_id, node_idx, debug_messages)?
+             }
+-            LayoutDisplay::TableRowGroup => {
++            // +spec:display-property-p027 - table row groups are block-level
++            LayoutDisplay::TableRowGroup
++            | LayoutDisplay::TableHeaderGroup
++            | LayoutDisplay::TableFooterGroup => {
+                 self.process_table_row_group_children(styled_dom, dom_id, node_idx, debug_messages)?
+             }
+             LayoutDisplay::TableRow => {
+@@ -1431,6 +1434,7 @@ impl LayoutTreeBuilder {
+     }
+ }
+ 
++// +spec:display-property-p027 - block-level elements per CSS Display 3 §2.1
+ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     matches!(
+         get_display_type(styled_dom, node_id),
+@@ -1442,10 +1446,13 @@ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+             | LayoutDisplay::TableCaption
+             | LayoutDisplay::TableRow
+             | LayoutDisplay::TableRowGroup
++            | LayoutDisplay::TableHeaderGroup
++            | LayoutDisplay::TableFooterGroup
+             | LayoutDisplay::ListItem
+     )
+ }
+ 
++// +spec:display-property-p027 - inline-level elements per CSS Display 3 §2.1
+ /// Checks if a node is inline-level (including text nodes).
+ /// According to CSS spec, inline-level content includes:
+ ///
+@@ -1957,6 +1964,7 @@ fn establishes_new_block_formatting_context(styled_dom: &StyledDom, node_id: Nod
+     false
+ }
+ 
++// +spec:display-property-p027 - principal box: maps display type to formatting context
+ /// The logic now correctly identifies all BFC roots.
+ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> FormattingContext {
+     // Special case: Text nodes should be treated as inline content.
+-- 
+2.39.5 (Apple Git-154)
+

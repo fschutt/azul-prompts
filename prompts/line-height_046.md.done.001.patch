@@ -1,0 +1,164 @@
+From b8ed5d2726cb06a8c6d0b2c6297cc17943a16411 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:50:27 +0100
+Subject: [PATCH] spec(line-height): implement vertical-align:baseline for
+ table cells (line-height-p046)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Fix: vertical-align:baseline in table cells was incorrectly treated as
+middle (0.5 factor). Per CSS 2.2 §17.5.3, baseline alignment should align
+the cell's first-line baseline with the row's baseline.
+
+Changes:
+- Add row_baselines field to TableLayoutContext to track per-row baselines
+- Compute cell baselines from first inline item's ascent during row height calc
+- Fix position_table_cells to offset baseline-aligned cells so their first-line
+  baselines align with the row baseline (max across all baseline-aligned cells)
+- Annotate glyphs.rs baseline_y computation used for table baseline alignment
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs   | 71 ++++++++++++++++++++++++++++++++------
+ layout/src/text3/glyphs.rs |  2 ++
+ 2 files changed, 62 insertions(+), 11 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..7f5410fc 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3416,6 +3416,9 @@ struct TableLayoutContext {
+     use_fixed_layout: bool,
+     /// Computed height for each row
+     row_heights: Vec<f32>,
++    // +spec:line-height-p046 - §17.5.3: row baselines for vertical-align:baseline in table cells
++    /// Baseline position (from top of row) for each row, used for baseline alignment
++    row_baselines: Vec<f32>,
+     // +spec:box-model-p010 - §17.6: border-collapse selects separated vs collapsing border model
+     /// Border collapse mode
+     border_collapse: StyleBorderCollapse,
+@@ -3442,6 +3445,7 @@ impl TableLayoutContext {
+             num_rows: 0,
+             use_fixed_layout: false,
+             row_heights: Vec::new(),
++            row_baselines: Vec::new(),
+             border_collapse: StyleBorderCollapse::Separate,
+             border_spacing: LayoutBorderSpacing::default(),
+             caption_index: None,
+@@ -4295,7 +4299,7 @@ pub fn layout_table_fc<T: ParsedFontTrait>(
+         },
+         // Cell positions calculated in position_table_cells
+         positions: cell_positions,
+-        // Tables don't have a baseline
++        // +spec:line-height-p046 - §17: tables don't expose a baseline to their parent context
+         baseline: None,
+     };
+ 
+@@ -5066,8 +5070,10 @@ fn calculate_row_heights<T: ParsedFontTrait>(
+         constraints.available_size
+     );
+ 
+-    // Initialize row heights
++    // Initialize row heights and baselines
+     table_ctx.row_heights = vec![0.0; table_ctx.num_rows];
++    // +spec:line-height-p046 - §17.5.3: initialize row baselines for vertical-align:baseline
++    table_ctx.row_baselines = vec![0.0; table_ctx.num_rows];
+ 
+     // CSS 2.2 Section 17.6: Set collapsed rows to height 0
+     for &row_idx in &table_ctx.collapsed_rows {
+@@ -5124,6 +5130,31 @@ fn calculate_row_heights<T: ParsedFontTrait>(
+             let current_height = table_ctx.row_heights[cell_info.row];
+             table_ctx.row_heights[cell_info.row] = current_height.max(cell_height);
+         }
++
++        // +spec:line-height-p046 - §17.5.3: compute cell baseline for vertical-align:baseline
++        // The baseline of a cell is the baseline of its first line box (from inline layout)
++        // or the bottom of the content box if no inline content.
++        if cell_info.rowspan == 1 {
++            let cell_node = tree.get(cell_info.node_index).ok_or(LayoutError::InvalidTree)?;
++            let cell_baseline = if let Some(ref cached_layout) = cell_node.inline_layout_result {
++                // Use the first positioned item's ascent as the first-line baseline
++                let writing_mode = constraints.writing_mode;
++                let pad_top = cell_node.box_props.padding.main_start(writing_mode);
++                let bdr_top = cell_node.box_props.border.main_start(writing_mode);
++                let first_baseline = cached_layout.layout.items.first()
++                    .map(|item| {
++                        let (ascent, _) = crate::text3::cache::get_item_vertical_metrics(&item.item);
++                        item.position.y + ascent
++                    })
++                    .unwrap_or(0.0);
++                pad_top + bdr_top + first_baseline
++            } else {
++                // No inline content: baseline is at the bottom of the content
++                cell_height
++            };
++            let current_baseline = table_ctx.row_baselines[cell_info.row];
++            table_ctx.row_baselines[cell_info.row] = current_baseline.max(cell_baseline);
++        }
+     }
+ 
+     // Second pass: Handle cells that span multiple rows (rowspan > 1)
+@@ -5395,19 +5426,37 @@ fn position_table_cells<T: ParsedFontTrait>(
+                 - border.main_start(writing_mode)
+                 - border.main_end(writing_mode);
+ 
+-            // Calculate vertical offset based on alignment within content-box
+-            let align_factor = match vertical_align {
++            // +spec:line-height-p046 - §17.5.3: vertical-align in table cells
++            // baseline aligns the cell's baseline with the row baseline;
++            // top/middle/bottom align within the content-box
++            let y_offset = match vertical_align {
+                 StyleVerticalAlign::Top => 0.0,
+-                StyleVerticalAlign::Middle => 0.5,
+-                StyleVerticalAlign::Bottom => 1.0,
+-                // For inline text alignments within table cells, default to middle
+-                StyleVerticalAlign::Baseline
+-                | StyleVerticalAlign::Sub
++                StyleVerticalAlign::Middle => (content_box_height - content_height) * 0.5,
++                StyleVerticalAlign::Bottom => content_box_height - content_height,
++                // +spec:line-height-p046 - §17: th { vertical-align: baseline } aligns
++                // cell's first-line baseline with the row's baseline
++                StyleVerticalAlign::Baseline => {
++                    // Get this cell's baseline (from its first line box)
++                    let cell_own_baseline = inline_result.items.first()
++                        .map(|item| {
++                            let (ascent, _) = crate::text3::cache::get_item_vertical_metrics(&item.item);
++                            item.position.y + ascent
++                        })
++                        .unwrap_or(0.0);
++                    // Get the row's baseline (max baseline across all baseline-aligned cells)
++                    let row_baseline = table_ctx.row_baselines.get(cell_info.row).copied().unwrap_or(0.0);
++                    let writing_mode = constraints.writing_mode;
++                    let pad_top = cell_node.box_props.padding.main_start(writing_mode);
++                    let bdr_top = cell_node.box_props.border.main_start(writing_mode);
++                    // Offset so this cell's baseline aligns with the row baseline
++                    row_baseline - (pad_top + bdr_top + cell_own_baseline)
++                }
++                // Sub/super/text-top/text-bottom: fall back to middle in table context
++                StyleVerticalAlign::Sub
+                 | StyleVerticalAlign::Superscript
+                 | StyleVerticalAlign::TextTop
+-                | StyleVerticalAlign::TextBottom => 0.5,
++                | StyleVerticalAlign::TextBottom => (content_box_height - content_height) * 0.5,
+             };
+-            let y_offset = (content_box_height - content_height) * align_factor;
+ 
+             debug_info!(
+                 ctx,
+diff --git a/layout/src/text3/glyphs.rs b/layout/src/text3/glyphs.rs
+index 0d7f595f..254bed08 100644
+--- a/layout/src/text3/glyphs.rs
++++ b/layout/src/text3/glyphs.rs
+@@ -77,6 +77,8 @@ pub fn get_glyph_runs_simple(layout: &UnifiedLayout) -> Vec<SimpleGlyphRun> {
+     let mut current_run: Option<SimpleGlyphRun> = None;
+ 
+     for item in &layout.items {
++        // +spec:line-height-p046 - §17: baseline_y computed from item ascent; used for
++        // table cell baseline alignment (vertical-align: baseline on th/td)
+         let (item_ascent, _) = get_item_vertical_metrics(&item.item);
+         let baseline_y = item.position.y + item_ascent;
+ 
+-- 
+2.39.5 (Apple Git-154)
+

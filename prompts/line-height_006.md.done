@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=1
+elapsed_secs=146
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/text3/glyphs.rs`
+- **DESCRIPTION**: Fixed `get_item_vertical_metrics` to apply the CSS 2.2 §10.8.1 half-leading formula: `L = line-height - (A + D)`, `A' = A + L/2`, `D' = D + L/2`. Previously the function returned raw font ascent/descent ignoring `line-height` entirely, so inline box height did not match the specified `line-height`. Also fixed the empty-cluster strut case to split `line-height` proportionally between ascent and descent instead of assigning it all to ascent.

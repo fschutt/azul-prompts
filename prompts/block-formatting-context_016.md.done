@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=114
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added three `+spec:block-formatting-context-p016` markers at float positioning sites: float shifted downward when insufficient horizontal room (line 824), float outer edge touching containing block/another float (line 798), and non-positioned block boxes flowing vertically as if float did not exist (line 1781). Existing markers at `positioning.rs:492` (relative positioning top/bottom rules) and `fc.rs:293,1681` (BFC non-overlap) were already correct.

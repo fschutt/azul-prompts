@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=212
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added 8 `+spec:display-property-p003` marker comments across all implementation sites covering CSS2§9.2: principal box generation (`process_node`), list-item additional boxes, `is_block_level`/`is_inline_level` classification, anonymous block box generation (`process_block_children`), block container constraint (`has_only_inline_children`), and the block-box/block-container/inline-block distinction in `determine_formatting_context`. The existing implementation correctly handles all requirements in this spec paragraph.

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=85
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added p024 marker comments at three additional implementation sites where CSS-DISPLAY-4 cross-reference terms ("replaced element", "non-replaced element", "establishes an independent formatting context", "block-level") are used, supplementing two pre-existing markers.

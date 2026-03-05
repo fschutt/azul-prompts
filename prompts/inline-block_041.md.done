@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=60
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: The spec paragraph states that an element with inner display `flow` (like `inline-block`) "generates a block container box." The code correctly implements this: `InlineBlock` is processed via `process_block_children()` in tree construction (making it a block container) and dispatched to `layout_bfc()` at layout time (establishing a BFC as required for block containers that are not block boxes). Added `+spec:inline-block-p041` markers at all three implementation sites.

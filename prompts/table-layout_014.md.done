@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=102
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added `+spec:table-layout-p014` markers at 4 sites covering §9.3 positioning schemes: out-of-flow definition (floated/absolute/root), absolute/fixed elements skipped in BFC layout, absolute positioning in the out-of-flow pass, and the note that `position:relative` on table elements (table-row, table-cell, etc.) has undefined behavior per spec.

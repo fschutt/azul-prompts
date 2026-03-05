@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=72
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:intrinsic-sizing-p041` markers at three sites: the bottom-up intrinsic pass entry point (where percentage-sized children inherently get treated as auto), and the two inline content collection branches where percentage/viewport width and height fall back to intrinsic sizes during intrinsic sizing.

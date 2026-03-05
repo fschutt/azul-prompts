@@ -1,0 +1,52 @@
+From 609c3c3e74a4ad08c08080dfd94fbd2e2c04947d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 07:56:18 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-block):=20annotate=20=C2=A710.3.10?=
+ =?UTF-8?q?=20inline-block=20replaced=20elements=20width=20calculation=20(?=
+ =?UTF-8?q?inline-block-p042)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+§10.3.10 says inline-block replaced elements in normal flow use exactly
+the same width rules as inline replaced elements (§10.3.2). The code
+handles this correctly: replaced elements store their intrinsic width in
+IntrinsicSizes during tree building, and the InlineBlock auto-width path
+uses intrinsic.max_content_width which IS the intrinsic width for replaced
+elements.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..c08e02fa 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -233,6 +233,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             // +spec:containing-block-p049 - css-sizing-3 index: "initial containing block" term defined by css-display-3, used for replaced element fallback
+             // +spec:height-calculation-p006 - §10.6.2: replaced elements use intrinsic height; intrinsic ratio fallback; 2:1 ratio fallback
+             // +spec:height-calculation-p014 - §10.6.2: height auto + width auto + intrinsic height → use intrinsic height; height auto + intrinsic ratio → (used width)/ratio; fallback 2:1 ≤150px
++            // +spec:inline-block-p042 - §10.3.2/§10.3.10: replaced elements (images) get intrinsic width stored here; used by inline-block replaced width calculation
+             // Images are replaced elements - get intrinsic size from the ImageRef
+             if let NodeType::Image(image_ref) = node_data.get_node_type() {
+                 let size = image_ref.get_size();
+@@ -1212,9 +1213,13 @@ pub fn calculate_used_size_for_node(
+                     available_width.max(0.0)
+                 }
+                 // +spec:inline-block-p001 - inline-block uses shrink-to-fit width as atomic inline-level box (CSS2§9.2.4)
++                // +spec:inline-block-p042 - §10.3.10: inline-block replaced elements use inline replaced width rules (§10.3.2); for replaced elements intrinsic.max_content_width IS the intrinsic width
+                 LayoutDisplay::Inline | LayoutDisplay::InlineBlock => {
+                     // For inline-level elements, 'auto' width is the shrink-to-fit width,
+-                    // which is the max-content width
++                    // which is the max-content width.
++                    // For replaced inline-block elements (§10.3.10), this is "exactly as
++                    // inline replaced elements" (§10.3.2): the intrinsic width is the
++                    // used width, which is already stored in intrinsic.max_content_width.
+                     intrinsic.max_content_width
+                 }
+                 // Table and other display types use intrinsic sizing
+-- 
+2.39.5 (Apple Git-154)
+

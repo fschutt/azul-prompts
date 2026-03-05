@@ -1,0 +1,35 @@
+From 24f7a34c8a89795f1c3dfcc239422fe6d616d8cc Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:47:31 +0100
+Subject: [PATCH] =?UTF-8?q?spec(display-property):=20annotate=20=C2=A72.7?=
+ =?UTF-8?q?=20automatic=20box=20type=20transformations=20-=20inlinificatio?=
+ =?UTF-8?q?n=20rules=20(display-property-p008)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..be68b5a4 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2274,6 +2274,12 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+         }
+     }
+ 
++    // +spec:display-property-p008 - inlinification (css-display-3 s2.7): not yet implemented.
++    // Spec rules: block flow inlinified → inner becomes flow-root; inline flow inlinified →
++    // recursively inlinifies in-flow children; inlinification has no effect on layout-internal boxes.
++    // Currently only blockification is needed (run-in is the main inlinification trigger and
++    // falls back to block layout).
++
+     specified
+ }
+ 
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=64
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:margin-collapsing-p009` markers at 4 implementation sites: the `clearance_offset` function header (where clearance is computed), the clearance application block (where elements are pushed below floats), the clearance-inhibits-parent-child-margin-collapsing site, and the clearance-inhibits-sibling-margin-collapsing site. The existing implementation correctly handles the spec requirement that `clear: left` pushes elements below floats by adding clearance above the top margin.

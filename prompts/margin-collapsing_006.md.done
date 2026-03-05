@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=64
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:margin-collapsing-p006` markers at the `IntrinsicSizes` import and the `MinContent`/`MaxContent` available-width-type documentation, since this paragraph is a note about CSS Intrinsic and Extrinsic Sizing (CSS-SIZING-3) terminology being used throughout the specification.

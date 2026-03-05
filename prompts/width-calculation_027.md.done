@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=7
+elapsed_secs=235
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Implemented §10.3.7 shrink-to-fit width for absolutely positioned non-replaced elements when `left` and `width` are both `auto` (and `right` is not). Previously abs-pos block elements with auto width incorrectly filled the containing block. Also fixed horizontal positioning to properly subtract margins when solving for `left` from the constraint equation.

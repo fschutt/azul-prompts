@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=82
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:margin-collapsing-p029` marker at the text run collection site in `collect_inline_span_recursive`, where text is shaped per-element (per `StyledRun`) rather than across inline element boundaries. The implementation already complies with §7.3's statement that UAs are not required to handle cross-boundary shaping.

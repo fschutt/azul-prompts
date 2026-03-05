@@ -1,0 +1,170 @@
+From 5d51fd9e6f1c43d0f7121719454bae6842073705 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:02:39 +0100
+Subject: [PATCH] spec(containing-block): implement display blockification for
+ root and flex/grid children
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Per CSS Display 3 §2.7:
+- Root element's display type is always blockified
+- Root element's principal box always establishes an independent formatting context
+- Root element's containing block is the initial containing block (viewport)
+- Flex/grid parents blockify their children's display type
+
+Added blockify_display() helper that converts inline-level display types
+to their block-level equivalents (inline→block, inline-flex→flex, etc.).
+Applied blockification in process_node() for root elements and children
+of flex/grid containers.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 102 +++++++++++++++++++++++++++++-
+ layout/src/solver3/mod.rs         |   3 +-
+ 2 files changed, 103 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index c2de5502..f69ca6c1 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -860,7 +860,42 @@ impl LayoutTreeBuilder {
+     ) -> Result<usize> {
+         let node_data = &styled_dom.node_data.as_container()[dom_id];
+         let node_idx = self.create_node_from_dom(styled_dom, dom_id, parent_idx, debug_messages)?;
+-        let display_type = get_display_type(styled_dom, dom_id);
++        let raw_display = get_display_type(styled_dom, dom_id);
++
++        // +spec:containing-block-p047 - root element's display type is always blockified
++        // +spec:containing-block-p047 - flex/grid parent blockifies children's display type
++        let display_type = if parent_idx.is_none() {
++            // Root element: always blockified, establishes independent formatting context
++            blockify_display(raw_display)
++        } else if let Some(parent_fc) = parent_idx.and_then(|p| self.nodes.get(p).map(|n| &n.formatting_context)) {
++            match parent_fc {
++                FormattingContext::Flex | FormattingContext::Grid => blockify_display(raw_display),
++                _ => raw_display,
++            }
++        } else {
++            raw_display
++        };
++
++        // If blockification changed the display type, update the node's computed style
++        // and formatting context to reflect the blockified value
++        if display_type != raw_display {
++            if let Some(node) = self.nodes.get_mut(node_idx) {
++                node.computed_style.display = display_type;
++                node.formatting_context = determine_formatting_context_for_display(
++                    styled_dom, dom_id, display_type,
++                );
++            }
++        }
++
++        // +spec:containing-block-p047 - root element establishes independent formatting context
++        if parent_idx.is_none() {
++            if let Some(node) = self.nodes.get_mut(node_idx) {
++                // Root always establishes an independent formatting context
++                if let FormattingContext::Block { ref mut establishes_new_context } = node.formatting_context {
++                    *establishes_new_context = true;
++                }
++            }
++        }
+ 
+         // If this is a list-item, inject a ::marker pseudo-element as its first child
+         // Per CSS spec, the ::marker is generated as the first child of the list-item
+@@ -1911,6 +1946,27 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+     get_display_property(styled_dom, Some(node_id)).unwrap_or(LayoutDisplay::Inline)
+ }
+ 
++// +spec:containing-block-p047 - blockify display type per CSS Display 3 §2.7
++/// Blockifies an inline-level display type to its block-level equivalent.
++/// Per CSS Display 3 §2.7, certain contexts (flex/grid parents, root element)
++/// require that a box's display type be blockified:
++/// - `inline` → `block`
++/// - `inline-block` → `block` (flow-root)
++/// - `inline-table` → `table`
++/// - `inline-flex` → `flex`
++/// - `inline-grid` → `grid`
++/// Block-level types are returned unchanged.
++pub fn blockify_display(display: LayoutDisplay) -> LayoutDisplay {
++    match display {
++        LayoutDisplay::Inline => LayoutDisplay::Block,
++        LayoutDisplay::InlineBlock => LayoutDisplay::FlowRoot,
++        LayoutDisplay::InlineTable => LayoutDisplay::Table,
++        LayoutDisplay::InlineFlex => LayoutDisplay::Flex,
++        LayoutDisplay::InlineGrid => LayoutDisplay::Grid,
++        other => other, // already block-level, no change
++    }
++}
++
+ /// **Corrected:** Checks for all conditions that create a new Block Formatting Context.
+ /// A BFC contains floats and prevents margin collapse.
+ fn establishes_new_block_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+@@ -1957,6 +2013,50 @@ fn establishes_new_block_formatting_context(styled_dom: &StyledDom, node_id: Nod
+     false
+ }
+ 
++/// Like `determine_formatting_context`, but uses an explicit (possibly blockified) display type
++/// instead of reading it from the DOM. Used when blockification changes the display.
++fn determine_formatting_context_for_display(
++    styled_dom: &StyledDom,
++    node_id: NodeId,
++    display_type: LayoutDisplay,
++) -> FormattingContext {
++    let node_data = &styled_dom.node_data.as_container()[node_id];
++    if matches!(node_data.get_node_type(), NodeType::Text(_)) {
++        return FormattingContext::Inline;
++    }
++    match display_type {
++        LayoutDisplay::Inline => FormattingContext::Inline,
++        LayoutDisplay::Block | LayoutDisplay::FlowRoot | LayoutDisplay::ListItem => {
++            if has_only_inline_children(styled_dom, node_id) {
++                FormattingContext::Inline
++            } else {
++                FormattingContext::Block {
++                    establishes_new_context: establishes_new_block_formatting_context(
++                        styled_dom, node_id,
++                    ),
++                }
++            }
++        }
++        LayoutDisplay::InlineBlock => FormattingContext::InlineBlock,
++        LayoutDisplay::Table | LayoutDisplay::InlineTable => FormattingContext::Table,
++        LayoutDisplay::TableRowGroup
++        | LayoutDisplay::TableHeaderGroup
++        | LayoutDisplay::TableFooterGroup => FormattingContext::TableRowGroup,
++        LayoutDisplay::TableRow => FormattingContext::TableRow,
++        LayoutDisplay::TableCell => FormattingContext::TableCell,
++        LayoutDisplay::None => FormattingContext::None,
++        LayoutDisplay::Flex | LayoutDisplay::InlineFlex => FormattingContext::Flex,
++        LayoutDisplay::TableColumnGroup => FormattingContext::TableColumnGroup,
++        LayoutDisplay::TableCaption => FormattingContext::TableCaption,
++        LayoutDisplay::Grid | LayoutDisplay::InlineGrid => FormattingContext::Grid,
++        LayoutDisplay::TableColumn | LayoutDisplay::RunIn | LayoutDisplay::Marker => {
++            FormattingContext::Block {
++                establishes_new_context: true,
++            }
++        }
++    }
++}
++
+ /// The logic now correctly identifies all BFC roots.
+ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> FormattingContext {
+     // Special case: Text nodes should be treated as inline content.
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index 3a62bc6b..538681a1 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -775,7 +775,8 @@ fn get_containing_block_for_node(
+         }
+     }
+     
+-    // For ROOT nodes: the containing block is the viewport.
++    // +spec:containing-block-p047 - root element's containing block is the initial containing block
++    // For ROOT nodes: the containing block is the viewport (initial containing block).
+     // Do NOT subtract margin here - margins are handled in calculate_used_size().
+     // The margin creates space between viewport edge and element's border-box,
+     // but the available space for calculating width/height percentages
+-- 
+2.39.5 (Apple Git-154)
+

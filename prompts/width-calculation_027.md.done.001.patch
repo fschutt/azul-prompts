@@ -1,0 +1,114 @@
+From 744519fa9922f823e872a11340f3724b7633580d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:43:10 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20implement=20=C2=A710?=
+ =?UTF-8?q?.3.7=20abs-pos=20shrink-to-fit=20width=20when=20left+width=20au?=
+ =?UTF-8?q?to=20(width-calculation-p027)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+In sizing.rs: When an absolutely positioned, non-replaced element has
+auto width, check left/right properties per CSS 2.2 §10.3.7:
+- If left or right is also auto → use shrink-to-fit width (rules 1, 3)
+- If both left and right are specified → solve width from constraint (rule 5)
+Previously, abs-pos block elements with auto width incorrectly filled the
+containing block like normal-flow blocks.
+
+In positioning.rs: Fix horizontal positioning to account for margins in
+the constraint equation. When solving for left (right specified, left auto):
+left = CB_width - margin_left - border_box_width - margin_right - right
+Previously margins were not subtracted, causing incorrect positioning.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs |  9 +++++++
+ layout/src/solver3/sizing.rs      | 40 ++++++++++++++++++++++++++++++-
+ 2 files changed, 48 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e033..42009cdfb 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -407,11 +407,20 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             // +spec:containing-block-p012 - §9.8.4: top/left offsets position box relative to its containing block
+             // +spec:containing-block-p022 - §9.8.4: top/left offsets position the box relative to its containing block (e.g. top:200px, left:200px from CB edges)
+             // Horizontal Positioning
++            // +spec:width-calculation-p027 - §10.3.7: horizontal constraint for abs-pos: left + margin-left + border-box-width + margin-right + right = CB width
++            let margin_left = node_for_margin.box_props.margin.left;
++            let margin_right = node_for_margin.box_props.margin.right;
+             if let Some(left) = offsets.left {
++                // CSS `left` measures from CB left edge to left margin edge
+                 final_pos.x = containing_block_rect.origin.x + left;
+             } else if let Some(right) = offsets.right {
++                // +spec:width-calculation-p027 - §10.3.7: left+width auto, right not auto → after shrink-to-fit width, solve for left from constraint
++                // Solve: left = CB_width - margin_left - border_box_width - margin_right - right
++                // Position = CB_origin + left (left = offset to margin edge)
+                 final_pos.x = containing_block_rect.origin.x + containing_block_rect.size.width
++                    - margin_left
+                     - element_size.width
++                    - margin_right
+                     - right;
+             } else {
+                 final_pos.x = static_pos.x;
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6fd..507bde335 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -37,7 +37,8 @@ use crate::{
+         fc::split_text_for_whitespace,
+         geometry::{BoxProps, BoxSizing, IntrinsicSizes},
+         getters::{
+-            get_css_box_sizing, get_css_height, get_css_width, get_display_property,
++            get_css_box_sizing, get_css_height, get_css_left, get_css_right,
++            get_css_width, get_display_property,
+             get_float, get_position, get_style_properties, get_writing_mode, MultiValue,
+         },
+         layout_tree::{AnonymousBoxType, LayoutNode, LayoutTree, get_display_type},
+@@ -1180,6 +1181,43 @@ pub fn calculate_used_size_for_node(
+                 let preferred_minimum = intrinsic.min_content_width;
+                 let preferred = intrinsic.max_content_width;
+                 preferred_minimum.max(available_width).min(preferred).max(0.0)
++            } else if matches!(position, MultiValue::Exact(LayoutPosition::Absolute) | MultiValue::Exact(LayoutPosition::Fixed)) {
++                // +spec:width-calculation-p027 - §10.3.7: abs-pos non-replaced with auto width uses shrink-to-fit when left or right is also auto
++                // CSS 2.2 §10.3.7: Absolutely positioned, non-replaced elements
++                // Constraint: left + margin-left + border-left + padding-left + width
++                //           + padding-right + border-right + margin-right + right = CB width
++                // Rules when width is auto:
++                //   - left+width auto, right not auto → shrink-to-fit width (rule 1)
++                //   - width+right auto, left not auto → shrink-to-fit width (rule 3)
++                //   - width auto, left+right not auto → solve width from constraint (rule 5)
++                let left_is_auto = matches!(get_css_left(styled_dom, id, node_state), MultiValue::Auto);
++                let right_is_auto = matches!(get_css_right(styled_dom, id, node_state), MultiValue::Auto);
++
++                if left_is_auto || right_is_auto {
++                    // +spec:width-calculation-p027 - §10.3.7: left+width auto, right not auto → width is shrink-to-fit, then solve for left
++                    // Rules 1 and 3: use shrink-to-fit width
++                    let available_width = (containing_block_size.width
++                        - _box_props.margin.left
++                        - _box_props.margin.right
++                        - _box_props.border.left
++                        - _box_props.border.right
++                        - _box_props.padding.left
++                        - _box_props.padding.right)
++                        .max(0.0);
++                    let preferred_minimum = intrinsic.min_content_width;
++                    let preferred = intrinsic.max_content_width;
++                    preferred_minimum.max(available_width).min(preferred).max(0.0)
++                } else {
++                    // Rule 5: width auto, both left and right specified → solve width from constraint
++                    let available_width = containing_block_size.width
++                        - _box_props.margin.left
++                        - _box_props.margin.right
++                        - _box_props.border.left
++                        - _box_props.border.right
++                        - _box_props.padding.left
++                        - _box_props.padding.right;
++                    available_width.max(0.0)
++                }
+             } else {
+             // 'auto' width resolution depends on the display type.
+             match display.unwrap_or_default() {
+-- 
+2.39.5 (Apple Git-154)
+

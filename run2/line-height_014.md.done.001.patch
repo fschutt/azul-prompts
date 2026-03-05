@@ -1,0 +1,58 @@
+From 9598beaac6a2632c6907d76e84f71a188cf36703 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:40:10 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-height):=20annotate=20=C2=A710.1=20co?=
+ =?UTF-8?q?ntaining=20block=20definition=20(line-height-p014)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs         | 2 ++
+ layout/src/solver3/positioning.rs | 2 ++
+ 2 files changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index e3bc9e34..b3fb0548 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -765,6 +765,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+ // +spec:containing-block-p046 - css-display-3 glossary: "containing block" = rectangle w.r.t. which box positions/sizes are calculated
+ // +spec:containing-block-p050 - css-display-3 property index: cross-references "containing block", "initial containing block", and "formatting context" definitions
+ // +spec:height-calculation-p049 - §10.1: containing block determination (static/relative→content edge of nearest block container; absolute→nearest positioned ancestor; root→initial CB)
++// +spec:line-height-p014 - §10.1: for relative/static, CB = content edge of nearest block container or FC ancestor; for root, CB = initial containing block (viewport)
+ fn get_containing_block_for_node(
+     tree: &LayoutTree,
+     styled_dom: &StyledDom,
+@@ -840,6 +841,7 @@ fn get_containing_block_for_node(
+     // +spec:block-formatting-context-p049 - §10.1: initial containing block = viewport dimensions for root element
+     // +spec:containing-block-p005 - initial containing block: CB of root element, establishes a BFC, dimensions = viewport
+     // +spec:containing-block-p006 - glossary: initial containing block = CB of root element; establishes a BFC; values taken from root element unless otherwise specified
++    // +spec:line-height-p014 - §10.1: if no positioned ancestor found, CB = initial containing block (viewport dimensions, anchored at canvas origin)
+     // +spec:containing-block-p039 - glossary: for initial containing block, values are taken from the root element unless otherwise specified
+     // +spec:containing-block-p008 - §10.1: if there is no ancestor, the containing block is the initial containing block (viewport)
+     // +spec:containing-block-p046 - css-display-3 glossary: "initial containing block" = CB of root element, with viewport dimensions
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..6fab5396 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -195,6 +195,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             // +spec:containing-block-p025 - §10.6.4: for fixed positioned elements, the containing block is the initial containing block
+             // +spec:containing-block-p033 - §10.1: position:fixed CB = viewport (continuous media) or page area (paged media)
+             // +spec:height-calculation-p049 - §10.1: position:fixed CB = viewport (continuous media) or page area (paged media)
++            // +spec:line-height-p014 - §10.1: position:fixed CB = viewport (continuous media) or page area (paged media)
+             let containing_block_rect = if position_type == LayoutPosition::Fixed {
+                 // For paged media, use the page area instead of the viewport
+                 if let Some(ref frag_ctx) = ctx.fragmentation_context {
+@@ -564,6 +565,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+ // +spec:containing-block-p030 - §10.1 example: positioning an element makes its CB the nearest positioned ancestor (e.g., positioning "em1" makes its CB "div1")
+ // +spec:containing-block-p041 - css-sizing-3 §2: the size of the containing block of an absolutely positioned element is always definite with respect to that element
+ // +spec:floats-p022 - §9.8.4: CB for absolutely positioned box = nearest positioned ancestor; if none, initial CB
++// +spec:line-height-p014 - §10.1: for position:absolute, CB = padding edge of nearest ancestor with position absolute/relative/fixed; if none, initial CB
+ fn find_absolute_containing_block_rect(
+     tree: &LayoutTree,
+     node_index: usize,
+-- 
+2.39.5 (Apple Git-154)
+

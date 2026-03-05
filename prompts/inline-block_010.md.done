@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=7
+elapsed_secs=70
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added missing `LayoutDisplay::TableCaption` to `establishes_new_block_formatting_context()` — the spec explicitly lists table-captions as block containers that establish new BFCs, but the code only checked inline-block and table-cell. Also added `+spec:inline-block-p010` markers at all five implementation sites covering the §9.4.1 BFC establishment rules (block containers, overflow, abs-pos, floats, and the fc.rs dispatch).

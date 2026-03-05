@@ -1,0 +1,38 @@
+From d56e279ef52dcaee89cddd54d3e213873de7fe61 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:58:43 +0100
+Subject: [PATCH] =?UTF-8?q?spec(height-calculation):=20annotate=20=C2=A710?=
+ =?UTF-8?q?.6=20box-kind=20dispatch=20with=20full=2010-category=20enumerat?=
+ =?UTF-8?q?ion=20(height-calculation-p008)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 9 +++++++--
+ 1 file changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..55e7c45e 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1149,8 +1149,13 @@ pub fn calculate_used_size_for_node(
+     let css_width = get_css_width(styled_dom, id, node_state);
+     let css_height = get_css_height(styled_dom, id, node_state);
+     let writing_mode = get_writing_mode(styled_dom, id, node_state);
+-    // +spec:height-calculation-p008 - §10.6: height/margin calculation distinguishes box kinds
+-    // by display (block/inline/inline-block), float, position (absolute), and replaced status
++    // +spec:height-calculation-p008 - §10.6: height/margin calculation distinguishes 10 box kinds:
++    // (1) inline non-replaced (§10.6.1), (2) inline replaced (§10.6.2),
++    // (3) block non-replaced in normal flow (§10.6.3), (4) block replaced in normal flow (§10.6.2),
++    // (5) floating non-replaced (§10.6.6), (6) floating replaced (§10.6.2),
++    // (7) abspos non-replaced (§10.6.4), (8) abspos replaced (§10.6.5),
++    // (9) inline-block non-replaced (§10.6.6), (10) inline-block replaced (§10.6.2)
++    // Dispatch keys: display, float, position, replaced status
+     let display = get_display_property(styled_dom, Some(id));
+     let float_prop = get_float(styled_dom, id, node_state).unwrap_or(LayoutFloat::None);
+     let position = get_position(styled_dom, id, node_state);
+-- 
+2.39.5 (Apple Git-154)
+

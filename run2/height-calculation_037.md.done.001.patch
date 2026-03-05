@@ -1,0 +1,32 @@
+From ece73e6990f092adc90bad73956d664fe0cbd115 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:02:56 +0100
+Subject: [PATCH] =?UTF-8?q?spec(height-calculation):=20annotate=20=C2=A75.?=
+ =?UTF-8?q?2.1=20intrinsic=20contributions=20of=20percentage-sized=20boxes?=
+ =?UTF-8?q?=20(height-calculation-p037)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..0ee97114 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -584,6 +584,9 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+ 
+         for &child_index in tree.children(node_index) {
+             if let Some(child_intrinsic) = child_intrinsics.get(&child_index) {
++                // +spec:height-calculation-p037 - css-sizing-3 §5.2.1: uses child's intrinsic
++                // (content-based) height, not its percentage height, because percentage-sized
++                // children have their percentage treated as auto for intrinsic contribution
+                 let (child_min_cross, child_max_cross, child_main_size) = match writing_mode {
+                     LayoutWritingMode::HorizontalTb => (
+                         child_intrinsic.min_content_width,
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,50 @@
+From 6fe37428c96e0e1fde94846cf4546ec5f4f0530a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:54:36 +0100
+Subject: [PATCH] spec(containing-block): annotate initial containing block
+ implementation
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark the code paths that implement CSS 2.2 §10.1 initial containing block:
+- The root element's containing block is the viewport rectangle (continuous media)
+  anchored at the canvas origin, matching the spec requirement.
+- The direction property of the initial containing block inherits from the root
+  element (handled by CSS inheritance on the root node).
+
++spec:containing-block-p011
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index 3a62bc6b..48de6481 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -487,6 +487,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+         text_selections,
+         debug_messages,
+         counters: &mut counter_values,
++        // +spec:containing-block-p011 - viewport_size used as initial containing block dimensions
+         viewport_size: viewport.size,
+         fragmentation_context: None,
+         cursor_is_visible,
+@@ -775,7 +776,11 @@ fn get_containing_block_for_node(
+         }
+     }
+     
+-    // For ROOT nodes: the containing block is the viewport.
++    // +spec:containing-block-p011 - Initial containing block for root element:
++    // For continuous media, it has the dimensions of the viewport and is anchored
++    // at the canvas origin. For paged media, it is the page area.
++    // The 'direction' property of the initial containing block is the same as
++    // for the root element (handled by inheriting direction from the root node).
+     // Do NOT subtract margin here - margins are handled in calculate_used_size().
+     // The margin creates space between viewport edge and element's border-box,
+     // but the available space for calculating width/height percentages
+-- 
+2.39.5 (Apple Git-154)
+

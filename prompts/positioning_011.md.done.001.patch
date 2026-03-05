@@ -1,0 +1,82 @@
+From 55722a3b07b20c2886c4cf312059081ea7ea9426 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 12:59:59 +0100
+Subject: [PATCH] spec(positioning): fix abspos elements in flex/grid being
+ re-positioned (positioning-p011)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+CSS Grid §9.1: When an absolutely positioned element's containing block is
+a grid container, the CB corresponds to the grid area determined by its
+grid-placement properties. Taffy already handles this correctly during
+flex/grid layout, but position_out_of_flow_elements was unconditionally
+overriding those positions with CSS2 rules (nearest positioned ancestor's
+padding box).
+
+Fix: Skip abspos elements whose parent is a Flex or Grid formatting context
+in position_out_of_flow_elements, since Taffy already positioned them with
+the correct grid-area-based containing block.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs           |  3 +++
+ layout/src/solver3/positioning.rs  | 14 ++++++++++++++
+ layout/src/solver3/taffy_bridge.rs |  2 ++
+ 3 files changed, 19 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..dba1e47b 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -507,6 +507,9 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+ // intrinsic size clamping by min/max main size)
+ // +spec:box-model-p043 - Flexbox §4.1: abspos flex children excluded from flex layout;
+ // main-axis static-position = where margin edges would be if sole flex item (auto margins = 0)
++// +spec:positioning-p011 - CSS Grid §9/§9.1: abspos elements in a grid container have their
++// containing block determined by grid-placement properties; Taffy handles this internally
++// (grid auto-placement §8.5 and abspos grid items use grid-area CB, not just padding box)
+ /// Lays out a Flex or Grid formatting context using the Taffy layout engine.
+ ///
+ /// # CSS Spec References
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..88f27558 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -152,6 +152,20 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             // +spec:containing-block-p023 - §9.3: position:absolute/fixed boxes are out of normal flow, no impact on later siblings
+         // +spec:containing-block-p013 - §9.6.1: fixed positioning is a subcategory of absolute positioning
+         if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
++            // +spec:positioning-p011 - CSS Grid §9.1: abspos elements whose containing block
++            // is a grid container have their CB determined by grid-placement properties;
++            // Taffy already handles this during grid layout, so skip re-positioning here.
++            // Same applies to flex containers (Flexbox §4.1).
++            {
++                use azul_core::dom::FormattingContext;
++                let parent_is_flex_or_grid = node.parent.and_then(|p| tree.get(p)).map_or(false, |pn| {
++                    matches!(pn.formatting_context, FormattingContext::Flex | FormattingContext::Grid)
++                });
++                if parent_is_flex_or_grid {
++                    continue;
++                }
++            }
++
+             // Get parent info before any mutable borrows
+             let parent_info: Option<(usize, LogicalPosition, f32, f32, f32, f32)> = {
+                 let node = &tree.nodes[node_index];
+diff --git a/layout/src/solver3/taffy_bridge.rs b/layout/src/solver3/taffy_bridge.rs
+index 64a71234..bcdd5d7b 100644
+--- a/layout/src/solver3/taffy_bridge.rs
++++ b/layout/src/solver3/taffy_bridge.rs
+@@ -169,6 +169,8 @@ pub fn layout_display_to_taffy(val: LayoutDisplayValue) -> taffy::Display {
+ pub fn layout_position_to_taffy(val: LayoutPositionValue) -> taffy::Position {
+     match val.get_property_or_default().unwrap_or_default() {
+         // +spec:box-model-p043 - abspos flex child does not participate in flex layout (Flexbox §4.1)
++        // +spec:positioning-p011 - CSS Grid §9.1: abspos grid items use grid-placement properties
++        // to determine their CB; Taffy's Position::Absolute handles this for both flex and grid
+         LayoutPosition::Absolute => taffy::Position::Absolute,
+         LayoutPosition::Fixed => taffy::Position::Absolute, // Taffy kennt kein Fixed
+         LayoutPosition::Relative => taffy::Position::Relative,
+-- 
+2.39.5 (Apple Git-154)
+

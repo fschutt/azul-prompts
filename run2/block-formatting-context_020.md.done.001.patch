@@ -1,0 +1,38 @@
+From 28dc18da0e780685ffe00d326e9cb33aab68a430 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:35:51 +0100
+Subject: [PATCH] =?UTF-8?q?spec(block-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A79.5=20BFC/replaced/table=20float=20non-overlap=20rule=20(?=
+ =?UTF-8?q?block-formatting-context-p020)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..3b16904b 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -275,6 +275,7 @@ impl FloatingContext {
+         bfc_cross_size: f32,
+         wm: LayoutWritingMode,
+     ) -> (f32, f32) {
++        // +spec:block-formatting-context-p020 - §9.5: used by BFC-establishing / replaced / table elements to compute non-overlapping space
+         // +spec:floats-p045 - §9.4.2: default line box edges touch left/right edges of containing block
+         let mut available_cross_start = 0.0_f32;
+         let mut available_cross_end = bfc_cross_size;
+@@ -1769,6 +1770,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+                 available
+             );
+ 
++            // +spec:block-formatting-context-p020 - §9.5: "may even make the border box narrower" — returns reduced available space
+             // +spec:block-formatting-context-p028 - §9.4.1: each box's left outer edge touches left edge of containing block, even with floats
+             (start, end, available)
+             // +spec:floats-p034 - §9.3: content may flow along the side of a float (inline content shortens around floats)
+-- 
+2.39.5 (Apple Git-154)
+

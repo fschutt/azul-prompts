@@ -1,0 +1,98 @@
+From 2388cb1e8873f8edc02aa536e69bea9fd8fcb188 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:49:10 +0100
+Subject: [PATCH 049/205] spec(box-model): annotate empty line box zero-height
+ handling (p032)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark the implementation sites for CSS 2.2 §9.4.2: line boxes containing
+no text, no preserved white space, no inline elements with non-zero
+margins/padding/borders, and no other in-flow content are treated as
+zero-height for positioning and as not existing for other purposes.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 4 ++++
+ layout/src/text3/cache.rs | 7 +++++++
+ 2 files changed, 11 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 496963a88..5d7d6eeec 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -390,6 +390,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         }
+         // +spec:block-formatting-context-p017 - normal flow includes inline formatting of inline-level boxes
+         // +spec:block-formatting-context-p019 - IFC: boxes laid out horizontally from top of containing block
++        // +spec:box-model-p033 - §9.4.2: IFC established by block container with no block-level boxes; boxes laid out horizontally
+         FormattingContext::Inline => layout_ifc(ctx, text_cache, tree, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
+         // +spec:block-formatting-context-p031 - atomic inline: inline-level box that establishes new formatting context, cannot split across lines
+@@ -453,6 +454,7 @@ fn layout_flex_grid<T: ParsedFontTrait>(
+     node_index: usize,
+     constraints: &LayoutConstraints,
+ ) -> Result<BfcLayoutResult> {
++    // +spec:box-model-p037 - §9.2 line-sizing: available space for flex layout derived from containing block minus container's margin/border/padding (already subtracted in sizing.rs)
+     // Available space comes directly from constraints - margins are handled by Taffy
+     let available_space = TaffySize {
+         width: AvailableSpace::Definite(constraints.available_size.width),
+@@ -1664,6 +1666,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+             // CSS 2.2 § 10.3.3: If both margin-left and margin-right are auto,
+             // center the element within the available space
+             // +spec:box-model-p027 - §10.3.3: if width is not auto and total exceeds containing block, auto margins treated as zero (achieved via .max(0.0) clamp on remaining space)
++            // +spec:box-model-p036 - §8.1 auto margins: positive free space distributed to auto margins; overflowing boxes ignore auto margins (.max(0.0))
+             let cross_pos = if child_margin_auto.left && child_margin_auto.right {
+                 // Center: (available - child_width) / 2
+                 let remaining_space = (available_cross - child_cross_size).max(0.0);
+@@ -5524,6 +5527,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+                     layout_result.output.baseline.unwrap_or(0.0)
+                 };
+ 
++                // +spec:box-model-p033 - §9.4.2: horizontal margins respected between inline-level boxes
+                 // Get margins for inline-block positioning in the inline flow
+                 // The margin-box size is used so text3 positions inline-blocks with proper spacing
+                 let margin = &box_props.margin;
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 08d0ae7fe..62367de04 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1519,6 +1519,7 @@ pub enum ObjectFit {
+ /// Unlike block elements which render borders via paint_node_background_and_border(),
+ /// inline element borders must be rendered per glyph-run to handle line breaks correctly.
+ // +spec:box-model-p020 - §9.4.2: inline box borders rendered per glyph-run to handle line splits
++// +spec:box-model-p033 - §9.4.2: horizontal borders and padding respected between inline boxes
+ #[derive(Debug, Clone, PartialEq)]
+ pub struct InlineBorderInfo {
+     /// Border widths in pixels for each side
+@@ -1591,6 +1592,7 @@ impl InlineBorderInfo {
+ 
+     // +spec:box-model-p020 - §9.4.2: suppress left border/padding at split if not first fragment
+     // +spec:box-model-p029 - §8.6: in RTL, left edge belongs to last fragment, not first
++    // +spec:box-model-p033 - §9.4.2: horizontal borders and padding respected between inline boxes
+     /// Total left inset (border + padding), suppressed at split points per CSS 2.2 §9.4.2
+     /// In LTR: left edge is drawn on first fragment. In RTL: left edge is drawn on last fragment.
+     pub fn left_inset(&self) -> f32 {
+@@ -6246,6 +6248,8 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+             // into several fragments, which are partitioned across multiple line boxes."
+             let (mut line_items, was_hyphenated) =
+                 break_one_line(cursor, &line_constraints, false, hyphenator.as_ref(), fonts);
++            // +spec:box-model-p032 - §9.4.2: empty line boxes (no text, no in-flow content)
++            // are treated as not existing — skip them entirely
+             if line_items.is_empty() {
+                 if let Some(msgs) = debug_messages {
+                     msgs.push(LayoutDebugMessage::info(
+@@ -6741,6 +6745,9 @@ pub fn position_one_line<T: ParsedFontTrait>(
+         )));
+     }
+ 
++    // +spec:box-model-p032 - §9.4.2: line boxes with no text, no preserved white space,
++    // no inline elements with non-zero margins/padding/borders, and no other in-flow
++    // content must be treated as zero-height (and as not existing for other purposes)
+     if line_items.is_empty() {
+         return (Vec::new(), 0.0);
+     }
+-- 
+2.39.5 (Apple Git-154)
+

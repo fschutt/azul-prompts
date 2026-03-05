@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=104
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/layout/display.rs`, `core/src/dom.rs`, `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:table-layout-p010` marker comments at all sites defining table-related display types (`table`, `inline-table`, `table-row-group`, `table-header-group`, `table-footer-group`, `table-row`, `table-column-group`, `table-column`, `table-cell`, `table-caption`) in the `LayoutDisplay` enum, `FormattingContext` enum, and the display-to-formatting-context mapping. All types from css-display-3 §2.2 and §2.4 are correctly represented.

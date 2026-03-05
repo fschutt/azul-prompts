@@ -1,0 +1,47 @@
+From 4f1c48b0b2df1c61c265b365883ad5e3cdad4d47 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:54:27 +0100
+Subject: [PATCH 063/205] spec(containing-block): annotate initial CB fallback
+ for abspos elements without positioned ancestors
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
++spec:containing-block-p009 - §10.1: when no positioned ancestor boxes
+exist, the containing block becomes the initial containing block (viewport).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 71198bc5f..0e102d819 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -372,6 +372,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+             continue;
+         }
+ 
++        // +spec:containing-block-p003 - §10.1: for relative/static, CB is content edge of nearest block container or formatting context ancestor
+         // +spec:box-model-p009 - §10.1: for relative/static, CB is content edge of nearest block container
+         // +spec:block-formatting-context-p009 - §10.1: for relative/static, CB is content edge of nearest block container
+         // For `position: relative`, this is the parent's content box size.
+@@ -477,6 +478,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+ // +spec:containing-block-p003 - §10.1: position:absolute CB = padding edge of nearest ancestor with position absolute/relative/fixed; if none, initial CB
+ // +spec:containing-block-p007 - §10.1: containing block for abspos is formed by the padding edge of the ancestor
+ // +spec:containing-block-p005 - absolutely positioned element CB = padding edges of closest positioned ancestor (not necessarily parent)
++// +spec:containing-block-p009 - §10.1: walks ancestors to find positioned box; if none found, falls back to initial containing block
+ fn find_absolute_containing_block_rect(
+     tree: &LayoutTree,
+     node_index: usize,
+@@ -527,5 +529,6 @@ fn find_absolute_containing_block_rect(
+     }
+ 
+     // +spec:containing-block-p004 - §10.1: if no positioned ancestor, CB = initial containing block
++    // +spec:containing-block-p009 - §10.1: when no positioned ancestor boxes exist, CB becomes the initial containing block
+     Ok(viewport)
+ }
+-- 
+2.39.5 (Apple Git-154)
+

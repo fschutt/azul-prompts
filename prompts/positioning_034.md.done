@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=94
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `taffy_bridge.rs`, `cache.rs`, `fc.rs`, `positioning.rs`, `geometry.rs`
+- **DESCRIPTION**: Added `+spec:positioning-p034` markers at 7 sites covering the Flexbox spec changes: abspos flex children excluded from flex layout (taffy_bridge.rs ×2), static position set to content-box origin (cache.rs, fc.rs), auto margins treated as zero for static position (geometry.rs), and both top/bottom or left/right auto falling back to static position (positioning.rs ×2).

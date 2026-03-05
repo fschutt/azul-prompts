@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=122
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Added `+spec:line-breaking-p032` markers at all implementation sites for the `white-space` property: the white-space→TextWrap mapping (fc.rs:3216), the `split_text_for_whitespace` function handling all 6 values (fc.rs:7108), and the Knuth-Plass soft wrap opportunities and forced break handling (knuth_plass.rs:108, 210). All white-space values (normal, pre, nowrap, pre-wrap, break-spaces, pre-line) are correctly implemented with proper collapsing/preservation and wrapping/no-wrapping behavior.

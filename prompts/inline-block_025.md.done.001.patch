@@ -1,0 +1,58 @@
+From 825a3bfccd49392d6ece897b26a280076915ed16 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:09:08 +0100
+Subject: [PATCH] spec(inline-block): annotate css-display-3 changes-wd
+ blockification and empty text rules (inline-block-p025)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..6b90ab85 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2071,6 +2071,7 @@ fn collect_box_props(
+ ///
+ /// Checks if a DOM node is whitespace-only text (for table anonymous box generation).
+ /// Returns true if the node is a text node containing only whitespace characters.
++// +spec:inline-block-p025 - empty text objects are ignored for CSS rendering (css-display-3 Issue 1808)
+ fn is_whitespace_only_text(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     let binding = styled_dom.node_data.as_container();
+     let node_data = binding.get(node_id);
+@@ -2203,6 +2204,7 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+     let specified = get_display_property(styled_dom, Some(node_id)).unwrap_or(LayoutDisplay::Inline);
+ 
+     // +spec:display-property-p008 - blockification has no effect on display:none
++    // +spec:inline-block-p025 - display computed value is not "as specified" due to blockification/inlinification rules (css-display-3 Issue 1716)
+     if specified == LayoutDisplay::None {
+         return specified;
+     }
+@@ -2255,6 +2257,7 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+                     // +spec:display-property-p008 - inline/inline-block blockify to block
+                     // (inline-block loses its flow-root nature per spec)
+                     // +spec:inline-block-p002 - computed value for positioned/floated elements per §9.7 (CSS2§9.2.4)
++                    // +spec:inline-block-p025 - tightened blockification of inline-block to block for CSS2 compat (css-display-3 Issue 1246)
+                     LayoutDisplay::Inline | LayoutDisplay::InlineBlock => LayoutDisplay::Block,
+                     // +spec:display-property-p008 - layout-internal boxes blockify to block (inner becomes flow)
+                     LayoutDisplay::TableRowGroup
+@@ -2286,6 +2289,7 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+ // +spec:display-property-p024 - "establishes an independent formatting context", "formatting context" terms defined by [CSS-DISPLAY-4]
+ // +spec:display-property-p032 - non-replaced inlines cannot establish independent FC; only blockified/block-level box types can (CSS-DISPLAY-3 Appendix C)
+ // +spec:display-property-p041 - CSS-GRID-1 references CSS-DISPLAY-4 "establishes an independent formatting context", "block formatting context" terms (defined here)
++// +spec:inline-block-p025 - block boxes establishing independent FC have used display of flow-root (css-display-3 Issue 1550)
+ fn establishes_new_block_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     let display = get_display_type(styled_dom, node_id);
+     if matches!(
+@@ -2357,6 +2361,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         // block container box that contains no block-level boxes."
+         // Check if this block container has only inline-level children.
+         // +spec:display-property-p011 - block box = block-level + block container; establishes IFC if only inline children, else BFC
++        // +spec:inline-block-p025 - block containers establishing IFC interaction with BFC defined (css-display-3 Issue 1553)
+         LayoutDisplay::Block | LayoutDisplay::FlowRoot | LayoutDisplay::ListItem => {
+             if has_only_inline_children(styled_dom, node_id) {
+                 // +spec:display-property-p011 - block container with only inline content establishes new IFC
+-- 
+2.39.5 (Apple Git-154)
+

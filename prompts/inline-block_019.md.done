@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=72
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:inline-block-p019` markers at 5 implementation sites where CSS-DISPLAY-3 terms (atomic inline, block container, inline formatting context, display, inline box) and CSS-INLINE-3 terms (line box, baseline) referenced by css-text-3's index are implemented. The code correctly implements all referenced terms.

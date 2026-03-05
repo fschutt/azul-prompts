@@ -1,0 +1,133 @@
+From 8332596a611b33a5ee25de22ed34468dae4f960c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:08:53 +0100
+Subject: [PATCH] spec(intrinsic-sizing): annotate css-sizing-3/4 term
+ definitions for min-content, max-content, fit-content, intrinsic size,
+ available space (intrinsic-sizing-p001)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs |  8 ++++++++
+ layout/src/solver3/sizing.rs   | 12 ++++++++++--
+ layout/src/text3/cache.rs      |  7 ++++++-
+ 3 files changed, 24 insertions(+), 3 deletions(-)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2b..05d5d856 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -356,21 +356,29 @@ pub type BoxProps = ResolvedBoxProps;
+ pub use azul_css::props::layout::{LayoutClear, LayoutFloat};
+ 
+ // +spec:box-model-p046 - css-sizing-3 references: intrinsic sizes (min-content, max-content) defined by css-sizing-3
++// +spec:intrinsic-sizing-p001 - css-sizing-3/4 term definitions: min-content size, max-content size,
++//   intrinsic size, preferred size, minimum size, maximum size (§index-defined-elsewhere in css-grid-1)
+ /// Represents the intrinsic sizing information for an element, calculated
+ /// without knowledge of the final containing block size.
+ #[derive(Debug, Clone, Copy, Default)]
+ pub struct IntrinsicSizes {
+     /// The narrowest possible width, e.g., the width of the longest word.
++    // +spec:intrinsic-sizing-p001 - "min-content size" from css-sizing-4
+     pub min_content_width: f32,
+     /// The preferred width if infinite horizontal space is available.
++    // +spec:intrinsic-sizing-p001 - "max-content size" from css-sizing-4
+     pub max_content_width: f32,
+     /// The width specified by CSS properties, if any.
++    // +spec:intrinsic-sizing-p001 - "preferred size" from css-sizing-4
+     pub preferred_width: Option<f32>,
+     /// The height of the element at its `min_content_width`.
++    // +spec:intrinsic-sizing-p001 - "min-content size" (block axis) from css-sizing-4
+     pub min_content_height: f32,
+     /// The height of the element at its `max_content_width`.
++    // +spec:intrinsic-sizing-p001 - "max-content size" (block axis) from css-sizing-4
+     pub max_content_height: f32,
+     /// The height specified by CSS properties, if any.
++    // +spec:intrinsic-sizing-p001 - "preferred size" (block axis) from css-sizing-4
+     pub preferred_height: Option<f32>,
+ }
+ 
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..ff1490e5 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -114,6 +114,8 @@ pub fn resolve_percentage_with_box_model(
+     (containing_block_dimension * percentage).max(0.0)
+ }
+ 
++// +spec:intrinsic-sizing-p001 - css-sizing-3/4: intrinsic size contribution computation
++//   (min-content size, max-content size, intrinsic size) calculated bottom-up
+ /// Phase 2a: Calculate intrinsic sizes (bottom-up pass)
+ pub fn calculate_intrinsic_sizes<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+@@ -428,6 +430,8 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+         }
+     }
+     
++    // +spec:intrinsic-sizing-p001 - css-sizing-4: "min-content size" (wrap at every opportunity)
++    //   and "max-content size" (no wrapping) measured via layout_flow for IFC roots
+     /// Calculate intrinsic sizes for an IFC root (a block containing inline content).
+     /// This collects ALL inline descendants' text and measures it ONCE.
+     fn calculate_ifc_root_intrinsic_sizes(
+@@ -447,7 +451,8 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+         // Get pre-loaded fonts from font manager
+         let loaded_fonts = self.ctx.font_manager.get_loaded_fonts();
+ 
+-        // Layout with "min-content" constraints (wrap at every opportunity)
++        // +spec:intrinsic-sizing-p001 - "min-content constraint" / "min-content size": layout with
++        //   wrap-at-every-opportunity to find the narrowest possible width
+         let min_fragments = vec![LayoutFragment {
+             id: "min".to_string(),
+             constraints: UnifiedConstraints {
+@@ -478,7 +483,8 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             }
+         };
+ 
+-        // Layout with "max-content" constraints (infinite width, no wrapping)
++        // +spec:intrinsic-sizing-p001 - "max-content constraint" / "max-content size": layout with
++        //   infinite available width (no forced wrapping) to find the natural width
+         let max_fragments = vec![LayoutFragment {
+             id: "max".to_string(),
+             constraints: UnifiedConstraints {
+@@ -937,6 +943,7 @@ fn process_layout_children<T: ParsedFontTrait>(
+                         _ => intrinsic_sizes.max_content_width,
+                     }
+                 }
++                // +spec:intrinsic-sizing-p001 - "min-content size" / "max-content size" keyword resolution
+                 MultiValue::Exact(LayoutWidth::MinContent) => intrinsic_sizes.min_content_width,
+                 MultiValue::Exact(LayoutWidth::MaxContent) => intrinsic_sizes.max_content_width,
+                 // For Auto or other values, use intrinsic size
+@@ -957,6 +964,7 @@ fn process_layout_children<T: ParsedFontTrait>(
+                         _ => intrinsic_sizes.max_content_height,
+                     }
+                 }
++                // +spec:intrinsic-sizing-p001 - "min-content size" / "max-content size" keyword (block axis)
+                 MultiValue::Exact(LayoutHeight::MinContent) => intrinsic_sizes.min_content_height,
+                 MultiValue::Exact(LayoutHeight::MaxContent) => intrinsic_sizes.max_content_height,
+                 _ => intrinsic_sizes.max_content_height,
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..c7304b96 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -59,13 +59,18 @@ use crate::text3::script::{script_to_language, Language, Script};
+ ///
+ /// This is critical for proper handling of intrinsic sizing in Flexbox/Grid
+ /// where the available space may be indefinite during the measure phase.
++// +spec:intrinsic-sizing-p001 - css-sizing-4 term definitions: "available space", "definite",
++//   "indefinite", "min-content constraint", "max-content constraint" (§index-defined-elsewhere)
+ #[derive(Debug, Clone, Copy, PartialEq)]
+ pub enum AvailableSpace {
+     /// A specific amount of space is available (in pixels)
++    // +spec:intrinsic-sizing-p001 - "definite" available space from css-sizing-4
+     Definite(f32),
+     /// The node should be laid out under a min-content constraint
++    // +spec:intrinsic-sizing-p001 - "min-content constraint" from css-sizing-4
+     MinContent,
+-    /// The node should be laid out under a max-content constraint  
++    /// The node should be laid out under a max-content constraint
++    // +spec:intrinsic-sizing-p001 - "max-content constraint" from css-sizing-4
+     MaxContent,
+ }
+ 
+-- 
+2.39.5 (Apple Git-154)
+

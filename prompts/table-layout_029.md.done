@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=2
+elapsed_secs=202
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `blockify_flex_item()` method that converts table-internal formatting contexts (TableCell, TableRow, TableRowGroup, TableCaption) to Block when a node is a flex item, per CSS Flexbox §3 blockification rules. Previously only float/abspos triggered blockification; now flex item children with table-internal display values are correctly blockified to `display:block`.

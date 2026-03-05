@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=74
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added `+spec:positioning-p046` markers at 6 implementation sites covering §9.8.4: absolute positioning w.r.t. containing block, position:relative making a box serve as CB for descendants, top:auto using static position (change bars), and fallback to initial CB when no positioned ancestor exists. The code correctly implements all behaviors described in this paragraph.

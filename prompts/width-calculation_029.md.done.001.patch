@@ -1,0 +1,43 @@
+From c4492c6b70d1d2a750790ee52028d78caadeacd3 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:40:46 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20annotate=20=C2=A710.?=
+ =?UTF-8?q?3.3=20block-level=20non-replaced=20width=20constraint=20equatio?=
+ =?UTF-8?q?n=20(width-calculation-p029)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs     | 1 +
+ layout/src/solver3/sizing.rs | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..845647d7f 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1830,6 +1830,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         // CSS 2.2 § 10.3.3: If margin-left and margin-right are both auto,
+         // their used values are equal, centering the element horizontally.
+         // +spec:box-model-p021 - §10.3.3 constraint: auto margins absorb remaining space after solving margin-left + border-left + padding-left + width + padding-right + border-right + margin-right = containing block width
++        // +spec:width-calculation-p029 - §10.3.3 constraint equation: auto margins absorb remaining space when width is not auto
+         
+         let (child_cross_pos, mut child_main_pos) = if avoids_floats {
+             // BFC: Position in space between floats
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6fd..b6fd8a651 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1193,6 +1193,7 @@ pub fn calculate_used_size_for_node(
+                     // CSS 2.1 Section 10.3.3: width = containing_block_width - margin_left -
+                     // margin_right - border_left - border_right - padding_left - padding_right
+                     // +spec:box-model-p021 - §10.3.3 constraint: margin-left + border-left + padding-left + width + padding-right + border-right + margin-right = containing block width (solved for width when width is auto)
++                    // +spec:width-calculation-p029 - §10.3.3 constraint equation solved for width:auto case on block-level non-replaced elements in normal flow
+                     // +spec:box-model-p037 - §9.2 line-sizing: flex container available width = containing block width minus flex container margin, border, padding in horizontal dimension
+                     // +spec:box-model-p045 - §9.2 line-length: "subtract the flex container's margin, border, and padding from the space available to the flex container in that dimension"
+                     // +spec:box-model-p047 - §9.2 line-sizing: for auto-sized flex container, available space = containing block minus container's margin, border, padding
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=114
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/getters.rs`
+- **DESCRIPTION**: Added `+spec:inline-block-p036` markers at all implementation sites for CSS 2.2 §10.8.1 (leading/half-leading and vertical-align). The line-height resolution (number/percentage × font-size), vertical-align keyword conversion, inline-block baseline alignment rule, and margin-box alignment are all correctly implemented. Notable gap: `StyleVerticalAlign` enum lacks `<percentage>` and `<length>` variants — only keyword values (baseline, sub, super, top, middle, bottom, text-top, text-bottom) are supported.

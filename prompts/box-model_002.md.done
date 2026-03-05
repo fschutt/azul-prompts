@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=56
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Added `+spec:box-model-p002` markers at the box-sizing conversion in `sizing.rs` (where content-box width/height are expanded by padding+border) and at the content-edge calculation in `mod.rs` (where margin-box position is converted to content-box by adding border+padding). The existing annotations in `geometry.rs` and `display_list.rs` already covered the type definitions; these new markers cover the runtime implementation sites.

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=44
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The spec paragraph's behavior (clear:left pushes element below float, clearance added above top margin) is already correctly implemented. Added a `+spec:floats-p012` marker at the sibling margin collapsing inhibition site (line 1619), complementing existing markers at the `clearance_offset()` function (line 332) and the clearance application block (line 1378).

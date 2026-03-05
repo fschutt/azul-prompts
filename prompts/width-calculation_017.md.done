@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=114
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:width-calculation-p017` markers at four implementation sites: table `width:auto` using intrinsic sizing instead of filling containing block (sizing.rs), auto margin centering applying to tables after width calculation (fc.rs), `table-layout` property dispatch (fc.rs), and fixed table layout algorithm (fc.rs). Made the `Table`/`InlineTable` match arm explicit rather than hiding in a catch-all `_`.

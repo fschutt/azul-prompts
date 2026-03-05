@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=219
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: The code correctly implements CSS 2.2 § 9.4.2 — `determine_formatting_context()` checks via `has_only_inline_children()` whether a block container has no block-level boxes, and if so assigns `FormattingContext::Inline`, which dispatches to `layout_ifc()` for horizontal inline layout. Added `+spec:block-formatting-context-p019` markers at all three implementation sites.

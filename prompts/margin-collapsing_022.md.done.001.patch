@@ -1,0 +1,31 @@
+From 6e78b4e814277b54530671725c0aecc3b29b6d78 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 12:52:31 +0100
+Subject: [PATCH] =?UTF-8?q?spec(margin-collapsing):=20annotate=20=C2=A75?=
+ =?UTF-8?q?=20flex=20container=20direction/order=20delegation=20to=20Taffy?=
+ =?UTF-8?q?=20(margin-collapsing-p022)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..201d4270 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -502,6 +502,8 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+ 
+ // Flex / grid layout (taffy Bridge)
+ 
++// +spec:margin-collapsing-p022 - flex container contents laid out in any direction/order
++// via flex-direction, flex-wrap, and order properties; delegated to Taffy
+ // +spec:box-model-p007 - CSS Flexbox substantive changes: flex layout delegated to Taffy
+ // (handles table-as-flex-item wrapper, auto margins as zero for abspos static position,
+ // intrinsic size clamping by min/max main size)
+-- 
+2.39.5 (Apple Git-154)
+

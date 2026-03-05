@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=54
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/getters.rs`
+- **DESCRIPTION**: Added `+spec:display-property-p043` marker to `get_display_property()` in getters.rs — the raw CSS property accessor for the display property referenced by the property index. The four existing markers in `layout_tree.rs` (principal box dispatch, block-level classification, inline-level classification, display resolution) already covered the main implementation sites.

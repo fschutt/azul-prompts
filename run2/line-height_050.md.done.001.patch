@@ -1,0 +1,79 @@
+From 122cca26b40f6cc9e3cca24d7cfbcec3c2d1ab61 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:49:14 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-height):=20fix=20table=20cell=20verti?=
+ =?UTF-8?q?cal-align=20fallback=20per=20=C2=A717.5.3=20(line-height-p050)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Per CSS 2.2 §17.5.3, the values sub, super, text-top, text-bottom,
+<length>, and <percentage> do not apply to table cells - the cell
+should be aligned at the baseline instead.
+
+BUG: The code was falling back to middle (0.5 factor) for these values.
+FIX: Changed fallback to baseline (0.0 factor), matching the spec
+requirement that unsupported vertical-align values on cells default
+to baseline alignment.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs   | 12 +++++++++---
+ layout/src/text3/glyphs.rs |  3 ++-
+ 2 files changed, 11 insertions(+), 4 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..9fef79df 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -5364,6 +5364,8 @@ fn position_table_cells<T: ParsedFontTrait>(
+             table_ctx.row_heights
+         );
+ 
++        // +spec:line-height-p050 - table cell vertical-align: sub/super/text-top/text-bottom
++        // fall back to baseline per §17.5.3; baseline = first in-flow line box baseline
+         // Apply vertical-align to cell content if it has inline layout
+         if let Some(ref cached_layout) = cell_node.inline_layout_result {
+             let inline_result = &cached_layout.layout;
+@@ -5395,17 +5397,21 @@ fn position_table_cells<T: ParsedFontTrait>(
+                 - border.main_start(writing_mode)
+                 - border.main_end(writing_mode);
+ 
+-            // Calculate vertical offset based on alignment within content-box
++            // +spec:line-height-p050 - §17.5.3: sub, super, text-top, text-bottom,
++            // <length>, <percentage> do not apply to cells; cell aligned at baseline instead
+             let align_factor = match vertical_align {
+                 StyleVerticalAlign::Top => 0.0,
+                 StyleVerticalAlign::Middle => 0.5,
+                 StyleVerticalAlign::Bottom => 1.0,
+-                // For inline text alignments within table cells, default to middle
++                // Per CSS 2.2 §17.5.3: these values do not apply to cells;
++                // the cell is aligned at the baseline instead.
++                // Baseline alignment: content sits at top (offset 0), row baseline
++                // alignment is handled separately at the row level.
+                 StyleVerticalAlign::Baseline
+                 | StyleVerticalAlign::Sub
+                 | StyleVerticalAlign::Superscript
+                 | StyleVerticalAlign::TextTop
+-                | StyleVerticalAlign::TextBottom => 0.5,
++                | StyleVerticalAlign::TextBottom => 0.0,
+             };
+             let y_offset = (content_box_height - content_height) * align_factor;
+ 
+diff --git a/layout/src/text3/glyphs.rs b/layout/src/text3/glyphs.rs
+index 0d7f595f..18aa0668 100644
+--- a/layout/src/text3/glyphs.rs
++++ b/layout/src/text3/glyphs.rs
+@@ -524,7 +524,8 @@ pub fn get_glyph_positions(layout: &UnifiedLayout) -> Vec<PositionedGlyph> {
+     let mut final_glyphs = Vec::new();
+ 
+     for item in &layout.items {
+-        // We need the ascent of the item to find its baseline from its top-left position.
++        // +spec:line-height-p050 - baseline of cell = baseline of first in-flow line box;
++        // item_ascent gives the distance from top of item to baseline
+         let (item_ascent, _) = get_item_vertical_metrics(&item.item);
+         let baseline_y = item.position.y + item_ascent;
+ 
+-- 
+2.39.5 (Apple Git-154)
+

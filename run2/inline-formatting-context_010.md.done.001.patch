@@ -1,0 +1,80 @@
+From f029a6f36c595534f48003ad65d2398eab0748ce Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:00:09 +0100
+Subject: [PATCH] spec(inline-formatting-context): annotate css-text-3 index
+ terms (text-align, text-indent, text-justify, white-space, vertical-align,
+ baseline) (inline-formatting-context-p010)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 10 ++++++++--
+ 1 file changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..d314d1ac 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2404,6 +2404,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+ ///     - Update the `positions` map for all `inline-block` children based on the positions
+ ///       calculated by `text3`.
+ ///     - Extract the final overflow size and baseline for the IFC root itself
++// +spec:inline-formatting-context-p010 - css-display-3: inline formatting context establishment (referenced from css-text-3 index)
+ fn layout_ifc<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     text_cache: &mut crate::font_traits::TextLayoutCache,
+@@ -2915,6 +2916,7 @@ fn is_block_level_replaced<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node:
+ }
+ 
+ /// Translates solver3 layout constraints into the text3 engine's unified constraints.
++// +spec:inline-formatting-context-p010 - css-text-3 §index: resolves CSS text properties (text-align, text-indent, text-justify, white-space, vertical-align, line-height) into unified IFC constraints
+ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     constraints: &'a LayoutConstraints<'a>,
+@@ -3090,8 +3092,10 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+ 
+     let writing_mode = get_writing_mode(styled_dom, id, node_state).unwrap_or_default();
+ 
++    // +spec:inline-formatting-context-p010 - css-text-3 §6.1: text-align property (defined in css-text-3 index)
+     let text_align = get_text_align(styled_dom, id, node_state).unwrap_or_default();
+ 
++    // +spec:inline-formatting-context-p010 - css-text-3 §6.4: text-justify property (defined in css-text-3 index)
+     let text_justify = styled_dom
+         .css_property_cache
+         .ptr
+@@ -3121,6 +3125,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+     let overflow_behaviour = get_overflow_x(styled_dom, id, node_state).unwrap_or_default();
+ 
+     // +spec:block-formatting-context-p039 - vertical-align property retrieval for inline elements
++    // +spec:inline-formatting-context-p010 - css-inline-3: vertical-align and baseline terms (referenced from css-text-3 index)
+     // Get vertical-align from CSS property cache (defaults to Baseline per CSS spec)
+     let vertical_align = match get_vertical_align_property(styled_dom, id, node_state) {
+         MultiValue::Exact(v) => v,
+@@ -3158,7 +3163,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+     );
+ 
+     // +spec:floats-p029 - resolve text-indent property value for first-line indentation (CSS Text 3 §8.1)
+-    // Get text-indent
++    // +spec:inline-formatting-context-p010 - css-text-3 §8.1: text-indent property (defined in css-text-3 index)
+     let text_indent = styled_dom
+         .css_property_cache
+         .ptr
+@@ -3213,7 +3218,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             get_element_font_size(styled_dom, id, node_state)
+         });
+ 
+-    // Map white-space CSS property to TextWrap
++    // +spec:inline-formatting-context-p010 - css-text-3 §3: white-space property mapped to text wrapping behavior (defined in css-text-3 index)
+     let text_wrap = match get_white_space_property(styled_dom, id, node_state) {
+         MultiValue::Exact(ws) => match ws {
+             StyleWhiteSpace::Normal => text3::cache::TextWrap::Wrap,
+@@ -7105,6 +7110,7 @@ fn generate_list_marker_segments(
+     }]
+ }
+ 
++// +spec:inline-formatting-context-p010 - css-text-3 §4.1: white space processing per white-space property (defined in css-text-3 index)
+ /// Splits text content into InlineContent items based on white-space CSS property.
+ ///
+ /// For `white-space: pre`, `pre-wrap`, and `pre-line`, newlines (`\n`) are treated as
+-- 
+2.39.5 (Apple Git-154)
+

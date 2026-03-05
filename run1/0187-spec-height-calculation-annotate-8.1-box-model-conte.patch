@@ -1,0 +1,38 @@
+From fedd0866f203ed38071eb7731e1cb1bfc2740843 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:42:14 +0100
+Subject: [PATCH 187/205] =?UTF-8?q?spec(height-calculation):=20annotate=20?=
+ =?UTF-8?q?=C2=A78.1=20box=20model=20content/padding/border/margin=20areas?=
+ =?UTF-8?q?=20for=20height=20(p034)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 3164516c2..6869cc764 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -24,6 +24,7 @@ pub enum BoxSizing {
+ // +spec:containing-block-p041 - css-sizing-3 §2: outer size = margin-box size of a box
+ // +spec:box-model-p006 - §8.1: box dimensions with content, padding, border, margin areas
+ // +spec:height-calculation-p013 - §8.1: box has content area plus optional surrounding padding, border, margin areas
++// +spec:height-calculation-p034 - §8.1: each box has content area and optional surrounding padding, border, margin areas
+ #[derive(Debug, Clone, PartialEq, PartialOrd)]
+ pub struct PositionedRectangle {
+     /// The outer bounds of the rectangle
+@@ -42,6 +43,7 @@ pub struct PositionedRectangle {
+ // +spec:box-model-p023 - §10.8: empty inline elements still have margins, padding, borders that influence line height
+ // +spec:box-model-p050 - css-box-4 defines the terms: margin, padding, border (referenced by css-text-3)
+ // +spec:height-calculation-p013 - §8.1: margin/border/padding broken down into top, right, bottom, left segments
++// +spec:height-calculation-p034 - §8.1: size of each area (margin, padding, border) specified by per-side properties
+ /// Represents the four edges of a box for properties like margin, padding, border.
+ #[derive(Debug, Clone, Copy, Default)]
+ pub struct EdgeSizes {
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=64
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/text3/knuth_plass.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The `hyphens` property is fully implemented — `fc.rs` maps `StyleHyphens::None/Auto` to enable/disable hyphenation, `knuth_plass.rs` finds hyphenation opportunities within words and inserts them as soft wrap penalties, and `cache.rs` (greedy path) tries hyphenation when words overflow. Added `+spec:line-breaking-p025` markers at all four implementation sites.

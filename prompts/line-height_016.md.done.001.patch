@@ -1,0 +1,105 @@
+From a620c7c95bbe20d025c5f04ed321f9952107fcd1 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:41:42 +0100
+Subject: [PATCH] spec(line-height): apply half-leading model for inline box
+ height in line box (line-height-p016)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Per CSS 2.2 §10.8: the height of each inline-level box in the line box
+is calculated differently based on box type:
+- For replaced elements, inline-block, inline-table: margin box height
+- For inline boxes: their 'line-height' (not just font ascent + descent)
+
+Previously, get_item_vertical_metrics() for text clusters only used raw
+font metrics (ascent + descent) as the inline box height contribution.
+This ignored the CSS line-height property and the half-leading model.
+
+Fix: compute leading = line-height - (ascent + descent), then add
+half-leading above and below the content area. This correctly makes
+the inline box height equal to line-height per the spec.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  |  2 ++
+ layout/src/text3/cache.rs | 22 +++++++++++++++++-----
+ 2 files changed, 19 insertions(+), 5 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..f39c3764 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -5742,6 +5742,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+                 };
+ 
+                 // +spec:box-model-p033 - §9.4.2: horizontal margins respected between inline-level boxes
++                // +spec:line-height-p016 - §10.8: inline-block height in line box = margin box height
+                 // Get margins for inline-block positioning in the inline flow
+                 // The margin-box size is used so text3 positions inline-blocks with proper spacing
+                 let margin = &box_props.margin;
+@@ -6200,6 +6201,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+                 baseline_offset
+             );
+ 
++            // +spec:line-height-p016 - §10.8: inline-block height in line box = margin box height
+             // Get margins for inline-block positioning
+             // For inline-blocks, we need to include margins in the shape size
+             // so that text3 positions them correctly with spacing
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..8ff22f8e 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5915,17 +5915,18 @@ fn get_item_vertical_align(item: &ShapedItem) -> Option<VerticalAlign> {
+ // +spec:box-model-p026 - §10.6.1: inline non-replaced box uses only font ascent/descent for line box height, not vertical padding/border/margin
+ // +spec:box-model-p031 - §10.8.1: margins, borders, padding of non-replaced elements do not enter into line box calculation
+ // +spec:height-calculation-p030 - §10.8.1: margins, borders, padding of non-replaced inline elements do not enter line box height calculation; only font metrics (ascent/descent) are used for text clusters
++// +spec:line-height-p016 - §10.8: inline box height = line-height (half-leading model); replaced/inline-block = margin box height
+ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+     // (ascent, descent)
+     match item {
++        // +spec:line-height-p016 - §10.8: for inline boxes, the height is their 'line-height'
+         ShapedItem::Cluster(c) => {
+             if c.glyphs.is_empty() {
+                 // For an empty text cluster, use the line height from its style as a fallback.
+                 return (c.style.line_height, 0.0);
+             }
+-            // CORRECTED: Iterate through ALL glyphs in the cluster to find the true max
+-            // ascent/descent.
+-            c.glyphs
++            // First compute the content height (font ascent + descent) from glyph metrics.
++            let (content_asc, content_desc) = c.glyphs
+                 .iter()
+                 .fold((0.0f32, 0.0f32), |(max_asc, max_desc), glyph| {
+                     let metrics = &glyph.font_metrics;
+@@ -5938,14 +5939,25 @@ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+                     // distance.
+                     let item_desc = (-metrics.descent * scale).max(0.0);
+                     (max_asc.max(item_asc), max_desc.max(item_desc))
+-                })
+-        }
++                });
++            // Apply half-leading model per CSS 2.2 §10.8.1:
++            // leading = line-height - (ascent + descent)
++            // half-leading is added above ascent and below descent
++            let content_height = content_asc + content_desc;
++            let line_height = c.style.line_height;
++            let leading = line_height - content_height;
++            let half_leading = leading / 2.0;
++            // half_leading can be negative if line-height < content height
++            (content_asc + half_leading, content_desc + half_leading)
++        }
++        // +spec:line-height-p016 - §10.8: for replaced elements and inline-block, height = margin box
+         ShapedItem::Object {
+             bounds,
+             baseline_offset,
+             ..
+         } => {
+             // Per analysis, `baseline_offset` is the distance from the bottom.
++            // bounds.height already includes margins (set from margin_box_height in fc.rs)
+             let ascent = bounds.height - *baseline_offset;
+             let descent = *baseline_offset;
+             (ascent.max(0.0), descent.max(0.0))
+-- 
+2.39.5 (Apple Git-154)
+

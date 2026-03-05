@@ -1,0 +1,46 @@
+From a2f6115da06f6257fce3a558600b544c40883907 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:20:10 +0100
+Subject: [PATCH] spec(intrinsic-sizing): annotate percentage-as-indefinite
+ during intrinsic sizing (intrinsic-sizing-p041)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..9717d03e 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -176,6 +176,10 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+         // percentage-sized boxes — during bottom-up intrinsic sizing, children with percentage
+         // heights (e.g. "height: 50%") have their percentage treated as auto, so their
+         // intrinsic contribution is their content height, not a fraction of the parent.
++        // +spec:intrinsic-sizing-p041 - css-flexbox-1 change-201603: for the purpose of
++        // calculating an intrinsic size, percentage-based sizes cause the element's size in
++        // that axis to become indefinite (treated as auto). The bottom-up pass inherently
++        // achieves this since children are sized from content before the parent is known.
+         // First, calculate children's intrinsic sizes
+         let mut child_intrinsics = BTreeMap::new();
+         let children = tree.children(node_index).to_vec();
+@@ -933,7 +937,7 @@ fn process_layout_children<T: ParsedFontTrait>(
+                         SizeMetric::Cm => px.number.get() * 96.0 / 2.54,
+                         SizeMetric::Mm => px.number.get() * 96.0 / 25.4,
+                         SizeMetric::Em | SizeMetric::Rem => px.number.get() * DEFAULT_FONT_SIZE,
+-                        // For percentages and viewport units, fall back to intrinsic
++                        // +spec:intrinsic-sizing-p041 - percentages become indefinite during intrinsic sizing
+                         _ => intrinsic_sizes.max_content_width,
+                     }
+                 }
+@@ -954,6 +958,7 @@ fn process_layout_children<T: ParsedFontTrait>(
+                         SizeMetric::Cm => px.number.get() * 96.0 / 2.54,
+                         SizeMetric::Mm => px.number.get() * 96.0 / 25.4,
+                         SizeMetric::Em | SizeMetric::Rem => px.number.get() * DEFAULT_FONT_SIZE,
++                        // +spec:intrinsic-sizing-p041 - percentages become indefinite during intrinsic sizing
+                         _ => intrinsic_sizes.max_content_height,
+                     }
+                 }
+-- 
+2.39.5 (Apple Git-154)
+

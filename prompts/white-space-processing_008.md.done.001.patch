@@ -1,0 +1,87 @@
+From bee853436722c4d6c0ebeb68d127ebd0ccdeb138 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:23:17 +0100
+Subject: [PATCH] spec(white-space-processing): annotate white-space property
+ index cross-references (white-space-processing-p008)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Annotate implementation sites that correspond to the css-text-3 property
+index definitions for white-space values (normal, nowrap, pre, pre-wrap,
+pre-line, break-spaces) and their cross-referenced sections:
+- Phase I collapsing/transformation (§4.1.1) in fc.rs split_text_for_whitespace
+- Phase II trimming (§4.1.2) in text3/cache.rs line-start whitespace skip
+- white-space → wrap behavior mapping in fc.rs IFC setup
+- white-space significance check in cache.rs whitespace-only inline run detection
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/cache.rs | 1 +
+ layout/src/solver3/fc.rs    | 4 ++++
+ layout/src/text3/cache.rs   | 1 +
+ 3 files changed, 6 insertions(+)
+
+diff --git a/layout/src/solver3/cache.rs b/layout/src/solver3/cache.rs
+index 1d287b938..23085ed47 100644
+--- a/layout/src/solver3/cache.rs
++++ b/layout/src/solver3/cache.rs
+@@ -736,6 +736,7 @@ fn is_whitespace_only_inline_run(
+         return true;
+     }
+ 
++    // +spec:white-space-processing-p008 - check white-space property to determine if whitespace is significant (css-text-3 property index)
+     // Check if the parent preserves whitespace
+     let parent_state = &styled_dom.styled_nodes.as_container()[parent_dom_id].styled_node_state;
+     let white_space = match get_white_space_property(styled_dom, parent_dom_id, parent_state) {
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..116a2c955 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3213,6 +3213,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             get_element_font_size(styled_dom, id, node_state)
+         });
+ 
++    // +spec:white-space-processing-p008 - white-space property value → wrap behavior mapping (css-text-3 property index)
+     // Map white-space CSS property to TextWrap
+     let text_wrap = match get_white_space_property(styled_dom, id, node_state) {
+         MultiValue::Exact(ws) => match ws {
+@@ -7148,6 +7149,7 @@ pub fn split_text_for_whitespace(
+     
+     let mut result = Vec::new();
+     
++    // +spec:white-space-processing-p008 - Phase I collapsing/transformation per white-space value (css-text-3 §4.1.1)
+     // For `pre`, `pre-wrap`, `pre-line`, and `break-spaces`, newlines must be preserved as forced breaks
+     // CSS Text Level 3: "Newlines in the source will be honored as forced line breaks."
+     match white_space {
+@@ -7189,6 +7191,7 @@ pub fn split_text_for_whitespace(
+                 }
+             }
+         }
++        // +spec:white-space-processing-p008 - pre-line: collapse spaces but preserve newlines (css-text-3 §4.1.1)
+         StyleWhiteSpace::PreLine => {
+             // Pre-line: collapse whitespace but honor newlines
+             let mut lines = text.split('\n').peekable();
+@@ -7218,6 +7221,7 @@ pub fn split_text_for_whitespace(
+                 }
+             }
+         }
++        // +spec:white-space-processing-p008 - normal/nowrap: collapse all whitespace to single spaces (css-text-3 §4.1.1)
+         StyleWhiteSpace::Normal | StyleWhiteSpace::Nowrap => {
+             // CSS Text Level 3, Section 4.1.1 - Phase I: Collapsing and Transformation
+             // https://www.w3.org/TR/css-text-3/#white-space-phase-1
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 664036436..5870fbb42 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6393,6 +6393,7 @@ pub fn break_one_line<T: ParsedFontTrait>(
+         return (Vec::new(), false);
+     }
+ 
++    // +spec:white-space-processing-p008 - Phase II trimming: collapse leading whitespace at line start (css-text-3 §4.1.2)
+     // CSS Text Module Level 3 § 4.1.1: At the beginning of a line, white space
+     // is collapsed away. Skip leading whitespace at line start.
+     // https://www.w3.org/TR/css-text-3/#white-space-phase-2
+-- 
+2.39.5 (Apple Git-154)
+

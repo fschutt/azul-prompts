@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=7
+elapsed_secs=234
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Added `WordBreak` enum (`Normal`, `BreakAll`, `KeepAll`) and wired it into the line-breaking algorithm. `break-all` makes every cluster a break opportunity and suppresses hyphenation; `keep-all` suppresses breaks between CJK characters. Added CJK character detection via `is_cjk_ideographic()`, and threaded `word_break` through `BreakCursor` and `peek_next_unit`.

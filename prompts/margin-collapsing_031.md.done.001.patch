@@ -1,0 +1,31 @@
+From 172e2c54dc25a27bd4f4efb9989e5af0a7d0c5ce Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 12:53:47 +0100
+Subject: [PATCH] spec(margin-collapsing): annotate non-normative
+ privacy/security consideration (margin-collapsing-p031)
+
+The spec paragraph is a Privacy and Security Considerations section from
+css-sizing-3.html noting that CSS sizes boxes to fit their contents, which
+can expose information to scripts. This is non-normative and requires no
+layout behavior changes.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..d09a0c97 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -903,6 +903,7 @@ fn position_float(
+ ///
+ /// This approach is compliant with the CSS visual formatting model and works within
+ /// the constraints of the existing layout engine architecture.
++// +spec:margin-collapsing-p031 - non-normative: CSS sizes boxes to fit contents (privacy note, no layout behavior)
+ fn layout_bfc<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     tree: &mut LayoutTree,
+-- 
+2.39.5 (Apple Git-154)
+

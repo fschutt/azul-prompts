@@ -1,0 +1,68 @@
+From 3f6d9b421dec445129df5fb36f4ce897c8e38d64 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:53:02 +0100
+Subject: [PATCH] =?UTF-8?q?spec(containing-block):=20annotate=20CSS=202.2?=
+ =?UTF-8?q?=20=C2=A710.1=20containing=20block=20definition=20implementatio?=
+ =?UTF-8?q?n=20sites?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs         | 3 ++-
+ layout/src/solver3/positioning.rs | 5 ++++-
+ 2 files changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index 3a62bc6b..e40887ff 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -735,7 +735,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+     Ok(display_list)
+ }
+ 
+-// STUB: This helper is required by the main loop
++// +spec:containing-block-p001 - static/relative: CB is content edge of nearest block container ancestor
+ fn get_containing_block_for_node(
+     tree: &LayoutTree,
+     styled_dom: &StyledDom,
+@@ -775,6 +775,7 @@ fn get_containing_block_for_node(
+         }
+     }
+     
++    // +spec:containing-block-p001 - initial containing block has viewport dimensions, anchored at canvas origin
+     // For ROOT nodes: the containing block is the viewport.
+     // Do NOT subtract margin here - margins are handled in calculate_used_size().
+     // The margin creates space between viewport edge and element's border-box,
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 29253ce1..965f9718 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -164,6 +164,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             };
+ 
+             // Determine containing block FIRST (before calculating size)
++            // +spec:containing-block-p001 - fixed: CB is viewport; absolute: CB is padding edge of nearest positioned ancestor
+             let containing_block_rect = if position_type == LayoutPosition::Fixed {
+                 viewport
+             } else {
+@@ -371,6 +372,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+ /// Helper to find the containing block for an absolutely positioned element.
+ /// CSS 2.1 Section 10.1: The containing block for absolutely positioned elements
+ /// is the padding box of the nearest positioned ancestor.
++// +spec:containing-block-p001 - absolute: CB is padding edge of nearest ancestor with position absolute/relative/fixed
+ fn find_absolute_containing_block_rect(
+     tree: &LayoutTree,
+     node_index: usize,
+@@ -414,5 +416,6 @@ fn find_absolute_containing_block_rect(
+         current_parent_idx = parent_node.parent;
+     }
+ 
+-    Ok(viewport) // Fallback to the initial containing block.
++    // +spec:containing-block-p001 - no positioned ancestor found: fall back to initial containing block (viewport)
++    Ok(viewport)
+ }
+-- 
+2.39.5 (Apple Git-154)
+

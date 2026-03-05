@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=104
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Annotated the bidi reordering code in `reorder_logical_items` where all non-text logical items (including inline-block and other atomic inline-level boxes) are represented as U+FFFC (a neutral bidi character), correctly implementing §9.10's requirement that atomic inline-level boxes are always treated as neutral characters. Also annotated `get_base_direction_from_logical` which correctly skips non-text items when determining base direction. The `unicode-bidi` exception for replaced inline elements is not yet implemented (property doesn't exist in the codebase), but default behavior (`normal`) is correct.

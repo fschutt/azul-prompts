@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=50
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The spec paragraph's three behaviors (float causes content to format beside it on the same line, line boxes are shortened due to the float, line boxes resume normal width after the float) are all correctly implemented. Added a new `+spec:floats-p041` marker at the `position_float` function header (line 750) covering the "content follows the float starting on the same line" aspect. Existing markers at `available_line_box_space()` (line 258, 291) and the normal-flow branch (line 1776) correctly cover line-box shortening and width resumption.

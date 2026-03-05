@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=96
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:inline-block-p025` markers at 5 implementation sites covering the css-display-3 changes-wd paragraph: blockification of inline-block to block for CSS2 compatibility (line 2259), display computed value not being "as specified" due to blockification (line 2206), block boxes establishing independent FC with flow-root semantics (line 2289), block containers establishing IFC/BFC interaction (line 2362), and empty text objects ignored for rendering (line 2075).

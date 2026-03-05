@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=36
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Added `+spec:containing-block-p038` marker in `get_containing_block_for_node` where inline ancestors are skipped during the containing block walk. The existing marker in `positioning.rs:591` already documents the same spec requirement for the absolute-positioning case, noting the TODO that inline ancestor CB (bounding box of first/last inline boxes' padding boxes) is not yet implemented — inline ancestors are currently treated the same as block ancestors.

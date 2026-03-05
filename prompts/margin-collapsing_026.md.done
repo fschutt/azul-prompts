@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=94
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/taffy_bridge.rs`
+- **DESCRIPTION**: Added `+spec:margin-collapsing-p026` markers at the two implementation sites: `child_ids()` which provides children to Taffy in source document order, and `translate_style_to_taffy()` where the `order` property defaults to 0 (Taffy's default), preserving source order as specified by Flexbox §5.4.

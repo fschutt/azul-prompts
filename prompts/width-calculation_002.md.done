@@ -1,0 +1,11 @@
+action=IMPLEMENTED
+patches=1
+slot=3
+elapsed_secs=226
+
+--- AGENT OUTPUT ---
+The commit succeeded (the error is just from the `parameter` tag being parsed by zsh).
+
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/positioning.rs`, `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Implemented the full §10.3.7 constraint equation for absolutely positioned, non-replaced elements. The horizontal positioning was replaced from a simplified 3-way if/else to the complete spec algorithm with: all-three-auto dispatch, none-auto with auto margin centering and over-constrained handling, six-rule dispatch for partially auto cases, and direction-aware (LTR/RTL) behavior. Also fixed abs-pos elements with auto width to use shrink-to-fit instead of filling the containing block.

@@ -1,0 +1,42 @@
+From 3a971b6abe9b108022b36076472977ff14d7a2a9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:54:22 +0100
+Subject: [PATCH] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.1=20visual?=
+ =?UTF-8?q?=20formatting=20model=20introduction=20(floats-p019)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs     | 1 +
+ layout/src/solver3/sizing.rs | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..968f1969 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1093,6 +1093,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+     // Track if we have any actual content (non-empty blocks)
+     let mut has_content = false;
+ 
++    // +spec:floats-p019 - §9.1: layout governed by relationships between elements in the document tree (parent-child traversal)
+     let pos_children = tree.children(node_index).to_vec();
+     for &child_index in &pos_children {
+         let child_node = tree.get(child_index).ok_or(LayoutError::InvalidTree)?;
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..fff852c4 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -114,6 +114,7 @@ pub fn resolve_percentage_with_box_model(
+     (containing_block_dimension * percentage).max(0.0)
+ }
+ 
++// +spec:floats-p019 - §9.1: external information (intrinsic dimensions of images, etc.) governs layout
+ /// Phase 2a: Calculate intrinsic sizes (bottom-up pass)
+ pub fn calculate_intrinsic_sizes<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+-- 
+2.39.5 (Apple Git-154)
+

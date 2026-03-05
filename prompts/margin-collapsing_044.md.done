@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=68
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/taffy_bridge.rs`
+- **DESCRIPTION**: Added `+spec:margin-collapsing-p044` markers at the two sites where automatic minimum size of flex items (§4.5) is handled: the min-size Auto→Dimension::auto() mapping (lines 672-692) and the overflow-based min-size override (lines 659-670). The actual §4.5 algorithm (specified/transferred/content size suggestions) is computed by Taffy internally; azul correctly feeds it the right inputs.

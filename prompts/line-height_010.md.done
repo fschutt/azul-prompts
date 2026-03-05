@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=7
+elapsed_secs=186
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/text3/glyphs.rs`
+- **DESCRIPTION**: Implemented CSS 2.2 §10.8.1 half-leading in `get_item_vertical_metrics`. Previously, the function returned raw font ascent/descent, causing line-height extra space to be placed entirely below the baseline. Now it computes `half_leading = (line_height - (ascent + descent)) / 2` and distributes it equally above and below, matching the spec. Added `+spec:line-height-p010` markers at all 4 baseline recovery sites in glyphs.rs and the implementation site in cache.rs.

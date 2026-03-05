@@ -1,0 +1,30 @@
+From c6f48e609ceb18f26ed5a67f047ebc6cecd66201 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:04:28 +0100
+Subject: [PATCH] =?UTF-8?q?spec(height-calculation):=20annotate=20=C2=A78.?=
+ =?UTF-8?q?1=20background=20covers=20content/padding/border,=20not=20margi?=
+ =?UTF-8?q?n=20(height-calculation-p050)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 276c5650..d2410951 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -908,6 +908,7 @@ impl DisplayListBuilder {
+         }
+     }
+ 
++    // +spec:height-calculation-p050 - §8.1: background style of content, padding, and border areas specified by 'background' property; margin backgrounds are always transparent
+     /// Unified method to paint all background layers and border for an element.
+     ///
+     /// This consolidates the background/border painting logic that was previously
+-- 
+2.39.5 (Apple Git-154)
+

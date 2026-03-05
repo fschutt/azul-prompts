@@ -1,0 +1,143 @@
+From b72f4a09fc6342ebd2e69ab3ca07a6d67ae0fc91 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:03:04 +0100
+Subject: [PATCH] =?UTF-8?q?spec(positioning):=20annotate=20=C2=A710.6.3=20?=
+ =?UTF-8?q?normal=20flow=20height=20and=20=C2=A710.6.4=20abspos=20vertical?=
+ =?UTF-8?q?=20constraint=20(positioning-p022)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          |  3 +++
+ layout/src/solver3/positioning.rs | 10 ++++++++++
+ layout/src/solver3/sizing.rs      |  1 +
+ 3 files changed, 14 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..c7fa6554 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1107,6 +1107,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         // +spec:block-formatting-context-p047 - §10.6.7: absolutely positioned children are ignored for auto height calculation
+         // +spec:block-formatting-context-p040 - §10.6.7: absolutely positioned children are ignored for auto height
+         // +spec:height-calculation-p014 - §10.6.3: only children in normal flow taken into account (floating boxes and absolutely positioned boxes ignored)
++        // +spec:positioning-p022 - §10.6.3: only normal flow children taken into account (absolutely positioned boxes ignored)
+         // +spec:height-calculation-p019 - §9.6: absolutely positioned box removed from normal flow entirely (no impact on later siblings)
+         let position_type = get_position_type(ctx.styled_dom, child_dom_id);
+         // +spec:containing-block-p023 - §9.3: absolutely positioned elements taken out of normal flow, skipped during block positioning
+@@ -1221,6 +1222,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+                     main_pen
+                 );
+ 
++                // +spec:positioning-p022 - §10.6.3: floating boxes ignored for auto height (do not advance block pen)
+                 // +spec:floats-p037 - §9.8.3: float is pulled out of normal flow (does not advance block pen)
+                 // +spec:floats-p034 - §9.3: float is taken out of the flow (does not advance block positioning pen)
+                 // +spec:floats-p018 - §9.1: floats are a distinct positioning scheme; floated boxes are out of normal flow
+@@ -2321,6 +2323,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+     // +spec:height-calculation-p012 - §10.6.3: auto height for block-level non-replaced depends on block-level children and padding/borders
+     // +spec:containing-block-p025 - §10.6.3: block non-replaced auto height = bottom edge of last in-flow child; only normal flow children count
+     // +spec:height-calculation-p014 - §10.6.3: auto height = distance from top content edge to bottom edge of last in-flow child; only normal flow children (floats/abspos ignored, relpos without offset)
++    // +spec:positioning-p022 - §10.6.3: auto height considers only normal flow children; relatively positioned boxes considered without their offset; child may be anonymous block box
+     let mut content_box_height = main_pen - total_escaped_top_margin;
+     // +spec:floats-p001 - §9.5/§10.6.7: BFC roots expand to enclose floating descendants
+     // +spec:block-formatting-context-p040 - §10.6.7: BFC roots must expand height to include floating descendants
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..3dc58910 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -195,6 +195,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             // +spec:containing-block-p025 - §10.6.4: for fixed positioned elements, the containing block is the initial containing block
+             // +spec:containing-block-p033 - §10.1: position:fixed CB = viewport (continuous media) or page area (paged media)
+             // +spec:height-calculation-p049 - §10.1: position:fixed CB = viewport (continuous media) or page area (paged media)
++            // +spec:positioning-p022 - §10.6.4: for fixed positioned elements, containing block for static position is the initial containing block
+             let containing_block_rect = if position_type == LayoutPosition::Fixed {
+                 // For paged media, use the page area instead of the viewport
+                 if let Some(ref frag_ctx) = ctx.fragmentation_context {
+@@ -271,6 +272,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+ 
+             let mut final_pos = LogicalPosition::zero();
+ 
++            // +spec:positioning-p022 - §10.6.4: vertical constraint for absolutely positioned non-replaced elements and 6-rule dispatch
+             // +spec:height-calculation-p015 - §10.6.4: abs-pos non-replaced vertical constraint and 6-rule dispatch for top/height/bottom
+             // +spec:height-calculation-p008 - §10.6: absolutely positioned non-replaced elements use §10.6.4 rules
+             // +spec:height-calculation-p016 - §10.6.4: vertical constraint equation: top + margin-top + border-top + padding-top + height + padding-bottom + border-bottom + margin-bottom + bottom = CB height
+@@ -306,6 +308,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             // +spec:floats-p044 - §9.8.4: top:auto positions element at current line (static position), as in change bars example
+             // +spec:height-calculation-p014 - §10.6.4: static position for top = distance from CB top edge to top margin edge of hypothetical box in normal flow
+             if top_is_auto && height_is_auto && bottom_is_auto {
++                // +spec:positioning-p022 - §10.6.4: all three auto → set top to static position, apply rule 3
+                 // +spec:height-calculation-p015 - §10.6.4: all three auto → set top to static, height from content per 10.6.7, solve for bottom
+                 // +spec:height-calculation-p016 - §10.6.4: all three of top/height/bottom auto - set top to static position, apply rule 3
+                 // +spec:height-calculation-p011 - §10.6.4: all three auto, top set to static, then height from content per 10.6.7, auto margins to 0, solve for bottom
+@@ -315,6 +318,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 // Set top to static position, auto margins to 0, solve for bottom.
+                 final_pos.y = static_pos.y;
+             } else if !top_is_auto && !bottom_is_auto && !height_is_auto {
++                // +spec:positioning-p022 - §10.6.4: none of top/height/bottom auto → equal auto margins, solve single auto margin, or over-constrained (ignore bottom)
+                 // +spec:height-calculation-p015 - §10.6.4/§10.6.5: none auto → solve auto margins or over-constrained; also handles replaced elements
+                 // +spec:height-calculation-p009 - §10.6.4: none of top/height/bottom are auto — solve for auto margins or handle over-constrained case
+                 // +spec:height-calculation-p010 - §10.6.5: abs-pos replaced elements also use this constraint; auto margin-top/margin-bottom resolved here
+@@ -345,6 +349,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                     final_pos.y = containing_block_rect.origin.y + top + margin_top;
+                 }
+             } else if top_is_auto && height_is_auto && !bottom_is_auto {
++                // +spec:positioning-p022 - §10.6.4 rule 1: top+height auto, bottom not auto → height from content, auto margins to 0, solve for top
+                 // +spec:height-calculation-p015 - §10.6.4 rule 1: top+height auto, bottom not auto → height from content, auto margins to 0, solve for top
+                 // +spec:containing-block-p026 - §10.6.4 rule 1: top+height auto, bottom not auto - height from content, auto margins to 0, solve for top
+                 // +spec:block-formatting-context-p050 - §10.6.4 rule 1: top and height auto, bottom not auto
+@@ -354,12 +359,14 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 let solved_top = cb_height - m_top - border_box_height - m_bottom - bottom;
+                 final_pos.y = containing_block_rect.origin.y + solved_top + m_top;
+             } else if top_is_auto && bottom_is_auto && !height_is_auto {
++                // +spec:positioning-p022 - §10.6.4 rule 2: top+bottom auto, height not auto → set top to static position, solve for bottom
+                 // +spec:height-calculation-p015 - §10.6.4 rule 2: top+bottom auto, height not auto → set top to static, solve for bottom
+                 // +spec:containing-block-p026 - §10.6.4 rule 2: top+bottom auto, height not auto - set top to static position, solve for bottom
+                 // +spec:block-formatting-context-p050 - §10.6.4 rule 2: top and bottom auto, height not auto
+                 // +spec:height-calculation-p024 - §10.6.5: bottom is auto, so auto margin-top/margin-bottom are replaced with 0 (implicit in static position)
+                 final_pos.y = static_pos.y;
+             } else if height_is_auto && bottom_is_auto && !top_is_auto {
++                // +spec:positioning-p022 - §10.6.4 rule 3: height+bottom auto, top not auto → height from content, auto margins to 0, solve for bottom
+                 // +spec:height-calculation-p015 - §10.6.4 rule 3: height+bottom auto, top not auto → height from content per 10.6.7, auto margins to 0, solve for bottom
+                 // +spec:height-calculation-p011 - §10.6.4 rule 3: height+bottom auto, top not auto - height based on content per 10.6.7, auto margins to 0, solve for bottom
+                 // +spec:containing-block-p026 - §10.6.4 rule 3: height+bottom auto, top not auto - height from content, auto margins to 0, solve for bottom
+@@ -369,6 +376,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 let m_top = if margin_top_auto { 0.0 } else { margin_top };
+                 final_pos.y = containing_block_rect.origin.y + top + m_top;
+             } else if top_is_auto && !height_is_auto && !bottom_is_auto {
++                // +spec:positioning-p022 - §10.6.4 rule 4: top auto, height+bottom not auto → auto margins to 0, solve for top
+                 // +spec:height-calculation-p016 - §10.6.4 rule 4: top auto, height+bottom not auto - auto margins to 0, solve for top
+                 // +spec:height-calculation-p015 - §10.6.4 rule 4: top auto, height+bottom not auto → auto margins to 0, solve for top
+                 // +spec:containing-block-p026 - §10.6.4 rule 4: top auto, height+bottom not auto - auto margins to 0, solve for top
+@@ -380,6 +388,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 let solved_top = cb_height - m_top - border_box_height - m_bottom - bottom;
+                 final_pos.y = containing_block_rect.origin.y + solved_top + m_top;
+             } else if height_is_auto && !top_is_auto && !bottom_is_auto {
++                // +spec:positioning-p022 - §10.6.4 rule 5: height auto, top+bottom not auto → auto margins to 0, solve for height
+                 // +spec:height-calculation-p016 - §10.6.4 rule 5: height auto, top+bottom not auto - auto margins to 0, solve for height
+                 // +spec:height-calculation-p015 - §10.6.4 rule 5: height auto, top+bottom not auto → auto margins to 0, solve for height
+                 // +spec:containing-block-p026 - §10.6.4 rule 5: height auto, top+bottom not auto - auto margins to 0, solve for height
+@@ -388,6 +397,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 let m_top = if margin_top_auto { 0.0 } else { margin_top };
+                 final_pos.y = containing_block_rect.origin.y + top + m_top;
+             } else if bottom_is_auto && !top_is_auto && !height_is_auto {
++                // +spec:positioning-p022 - §10.6.4 rule 6: bottom auto, top+height not auto → auto margins to 0, solve for bottom
+                 // +spec:height-calculation-p016 - §10.6.4 rule 6: bottom auto, top+height not auto - auto margins to 0, solve for bottom
+                 // +spec:height-calculation-p015 - §10.6.4 rule 6: bottom auto, top+height not auto → auto margins to 0, solve for bottom
+                 // +spec:containing-block-p026 - §10.6.4 rule 6: bottom auto, top+height not auto - auto margins to 0, solve for bottom
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..dc451d63 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -208,6 +208,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+         // +spec:height-calculation-p006 - §10.6.2: replaced element fallback 2:1 ratio, height<=150px, width<=device width
+         // +spec:height-calculation-p005 - §10.6.2: replaced elements with intrinsic height use that as used height
+         // +spec:height-calculation-p010 - §10.6.5: abs-pos replaced elements use inline replaced height rules (§10.6.2)
++        // +spec:positioning-p022 - §10.6.5: abs-pos replaced elements use intrinsic height (inline replaced rules per §10.6.2)
+         // +spec:height-calculation-p014 - §10.6.2: inline replaced elements — intrinsic height fallback and 2:1 ratio default (300x150)
+         // VirtualViews are replaced elements with a default intrinsic size of 300x150px
+         // (same as virtualized view elements)
+-- 
+2.39.5 (Apple Git-154)
+

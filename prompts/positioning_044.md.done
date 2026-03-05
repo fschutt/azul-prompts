@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=156
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/taffy_bridge.rs`
+- **DESCRIPTION**: Added `+spec:positioning-p044` markers at 4 sites covering the CSS Flexbox 1 substantive changes: (1) align-self/justify-self auto computing to itself on absolutely-positioned elements, (2) percentage margins/paddings on flex items resolving against own axis or inline axis, (3) available main/cross space determination for flex items using definite container size or subtracting margin/border/padding. All behaviors are delegated to Taffy.

@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=6
+elapsed_secs=226
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: Fixed two bugs: (1) inline-block auto width was using `max_content_width` directly instead of the proper fit-content formula `clamp(min-content, stretch-fit, max-content)` from CSS Sizing 3 §2.1; (2) block intrinsic size aggregation was missing child outer-size (margin/border/padding) in contributions per §2.2 which requires contributions based on the outer size of the box with auto margins as zero. Added `+spec:width-calculation-p040` markers at all 6 implementation sites.

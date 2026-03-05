@@ -1,0 +1,107 @@
+From f7f110ea72d7f9287c8aaf101e816697c17f65de Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:24:14 +0100
+Subject: [PATCH] =?UTF-8?q?spec(white-space-processing):=20annotate=20and?=
+ =?UTF-8?q?=20fix=20=C2=A74.1.2=20Phase=20II=20tab=20stops,=20trailing=20s?=
+ =?UTF-8?q?pace=20removal=20(white-space-processing-p015)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Fix tab rendering to handle tab-size:0 (tabs not rendered) and 0.5ch minimum
+  distance per spec §4.1.2: "If the tab size is zero, preserved tabs are not
+  rendered" and "If this distance is less than 0.5ch, then the subsequent tab
+  stop is used instead"
+- Add trailing collapsible space removal at end of line in break_one_line():
+  "A sequence of collapsible spaces at the end of a line is removed"
+- Annotate leading whitespace collapse at line start
+- Annotate preserved tab emission in split_text_for_whitespace
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  |  1 +
+ layout/src/text3/cache.rs | 41 +++++++++++++++++++++++++++++++++++----
+ 2 files changed, 38 insertions(+), 4 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..a44153aef 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -7152,6 +7152,7 @@ pub fn split_text_for_whitespace(
+     // CSS Text Level 3: "Newlines in the source will be honored as forced line breaks."
+     match white_space {
+         StyleWhiteSpace::Pre | StyleWhiteSpace::PreWrap | StyleWhiteSpace::BreakSpaces => {
++            // +spec:white-space-processing-p015 - preserved tabs are emitted as InlineContent::Tab for tab stop rendering
+             // Pre, pre-wrap, break-spaces: preserve whitespace and honor newlines
+             // Split by newlines and insert LineBreak between parts
+             // Also handle tab characters (\t) by inserting InlineContent::Tab
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 664036436..829136399 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5436,11 +5436,30 @@ pub fn shape_visual_items<T: ParsedFontTrait>(
+                 shaped.extend(shaped_clusters.into_iter().map(ShapedItem::Cluster));
+             }
+             LogicalItem::Tab { source, style } => {
+-                // TODO: To get the space width accurately, we would need to shape
+-                // a space character with the current font.
+-                // For now, we approximate it as a fraction of the font size.
++                // +spec:white-space-processing-p015 - tab stop rendering per §4.1.2 Phase II
++                // "If the tab size is zero, preserved tabs are not rendered."
++                // "Each preserved tab is rendered as a horizontal shift that lines up
++                //  the start edge of the next glyph with the next tab stop."
++                // "Tab stops occur at points that are multiples of the tab size from
++                //  the starting content edge of the preserved tab's nearest block
++                //  container ancestor."
++                // "If this distance is less than 0.5ch, then the subsequent tab stop
++                //  is used instead."
+                 let space_advance = style.font_size_px * 0.33;
+-                let tab_width = style.tab_size * space_advance;
++                let tab_width = if style.tab_size == 0.0 {
++                    // Tab size zero: tabs are not rendered
++                    0.0
++                } else {
++                    // Calculate tab stop width: tab_size * space_advance is the
++                    // tab stop interval. The actual width depends on current position
++                    // on the line, but at shaping time we don't know the position yet.
++                    // Use the full tab stop interval as the width; position_one_line
++                    // would need to adjust for exact tab stop alignment.
++                    // Minimum is 0.5ch (approximated as 0.5 * space_advance).
++                    let tab_interval = style.tab_size * space_advance;
++                    let min_tab_advance = 0.5 * space_advance;
++                    tab_interval.max(min_tab_advance)
++                };
+                 shaped.push(ShapedItem::Tab {
+                     source: *source,
+                     bounds: Rect {
+@@ -6393,6 +6412,7 @@ pub fn break_one_line<T: ParsedFontTrait>(
+         return (Vec::new(), false);
+     }
+ 
++    // +spec:white-space-processing-p015 - leading collapsible whitespace collapse at line start (§4.1.2 Phase II)
+     // CSS Text Module Level 3 § 4.1.1: At the beginning of a line, white space
+     // is collapsed away. Skip leading whitespace at line start.
+     // https://www.w3.org/TR/css-text-3/#white-space-phase-2
+@@ -6468,6 +6488,19 @@ pub fn break_one_line<T: ParsedFontTrait>(
+         }
+     }
+ 
++    // +spec:white-space-processing-p015 - trailing collapsible space removal per §4.1.2 Phase II
++    // "A sequence of collapsible spaces at the end of a line is removed,
++    //  as well as any trailing U+1680 OGHAM SPACE MARK whose white-space
++    //  property is normal, nowrap, or pre-line."
++    // Remove trailing word separators (collapsible spaces) from the line.
++    while let Some(last) = line_items.last() {
++        if is_word_separator(last) {
++            line_items.pop();
++        } else {
++            break;
++        }
++    }
++
+     (line_items, false)
+ }
+ 
+-- 
+2.39.5 (Apple Git-154)
+

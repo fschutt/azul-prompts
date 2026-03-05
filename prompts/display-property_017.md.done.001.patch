@@ -1,0 +1,30 @@
+From c6728d01cf58b732e725dcc51703f637e1c3100c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:47:42 +0100
+Subject: [PATCH] =?UTF-8?q?spec(display-property):=20annotate=20=C2=A79.2.?=
+ =?UTF-8?q?1.1=20anonymous=20block=20box=20splitting=20in=20cache.rs=20(di?=
+ =?UTF-8?q?splay-property-p017)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/cache.rs b/layout/src/solver3/cache.rs
+index 1d287b93..961c4dae 100644
+--- a/layout/src/solver3/cache.rs
++++ b/layout/src/solver3/cache.rs
+@@ -852,6 +852,7 @@ pub fn reconcile_recursive(
+     let mut children_are_different = new_children_dom_ids.len() != old_children_indices.len();
+     let mut new_child_hashes = Vec::new();
+ 
++    // +spec:display-property-p017 - when inline box contains in-flow block-level box, inline box is broken around the block-level box, splitting into two anonymous block boxes (CSS2§9.2.1.1)
+     // CSS 2.2 Section 9.2.1.1: Anonymous Block Boxes
+     // "When an inline box contains an in-flow block-level box, the inline box
+     // (and its inline ancestors within the same line box) are broken around
+-- 
+2.39.5 (Apple Git-154)
+

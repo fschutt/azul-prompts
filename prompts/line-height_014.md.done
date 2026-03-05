@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=72
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`, `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added `+spec:line-height-p014` markers at all §10.1 "Definition of containing block" implementation sites: the `get_containing_block_for_node` function (static/relative CB = content edge of nearest block container; initial CB fallback), `find_absolute_containing_block_rect` (absolute CB = padding edge of nearest positioned ancestor), and the fixed-position CB determination (viewport/page area). The existing implementation correctly matches the spec paragraph.

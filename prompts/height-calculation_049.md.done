@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=72
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:height-calculation-p049` marker to `BfcConstraints.containing_block_size` field in fc.rs, complementing existing markers in mod.rs, positioning.rs, and sizing.rs that already thoroughly cover §10.1's containing block definition (static/relative → content edge of nearest block container, absolute → padding edge of nearest positioned ancestor, fixed → viewport, root → initial CB).

@@ -1,0 +1,34 @@
+From 19c646eb0a2075475405881bb2e3fac737fcf074 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:50:17 +0100
+Subject: [PATCH] spec(display-property): annotate CSS-DISPLAY-3 CR exit
+ criteria index terms (display-property-p038)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..91344540 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -388,6 +388,7 @@ impl CachedInlineLayout {
+ /// cached on the node itself, as it can change even if the node's
+ /// layout is clean (e.g., if a sibling changes size). We will calculate
+ /// it in a separate map.
++// +spec:display-property-p038 - CSS-DISPLAY-3 CR index defines "box", "element", "element tree", "box tree", "document order" terms (LayoutNode represents a box in the box tree)
+ #[derive(Debug, Clone)]
+ #[repr(C)]
+ pub struct LayoutNode {
+@@ -562,6 +563,7 @@ impl LayoutNode {
+     /// * `element_font_size` - The element's computed font-size for em units
+     /// * `root_font_size` - The root element's font-size for rem units
+     // +spec:display-property-p025 - containing block (term from CSS-DISPLAY-4 index)
++    // +spec:display-property-p038 - CSS-DISPLAY-3 CR index defines "containing block", "containing block chain" terms (containing block used here)
+     pub fn resolve_box_props_with_containing_block(
+         &mut self,
+         containing_block: LogicalSize,
+-- 
+2.39.5 (Apple Git-154)
+

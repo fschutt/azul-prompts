@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=4
+elapsed_secs=66
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: Fixed inline-block non-replaced auto width calculation to use the full shrink-to-fit formula (`min(max(preferred_minimum, available), preferred)`) per CSS 2.2 §10.3.9, instead of just returning `max_content_width`. Also added marker comment on auto margin resolution which §10.3.9 requires to be 0.

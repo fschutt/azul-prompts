@@ -1,0 +1,44 @@
+From d058d723d5f3bcf4b09e75cb9a47dc460de44a76 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:51:45 +0100
+Subject: [PATCH] =?UTF-8?q?spec(display-property):=20annotate=20=C2=A75.1-?=
+ =?UTF-8?q?5.2=20grid=20container=20display/sizing=20rules=20(display-prop?=
+ =?UTF-8?q?erty-p046)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs     | 2 ++
+ layout/src/solver3/sizing.rs | 1 +
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..c59d736c 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -474,6 +474,8 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // they participate in their container's grid formatting context, not a BFC
+         // +spec:block-formatting-context-p027 - float/clear have no effect on grid items (handled by Taffy, not BFC float logic)
+         // +spec:display-property-p046 - float/clear have no effect on grid items; vertical-align has no effect on grid items (CSS Grid 5.1)
++        // +spec:display-property-p046 - ::first-line/::first-letter pseudo-elements do not apply to grid containers (CSS Grid 5.1; not relevant to layout solver)
++        // +spec:display-property-p046 - grid container auto block size is max-content size (CSS Grid 5.2; handled by Taffy)
+         // +spec:block-formatting-context-p030 - grid container establishes independent formatting context (floats do not intrude)
+         // +spec:block-formatting-context-p032 - flex items are flex-level boxes, not block-level;
+         // +spec:display-property-p042 - float and clear have no effect on a flex item (do not take it out-of-flow)
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..f42458eb 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1198,6 +1198,7 @@ pub fn calculate_used_size_for_node(
+                     // +spec:box-model-p047 - §9.2 line-sizing: for auto-sized flex container, available space = containing block minus container's margin, border, padding
+                     //
+                     // Note: Flex/Grid CONTAINERS behave like blocks for sizing purposes.
++                    // +spec:display-property-p046 - grid container as block-level in BFC sized like block box; auto inline size as for non-replaced block boxes (CSS Grid 5.2)
+                     // +spec:display-property-p047 - grid container auto inline size calculated as for non-replaced block boxes (CSS Grid 5.2)
+                     // Flex/Grid ITEMS have different sizing, but that's handled by Taffy
+                     // during the formatting context layout, not here.
+-- 
+2.39.5 (Apple Git-154)
+

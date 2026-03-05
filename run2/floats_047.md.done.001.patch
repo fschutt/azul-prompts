@@ -1,0 +1,37 @@
+From 7b539e25ad9c8c940ad6aec4578811ca4a5f1c3f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:57:18 +0100
+Subject: [PATCH] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.5=20border?=
+ =?UTF-8?q?=20box=20must=20not=20overlap=20float=20margin=20box=20(floats-?=
+ =?UTF-8?q?p047)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Verified that the implementation correctly handles all three categories
+from CSS 2.2 §9.5: tables (via establishes_new_bfc/FormattingContext::Table),
+block-level replaced elements (via is_block_level_replaced), and elements
+establishing a new BFC (via establishes_new_bfc). The overlap check in
+available_line_box_space correctly uses the float's margin box bounds.
+Added clarifying note that tables satisfy avoids_floats via BFC path.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..8231ad27 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1703,6 +1703,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         // +spec:floats-p010 - §9.5: border box of table, block-level replaced element, or BFC-establishing element must not overlap margin box of any floats
+         // +spec:floats-p004 - border box of table, block-level replaced element, or BFC-establishing element must not overlap float margin boxes
+         // +spec:floats-p047 - §9.5: border box of table, block-level replaced element, or BFC-establishing element must not overlap margin box of any floats in same BFC
++        // Note: tables satisfy this via establishes_new_bfc (FormattingContext::Table => true)
+         let avoids_floats = establishes_new_bfc(ctx, child_node)
+             || is_block_level_replaced(ctx, child_node);
+ 
+-- 
+2.39.5 (Apple Git-154)
+

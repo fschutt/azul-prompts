@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=50
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/knuth_plass.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The spec paragraph is a non-normative note stating that bidi implications of forced line breaks are defined by UAX #9. The codebase already delegates bidi handling to the `unicode_bidi` crate, and forced line breaks are correctly modeled as `-INFINITY_BADNESS` penalties. Added `+spec:line-breaking-p043` markers at both sites.

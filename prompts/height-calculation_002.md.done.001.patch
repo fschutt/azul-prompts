@@ -1,0 +1,45 @@
+From 039b57d8d99c236b3369d130727e9267db7939ef Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:58:21 +0100
+Subject: [PATCH] =?UTF-8?q?spec(height-calculation):=20annotate=20=C2=A710?=
+ =?UTF-8?q?.5=20content=20height=20property=20and=20=C2=A710.6=20dispatch?=
+ =?UTF-8?q?=20in=20fc.rs=20(height-calculation-p002)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:height-calculation-p002 markers in fc.rs at the two inline-block
+auto-height calculation sites (BFC and IFC paths) where the §10.5 "auto
+height depends on other properties" rule is applied by computing content
+height from layout results.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..f67fa24d 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -5698,6 +5698,8 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+                 let css_height = get_css_height(ctx.styled_dom, dom_id, &styled_node_state);
+ 
+                 // Determine final border-box height
++                // +spec:height-calculation-p002 - §10.5: height property specifies content height;
++                // auto height depends on other properties (here: content-derived height for inline-block)
+                 // +spec:block-formatting-context-p044 - §10.7: apply min/max height to inline-block auto height
+                 let final_height = match css_height.unwrap_or_default() {
+                     LayoutHeight::Auto => {
+@@ -6119,6 +6121,8 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+             let css_height = get_css_height(ctx.styled_dom, dom_id, &styled_node_state);
+ 
+             // Determine final border-box height
++            // +spec:height-calculation-p002 - §10.5: height property specifies content height;
++            // auto height depends on other properties (here: content-derived height for inline-block in IFC)
+             // +spec:block-formatting-context-p044 - §10.7: apply min/max height to inline-block auto height
+             let final_height = match css_height.clone().unwrap_or_default() {
+                 LayoutHeight::Auto => {
+-- 
+2.39.5 (Apple Git-154)
+

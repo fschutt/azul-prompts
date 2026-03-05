@@ -1,0 +1,203 @@
+From 293c8579936c62c215e43f761960fa23416b5b99 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:19:17 +0100
+Subject: [PATCH] =?UTF-8?q?spec(table-layout):=20annotate=20=C2=A717.6.1?=
+ =?UTF-8?q?=20separated=20borders=20model=20and=20implement=20empty-cells:?=
+ =?UTF-8?q?hide=20row=20zeroing=20(table-layout-p035)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Add get_empty_cells getter in getters.rs with ExtractPropertyValue impl
+- Add get_empty_cells_property helper in fc.rs to read empty-cells from cell nodes
+- Implement §17.6.1.1: if all cells in a row have empty-cells:hide and are empty,
+  set row height to zero (separated border model only)
+- Add +spec:table-layout-p035 markers at all implementation sites:
+  border-spacing fields, table dimension calculation, cell positioning,
+  display_list background painting order
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs |  2 ++
+ layout/src/solver3/fc.rs           | 53 ++++++++++++++++++++++++++++--
+ layout/src/solver3/getters.rs      | 20 ++++++++++-
+ 3 files changed, 72 insertions(+), 3 deletions(-)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 276c5650c..0184ad3c5 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -2728,6 +2728,8 @@ where
+         Ok(())
+     }
+ 
++    // +spec:table-layout-p035 - §17.6.1: in spacing area, row/column/row group/column group
++    //   backgrounds are invisible, allowing table background to show through
+     /// CSS 2.2 Section 17.5.1: Table background painting in 6 layers
+     ///
+     /// Implements the CSS 2.2 specification for table background painting order.
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..2df67571d 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -47,7 +47,7 @@ use azul_css::{
+             ColumnCount, LayoutBorderSpacing, LayoutClear, LayoutDisplay, LayoutFloat,
+             LayoutHeight, LayoutJustifyContent, LayoutOverflow, LayoutPosition, LayoutTableLayout,
+             LayoutTextJustify, LayoutWidth, LayoutWritingMode, ShapeInside, ShapeOutside,
+-            StyleBorderCollapse, StyleCaptionSide,
++            StyleBorderCollapse, StyleCaptionSide, StyleEmptyCells,
+         },
+         property::CssProperty,
+         style::{
+@@ -77,7 +77,7 @@ use crate::{
+             get_display_property, get_element_font_size, get_float, get_clear,
+             get_list_style_position, get_list_style_type, get_overflow_x, get_overflow_y,
+             get_parent_font_size, get_root_font_size, get_style_properties,
+-            get_text_align, get_vertical_align_property, get_visibility,
++            get_empty_cells, get_text_align, get_vertical_align_property, get_visibility,
+             get_white_space_property, get_writing_mode, MultiValue,
+         },
+         layout_tree::{
+@@ -3417,10 +3417,12 @@ struct TableLayoutContext {
+     /// Computed height for each row
+     row_heights: Vec<f32>,
+     // +spec:box-model-p010 - §17.6: border-collapse selects separated vs collapsing border model
++    // +spec:table-layout-p035 - §17.6.1: separated model selected when border-collapse:separate
+     /// Border collapse mode
+     border_collapse: StyleBorderCollapse,
+     // +spec:box-model-p010 - §17.6.1: border-spacing distance between adjoining cell borders (separated model)
+     // +spec:box-model-p012 - §17.6.1: border-spacing h/v lengths; negative values not allowed
++    // +spec:table-layout-p035 - §17.6.1: border-spacing specifies distance between borders of adjoining cells
+     /// Border spacing (only used when border_collapse is Separate)
+     border_spacing: LayoutBorderSpacing,
+     // +spec:block-formatting-context-p012 - caption boxes contained in table wrapper (CSS 2.2 § 17.4)
+@@ -3924,6 +3926,7 @@ fn is_visibility_collapsed<T: ParsedFontTrait>(
+ }
+ 
+ // +spec:box-model-p010 - §17.6.1.1: empty-cells controls rendering in separated border model
++// +spec:table-layout-p035 - §17.6.1.1: empty-cells show|hide controls borders/backgrounds around empty cells
+ /// CSS 2.2 Section 17.6.1.1 - Borders and Backgrounds around empty cells
+ ///
+ /// In the separated borders model, the 'empty-cells' property controls the rendering of
+@@ -3971,6 +3974,22 @@ fn is_cell_empty(tree: &LayoutTree, cell_index: usize) -> bool {
+     false
+ }
+ 
++// +spec:table-layout-p035 - §17.6.1.1: get empty-cells property for a table-cell element
++fn get_empty_cells_property<T: ParsedFontTrait>(
++    ctx: &LayoutContext<'_, T>,
++    node: &LayoutNode,
++) -> StyleEmptyCells {
++    if let Some(dom_id) = node.dom_node_id {
++        let node_state = StyledNodeState::default();
++        if let MultiValue::Exact(value) =
++            get_empty_cells(ctx.styled_dom, dom_id, &node_state)
++        {
++            return value;
++        }
++    }
++    StyleEmptyCells::Show // initial value per spec
++}
++
+ /// Main function to layout a table formatting context
+ pub fn layout_table_fc<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+@@ -4146,6 +4165,7 @@ pub fn layout_table_fc<T: ParsedFontTrait>(
+     // +spec:box-model-p012 - §17.6.1: table width = left inner padding edge to right inner padding edge
+     // +spec:box-model-p013 - §17.6.1: table width includes border-spacing but excludes padding and border
+     //   (includes border-spacing but excludes padding and border)
++    // +spec:table-layout-p035 - §17.6.1: in separated model, border-spacing added to table dimensions
+     // Add border-spacing to table size if border-collapse is separate
+     if table_ctx.border_collapse == StyleBorderCollapse::Separate {
+         use get_element_font_size;
+@@ -5193,6 +5213,34 @@ fn calculate_row_heights<T: ParsedFontTrait>(
+         }
+     }
+ 
++    // +spec:table-layout-p035 - §17.6.1.1: if all cells in a row have empty-cells:hide
++    //   and have no visible content, the row has zero height
++    if table_ctx.border_collapse == StyleBorderCollapse::Separate {
++        for row_idx in 0..table_ctx.num_rows {
++            if table_ctx.collapsed_rows.contains(&row_idx) {
++                continue;
++            }
++            let cells_in_row: Vec<&TableCellInfo> = table_ctx.cells.iter()
++                .filter(|c| c.row == row_idx && c.rowspan == 1)
++                .collect();
++            if cells_in_row.is_empty() {
++                continue;
++            }
++            let all_hidden_empty = cells_in_row.iter().all(|cell| {
++                let cell_node = match tree.get(cell.node_index) {
++                    Some(n) => n,
++                    None => return false,
++                };
++                let empty_cells_val = get_empty_cells_property(ctx, cell_node);
++                matches!(empty_cells_val, StyleEmptyCells::Hide)
++                    && is_cell_empty(tree, cell.node_index)
++            });
++            if all_hidden_empty {
++                table_ctx.row_heights[row_idx] = 0.0;
++            }
++        }
++    }
++
+     Ok(())
+ }
+ 
+@@ -5253,6 +5301,7 @@ fn position_table_cells<T: ParsedFontTrait>(
+     //   (table padding is already accounted for by the containing block; h_spacing is the border-spacing)
+     // +spec:box-model-p013 - §17.6.1: distance from table border to edge cells = padding + border-spacing
+     // (padding already handled by content-box coordinates; x_offset starts at border-spacing)
++    // +spec:table-layout-p035 - §17.6.1: each cell has individual border; spacing area shows table background
+     // Calculate cumulative column positions (x-offsets) with spacing
+     let mut col_positions = vec![0.0; table_ctx.columns.len()];
+     let mut x_offset = h_spacing; // Start with spacing on the left
+diff --git a/layout/src/solver3/getters.rs b/layout/src/solver3/getters.rs
+index 647e58927..c3806e7dc 100644
+--- a/layout/src/solver3/getters.rs
++++ b/layout/src/solver3/getters.rs
+@@ -3560,7 +3560,7 @@ pub fn is_node_contenteditable(styled_dom: &StyledDom, node_id: NodeId) -> bool
+ // =============================================================================
+ 
+ use azul_css::props::layout::text::LayoutTextJustify;
+-use azul_css::props::layout::table::{LayoutTableLayout, StyleBorderCollapse, StyleCaptionSide};
++use azul_css::props::layout::table::{LayoutTableLayout, StyleBorderCollapse, StyleCaptionSide, StyleEmptyCells};
+ use azul_css::props::style::text::StyleHyphens;
+ use azul_css::props::style::effects::StyleCursor;
+ 
+@@ -3609,6 +3609,16 @@ impl ExtractPropertyValue<StyleCaptionSide> for CssProperty {
+     }
+ }
+ 
++// +spec:table-layout-p035 - §17.6.1.1: empty-cells getter (show/hide for separated border model)
++impl ExtractPropertyValue<StyleEmptyCells> for CssProperty {
++    fn extract(&self) -> Option<StyleEmptyCells> {
++        match self {
++            Self::EmptyCells(CssPropertyValue::Exact(v)) => Some(*v),
++            _ => None,
++        }
++    }
++}
++
+ impl ExtractPropertyValue<StyleCursor> for CssProperty {
+     fn extract(&self) -> Option<StyleCursor> {
+         match self {
+@@ -3660,6 +3670,14 @@ get_css_property!(
+     CssPropertyType::CaptionSide
+ );
+ 
++// +spec:table-layout-p035 - §17.6.1.1: empty-cells getter (show/hide); initial=show; inherited; applies to table-cell
++get_css_property!(
++    get_empty_cells,
++    get_empty_cells,
++    StyleEmptyCells,
++    CssPropertyType::EmptyCells
++);
++
+ get_css_property!(
+     get_cursor_property,
+     get_cursor,
+-- 
+2.39.5 (Apple Git-154)
+

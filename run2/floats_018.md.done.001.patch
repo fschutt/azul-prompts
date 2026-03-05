@@ -1,0 +1,29 @@
+From 16e353dacfd8a9aaf8a68ab1139d91311aab3a05 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:53:48 +0100
+Subject: [PATCH] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.1=20visual?=
+ =?UTF-8?q?=20formatting=20model=20introduction=20(floats-p018)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..d0744c03 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -829,6 +829,7 @@ impl LayoutTree {
+ }
+ 
+ // +spec:display-property-p007 - CSS2§9.1: each element generates zero or more boxes according to the box model
++// +spec:floats-p018 - §9.1: each element generates zero or more boxes; layout governed by box dimensions/type and positioning scheme
+ // +spec:floats-p019 - §9.1: each element in the document tree generates zero or more boxes according to the box model
+ /// Generate layout tree from styled DOM with proper anonymous box generation
+ pub fn generate_layout_tree<T: ParsedFontTrait>(
+-- 
+2.39.5 (Apple Git-154)
+

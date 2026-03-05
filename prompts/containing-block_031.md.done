@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=1
+elapsed_secs=138
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Implemented the css-sizing-3 §5.1 fallback for replaced elements (images) with no intrinsic dimensions: instead of hardcoded 100x100, they now use the initial containing block's inline size (viewport width, capped at 300px) and compute the other dimension using a 2:1 aspect ratio fallback. Added `+spec:containing-block-p031` markers at 3 implementation sites.

@@ -1,0 +1,45 @@
+From 4f1c54a9ef7572bb4e180fa13505b30da35503e0 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:31:03 +0100
+Subject: [PATCH] =?UTF-8?q?spec(white-space-processing):=20annotate=20?=
+ =?UTF-8?q?=C2=A74.1.1=20Phase=20I=20collapsible=20whitespace=20removal=20?=
+ =?UTF-8?q?at=20block=20start=20and=20after=20forced=20breaks=20(white-spa?=
+ =?UTF-8?q?ce-processing-p039)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 1 +
+ layout/src/text3/cache.rs | 2 ++
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..ae24028b0 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -7218,6 +7218,7 @@ pub fn split_text_for_whitespace(
+                 }
+             }
+         }
++        // +spec:white-space-processing-p039 - §4.1.1 Phase I: Collapsing and Transformation applied
+         StyleWhiteSpace::Normal | StyleWhiteSpace::Nowrap => {
+             // CSS Text Level 3, Section 4.1.1 - Phase I: Collapsing and Transformation
+             // https://www.w3.org/TR/css-text-3/#white-space-phase-1
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 664036436..fb2e0dd3f 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6393,6 +6393,8 @@ pub fn break_one_line<T: ParsedFontTrait>(
+         return (Vec::new(), false);
+     }
+ 
++    // +spec:white-space-processing-p039 - §4.1.1 collapsible white space at beginning of block
++    // or immediately following a forced line break is removed
+     // CSS Text Module Level 3 § 4.1.1: At the beginning of a line, white space
+     // is collapsed away. Skip leading whitespace at line start.
+     // https://www.w3.org/TR/css-text-3/#white-space-phase-2
+-- 
+2.39.5 (Apple Git-154)
+

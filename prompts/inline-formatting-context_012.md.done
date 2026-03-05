@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=66
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:inline-formatting-context-p012` markers at three sites: (1) `is_inline_level_element()` where `InlineTable` is classified as inline-level, (2) `determine_formatting_context()` where `InlineTable` maps to `FormattingContext::Table`, and (3) the table FC dispatch in `layout_fc()`. The code correctly implements the spec: `inline-table` participates in its parent's IFC as an atomic inline-level box while establishing a table formatting context for its contents.

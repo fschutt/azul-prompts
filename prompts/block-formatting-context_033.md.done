@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=68
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added p033 markers to the overflow-based BFC establishment check and the "continues the BFC" fallback path in `establishes_new_bfc()`. Also noted that `align-content` (mentioned in the spec as another property that can trigger new BFC) is not yet implemented for block containers. Existing markers at 5 other sites (fc.rs:457, fc.rs:2772, layout_tree.rs:954/1004/1020) were already correct.

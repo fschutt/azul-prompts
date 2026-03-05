@@ -1,0 +1,83 @@
+From f809fb9609ef452912ff5fa90f24d3b904018783 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:26:53 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate block container and
+ BFC establishment logic
+
+Add +spec:block-formatting-context-p036 markers at all implementation sites
+for the CSS Display 3 glossary definitions of block container, block box,
+and BFC establishment rules.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 5 +++++
+ layout/src/solver3/layout_tree.rs | 9 +++++++++
+ 2 files changed, 14 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 74b79038..5784d4e4 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -368,6 +368,8 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         }
+         FormattingContext::Inline => layout_ifc(ctx, text_cache, tree, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
++        // +spec:block-formatting-context-p036 - inline-block establishes new formatting
++        // context and cannot split across lines (atomic inline)
+         FormattingContext::InlineBlock => {
+             // CSS 2.2 § 9.4.1: "inline-blocks... establish new block formatting contexts"
+             // InlineBlock ALWAYS establishes a BFC for its contents.
+@@ -2412,6 +2414,9 @@ pub fn translate_taffy_point_back(point: taffy::Point<f32>) -> LogicalPosition {
+     }
+ }
+ 
++// +spec:block-formatting-context-p036 - inline-level boxes that establish new FC
++// (inline-block, inline-table) and block containers that are not block boxes
++// establish new BFC; block boxes with overflow != visible also establish BFC
+ /// Checks if a node establishes a new Block Formatting Context (BFC).
+ ///
+ /// Per CSS 2.2 § 9.4.1, a BFC is established by:
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index c2de5502..3fa752b7 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -914,6 +914,9 @@ impl LayoutTreeBuilder {
+         Ok(node_idx)
+     }
+ 
++    // +spec:block-formatting-context-p036 - block container contains only inline-level
++    // or only block-level boxes, generating anonymous block boxes for mixed content
++    // (CSS2§9.2.1.1)
+     /// Handles children of a block-level element, creating anonymous block
+     /// wrappers for consecutive runs of inline-level children if necessary.
+     fn process_block_children(
+@@ -1470,6 +1473,8 @@ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     )
+ }
+ 
++// +spec:block-formatting-context-p036 - block container with only inline-level content
++// establishes a new inline formatting context
+ /// Checks if a block container has only inline-level children.
+ /// According to CSS 2.2 Section 9.4.2: "An inline formatting context is established
+ /// by a block container box that contains no block-level boxes."
+@@ -1911,6 +1916,8 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+     get_display_property(styled_dom, Some(node_id)).unwrap_or(LayoutDisplay::Inline)
+ }
+ 
++// +spec:block-formatting-context-p036 - block container establishes new BFC if parent
++// FC is not a BFC, or based on overflow/other properties (CSS2§9.4.1)
+ /// **Corrected:** Checks for all conditions that create a new Block Formatting Context.
+ /// A BFC contains floats and prevents margin collapse.
+ fn establishes_new_block_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+@@ -1976,6 +1983,8 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         // CSS 2.2 Section 9.4.2: "An inline formatting context is established by a
+         // block container box that contains no block-level boxes."
+         // Check if this block container has only inline-level children.
++        // +spec:block-formatting-context-p036 - block container establishes IFC if only
++        // inline children, otherwise BFC (new or continuing parent's)
+         LayoutDisplay::Block | LayoutDisplay::FlowRoot | LayoutDisplay::ListItem => {
+             if has_only_inline_children(styled_dom, node_id) {
+                 // This block container should establish an IFC for its inline children
+-- 
+2.39.5 (Apple Git-154)
+

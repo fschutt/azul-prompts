@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=6
+elapsed_secs=68
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `\r\n` → `\n` and `\r` → `\n` normalization in `split_text_for_whitespace()` before line-break splitting. Per CSS Text 3 §4, carriage returns (U+000D) that survive HTML parsing (e.g., via `&#x0d;` escape sequences) must be treated identically to line feeds (U+000A). The existing code only split on `\n`, missing standalone `\r` characters.

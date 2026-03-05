@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=50
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added a `+spec:floats-p048` marker at the float-to-exclusion-zone conversion site (`fc.rs:2925`) which wires up the spec's requirement that "content in the current line before a floated box is reflowed on the other side of the float." All other implementation sites (line box shifting in `text3/cache.rs`, shortened line box computation in `fc.rs:available_line_box_space`, force-overflow fallback, and exclusion-based reflow) already had correct markers.

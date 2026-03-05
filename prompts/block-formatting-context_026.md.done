@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=54
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The glossary paragraph's concepts (BFC establishment, out-of-flow via float/position, in-flow, formatting contexts inhibiting floating) were already correctly implemented across `fc.rs`, `cache.rs`, and `layout_tree.rs`. Added a missing p026 marker for the "some formatting contexts inhibit floating" note at the flex/grid dispatch site.

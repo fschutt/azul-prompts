@@ -1,0 +1,72 @@
+From 8d79028f67c8cef57776e39afa73ab496f93aa63 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:49:35 +0100
+Subject: [PATCH] =?UTF-8?q?spec(margin-collapsing):=20annotate=20=C2=A78.3?=
+ =?UTF-8?q?=20margin=20property=20definitions=20and=20=C2=A78.3.1=20collap?=
+ =?UTF-8?q?sing=20margins=20introduction=20(margin-collapsing-p002)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/geometry.rs    | 1 +
+ layout/src/solver3/layout_tree.rs | 3 +++
+ 3 files changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..09d12e75 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -6786,6 +6786,7 @@ pub fn check_scrollbar_necessity(
+ /// - If both margins are positive, the result is the larger of the two.
+ /// - If both margins are negative, the result is the more negative of the two.
+ /// - If the margins have mixed signs, they are effectively summed.
++// +spec:margin-collapsing-p002 - §8.3.1: adjoining margins of two or more boxes collapse; negative values allowed
+ pub fn collapse_margins(a: f32, b: f32) -> f32 {
+     if a.is_sign_positive() && b.is_sign_positive() {
+         a.max(b)
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2b..e37e2ddb 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -134,6 +134,7 @@ impl UnresolvedMargin {
+     }
+ 
+     // +spec:height-calculation-p048 - §8.3: margin percentages refer to width of containing block (resolved via PropertyContext::Margin)
++    // +spec:margin-collapsing-p002 - §8.3: margin percentages refer to width of containing block
+     /// Resolve this margin value to pixels.
+     ///
+     /// - `Auto` returns 0.0 (actual auto margin calculation happens in layout)
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..87f93571 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1903,6 +1903,7 @@ fn collect_box_props(
+ 
+     // +spec:box-model-p048 - §8.1 example: read per-side margin/padding/border from CSS (e.g. margin: 12px 12px 12px 12px)
+     // +spec:height-calculation-p048 - §8.3: margin shorthand expanded to individual margin-top/right/bottom/left; initial value 0; negative values allowed
++    // +spec:margin-collapsing-p002 - §8.3: margin-top/right/bottom/left properties; initial value 0; negative values allowed; shorthand expands to individual sides
+     // Read margin values from styled_dom
+     let margin_top_mv = get_css_margin_top(styled_dom, dom_id, &node_state);
+     let margin_right_mv = get_css_margin_right(styled_dom, dom_id, &node_state);
+@@ -1965,6 +1966,7 @@ fn collect_box_props(
+     // +spec:box-model-p018 - §17.5: internal table elements do not have margins
+     // +spec:box-model-p019 - §17.5: internal table elements do not have margins; cells have padding, boxes have content and borders
+     // +spec:height-calculation-p048 - §8.3: margin properties apply to all elements except internal table display types (not table-caption, table, inline-table)
++    // +spec:margin-collapsing-p002 - §8.3: margin applies to all elements except table display types other than table-caption, table, inline-table
+     // "These boxes have content and borders and cells have padding as well.
+     //  Internal table elements do not have margins."
+     let display_type = get_display_type(styled_dom, dom_id);
+@@ -1983,6 +1985,7 @@ fn collect_box_props(
+         },
+         // +spec:height-calculation-p032 - §8.3: vertical margins have no effect on non-replaced inline elements
+         // +spec:height-calculation-p048 - §8.3: margin-top/margin-bottom have no effect on non-replaced inline elements
++        // +spec:margin-collapsing-p002 - §8.3: margin-top/margin-bottom have no effect on non-replaced inline elements
+         // "These properties apply to all elements, but vertical margins will not have
+         //  any effect on non-replaced inline elements."
+         LayoutDisplay::Inline => {
+-- 
+2.39.5 (Apple Git-154)
+

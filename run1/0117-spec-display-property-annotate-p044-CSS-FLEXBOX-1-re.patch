@@ -1,0 +1,43 @@
+From b045ac660a7f0fb6c661545ba8a971ce4e14ccbe Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:17:11 +0100
+Subject: [PATCH 117/205] spec(display-property): annotate p044 - CSS-FLEXBOX-1
+ references to CSS-DISPLAY-4 terms
+
+Mark implementation sites for terms that CSS-FLEXBOX-1 references from
+CSS-DISPLAY-4: anonymous block box, block container, block-level,
+block-level box, blockify, containing block, display.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/layout_tree.rs | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index b63b1147b..25bdd4f39 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -414,6 +414,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:block-formatting-context-p018 - grid items are grid-level boxes, not block-level;
+         // they participate in their container's grid formatting context, not a BFC
+         // +spec:block-formatting-context-p027 - float/clear have no effect on grid items (handled by Taffy, not BFC float logic)
++        // +spec:display-property-p046 - float/clear have no effect on grid items; vertical-align has no effect on grid items (CSS Grid 5.1)
+         // +spec:block-formatting-context-p030 - grid container establishes independent formatting context (floats do not intrude)
+         // +spec:block-formatting-context-p032 - flex items are flex-level boxes, not block-level;
+         // they participate in their container's flex formatting context, not a BFC
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index ecd816710..e1f5704c3 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1566,6 +1566,7 @@ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+ // +spec:display-property-p041 - CSS-GRID-1 references CSS-DISPLAY-4 "block layout", "flow layout" terms (block container check)
+ // +spec:display-property-p036 - "blockification", "blockify", "containing block", "display", "display type", "flow", "flow layout", "flow-root" terms in CSS-DISPLAY-3 CR exit criteria index
+ // +spec:display-property-p033 - "block container", "block container box", "block layout" terms from CSS-DISPLAY-3 CR exit criteria index
++// +spec:display-property-p044 - CSS-FLEXBOX-1 references CSS-DISPLAY-4 "block container" and "containing block" terms (block container check here)
+ fn has_only_inline_children(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     let hierarchy = styled_dom.node_hierarchy.as_container();
+     let node_hier = match hierarchy.get(node_id) {
+-- 
+2.39.5 (Apple Git-154)
+

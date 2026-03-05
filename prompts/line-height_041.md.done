@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=64
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:line-height-p041` marker at the flex layout dispatch point. The spec paragraph covers Flexbox §9.4 cross-size determination (align-content:stretch line expansion and visibility:collapse strut sizing), which is entirely delegated to the Taffy layout engine.

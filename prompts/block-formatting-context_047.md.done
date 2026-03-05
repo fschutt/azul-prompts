@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=74
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: Added `+spec:block-formatting-context-p047` markers for §10.6.6 inline-block margin box used in line box height calculation (two sites in fc.rs) and §10.6.6 auto vertical margins resolving to 0 (geometry.rs). Existing markers already covered §10.6.7 auto height for BFC roots (block-level children, inline-level children, abspos ignored, float expansion).

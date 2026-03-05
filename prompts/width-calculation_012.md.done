@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=1
+elapsed_secs=208
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added direction-aware horizontal positioning for absolutely positioned non-replaced elements per §10.3.7. When all three of `left`, `width`, `right` are auto (or `left`+`right` auto with explicit width), the code now checks `StyleDirection` to determine whether to set `left` (ltr) or `right` (rtl) to the static position, instead of always assuming ltr. Added `// +spec:width-calculation-p012` markers at both implementation sites.

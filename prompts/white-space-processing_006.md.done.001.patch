@@ -1,0 +1,82 @@
+From 5821b09e495482bbc5fbbf48127213f20fb0a682 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:22:23 +0100
+Subject: [PATCH] =?UTF-8?q?spec(white-space-processing):=20annotate=20?=
+ =?UTF-8?q?=C2=A73-=C2=A74=20white=20space=20processing=20rules=20overview?=
+ =?UTF-8?q?=20(white-space-processing-p006)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Annotated implementation sites for CSS Text Level 3 white space processing:
+- §3/§4 white-space property dispatch in split_text_for_whitespace (fc.rs)
+- §4.1.1 Phase I collapsing/transformation for normal/nowrap/pre-line
+- §4.1.2 Phase II trimming of leading whitespace at line start (cache.rs)
+- §4.1.3 Segment break transformation for pre/pre-wrap/break-spaces
+- §4.2 tab-size property tab character width calculation (cache.rs)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 4 ++++
+ layout/src/text3/cache.rs | 2 ++
+ 2 files changed, 6 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..c0bc9ba3e 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -7117,6 +7117,7 @@ fn generate_list_marker_segments(
+ /// 3. Otherwise: returns the text as a single `InlineContent::Text`
+ ///
+ /// Returns a Vec of InlineContent items that correctly represent line breaks.
++// +spec:white-space-processing-p006 - §3/§4 white-space property dispatch and white space processing rules
+ pub fn split_text_for_whitespace(
+     styled_dom: &StyledDom,
+     dom_id: NodeId,
+@@ -7151,6 +7152,7 @@ pub fn split_text_for_whitespace(
+     // For `pre`, `pre-wrap`, `pre-line`, and `break-spaces`, newlines must be preserved as forced breaks
+     // CSS Text Level 3: "Newlines in the source will be honored as forced line breaks."
+     match white_space {
++        // +spec:white-space-processing-p006 - §4.1.3 segment break transformation: pre/pre-wrap/break-spaces preserve newlines
+         StyleWhiteSpace::Pre | StyleWhiteSpace::PreWrap | StyleWhiteSpace::BreakSpaces => {
+             // Pre, pre-wrap, break-spaces: preserve whitespace and honor newlines
+             // Split by newlines and insert LineBreak between parts
+@@ -7189,6 +7191,7 @@ pub fn split_text_for_whitespace(
+                 }
+             }
+         }
++        // +spec:white-space-processing-p006 - §4.1.1/§4.1.3 pre-line: collapse spaces (Phase I) but preserve segment breaks
+         StyleWhiteSpace::PreLine => {
+             // Pre-line: collapse whitespace but honor newlines
+             let mut lines = text.split('\n').peekable();
+@@ -7218,6 +7221,7 @@ pub fn split_text_for_whitespace(
+                 }
+             }
+         }
++        // +spec:white-space-processing-p006 - §4.1.1 Phase I: collapsing and transformation for normal/nowrap
+         StyleWhiteSpace::Normal | StyleWhiteSpace::Nowrap => {
+             // CSS Text Level 3, Section 4.1.1 - Phase I: Collapsing and Transformation
+             // https://www.w3.org/TR/css-text-3/#white-space-phase-1
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 664036436..d3b9da58d 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5435,6 +5435,7 @@ pub fn shape_visual_items<T: ParsedFontTrait>(
+ 
+                 shaped.extend(shaped_clusters.into_iter().map(ShapedItem::Cluster));
+             }
++            // +spec:white-space-processing-p006 - §4.2 tab-size property: tab character width
+             LogicalItem::Tab { source, style } => {
+                 // TODO: To get the space width accurately, we would need to shape
+                 // a space character with the current font.
+@@ -6393,6 +6394,7 @@ pub fn break_one_line<T: ParsedFontTrait>(
+         return (Vec::new(), false);
+     }
+ 
++    // +spec:white-space-processing-p006 - §4.1.2 Phase II: trimming leading white space at line start
+     // CSS Text Module Level 3 § 4.1.1: At the beginning of a line, white space
+     // is collapsed away. Skip leading whitespace at line start.
+     // https://www.w3.org/TR/css-text-3/#white-space-phase-2
+-- 
+2.39.5 (Apple Git-154)
+

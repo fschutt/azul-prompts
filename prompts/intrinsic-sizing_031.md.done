@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=116
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:intrinsic-sizing-p031` markers at 7 implementation sites covering the css-sizing-3 Issues Index cross-references: min-content/max-content keyword resolution for width and height (§3.2), box-sizing property handling (§3.3), cyclic-percentage-size resolution in intrinsic sizing (§5.2.1), behave-as-auto for percentage height with indefinite CB (§3.2.1/§5.1), and noted that `fit-content(<length-percentage>)` is not yet implemented as a width/height sizing value.

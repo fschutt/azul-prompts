@@ -1,0 +1,86 @@
+From 9868f29c862560331194612dd91c75aeab1f97f7 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:21:08 +0100
+Subject: [PATCH] spec(table-layout): annotate flex item determination and
+ table wrapper box behavior (table-layout-p049)
+
+Adds +spec:table-layout-p049 markers at all implementation sites for CSS Flexbox
+substantive changes regarding flex items and table display values:
+- float/clear have no effect on flex items (fc.rs)
+- table wrapper box becomes the flex item for display:table (layout_tree.rs, taffy_bridge.rs)
+- display:table-cell children generate anonymous table wrapper as flex item (layout_tree.rs)
+- caption contents contribute to wrapper min/max-content sizes (noted as TODO)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs           | 2 ++
+ layout/src/solver3/layout_tree.rs  | 6 ++++++
+ layout/src/solver3/taffy_bridge.rs | 1 +
+ 3 files changed, 9 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..8b91dc72a 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -480,6 +480,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:floats-p049 - float and clear do not create floating or clearance of flex item, do not take it out-of-flow (Flexbox §3)
+         // +spec:floats-p016 - float and clear do not create floating or clearance of flex item (Flexbox §3)
+         // +spec:floats-p050 - float and clear have no effect on a flex item; do not create floating or clearance (Flexbox §3 clarification change-201603)
++        // +spec:table-layout-p049 - float and clear have no effect on a flex item (Flexbox §3 change-201505-substantive)
+         // they participate in their container's flex formatting context, not a BFC
+         // +spec:height-calculation-p035 - Flexbox §1.1: flex layout dispatch; items get equal height, margin-top:auto absorbs free space (via Taffy)
+         FormattingContext::Flex | FormattingContext::Grid => {
+@@ -505,6 +506,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+ // +spec:box-model-p007 - CSS Flexbox substantive changes: flex layout delegated to Taffy
+ // (handles table-as-flex-item wrapper, auto margins as zero for abspos static position,
+ // intrinsic size clamping by min/max main size)
++// +spec:table-layout-p049 - flex layout delegated to Taffy; table wrapper box becomes flex item, order/align-self apply to wrapper
+ // +spec:box-model-p043 - Flexbox §4.1: abspos flex children excluded from flex layout;
+ // main-axis static-position = where margin edges would be if sole flex item (auto margins = 0)
+ /// Lays out a Flex or Grid formatting context using the Taffy layout engine.
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668e..168295a2a 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -652,6 +652,7 @@ pub enum AnonymousBoxType {
+     ListItemMarker,
+     // +spec:box-model-p007 - CSS Flexbox §3: for flex items with display:table, the table wrapper box becomes the flex item
+     // +spec:box-model-p034 - table wrapper box becomes the flex item; align-self applies to wrapper
++    // +spec:table-layout-p049 - for display:table flex items, table wrapper box becomes flex item; order/align-self apply to it
+     /// Anonymous table wrapper
+     TableWrapper,
+     /// Anonymous table row group (tbody)
+@@ -932,6 +933,8 @@ impl LayoutTreeBuilder {
+             // +spec:box-model-p034 - TODO: for flex/grid containers, children with display:table
+             // should generate a table wrapper box that becomes the flex item; caption contents
+             // contribute to wrapper's min/max-content sizes; flex longhands apply to inner table box
++            // +spec:table-layout-p049 - TODO: display:table-cell children generate anonymous table wrapper that becomes flex item;
++            // display:table children: table wrapper box becomes flex item; caption contents contribute to wrapper min/max-content sizes
+             _ => {
+                 // +spec:display-property-p007 - display:none generates zero boxes (CSS2§9.1)
+                 // Filter out display: none children - they don't participate in layout
+@@ -1136,6 +1139,9 @@ impl LayoutTreeBuilder {
+     // +spec:floats-p050 - float and clear have no effect on a flex item (Flexbox §3 clarification change-201603)
+     /// - Flex items establish independent formatting contexts
+     /// - Flex items are flex-level boxes, not block-level boxes
++    // +spec:table-layout-p049 - flex item determination: outermost box (direct child of flex container) becomes flex item;
++    // for display:table-cell children, anonymous table wrapper box becomes flex item;
++    // for display:table, table wrapper box becomes flex item; caption contents contribute to wrapper min/max-content sizes
+     fn process_flex_children(
+         &mut self,
+         styled_dom: &StyledDom,
+diff --git a/layout/src/solver3/taffy_bridge.rs b/layout/src/solver3/taffy_bridge.rs
+index 64a712341..ccbc7afa3 100644
+--- a/layout/src/solver3/taffy_bridge.rs
++++ b/layout/src/solver3/taffy_bridge.rs
+@@ -1461,6 +1461,7 @@ impl<'a, 'b, T: ParsedFontTrait> LayoutPartialTree for TaffyBridge<'a, 'b, T> {
+                 // For Block, Inline, Table, InlineBlock - delegate to layout_formatting_context
+                 // This ensures proper recursive layout of all formatting contexts
+                 // +spec:box-model-p034 - table flex items: wrapper is flex item, flex longhands apply to inner table box
++                // +spec:table-layout-p049 - table wrapper box becomes flex item; order/align-self apply to wrapper, not inner table box
+                 _ => tree.compute_non_flex_layout(node_idx, inputs),
+             }
+         });
+-- 
+2.39.5 (Apple Git-154)
+

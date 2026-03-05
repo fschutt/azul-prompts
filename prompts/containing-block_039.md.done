@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=46
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:containing-block-p039` marker at `LayoutConstraints::containing_block_size` in fc.rs. The existing markers in mod.rs (lines 801, 843) already covered the two key glossary claims: (1) edges of a box act as the CB for descendants with CB properties referencing the generating box, and (2) initial containing block values taken from root element. The new marker in fc.rs annotates where the containing block size is actually threaded through to child layout via `LayoutConstraints`.

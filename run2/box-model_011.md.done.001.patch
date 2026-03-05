@@ -1,0 +1,43 @@
+From 4b5348b5c6484d16749322bb6923ba1037292ef6 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:39:55 +0100
+Subject: [PATCH] =?UTF-8?q?spec(box-model):=20annotate=20=C2=A710.1=20cont?=
+ =?UTF-8?q?aining=20block=20definition=20(box-model-p011)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs         | 2 +-
+ layout/src/solver3/positioning.rs | 1 +
+ 2 files changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index e3bc9e34..4b0c42ca 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -833,7 +833,7 @@ fn get_containing_block_for_node(
+     // +spec:containing-block-p042 - css-sizing-3 cross-references "initial containing block" term defined in CSS2 §10.1
+     // +spec:containing-block-p010 - §9.1.1: initial containing block dimensions derived from viewport; layout changes when viewport is resized
+     // +spec:containing-block-p003 - §10.1: initial containing block has dimensions of viewport, anchored at canvas origin
+-    // +spec:box-model-p011 - §10.1: initial containing block = viewport dimensions, anchored at canvas origin
++    // +spec:box-model-p011 - §10.1: initial containing block = viewport dimensions, anchored at canvas origin; direction property same as root element
+     // +spec:box-model-p009 - §10.1: initial containing block has dimensions of viewport, anchored at canvas origin
+     // +spec:block-formatting-context-p009 - §10.1: initial containing block has dimensions of viewport
+     // +spec:block-formatting-context-p010 - §10.1: initial containing block has viewport dimensions, anchored at canvas origin
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..9c6e0c07 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -42,6 +42,7 @@ struct PositionOffsets {
+     left: Option<f32>,
+ }
+ 
++// +spec:box-model-p011 - §10.1: position property determines containing block rules (static/relative→content edge, absolute→padding edge, fixed→viewport)
+ /// Looks up the `position` property using the compact-cache-aware getter.
+ pub fn get_position_type(styled_dom: &StyledDom, dom_id: Option<NodeId>) -> LayoutPosition {
+     let Some(id) = dom_id else {
+-- 
+2.39.5 (Apple Git-154)
+

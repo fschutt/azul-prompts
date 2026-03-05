@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=50
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:margin-collapsing-p028` marker at the grid/flex dispatch site in `layout_fc()`. The spec paragraph states that CSS Grid's `order` property and grid placement only affect visual rendering, not source order for non-visual media or sequential navigation — this is inherently satisfied because the layout engine only computes visual positions (via Taffy) without reordering the DOM.

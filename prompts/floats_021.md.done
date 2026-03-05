@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=60
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:floats-p021` marker to the `available_line_box_space` function documenting that remaining text flows into vacated space when a box is floated (§9.8.3). Existing markers at other sites (clear handling in fc.rs, containing block resolution in positioning.rs) already covered the clear and absolute positioning aspects of this paragraph.

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=172
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`, `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:intrinsic-sizing-p017` markers at 7 implementation sites covering: the `IntrinsicSizes` struct definition (intrinsic size = min/max-content), `calculate_block_intrinsic_sizes` and `calculate_table_intrinsic_sizes` (min-content block size = max-content block size for block containers and tables), `calculate_ifc_root_intrinsic_sizes` (min/max-content intrinsic size computation), `calculate_node_intrinsic_sizes` (intrinsic size contributions dispatch), and the two shrink-to-fit/fit-content implementations for floats and inline-block (fit-content = clamp(min-content, stretch-fit, max-content)).

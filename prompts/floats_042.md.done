@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=7
+elapsed_secs=90
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The float move-down loop (when no horizontal space fits) was using content box bounds for overlap detection and target position, but the spec says "bottom of the earlier box" meaning the bottom outer edge (margin box). Fixed to use margin box bounds consistently, matching how `available_line_box_space` already correctly computes overlap.

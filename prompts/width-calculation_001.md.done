@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=6
+elapsed_secs=180
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/positioning.rs`, `layout/src/solver3/sizing.rs`, `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: Implemented the full horizontal constraint equation for absolutely positioned elements (§10.3.8) in `positioning.rs` — previously only used simple left/right offsets without margin auto resolution or over-constrained handling. Fixed inline-block shrink-to-fit width (§10.3.9) in `sizing.rs` — was incorrectly using `max_content_width` directly instead of the proper `min(max(preferred_minimum, available), preferred)` formula. Added `+spec:width-calculation-p001` markers at all implementation sites.

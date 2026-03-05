@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=70
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:box-model-p017` marker to the `clearance_offset` function, which implements the §9.5.2 clearance computation using the simpler spec-allowed alternative. The existing implementation correctly handles clear on both floats (constraint #10) and non-floating blocks (hypothetical position check, clearance introduction, margin collapsing inhibition), including negative clearance support.

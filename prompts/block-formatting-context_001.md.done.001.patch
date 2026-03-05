@@ -1,0 +1,86 @@
+From 0bd33343cdc5a652e8d84ecd9f56bf6de51be58e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 11:21:20 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate p001 - BFC glossary
+ definitions
+
+Mark implementation sites for CSS Display 3 glossary paragraph covering:
+- Block layout: layout of block-level boxes in a BFC (fc.rs dispatcher)
+- BFC root: block container establishing new BFC (establishes_new_bfc,
+  establishes_new_block_formatting_context)
+- Out-of-flow: floated/absolutely-positioned boxes excluded from normal
+  flow (absolute/fixed skip + float separate positioning in layout_bfc)
+- In-flow: boxes not out-of-flow (implicit via normal BFC child loop)
+
+All concepts are correctly implemented. No code changes needed.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 6 ++++++
+ layout/src/solver3/layout_tree.rs | 1 +
+ 2 files changed, 7 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 74b79038..6bb100ea 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -362,12 +362,14 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         constraints.available_size
+     );
+ 
++    // +spec:block-formatting-context-p001 - block layout dispatches block-level boxes to BFC
+     match node.formatting_context {
+         FormattingContext::Block { .. } => {
+             layout_bfc(ctx, tree, text_cache, node_index, constraints, float_cache)
+         }
+         FormattingContext::Inline => layout_ifc(ctx, text_cache, tree, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
++        // +spec:block-formatting-context-p001 - inline-blocks establish a new BFC for contents
+         FormattingContext::InlineBlock => {
+             // CSS 2.2 § 9.4.1: "inline-blocks... establish new block formatting contexts"
+             // InlineBlock ALWAYS establishes a BFC for its contents.
+@@ -862,6 +864,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+             let child_node = tree.get(child_index).ok_or(LayoutError::InvalidTree)?;
+             let child_dom_id = child_node.dom_node_id;
+ 
++            // +spec:block-formatting-context-p001 - out-of-flow boxes (absolute/fixed) excluded from BFC
+             // Skip absolutely/fixed positioned children — they're laid out separately
+             let position_type = get_position_type(ctx.styled_dom, child_dom_id);
+             if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+@@ -932,11 +935,13 @@ fn layout_bfc<T: ParsedFontTrait>(
+         let child_node = tree.get(child_index).ok_or(LayoutError::InvalidTree)?;
+         let child_dom_id = child_node.dom_node_id;
+ 
++        // +spec:block-formatting-context-p001 - out-of-flow (absolute/fixed) skipped in BFC positioning
+         let position_type = get_position_type(ctx.styled_dom, child_dom_id);
+         if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+             continue;
+         }
+ 
++        // +spec:block-formatting-context-p001 - floated boxes are out-of-flow, positioned separately
+         // Check if this child is a float - if so, position it at current main_pen
+         let is_float = if let Some(node_id) = child_dom_id {
+             let float_type = get_float_property(ctx.styled_dom, Some(node_id));
+@@ -2412,6 +2417,7 @@ pub fn translate_taffy_point_back(point: taffy::Point<f32>) -> LogicalPosition {
+     }
+ }
+ 
++// +spec:block-formatting-context-p001 - BFC root: block container that establishes a new BFC
+ /// Checks if a node establishes a new Block Formatting Context (BFC).
+ ///
+ /// Per CSS 2.2 § 9.4.1, a BFC is established by:
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index c2de5502..c62bb00a 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1911,6 +1911,7 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+     get_display_property(styled_dom, Some(node_id)).unwrap_or(LayoutDisplay::Inline)
+ }
+ 
++// +spec:block-formatting-context-p001 - BFC root determination during tree construction
+ /// **Corrected:** Checks for all conditions that create a new Block Formatting Context.
+ /// A BFC contains floats and prevents margin collapse.
+ fn establishes_new_block_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+-- 
+2.39.5 (Apple Git-154)
+

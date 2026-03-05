@@ -1,0 +1,56 @@
+From 4c5700e77e203974211078f2ac4bf8b52040133d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:45:46 +0100
+Subject: [PATCH] spec(line-height): annotate baseline usage from CSS-INLINE-3
+ in glyphs.rs (line-height-p035)
+
+The spec paragraph p035 is a cross-reference index listing terms defined
+by other CSS specifications. The key terms from CSS-INLINE-3 (baseline,
+line box, vertical-align) are used throughout glyphs.rs for glyph
+positioning. Added +spec:line-height-p035 markers at all baseline
+calculation sites.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/glyphs.rs | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/layout/src/text3/glyphs.rs b/layout/src/text3/glyphs.rs
+index 0d7f595f..638831e0 100644
+--- a/layout/src/text3/glyphs.rs
++++ b/layout/src/text3/glyphs.rs
+@@ -16,6 +16,7 @@ use crate::text3::cache::{
+     PositionedItem, ShapedGlyph, ShapedItem, UnifiedLayout,
+ };
+ 
++// +spec:line-height-p035 - baseline (defined by CSS-INLINE-3) used for glyph positioning
+ /// Represents a single glyph ready for rendering, with an absolute position on the baseline.
+ #[derive(Debug, Copy, Clone, PartialEq)]
+ pub struct PositionedGlyph {
+@@ -185,6 +186,7 @@ pub fn get_glyph_runs<T: ParsedFontTrait>(
+     let mut current_run: Option<GlyphRun<T>> = None;
+ 
+     for item in &layout.items {
++        // +spec:line-height-p035 - baseline (CSS-INLINE-3): ascent determines baseline offset from top
+         // We need the ascent of the item to find its baseline from its top-left position.
+         let (item_ascent, _) = get_item_vertical_metrics(&item.item);
+         let baseline_y = item.position.y + item_ascent;
+@@ -371,6 +373,7 @@ pub fn get_glyph_runs_pdf<T: ParsedFontTrait>(
+             continue;
+         }
+ 
++        // +spec:line-height-p035 - baseline (CSS-INLINE-3): PDF glyph baseline from ascent metrics
+         // Calculate the baseline position for this cluster
+         let (item_ascent, _) = get_item_vertical_metrics(&positioned_item.item);
+         let baseline_y = positioned_item.position.y + item_ascent;
+@@ -524,6 +527,7 @@ pub fn get_glyph_positions(layout: &UnifiedLayout) -> Vec<PositionedGlyph> {
+     let mut final_glyphs = Vec::new();
+ 
+     for item in &layout.items {
++        // +spec:line-height-p035 - baseline (CSS-INLINE-3): glyph baseline from ascent for flat positioning
+         // We need the ascent of the item to find its baseline from its top-left position.
+         let (item_ascent, _) = get_item_vertical_metrics(&item.item);
+         let baseline_y = item.position.y + item_ascent;
+-- 
+2.39.5 (Apple Git-154)
+

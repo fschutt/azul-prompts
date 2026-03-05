@@ -1,0 +1,61 @@
+From 5b1eb9916e0aa06e1024200f41349edc4029a779 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:52:59 +0100
+Subject: [PATCH] =?UTF-8?q?spec(box-model):=20annotate=20=C2=A79.2=20flex?=
+ =?UTF-8?q?=20line-length=20determination=20(p045)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark implementation sites for CSS Flexbox §9.2 Line Length Determination:
+- sizing.rs: available width computed by subtracting container's margin,
+  border, and padding from containing block width
+- fc.rs: available_space passed to Taffy from constraints (already adjusted)
+- geometry.rs: inner_size() computes content-box from border-box
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs       | 1 +
+ layout/src/solver3/geometry.rs | 1 +
+ layout/src/solver3/sizing.rs   | 1 +
+ 3 files changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 74b79038..80ecedcd 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -417,6 +417,7 @@ fn layout_flex_grid<T: ParsedFontTrait>(
+     node_index: usize,
+     constraints: &LayoutConstraints,
+ ) -> Result<BfcLayoutResult> {
++    // +spec:box-model-p045 - §9.2 line-length: "if that dimension of the flex container's content box is a definite size, use that; otherwise subtract margin, border, padding"
+     // Available space comes directly from constraints - margins are handled by Taffy
+     let available_space = TaffySize {
+         width: AvailableSpace::Definite(constraints.available_size.width),
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index c98651ce..80577b03 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -263,6 +263,7 @@ pub struct ResolvedBoxProps {
+ }
+ 
+ impl ResolvedBoxProps {
++    // +spec:box-model-p045 - §9.2 line-length: content-box = border-box minus padding minus border; used to determine definite content-box size for flex available space
+     /// Calculates the inner content-box size from an outer border-box size,
+     /// correctly accounting for the specified writing mode.
+     pub fn inner_size(&self, outer_size: LogicalSize, wm: LayoutWritingMode) -> LogicalSize {
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index aae768c6..bbc096a9 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1088,6 +1088,7 @@ pub fn calculate_used_size_for_node(
+                     // 'auto' width fills the containing block (minus margins, borders, padding).
+                     // CSS 2.1 Section 10.3.3: width = containing_block_width - margin_left -
+                     // margin_right - border_left - border_right - padding_left - padding_right
++                    // +spec:box-model-p045 - §9.2 line-length: "subtract the flex container's margin, border, and padding from the space available to the flex container in that dimension"
+                     //
+                     // Note: Flex/Grid CONTAINERS behave like blocks for sizing purposes.
+                     // Flex/Grid ITEMS have different sizing, but that's handled by Taffy
+-- 
+2.39.5 (Apple Git-154)
+

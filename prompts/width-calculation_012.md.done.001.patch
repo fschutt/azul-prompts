@@ -1,0 +1,109 @@
+From a0ecfba33baa143b2afdf8495baa70e4b52dfd7c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:38:38 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20annotate=20=C2=A710.?=
+ =?UTF-8?q?3.7=20abs-pos=20non-replaced=20elements=20-=20all=20three=20lef?=
+ =?UTF-8?q?t/width/right=20auto=20(width-calculation-p012)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+When all three of left, width, and right are auto for an absolutely positioned
+non-replaced element, the spec requires checking the direction property of the
+static-position containing block: ltr sets left to static position (rule 3),
+rtl sets right to static position (rule 1).
+
+Previously the code always used static_pos.x (ltr behavior) without checking
+direction. Now checks StyleDirection and handles both ltr and rtl cases.
+Also handles the case where left+right are auto but width is not (same
+direction-dependent static position logic per §10.3.7).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 50 ++++++++++++++++++++++++++++---
+ 1 file changed, 46 insertions(+), 4 deletions(-)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e033..74bf6f241 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -16,6 +16,7 @@ use azul_css::{
+     props::{
+         basic::pixel::PixelValue,
+         layout::{LayoutPosition, LayoutWritingMode},
++        style::StyleDirection,
+         property::{CssProperty, CssPropertyType},
+     },
+ };
+@@ -27,7 +28,7 @@ use crate::{
+         getters::{
+             get_direction_property, get_writing_mode, get_position, MultiValue,
+             get_css_top, get_css_bottom, get_css_left, get_css_right,
+-            get_css_height,
++            get_css_height, get_css_width,
+         },
+         layout_tree::LayoutTree,
+         LayoutContext, LayoutError, Result,
+@@ -406,15 +407,56 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             // +spec:floats-p044 - §9.8.4: left offset positions abs element relative to CB left edge (e.g. left:-1em for change bars)
+             // +spec:containing-block-p012 - §9.8.4: top/left offsets position box relative to its containing block
+             // +spec:containing-block-p022 - §9.8.4: top/left offsets position the box relative to its containing block (e.g. top:200px, left:200px from CB edges)
+-            // Horizontal Positioning
+-            if let Some(left) = offsets.left {
++            // Horizontal Positioning (§10.3.7 for abs-pos non-replaced elements)
++            let width_is_auto = get_css_width(ctx.styled_dom, dom_id, node_state).is_auto();
++            let left_is_auto = offsets.left.is_none();
++            let right_is_auto = offsets.right.is_none();
++
++            // +spec:width-calculation-p012 - §10.3.7: if all three of left, width, right are auto,
++            // set auto margin-left/margin-right to 0, then check direction of static-position CB:
++            // ltr → set left to static position (apply rule 3); rtl → set right to static position (apply rule 1)
++            if left_is_auto && width_is_auto && right_is_auto {
++                // All three auto: direction determines which side gets static position
++                let direction = get_direction_property(ctx.styled_dom, dom_id, node_state)
++                    .unwrap_or_default();
++                if direction == StyleDirection::Rtl {
++                    // RTL: set right to static position, apply rule 1
++                    // Rule 1: right is known, left+width auto → shrink-to-fit width, solve for left
++                    // For now, position from the right side using static position
++                    let static_right = containing_block_rect.size.width
++                        - (static_pos.x - containing_block_rect.origin.x)
++                        - element_size.width;
++                    final_pos.x = containing_block_rect.origin.x
++                        + containing_block_rect.size.width
++                        - element_size.width
++                        - static_right.max(0.0);
++                } else {
++                    // LTR: set left to static position, apply rule 3
++                    final_pos.x = static_pos.x;
++                }
++            } else if let Some(left) = offsets.left {
+                 final_pos.x = containing_block_rect.origin.x + left;
+             } else if let Some(right) = offsets.right {
+                 final_pos.x = containing_block_rect.origin.x + containing_block_rect.size.width
+                     - element_size.width
+                     - right;
+             } else {
+-                final_pos.x = static_pos.x;
++                // left and right both auto but width is not auto
++                // +spec:width-calculation-p012 - §10.3.7: left+right auto, width not auto:
++                // direction ltr → set left to static position; direction rtl → set right to static position
++                let direction = get_direction_property(ctx.styled_dom, dom_id, node_state)
++                    .unwrap_or_default();
++                if direction == StyleDirection::Rtl {
++                    let static_right = containing_block_rect.size.width
++                        - (static_pos.x - containing_block_rect.origin.x)
++                        - element_size.width;
++                    final_pos.x = containing_block_rect.origin.x
++                        + containing_block_rect.size.width
++                        - element_size.width
++                        - static_right.max(0.0);
++                } else {
++                    final_pos.x = static_pos.x;
++                }
+             }
+ 
+             calculated_positions.insert(node_index, final_pos);
+-- 
+2.39.5 (Apple Git-154)
+

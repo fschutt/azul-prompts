@@ -1,0 +1,131 @@
+From 7c639be8bfcdcec4d50adb51a872328dc35b60d9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:17:45 +0100
+Subject: [PATCH] spec(intrinsic-sizing): annotate css-sizing-3 issues index
+ references (intrinsic-sizing-p030)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:intrinsic-sizing-p030 markers at all implementation sites referenced
+by the css-sizing-3 Issues Index: §5.1 intrinsic sizes (IntrinsicSizes struct,
+min/max-content measurement), §5.2.1 percentage-sized box contributions,
+§3.2 sizing values (min-content/max-content width/height), §2.1/§3.2.1 auto
+box sizes, §3.3 box-sizing property, §3.1.2/§3.1.3 min/max width/height
+constraint functions.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs |  1 +
+ layout/src/solver3/sizing.rs   | 13 +++++++++++++
+ 2 files changed, 14 insertions(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2b..83e804e8 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -356,6 +356,7 @@ pub type BoxProps = ResolvedBoxProps;
+ pub use azul_css::props::layout::{LayoutClear, LayoutFloat};
+ 
+ // +spec:box-model-p046 - css-sizing-3 references: intrinsic sizes (min-content, max-content) defined by css-sizing-3
++// +spec:intrinsic-sizing-p030 - css-sizing-3 §5.1: min-content and max-content intrinsic sizes
+ /// Represents the intrinsic sizing information for an element, calculated
+ /// without knowledge of the final containing block size.
+ #[derive(Debug, Clone, Copy, Default)]
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..6e6724cd 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -115,6 +115,7 @@ pub fn resolve_percentage_with_box_model(
+ }
+ 
+ /// Phase 2a: Calculate intrinsic sizes (bottom-up pass)
++// +spec:intrinsic-sizing-p030 - css-sizing-3 §5.1/§5.2: entry point for intrinsic size calculation (min-content, max-content)
+ pub fn calculate_intrinsic_sizes<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     tree: &mut LayoutTree,
+@@ -447,6 +448,8 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+         // Get pre-loaded fonts from font manager
+         let loaded_fonts = self.ctx.font_manager.get_loaded_fonts();
+ 
++        // +spec:intrinsic-sizing-p030 - css-sizing-3 §5.1: min-content size is the smallest size
++        // that doesn't cause overflow (wraps at every soft wrap opportunity)
+         // Layout with "min-content" constraints (wrap at every opportunity)
+         let min_fragments = vec![LayoutFragment {
+             id: "min".to_string(),
+@@ -478,6 +481,8 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             }
+         };
+ 
++        // +spec:intrinsic-sizing-p030 - css-sizing-3 §5.1: max-content size is the narrowest
++        // size that doesn't cause overflow given infinite available space (no line wrapping)
+         // Layout with "max-content" constraints (infinite width, no wrapping)
+         let max_fragments = vec![LayoutFragment {
+             id: "max".to_string(),
+@@ -538,6 +543,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+         })
+     }
+ 
++    // +spec:intrinsic-sizing-p030 - css-sizing-3 §5.2.1: intrinsic contributions of percentage-sized boxes
+     // +spec:height-calculation-p036 - css-sizing-3 §5.2.1: block intrinsic height is the
+     // sum of children's content-based intrinsic heights. Children with percentage heights
+     // contribute their content height (percentage treated as auto) to avoid cyclic dependency.
+@@ -1160,6 +1166,7 @@ pub fn calculate_used_size_for_node(
+     // Step 1: Resolve the CSS `width` property into a concrete pixel value.
+     // Percentage values for `width` are resolved against the containing block's width.
+     let resolved_width = match css_width.unwrap_or_default() {
++        // +spec:intrinsic-sizing-p030 - css-sizing-3 §2.1/§3.2.1: auto width resolution ("behaving as auto")
+         LayoutWidth::Auto => {
+             // +spec:box-model-p035 - §10.3.5: floating non-replaced elements with auto width use shrink-to-fit
+             // CSS 2.2 §10.3.5: For floats, the available width for shrink-to-fit is the
+@@ -1260,6 +1267,7 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:intrinsic-sizing-p030 - css-sizing-3 §3.2: width: min-content / max-content sizing values
+         LayoutWidth::MinContent => intrinsic.min_content_width,
+         LayoutWidth::MaxContent => intrinsic.max_content_width,
+         LayoutWidth::Calc(_) => intrinsic.max_content_width, // TODO: resolve calc
+@@ -1287,6 +1295,7 @@ pub fn calculate_used_size_for_node(
+         MultiValue::Exact(LayoutPosition::Absolute) | MultiValue::Exact(LayoutPosition::Fixed)
+     );
+     let resolved_height = match css_height.unwrap_or_default() {
++        // +spec:intrinsic-sizing-p030 - css-sizing-3 §2.1/§3.2.1: auto height resolution ("behaving as auto")
+         // +spec:block-formatting-context-p046 - §10.6.2/§10.6.3: auto height uses intrinsic/content height
+         // +spec:box-model-p004 - §10.6.2: auto height for replaced elements uses intrinsic height; §10.6.3: auto height for block non-replaced depends on content
+         // +spec:containing-block-p025 - §10.6.2/§10.6.3: auto height resolved from intrinsic height (replaced) or content (block non-replaced)
+@@ -1371,6 +1380,7 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:intrinsic-sizing-p030 - css-sizing-3 §3.2: height: min-content / max-content sizing values
+         LayoutHeight::MinContent => intrinsic.min_content_height,
+         LayoutHeight::MaxContent => intrinsic.max_content_height,
+         LayoutHeight::Calc(_) => intrinsic.max_content_height, // TODO: resolve calc
+@@ -1414,6 +1424,7 @@ pub fn calculate_used_size_for_node(
+     );
+ 
+     // +spec:height-calculation-p013 - §8.1: width/height define content edge; padding/border/margin are optional surrounding areas
++    // +spec:intrinsic-sizing-p030 - css-sizing-3 §3.3: box-sizing determines whether width/height set content-box or border-box
+     // Step 4: Convert to border-box dimensions, respecting box-sizing property
+     // CSS box-sizing:
+     // - content-box (default): width/height set content size, border+padding are added
+@@ -1467,6 +1478,7 @@ pub fn calculate_used_size_for_node(
+ 
+ /// Apply min-width and max-width constraints to tentative width
+ /// Per CSS 2.2 § 10.4: min-width overrides max-width if min > max
++// +spec:intrinsic-sizing-p030 - css-sizing-3 §3.1.2/§3.1.3: min-width and max-width constraint application
+ // +spec:height-calculation-p039 - §10.4: min-width/max-width constraint application
+ // +spec:height-calculation-p043 - §10.4: simple min/max clamping for non-replaced elements;
+ // +spec:height-calculation-p047 - §10.4: constraint violation table for replaced elements with
+@@ -1584,6 +1596,7 @@ fn apply_width_constraints(
+ 
+ /// Apply min-height and max-height constraints to tentative height
+ /// Per CSS 2.2 § 10.7: min-height overrides max-height if min > max
++// +spec:intrinsic-sizing-p030 - css-sizing-3 §3.1.2/§3.1.3: min-height and max-height constraint application
+ // +spec:height-calculation-p039 - §10.7: min-height/max-height constraint application
+ // +spec:block-formatting-context-p044 - §10.7 min/max height clamping algorithm
+ // +spec:height-calculation-p002 - §10.5: negative values for height are illegal (clamped to 0 via min_height default of 0)
+-- 
+2.39.5 (Apple Git-154)
+

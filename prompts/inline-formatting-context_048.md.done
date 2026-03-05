@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=0
+elapsed_secs=192
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `is_bidi_control()` helper and filtering of bidi formatting characters in `split_text_for_whitespace()` before white-space processing, implementing the spec requirement to ignore characters with the Bidi_Control property during Phase I. Annotated all 5 call sites where Phase I white-space processing occurs for inlines within IFCs.

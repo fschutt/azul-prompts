@@ -1,0 +1,41 @@
+From 315b574cf26f2a78e8808437c1bbcc470244af89 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:19:25 +0100
+Subject: [PATCH] spec(block-formatting-context): table wrapper box establishes
+ BFC
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Fix: establishes_new_bfc() returned false for anonymous table wrapper
+boxes because they have no dom_node_id (early return at guard). Per
+CSS 2.2 § 17.4, "The table wrapper box establishes a block formatting
+context" — add explicit check for AnonymousBoxType::TableWrapper before
+the dom_node_id guard.
+
++spec:block-formatting-context-p013
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 74b79038..745254dc 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2427,6 +2427,11 @@ pub fn translate_taffy_point_back(point: taffy::Point<f32>) -> LogicalPosition {
+ /// This is critical for correct float interaction: normal blocks should overlap floats
+ /// (not shrink around them), while their inline content wraps around floats.
+ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &LayoutNode) -> bool {
++    // +spec:block-formatting-context-p013 - table wrapper box establishes a BFC (CSS 2.2 § 17.4)
++    // Anonymous table wrapper boxes have no dom_node_id but must still establish BFC
++    if node.anonymous_type == Some(crate::solver3::layout_tree::AnonymousBoxType::TableWrapper) {
++        return true;
++    }
+     let Some(dom_id) = node.dom_node_id else {
+         return false;
+     };
+-- 
+2.39.5 (Apple Git-154)
+

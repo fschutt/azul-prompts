@@ -1,0 +1,51 @@
+From a3e7c8ff2133842fbf9b9a286c643ee4770d24ee Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:19:01 +0100
+Subject: [PATCH] =?UTF-8?q?spec(table-layout):=20annotate=20=C2=A79.4.1=20?=
+ =?UTF-8?q?table-cells=20and=20table-captions=20establish=20new=20BFCs=20(?=
+ =?UTF-8?q?table-layout-p042)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add explicit FormattingContext::TableCell | FormattingContext::TableCaption match
+arms in layout_formatting_context() instead of relying on the wildcard fallback.
+Both correctly dispatch to layout_bfc() since §9.4.1 says block containers that
+are not block boxes (including table-cells and table-captions) establish new BFCs.
+
+Also annotate the establishes_new_bfc() check where TableCell/TableCaption display
+values correctly trigger BFC establishment.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..11782220c 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -485,6 +485,12 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         FormattingContext::Flex | FormattingContext::Grid => {
+             layout_flex_grid(ctx, tree, text_cache, node_index, constraints)
+         }
++        // +spec:table-layout-p042 - §9.4.1: table-cells and table-captions are block containers
++        // that are not block boxes, so they establish new BFCs for their contents
++        FormattingContext::TableCell | FormattingContext::TableCaption => {
++            let mut temp_float_cache = HashMap::new();
++            layout_bfc(ctx, tree, text_cache, node_index, constraints, &mut temp_float_cache)
++        }
+         _ => {
+             // Unknown formatting context - fall back to BFC
+             let mut temp_float_cache = HashMap::new();
+@@ -2818,6 +2824,7 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+     }
+ 
+     // +spec:inline-block-p004 - inline-blocks are block containers that are not block boxes, so they establish BFC (CSS2§9.4.1/9.2.2)
++    // +spec:table-layout-p042 - §9.4.1: table-cells and table-captions are block containers (not block boxes) that establish new BFCs
+     // 3. Inline-blocks, table-cells, table-captions establish BFC
+     let display = get_display_property(ctx.styled_dom, Some(dom_id));
+     if matches!(
+-- 
+2.39.5 (Apple Git-154)
+

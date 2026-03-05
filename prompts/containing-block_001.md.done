@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=70
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`, `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added `+spec:containing-block-p001` markers at all 5 implementation sites covering CSS 2.2 §10.1 "Definition of containing block": initial containing block (viewport), static/relative (content edge of parent), fixed (viewport), absolute (padding edge of nearest positioned ancestor), and the fallback to initial containing block when no positioned ancestor exists. The implementation correctly matches the spec requirements.

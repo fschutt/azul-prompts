@@ -1,0 +1,31 @@
+From e5daf811025854af75dbd038e4407a6def2678a2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:43:55 +0100
+Subject: [PATCH] =?UTF-8?q?spec(containing-block):=20annotate=20=C2=A79.1.?=
+ =?UTF-8?q?1=20viewport=20definition=20and=20layout-on-resize=20(containin?=
+ =?UTF-8?q?g-block-p010)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index e3bc9e34..5db3e679 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -207,7 +207,7 @@ pub struct LayoutContext<'a, T: ParsedFontTrait> {
+     pub text_selections: &'a BTreeMap<DomId, TextSelection>,
+     pub debug_messages: &'a mut Option<Vec<LayoutDebugMessage>>,
+     pub counters: &'a mut HashMap<(usize, String), i32>,
+-    // +spec:containing-block-p010 - §9.1.1: viewport through which users consult a document
++    // +spec:containing-block-p010 - §9.1.1: viewport (window/viewing area) through which users consult a document
+     pub viewport_size: LogicalSize,
+     /// Fragmentation context for CSS Paged Media (PDF generation)
+     /// When Some, layout respects page boundaries and generates one DisplayList per page
+-- 
+2.39.5 (Apple Git-154)
+

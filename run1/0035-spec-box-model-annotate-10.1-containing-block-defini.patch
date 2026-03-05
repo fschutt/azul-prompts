@@ -1,0 +1,79 @@
+From 51182b1a6505ba8ec2bca1245ab3517aa19c7073 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:35:44 +0100
+Subject: [PATCH 035/205] =?UTF-8?q?spec(box-model):=20annotate=20=C2=A710.?=
+ =?UTF-8?q?1=20containing=20block=20definition=20sites=20with=20p011=20mar?=
+ =?UTF-8?q?kers?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs         | 4 ++++
+ layout/src/solver3/positioning.rs | 6 ++++++
+ 2 files changed, 10 insertions(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index 8affbc63e..89a9e87bc 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -736,6 +736,8 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+     Ok(display_list)
+ }
+ 
++// +spec:box-model-p009 - §10.1: for relative/static, CB is content edge of nearest block container ancestor; for root, CB is initial containing block (viewport)
++// +spec:box-model-p011 - §10.1: for relative/static, containing block = content edge of nearest block container or formatting context ancestor
+ // +spec:block-formatting-context-p009 - §10.1: for relative/static, CB is content edge of nearest block container ancestor; for root, CB is initial containing block (viewport)
+ // +spec:block-formatting-context-p010 - §10.1: containing block formed by content edge of nearest block container or formatting context ancestor
+ // +spec:block-formatting-context-p049 - §10.1: for relative/static elements, CB = content edge of nearest block container; for root, CB = initial containing block (viewport)
+@@ -778,6 +780,8 @@ fn get_containing_block_for_node(
+         }
+     }
+     
++    // +spec:box-model-p011 - §10.1: initial containing block = viewport dimensions, anchored at canvas origin
++    // +spec:box-model-p009 - §10.1: initial containing block has dimensions of viewport, anchored at canvas origin
+     // +spec:block-formatting-context-p009 - §10.1: initial containing block has dimensions of viewport
+     // +spec:block-formatting-context-p010 - §10.1: initial containing block has viewport dimensions, anchored at canvas origin
+     // +spec:block-formatting-context-p049 - §10.1: initial containing block = viewport dimensions for root element
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 216db3d51..d5c1349f5 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -165,6 +165,8 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             };
+ 
+             // Determine containing block FIRST (before calculating size)
++            // +spec:box-model-p011 - §10.1: position:fixed CB = viewport; position:absolute CB = padding edge of nearest positioned ancestor
++            // +spec:box-model-p009 - §10.1: position:fixed CB = viewport (continuous media)
+             // +spec:block-formatting-context-p009 - §10.1: fixed position CB = viewport
+             // +spec:block-formatting-context-p010 - §10.1: position:fixed CB established by viewport (continuous media)
+             // +spec:block-formatting-context-p049 - §10.1: position:fixed CB = viewport; position:absolute CB = padding edge of nearest positioned ancestor
+@@ -256,6 +258,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             let bottom_is_auto = bottom_val.is_none();
+ 
+             // +spec:block-formatting-context-p050 - §10.6.4: if all three of top, height, bottom are auto, set top to static position
++            // +spec:box-model-p008 - CSS Flexbox: auto margins treated as zero when computing abspos static position
+             if top_is_auto && height_is_auto && bottom_is_auto {
+                 // Rule 3 (top and bottom auto, height not auto) applies after setting top to static,
+                 // but height is also auto here so height is content-based (already resolved).
+@@ -363,6 +366,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+             continue;
+         }
+ 
++        // +spec:box-model-p009 - §10.1: for relative/static, CB is content edge of nearest block container
+         // +spec:block-formatting-context-p009 - §10.1: for relative/static, CB is content edge of nearest block container
+         // For `position: relative`, this is the parent's content box size.
+         let containing_block_size = node.parent
+@@ -457,6 +461,8 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+ /// Helper to find the containing block for an absolutely positioned element.
+ /// CSS 2.1 Section 10.1: The containing block for absolutely positioned elements
+ /// is the padding box of the nearest positioned ancestor.
++// +spec:box-model-p011 - §10.1: absolute CB = padding edge of nearest positioned ancestor; if none, initial CB
++// +spec:box-model-p009 - §10.1: absolute CB = padding edge of nearest ancestor with position absolute/relative/fixed; fallback to initial CB
+ // +spec:block-formatting-context-p009 - §10.1: absolute CB = padding edge of nearest ancestor with position absolute/relative/fixed; fallback to initial CB
+ // +spec:block-formatting-context-p010 - §10.1: position:absolute CB is padding edge of nearest positioned ancestor; falls back to initial CB
+ // +spec:block-formatting-context-p049 - §10.1: position:absolute CB = padding edge of nearest ancestor with position absolute/relative/fixed; if none, initial CB
+-- 
+2.39.5 (Apple Git-154)
+

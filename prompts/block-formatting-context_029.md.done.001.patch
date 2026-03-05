@@ -1,0 +1,30 @@
+From fe2de313ffdc850c2f65e3dca47a5d934363833e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:36:40 +0100
+Subject: [PATCH] =?UTF-8?q?spec(block-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A79.1=20visual=20formatting=20model=20entry=20point=20(bloc?=
+ =?UTF-8?q?k-formatting-context-p029)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index e3bc9e34..4a861cb6 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -681,6 +681,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+         break;
+     }
+ 
++    // +spec:block-formatting-context-p029 - CSS 2.2 § 9.1: layout governed by positioning scheme (normal flow, floats, absolute positioning)
+     // +spec:floats-p019 - §9.1: layout governed by positioning scheme (normal flow, float, absolute positioning)
+     // +spec:block-formatting-context-p017 - normal flow includes relative positioning of block-level and inline-level boxes
+     // +spec:containing-block-p022 - §9.8.4: relative positioning applied first so relatively positioned boxes serve as CB for absolutely positioned descendants
+-- 
+2.39.5 (Apple Git-154)
+

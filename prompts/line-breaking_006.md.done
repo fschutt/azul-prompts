@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=3
+elapsed_secs=68
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Added soft wrap opportunity `Penalty` nodes before and after `ShapedItem::Object`/`CombinedBlock` in the Knuth-Plass algorithm. The spec requires a soft wrap opportunity before and after each replaced element or atomic inline, but the code was only emitting a `Box` node with no break opportunities. Also annotated the forced line break handling for `ShapedItem::Break`.

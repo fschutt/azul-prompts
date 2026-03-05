@@ -1,0 +1,64 @@
+From 5e18ae5cbec152fcf6502a09e4a35114505d5985 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:31:35 +0100
+Subject: [PATCH] spec(line-breaking): add soft wrap opportunities around
+ atomic inlines (line-breaking-p036)
+
+Per CSS Text 3 recent changes: "there is a soft wrap opportunity before
+and after each replaced element or other atomic inline, even when adjacent
+to a character that would normally suppress them."
+
+Previously, Object and CombinedBlock items were added as plain Box nodes
+with no Penalty nodes, meaning no line break could occur adjacent to them.
+Now a zero-width, zero-penalty break point is inserted before and after
+each atomic inline.
+
+Also annotated the hyphenation code path for the spec requirement that
+"language-specific hyphenation rules also apply to explicit hyphenation
+opportunities."
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/knuth_plass.rs | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..38941950 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -132,6 +132,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     }
+                 }
+ 
++                // +spec:line-breaking-p036 - language-specific hyphenation rules apply to explicit hyphenation opportunities
+                 // 2. Try to find all hyphenation opportunities for this word.
+                 let hyphenation_breaks = hyphenator.and_then(|h| {
+                     crate::text3::cache::find_all_hyphenation_breaks(
+@@ -190,11 +191,24 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     }
+                 }
+             }
++            // +spec:line-breaking-p036 - soft wrap opportunity before and after each replaced element or atomic inline
+             ShapedItem::Object { .. } | ShapedItem::CombinedBlock { .. } => {
++                // Soft wrap opportunity before the atomic inline
++                nodes.push(LayoutNode::Penalty {
++                    item: None,
++                    width: 0.0,
++                    penalty: 0.0,
++                });
+                 nodes.push(LayoutNode::Box(
+                     item.clone(),
+                     get_item_measure(item, is_vertical),
+                 ));
++                // Soft wrap opportunity after the atomic inline
++                nodes.push(LayoutNode::Penalty {
++                    item: None,
++                    width: 0.0,
++                    penalty: 0.0,
++                });
+             }
+             ShapedItem::Tab { bounds, .. } => {
+                 nodes.push(LayoutNode::Glue {
+-- 
+2.39.5 (Apple Git-154)
+

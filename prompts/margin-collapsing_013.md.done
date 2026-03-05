@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=6
+elapsed_secs=60
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Fixed `is_word_separator()` which used Rust's `char::is_whitespace()` — this incorrectly treated U+3000 and U+2000–U+200A (fixed-width spaces) as word separators. Per CSS Text §7.1, these are NOT word-separator characters. Replaced with an explicit `is_word_separator_char()` function that only matches actual word separators (U+0020, U+00A0, U+1680, U+202F, U+205F).

@@ -1,0 +1,107 @@
+From ccbb751baad270ae0b9e2fa84b3e4438b161c100 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:21:00 +0100
+Subject: [PATCH] spec(intrinsic-sizing): annotate css-sizing-3 issues index
+ cross-references (intrinsic-sizing-p039)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:intrinsic-sizing-p039 markers at all implementation sites for
+concepts referenced in the css-sizing-3 issues index:
+- §5.1 intrinsic sizes entry point (calculate_intrinsic_sizes)
+- §5.1 min-content/max-content measurement (calculate_ifc_root_intrinsic_sizes)
+- §5.1 block container intrinsic aggregation (calculate_block_intrinsic_sizes)
+- §3.2 min-content/max-content sizing values for width and height
+- §3.3 box-sizing property (content-box vs border-box)
+- §5.2.1 percentage-sized box intrinsic contributions (treated as auto)
+- IntrinsicSizes struct in geometry.rs
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs |  2 ++
+ layout/src/solver3/sizing.rs   | 13 +++++++++++++
+ 2 files changed, 15 insertions(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2b..d01ea9cb 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -356,6 +356,8 @@ pub type BoxProps = ResolvedBoxProps;
+ pub use azul_css::props::layout::{LayoutClear, LayoutFloat};
+ 
+ // +spec:box-model-p046 - css-sizing-3 references: intrinsic sizes (min-content, max-content) defined by css-sizing-3
++// +spec:intrinsic-sizing-p039 - css-sizing-3 §5.1: IntrinsicSizes holds min-content and max-content
++// sizes for both inline (width) and block (height) axes
+ /// Represents the intrinsic sizing information for an element, calculated
+ /// without knowledge of the final containing block size.
+ #[derive(Debug, Clone, Copy, Default)]
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..61b9eb13 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -115,6 +115,7 @@ pub fn resolve_percentage_with_box_model(
+ }
+ 
+ /// Phase 2a: Calculate intrinsic sizes (bottom-up pass)
++// +spec:intrinsic-sizing-p039 - css-sizing-3 §5.1: intrinsic sizes entry point (min-content, max-content)
+ pub fn calculate_intrinsic_sizes<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     tree: &mut LayoutTree,
+@@ -167,6 +168,8 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             return Ok(IntrinsicSizes::default());
+         }
+ 
++        // +spec:intrinsic-sizing-p039 - css-sizing-3 §5.2.1: intrinsic contributions of
++        // percentage-sized boxes — percentage treated as auto during intrinsic sizing
+         // +spec:height-calculation-p036 - css-sizing-3 §5.2.1: when computing intrinsic
+         // contributions, percentage-sized children have their percentage treated as auto
+         // (cyclic percentage resolution). The bottom-up intrinsic pass inherently does this
+@@ -430,6 +433,9 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+     
+     /// Calculate intrinsic sizes for an IFC root (a block containing inline content).
+     /// This collects ALL inline descendants' text and measures it ONCE.
++    // +spec:intrinsic-sizing-p039 - css-sizing-3 §5.1: min-content and max-content inline size
++    // measurement via AvailableSpace::MinContent (wrap at every opportunity) and
++    // AvailableSpace::MaxContent (no wrapping, infinite width)
+     fn calculate_ifc_root_intrinsic_sizes(
+         &mut self,
+         tree: &LayoutTree,
+@@ -559,6 +565,9 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+     // this would require a second layout pass for percentage children after min/max clamping.
+     // Additionally, min-height:min-content as a keyword is not yet supported in the type
+     // system (LayoutMinHeight is a struct wrapping PixelValue, not an enum with keyword variants).
++    // +spec:intrinsic-sizing-p039 - css-sizing-3 §5.1: block container intrinsic sizes —
++    // min-content width = max of children's min-content widths, max-content width = max of
++    // children's max-content widths; height = sum of children's heights
+     fn calculate_block_intrinsic_sizes(
+         &mut self,
+         tree: &LayoutTree,
+@@ -1260,6 +1269,7 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:intrinsic-sizing-p039 - css-sizing-3 §3.2: min-content and max-content sizing values
+         LayoutWidth::MinContent => intrinsic.min_content_width,
+         LayoutWidth::MaxContent => intrinsic.max_content_width,
+         LayoutWidth::Calc(_) => intrinsic.max_content_width, // TODO: resolve calc
+@@ -1371,6 +1381,7 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:intrinsic-sizing-p039 - css-sizing-3 §3.2: min-content and max-content sizing values for height
+         LayoutHeight::MinContent => intrinsic.min_content_height,
+         LayoutHeight::MaxContent => intrinsic.max_content_height,
+         LayoutHeight::Calc(_) => intrinsic.max_content_height, // TODO: resolve calc
+@@ -1418,6 +1429,8 @@ pub fn calculate_used_size_for_node(
+     // CSS box-sizing:
+     // - content-box (default): width/height set content size, border+padding are added
+     // - border-box: width/height set border-box size, border+padding are included
++    // +spec:intrinsic-sizing-p039 - css-sizing-3 §3.3: box-sizing property determines whether
++    // width/height set content-box or border-box dimensions
+     let box_sizing = match get_css_box_sizing(styled_dom, id, node_state) {
+         MultiValue::Exact(bs) => bs,
+         MultiValue::Auto | MultiValue::Initial | MultiValue::Inherit => {
+-- 
+2.39.5 (Apple Git-154)
+

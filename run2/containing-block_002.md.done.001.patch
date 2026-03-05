@@ -1,0 +1,79 @@
+From adb22af63523af6875fa1cb0ba63a9d8e4d92489 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:53:37 +0100
+Subject: [PATCH] =?UTF-8?q?spec(containing-block):=20annotate=20=C2=A710.1?=
+ =?UTF-8?q?=20containing=20block=20definition=20sites?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark all implementation sites for CSS 2.2 §10.1 "Definition of containing block":
+- Initial containing block = viewport (mod.rs root node case)
+- Static/relative: CB = content edge of nearest block container (mod.rs parent case)
+- Fixed: CB = viewport (positioning.rs)
+- Absolute: CB = padding edge of nearest positioned ancestor (positioning.rs)
+- Fallback to initial CB when no positioned ancestor found
+
++spec:containing-block-p002
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs         | 2 ++
+ layout/src/solver3/positioning.rs | 5 +++++
+ 2 files changed, 7 insertions(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index 3a62bc6b..41df3223 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -743,6 +743,7 @@ fn get_containing_block_for_node(
+     calculated_positions: &PositionVec,
+     viewport: LogicalRect,
+ ) -> (LogicalPosition, LogicalSize) {
++    // +spec:containing-block-p002 - static/relative: CB = content edge of nearest block container (CSS 2.2 §10.1)
+     if let Some(parent_idx) = tree.get(node_idx).and_then(|n| n.parent) {
+         if let Some(parent_node) = tree.get(parent_idx) {
+             let pos = calculated_positions
+@@ -775,6 +776,7 @@ fn get_containing_block_for_node(
+         }
+     }
+     
++    // +spec:containing-block-p002 - initial containing block has viewport dimensions (CSS 2.2 §10.1)
+     // For ROOT nodes: the containing block is the viewport.
+     // Do NOT subtract margin here - margins are handled in calculate_used_size().
+     // The margin creates space between viewport edge and element's border-box,
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 29253ce1..eeaa6bdc 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -163,6 +163,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 })
+             };
+ 
++            // +spec:containing-block-p002 - fixed: CB = viewport; absolute: CB = padding edge of nearest positioned ancestor (CSS 2.2 §10.1)
+             // Determine containing block FIRST (before calculating size)
+             let containing_block_rect = if position_type == LayoutPosition::Fixed {
+                 viewport
+@@ -368,9 +369,12 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+     Ok(())
+ }
+ 
++/// +spec:containing-block-p002 - absolute CB = padding edge of nearest ancestor with position != static (CSS 2.2 §10.1)
+ /// Helper to find the containing block for an absolutely positioned element.
+ /// CSS 2.1 Section 10.1: The containing block for absolutely positioned elements
+ /// is the padding box of the nearest positioned ancestor.
++/// NOTE: The inline ancestor case (CB = bounding box of first/last inline padding boxes)
++/// is not yet implemented; CSS 2.2 notes this is undefined when split across lines.
+ fn find_absolute_containing_block_rect(
+     tree: &LayoutTree,
+     node_index: usize,
+@@ -414,5 +418,6 @@ fn find_absolute_containing_block_rect(
+         current_parent_idx = parent_node.parent;
+     }
+ 
++    // +spec:containing-block-p002 - no positioned ancestor: fall back to initial containing block (CSS 2.2 §10.1)
+     Ok(viewport) // Fallback to the initial containing block.
+ }
+-- 
+2.39.5 (Apple Git-154)
+

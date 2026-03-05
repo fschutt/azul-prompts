@@ -1,0 +1,71 @@
+From a85880a1fac8a8a1feec7b273285b6f5781bbebd Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:24:50 +0100
+Subject: [PATCH] =?UTF-8?q?spec(white-space-processing):=20annotate=20?=
+ =?UTF-8?q?=C2=A73=20white-space=20property=20value=20behaviors=20(white-s?=
+ =?UTF-8?q?pace-processing-p017)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Annotated all implementation sites for the white-space property behavior table:
+- Text wrapping mapping (normal/pre-wrap/pre-line/break-spaces → wrap; nowrap/pre → no-wrap)
+- split_text_for_whitespace function covering all six white-space values
+- pre/pre-wrap/break-spaces: preserve white space and honor newlines
+- pre-line: collapse consecutive white space but preserve segment breaks as forced line breaks
+- normal/nowrap: collapse white space (nowrap prevents wrapping via TextWrap::NoWrap)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..c39fbec71 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3213,7 +3213,8 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             get_element_font_size(styled_dom, id, node_state)
+         });
+ 
+-    // Map white-space CSS property to TextWrap
++    // +spec:white-space-processing-p017 - white-space property controls text wrapping behavior
++    // normal/pre-wrap/pre-line/break-spaces allow wrapping; nowrap/pre do not
+     let text_wrap = match get_white_space_property(styled_dom, id, node_state) {
+         MultiValue::Exact(ws) => match ws {
+             StyleWhiteSpace::Normal => text3::cache::TextWrap::Wrap,
+@@ -7105,6 +7106,7 @@ fn generate_list_marker_segments(
+     }]
+ }
+ 
++// +spec:white-space-processing-p017 - white-space property: collapsing, preservation, and wrapping behavior
+ /// Splits text content into InlineContent items based on white-space CSS property.
+ ///
+ /// For `white-space: pre`, `pre-wrap`, and `pre-line`, newlines (`\n`) are treated as
+@@ -7151,6 +7153,7 @@ pub fn split_text_for_whitespace(
+     // For `pre`, `pre-wrap`, `pre-line`, and `break-spaces`, newlines must be preserved as forced breaks
+     // CSS Text Level 3: "Newlines in the source will be honored as forced line breaks."
+     match white_space {
++        // +spec:white-space-processing-p017 - pre/pre-wrap/break-spaces preserve white space and honor newlines
+         StyleWhiteSpace::Pre | StyleWhiteSpace::PreWrap | StyleWhiteSpace::BreakSpaces => {
+             // Pre, pre-wrap, break-spaces: preserve whitespace and honor newlines
+             // Split by newlines and insert LineBreak between parts
+@@ -7189,6 +7192,7 @@ pub fn split_text_for_whitespace(
+                 }
+             }
+         }
++        // +spec:white-space-processing-p017 - pre-line collapses consecutive white space but preserves segment breaks as forced line breaks
+         StyleWhiteSpace::PreLine => {
+             // Pre-line: collapse whitespace but honor newlines
+             let mut lines = text.split('\n').peekable();
+@@ -7218,6 +7222,7 @@ pub fn split_text_for_whitespace(
+                 }
+             }
+         }
++        // +spec:white-space-processing-p017 - normal/nowrap collapse white space; nowrap does not allow wrapping
+         StyleWhiteSpace::Normal | StyleWhiteSpace::Nowrap => {
+             // CSS Text Level 3, Section 4.1.1 - Phase I: Collapsing and Transformation
+             // https://www.w3.org/TR/css-text-3/#white-space-phase-1
+-- 
+2.39.5 (Apple Git-154)
+

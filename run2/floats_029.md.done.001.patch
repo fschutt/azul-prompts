@@ -1,0 +1,47 @@
+From c735ae33e64d5eb008d11876e1a71b4a6e3e5bf7 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:55:19 +0100
+Subject: [PATCH] spec(floats): annotate text-indent interaction with floats
+ (floats-p029)
+
+Clarify that text-indent is additive with start_x: when no floats are
+present, the first line is indented from the block start edge; when floats
+are present, indentation is added on top of the float exclusion offset.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 3 ++-
+ layout/src/text3/cache.rs | 3 ++-
+ 2 files changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..4e8cd240 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3157,7 +3157,8 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         constraints.available_size.width
+     );
+ 
+-    // +spec:floats-p029 - resolve text-indent property value for first-line indentation (CSS Text 3 §8.1)
++    // +spec:floats-p029 - resolve text-indent for first-line indentation (CSS Text 3 §8.1);
++    // with no floats, text-indent offsets the first line from the block start edge
+     // Get text-indent
+     let text_indent = styled_dom
+         .css_property_cache
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..2a81b9f0 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6871,7 +6871,8 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             )));
+         }
+ 
+-        // +spec:floats-p029 - text-indent applied to first line; adds to start_x which already accounts for float exclusions
++        // +spec:floats-p029 - text-indent applied to first line; additive with start_x
++        // (start_x accounts for float exclusions; with no floats, indent starts from block edge)
+         // Apply text-indent only to the very first segment of the first line.
+         if is_first_line_of_para && segment_idx == 0 {
+             main_axis_pen += constraints.text_indent;
+-- 
+2.39.5 (Apple Git-154)
+

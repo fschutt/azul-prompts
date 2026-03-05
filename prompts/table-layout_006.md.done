@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=88
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/layout/display.rs`, `layout/src/solver3/layout_tree.rs`, `core/src/dom.rs`
+- **DESCRIPTION**: All table display type keywords from CSS-DISPLAY-3 §2.2/§2.4 (table, table-row, table-cell, table-column, table-caption, table-row-group, table-header-group, table-footer-group, table-column-group) are correctly defined in `LayoutDisplay`, mapped to `FormattingContext` variants, and used throughout the table layout implementation. Added `+spec:table-layout-p006` markers at the enum definitions and the display-to-FC mapping.

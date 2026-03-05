@@ -1,0 +1,81 @@
+From 8af05cd68c06ebedb38619f5462caf16da70e25d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:13:56 +0100
+Subject: [PATCH] spec(intrinsic-sizing): annotate css-sizing-3 issues index
+ cross-references (intrinsic-sizing-p018)
+
+Mark implementation sites for all intrinsic sizing terms referenced in the
+css-sizing-3 Issues Index: #min-content-inline-size, #max-content-contribution,
+#min-content-contribution, #intrinsic-size, #fit-content-size,
+#min-content-constraint, #max-content-constraint.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 3 +++
+ layout/src/solver3/sizing.rs   | 5 +++++
+ 2 files changed, 8 insertions(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2b..8f1bc8a3 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -359,9 +359,12 @@ pub use azul_css::props::layout::{LayoutClear, LayoutFloat};
+ /// Represents the intrinsic sizing information for an element, calculated
+ /// without knowledge of the final containing block size.
+ #[derive(Debug, Clone, Copy, Default)]
++// +spec:intrinsic-sizing-p018 - css-sizing-3 §5.1 intrinsic sizes: min-content and max-content inline/block sizes
+ pub struct IntrinsicSizes {
++    // +spec:intrinsic-sizing-p018 - #min-content-inline-size: narrowest inline size a box can take
+     /// The narrowest possible width, e.g., the width of the longest word.
+     pub min_content_width: f32,
++    // +spec:intrinsic-sizing-p018 - #max-content-inline-size: preferred width with infinite available space
+     /// The preferred width if infinite horizontal space is available.
+     pub max_content_width: f32,
+     /// The width specified by CSS properties, if any.
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..6b16265d 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -115,6 +115,7 @@ pub fn resolve_percentage_with_box_model(
+ }
+ 
+ /// Phase 2a: Calculate intrinsic sizes (bottom-up pass)
++// +spec:intrinsic-sizing-p018 - css-sizing-3 §5.1/#intrinsic-size: computes min-content and max-content sizes for layout tree
+ pub fn calculate_intrinsic_sizes<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     tree: &mut LayoutTree,
+@@ -559,6 +560,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+     // this would require a second layout pass for percentage children after min/max clamping.
+     // Additionally, min-height:min-content as a keyword is not yet supported in the type
+     // system (LayoutMinHeight is a struct wrapping PixelValue, not an enum with keyword variants).
++    // +spec:intrinsic-sizing-p018 - #min-content-contribution/#max-content-contribution: children contribute their intrinsic sizes to parent block
+     fn calculate_block_intrinsic_sizes(
+         &mut self,
+         tree: &LayoutTree,
+@@ -1176,6 +1178,7 @@ pub fn calculate_used_size_for_node(
+                     - _box_props.padding.left
+                     - _box_props.padding.right)
+                     .max(0.0);
++                // +spec:intrinsic-sizing-p018 - #min-content-constraint/#max-content-constraint: shrink-to-fit uses min/max-content as bounds
+                 // shrink-to-fit = min(max(preferred_minimum, available), preferred)
+                 let preferred_minimum = intrinsic.min_content_width;
+                 let preferred = intrinsic.max_content_width;
+@@ -1260,6 +1263,7 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:intrinsic-sizing-p018 - #min-content-inline-size/#fit-content-size: width:min-content/max-content keyword resolution
+         LayoutWidth::MinContent => intrinsic.min_content_width,
+         LayoutWidth::MaxContent => intrinsic.max_content_width,
+         LayoutWidth::Calc(_) => intrinsic.max_content_width, // TODO: resolve calc
+@@ -1371,6 +1375,7 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:intrinsic-sizing-p018 - #intrinsic-size: height:min-content/max-content keyword resolution
+         LayoutHeight::MinContent => intrinsic.min_content_height,
+         LayoutHeight::MaxContent => intrinsic.max_content_height,
+         LayoutHeight::Calc(_) => intrinsic.max_content_height, // TODO: resolve calc
+-- 
+2.39.5 (Apple Git-154)
+

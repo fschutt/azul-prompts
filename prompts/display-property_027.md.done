@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=0
+elapsed_secs=64
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Fixed `is_block_level()` missing `TableHeaderGroup` and `TableFooterGroup` (they were treated as inline-level despite being block-level like `TableRowGroup`). Also routed these display types through `process_table_row_group_children` in the tree builder. Added `+spec:display-property-p027` markers at `is_block_level`, `is_inline_level`, `process_subtree_from_dom` table row group handling, and `determine_formatting_context`.

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=80
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added two missing `+spec:height-calculation-p014` markers for §10.6.3 IFC auto-height sub-cases: (1) auto height equals the bottom edge of the last line box when the element establishes an IFC with lines, and (2) auto height is zero when no inline content exists. All other spec requirements from this paragraph (§10.6.2 inline replaced elements, §10.6.3 block non-replaced auto height, §10.6.4 static position) were already correctly annotated across `sizing.rs`, `fc.rs`, `geometry.rs`, and `positioning.rs`.

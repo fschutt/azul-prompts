@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=84
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added `+spec:containing-block-p027` marker comments for: §9.5.2 clear only applies to block-level elements (enforced by BFC-only context), §9.6 absolutely positioned contents don't flow around other boxes, and §9.6.1 fixed positioning paged media behavior. The existing implementation already correctly handles all spec requirements—clearance computation with negative values, constraint #10 for clear on floats, absolute/fixed positioning removal from normal flow, and viewport-based CB for fixed elements.

@@ -1,0 +1,47 @@
+From b18bf06aa09cdae99207eecbb9ce82684e166969 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:29:08 +0100
+Subject: [PATCH] spec(white-space-processing): annotate Appendix B Phase I
+ collapsing and block-start whitespace removal (white-space-processing-p038)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 2 ++
+ layout/src/text3/cache.rs | 1 +
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..4e379ac5a 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -7148,6 +7148,7 @@ pub fn split_text_for_whitespace(
+     
+     let mut result = Vec::new();
+     
++    // +spec:white-space-processing-p038 - Appendix B: Phase I collapsing and transformation applied per §4.1.1
+     // For `pre`, `pre-wrap`, `pre-line`, and `break-spaces`, newlines must be preserved as forced breaks
+     // CSS Text Level 3: "Newlines in the source will be honored as forced line breaks."
+     match white_space {
+@@ -7219,6 +7220,7 @@ pub fn split_text_for_whitespace(
+             }
+         }
+         StyleWhiteSpace::Normal | StyleWhiteSpace::Nowrap => {
++            // +spec:white-space-processing-p038 - Appendix B: Phase I collapsing applied for plaintext conversion
+             // CSS Text Level 3, Section 4.1.1 - Phase I: Collapsing and Transformation
+             // https://www.w3.org/TR/css-text-3/#white-space-phase-1
+             //
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 664036436..d7c13128a 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6393,6 +6393,7 @@ pub fn break_one_line<T: ParsedFontTrait>(
+         return (Vec::new(), false);
+     }
+ 
++    // +spec:white-space-processing-p038 - Appendix B: collapsible whitespace at beginning of block/after forced break removed
+     // CSS Text Module Level 3 § 4.1.1: At the beginning of a line, white space
+     // is collapsed away. Skip leading whitespace at line start.
+     // https://www.w3.org/TR/css-text-3/#white-space-phase-2
+-- 
+2.39.5 (Apple Git-154)
+

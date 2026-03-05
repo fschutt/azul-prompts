@@ -1,0 +1,101 @@
+From 38628d10b25572435c32a859ca0d7e254f29aaf8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 12:58:33 +0100
+Subject: [PATCH] =?UTF-8?q?spec(positioning):=20annotate=20=C2=A79.3=20pos?=
+ =?UTF-8?q?itioning=20schemes=20(position=20property:=20static,=20relative?=
+ =?UTF-8?q?,=20absolute,=20fixed)=20(positioning-p008)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 4 ++++
+ layout/src/solver3/mod.rs         | 1 +
+ layout/src/solver3/positioning.rs | 8 +++++++-
+ 3 files changed, 12 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..bb466b41 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1023,6 +1023,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+             let child_node = tree.get(child_index).ok_or(LayoutError::InvalidTree)?;
+             let child_dom_id = child_node.dom_node_id;
+ 
++            // +spec:positioning-p008 - §9.3: absolute/fixed elements are out of flow, skipped during normal flow sizing pass
+             // +spec:block-formatting-context-p035 - § 9.1: positioning scheme (absolute) removes element from normal flow
+             // +spec:containing-block-p023 - §9.3: absolutely positioned boxes taken out of normal flow, have no impact on layout of later siblings
+             // +spec:block-formatting-context-p042 - § 9.3: out-of-flow elements (absolute/fixed) skipped during normal flow layout
+@@ -1109,6 +1110,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         // +spec:height-calculation-p014 - §10.6.3: only children in normal flow taken into account (floating boxes and absolutely positioned boxes ignored)
+         // +spec:height-calculation-p019 - §9.6: absolutely positioned box removed from normal flow entirely (no impact on later siblings)
+         let position_type = get_position_type(ctx.styled_dom, child_dom_id);
++        // +spec:positioning-p008 - §9.3: absolute/fixed elements are out of flow, skipped during block positioning pass (no impact on later siblings)
+         // +spec:containing-block-p023 - §9.3: absolutely positioned elements taken out of normal flow, skipped during block positioning
+         if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+             continue;
+@@ -2810,6 +2812,8 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+         return true;
+     }
+ 
++    // +spec:positioning-p008 - §9.3: absolutely positioned boxes are out-of-flow; margins do not collapse with any other margins
++    // +spec:positioning-p008 - §9.3: fixed boxes use absolute model; margins do not collapse with any other margins
+     // +spec:block-formatting-context-p026 - out-of-flow: absolutely positioned boxes (via position) are out-of-flow and establish BFC
+     // 2. Absolutely positioned elements establish BFC
+     let position = crate::solver3::positioning::get_position_type(ctx.styled_dom, Some(dom_id));
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index e3bc9e34..8fb0e4d8 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -683,6 +683,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+ 
+     // +spec:floats-p019 - §9.1: layout governed by positioning scheme (normal flow, float, absolute positioning)
+     // +spec:block-formatting-context-p017 - normal flow includes relative positioning of block-level and inline-level boxes
++    // +spec:positioning-p008 - §9.3: position:relative offset applied after normal flow; position:absolute/fixed laid out separately after relative adjustments
+     // +spec:containing-block-p022 - §9.8.4: relative positioning applied first so relatively positioned boxes serve as CB for absolutely positioned descendants
+     // --- Step 3: Adjust Relatively Positioned Elements ---
+     // This must be done BEFORE positioning out-of-flow elements, because
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..d7ab3627 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -42,6 +42,7 @@ struct PositionOffsets {
+     left: Option<f32>,
+ }
+ 
++// +spec:positioning-p008 - §9.3.1: position property (static|relative|absolute|fixed); initial value is static
+ /// Looks up the `position` property using the compact-cache-aware getter.
+ pub fn get_position_type(styled_dom: &StyledDom, dom_id: Option<NodeId>) -> LayoutPosition {
+     let Some(id) = dom_id else {
+@@ -149,7 +150,9 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+ 
+         let position_type = get_position_type(ctx.styled_dom, Some(dom_id));
+ 
+-            // +spec:containing-block-p023 - §9.3: position:absolute/fixed boxes are out of normal flow, no impact on later siblings
++            // +spec:positioning-p008 - §9.3: absolute boxes taken out of normal flow, no impact on later siblings; margins do not collapse
++        // +spec:positioning-p008 - §9.3: fixed boxes calculated per absolute model but fixed w.r.t. viewport; margins do not collapse
++        // +spec:containing-block-p023 - §9.3: position:absolute/fixed boxes are out of normal flow, no impact on later siblings
+         // +spec:containing-block-p013 - §9.6.1: fixed positioning is a subcategory of absolute positioning
+         if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+             // Get parent info before any mutable borrows
+@@ -193,6 +196,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             // +spec:containing-block-p023 - §9.3: position:fixed is fixed with respect to viewport (does not move when scrolled)
+             // +spec:containing-block-p027 - §9.6.1: for fixed positioned box, CB is established by the viewport
+             // +spec:containing-block-p025 - §10.6.4: for fixed positioned elements, the containing block is the initial containing block
++            // +spec:positioning-p008 - §9.3.1: fixed box is fixed w.r.t. viewport (screen media); does not move when scrolled
+             // +spec:containing-block-p033 - §10.1: position:fixed CB = viewport (continuous media) or page area (paged media)
+             // +spec:height-calculation-p049 - §10.1: position:fixed CB = viewport (continuous media) or page area (paged media)
+             let containing_block_rect = if position_type == LayoutPosition::Fixed {
+@@ -441,6 +445,8 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+ 
+         // +spec:floats-p022 - §9.8.4: relative positioning shifts box from normal flow position (used with absolute for change bars example)
+         // +spec:floats-p044 - §9.8.4: relative positioning offsets paragraph from left edge of CB (e.g. left:10px shifts it right, reserving margin)
++        // +spec:positioning-p008 - §9.3: position:static is normal box in normal flow; top/right/bottom/left do not apply
++        // +spec:positioning-p008 - §9.3: position:relative is offset from normal flow position; following boxes calculated as though B were not offset
+         // +spec:containing-block-p023 - §9.3: position:static is normal flow, top/right/bottom/left do not apply (skipped here)
+         // Early continue for non-relative positioning
+         if position_type != LayoutPosition::Relative {
+-- 
+2.39.5 (Apple Git-154)
+

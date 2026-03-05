@@ -1,0 +1,209 @@
+From 6ab02eb56d4544f959d8e5ecd174ee3223a5aaf4 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:59:51 +0100
+Subject: [PATCH] spec(containing-block): implement 10.6.4 abspos vertical
+ constraint equation
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Implement the CSS 2.2 § 10.6.4 constraint equation for absolutely
+positioned non-replaced elements. The previous code only handled
+simple top-or-bottom positioning without the full constraint solver.
+
+New behavior:
+- When both top and bottom are set with auto height (rule 5), height
+  is solved from the constraint equation
+- Auto margins on abspos elements are resolved (equal split when both
+  auto, or solve for one)
+- Over-constrained case: bottom is ignored per spec
+- All six rules from the spec are implemented
+- Static position fallback when all three are auto
+
+Also annotates 10.6.3 compliance: BFC height calculation correctly
+excludes floats and absolutely positioned children.
+
++spec:containing-block-p028
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          |   2 +
+ layout/src/solver3/positioning.rs | 106 ++++++++++++++++++++++++++----
+ 2 files changed, 94 insertions(+), 14 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 74b79038..c8d52621 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -932,6 +932,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         let child_node = tree.get(child_index).ok_or(LayoutError::InvalidTree)?;
+         let child_dom_id = child_node.dom_node_id;
+ 
++        // +spec:containing-block-p028 - 10.6.3: only normal flow children count for block height
+         let position_type = get_position_type(ctx.styled_dom, child_dom_id);
+         if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+             continue;
+@@ -1010,6 +1011,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+                     main_pen
+                 );
+ 
++                // +spec:containing-block-p028 - 10.6.3: floats ignored for block height
+                 // Floats are taken out of normal flow - DON'T advance main_pen
+                 // Continue to next child
+                 continue;
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 29253ce1..68fa76c4 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -26,7 +26,7 @@ use crate::{
+         fc::{layout_formatting_context, LayoutConstraints, TextAlign},
+         getters::{
+             get_direction_property, get_writing_mode, get_position, MultiValue,
+-            get_css_top, get_css_bottom, get_css_left, get_css_right,
++            get_css_top, get_css_bottom, get_css_left, get_css_right, get_css_height,
+         },
+         layout_tree::LayoutTree,
+         LayoutContext, LayoutError, Result,
+@@ -207,20 +207,18 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             let offsets =
+                 resolve_position_offsets(ctx.styled_dom, Some(dom_id), containing_block_rect.size);
+ 
++            // +spec:containing-block-p028 - 10.6.4: static position for abspos elements
+             let mut static_pos = calculated_positions
+                 .get(node_index)
+                 .copied()
+                 .unwrap_or_default();
+ 
+-            // Special case: If this is a fixed-position element and it has a positioned
+-            // parent, update static_pos to be relative to the parent's final absolute
+-            // position (content-box). The initial static_pos from process_out_of_flow_children
+-            // may include border/padding offsets, so we must always recalculate here.
++            // +spec:containing-block-p028 - 10.6.4: for fixed positioned elements,
++            // static position is calculated relative to the initial containing block
+             if position_type == LayoutPosition::Fixed {
+                 if let Some((_, parent_pos, border_left, border_top, padding_left, padding_top)) =
+                     parent_info
+                 {
+-                    // Add parent's border and padding to get content-box position
+                     static_pos = LogicalPosition::new(
+                         parent_pos.x + border_left + padding_left,
+                         parent_pos.y + border_top + padding_top,
+@@ -228,20 +226,99 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 }
+             }
+ 
++            // +spec:containing-block-p028 - 10.6.4: constraint equation for abspos vertical dimensions
++            // top + margin-top + border-top + padding-top + height + padding-bottom +
++            // border-bottom + margin-bottom + bottom = containing block height
++            let node = &tree.nodes[node_index];
++            let border_top_width = node.box_props.border.top;
++            let border_bottom_width = node.box_props.border.bottom;
++            let padding_top_val = node.box_props.padding.top;
++            let padding_bottom_val = node.box_props.padding.bottom;
++            let margin_auto = node.box_props.margin_auto;
++            let margin_top_val = node.box_props.margin.top;
++            let margin_bottom_val = node.box_props.margin.bottom;
++            let cb_height = containing_block_rect.size.height;
++
++            // Check if CSS height is auto
++            let node_state = &ctx.styled_dom.styled_nodes.as_container()[dom_id].styled_node_state;
++            let css_height = crate::solver3::getters::get_css_height(
++                ctx.styled_dom, dom_id, node_state,
++            );
++            let height_is_auto = css_height.is_auto();
++            let top_is_auto = offsets.top.is_none();
++            let bottom_is_auto = offsets.bottom.is_none();
++
++            // Resolve vertical position and potentially adjust height per 10.6.4 rules
++            let mut used_height = element_size.height;
++            let mut used_margin_top = if margin_auto.top { 0.0 } else { margin_top_val };
++            let mut used_margin_bottom = if margin_auto.bottom { 0.0 } else { margin_bottom_val };
+             let mut final_pos = LogicalPosition::zero();
+ 
+-            // Vertical Positioning
+-            if let Some(top) = offsets.top {
+-                final_pos.y = containing_block_rect.origin.y + top;
+-            } else if let Some(bottom) = offsets.bottom {
+-                final_pos.y = containing_block_rect.origin.y + containing_block_rect.size.height
+-                    - element_size.height
+-                    - bottom;
++            let non_auto_vertical = border_top_width + padding_top_val + padding_bottom_val + border_bottom_width;
++
++            if top_is_auto && height_is_auto && bottom_is_auto {
++                // Rule: set top to static position, apply rule 3 (height+bottom auto, top not auto)
++                // → height based on content, auto margins to 0, solve for bottom
++                final_pos.y = static_pos.y;
++            } else if !top_is_auto && !height_is_auto && !bottom_is_auto {
++                // None are auto: over-constrained case
++                let top_val = offsets.top.unwrap();
++                let bottom_val = offsets.bottom.unwrap();
++                if margin_auto.top && margin_auto.bottom {
++                    // Both margins auto: solve with equal values
++                    let available = cb_height - top_val - non_auto_vertical - used_height - bottom_val;
++                    let each = available / 2.0;
++                    used_margin_top = each;
++                    used_margin_bottom = each;
++                } else if margin_auto.top {
++                    used_margin_top = cb_height - top_val - non_auto_vertical - used_height - used_margin_bottom - bottom_val;
++                } else if margin_auto.bottom {
++                    used_margin_bottom = cb_height - top_val - non_auto_vertical - used_height - used_margin_top - bottom_val;
++                } else {
++                    // Over-constrained: ignore bottom, solve for bottom
++                    // (no change to position/size, just bottom is recalculated)
++                }
++                final_pos.y = containing_block_rect.origin.y + top_val + used_margin_top;
++            } else if top_is_auto && height_is_auto && !bottom_is_auto {
++                // Rule 1: height based on content, auto margins to 0, solve for top
++                let bottom_val = offsets.bottom.unwrap();
++                let top_val = cb_height - used_margin_top - non_auto_vertical - used_height - used_margin_bottom - bottom_val;
++                final_pos.y = containing_block_rect.origin.y + top_val + used_margin_top;
++            } else if top_is_auto && bottom_is_auto && !height_is_auto {
++                // Rule 2: set top to static position, auto margins to 0, solve for bottom
++                final_pos.y = static_pos.y;
++            } else if height_is_auto && bottom_is_auto && !top_is_auto {
++                // Rule 3: height based on content, auto margins to 0, solve for bottom
++                let top_val = offsets.top.unwrap();
++                final_pos.y = containing_block_rect.origin.y + top_val + used_margin_top;
++            } else if top_is_auto && !height_is_auto && !bottom_is_auto {
++                // Rule 4: auto margins to 0, solve for top
++                let bottom_val = offsets.bottom.unwrap();
++                let top_val = cb_height - used_margin_top - non_auto_vertical - used_height - used_margin_bottom - bottom_val;
++                final_pos.y = containing_block_rect.origin.y + top_val + used_margin_top;
++            } else if height_is_auto && !top_is_auto && !bottom_is_auto {
++                // Rule 5: auto margins to 0, solve for height
++                let top_val = offsets.top.unwrap();
++                let bottom_val = offsets.bottom.unwrap();
++                used_height = cb_height - top_val - used_margin_top - non_auto_vertical - used_margin_bottom - bottom_val;
++                if used_height < 0.0 { used_height = 0.0; }
++                final_pos.y = containing_block_rect.origin.y + top_val + used_margin_top;
++                // Update the element size with the resolved height
++                if let Some(node_mut) = tree.get_mut(node_index) {
++                    if let Some(ref mut size) = node_mut.used_size {
++                        size.height = used_height;
++                    }
++                }
++            } else if bottom_is_auto && !top_is_auto && !height_is_auto {
++                // Rule 6: auto margins to 0, solve for bottom
++                let top_val = offsets.top.unwrap();
++                final_pos.y = containing_block_rect.origin.y + top_val + used_margin_top;
+             } else {
++                // Fallback to static position
+                 final_pos.y = static_pos.y;
+             }
+ 
+-            // Horizontal Positioning
++            // Horizontal Positioning (unchanged)
+             if let Some(left) = offsets.left {
+                 final_pos.x = containing_block_rect.origin.x + left;
+             } else if let Some(right) = offsets.right {
+@@ -368,6 +445,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+     Ok(())
+ }
+ 
++/// +spec:containing-block-p028 - 10.6.4: containing block for abspos is padding box of nearest positioned ancestor
+ /// Helper to find the containing block for an absolutely positioned element.
+ /// CSS 2.1 Section 10.1: The containing block for absolutely positioned elements
+ /// is the padding box of the nearest positioned ancestor.
+-- 
+2.39.5 (Apple Git-154)
+

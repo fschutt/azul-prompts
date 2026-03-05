@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=78
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added two `+spec:block-formatting-context-p010` markers: one for the inline ancestor case (§10.1: if ancestor is inline, CB = bounding box of padding boxes of first/last inline boxes — noted as TODO/not yet implemented), and one for the paged media case (§10.1: abs-pos element positioned relative to its CB ignoring page breaks). All 5 containing block rules from §10.1 are now annotated across `mod.rs`, `fc.rs`, and `positioning.rs`.

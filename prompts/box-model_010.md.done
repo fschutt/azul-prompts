@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=162
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/getters.rs`
+- **DESCRIPTION**: Added `+spec:box-model-p010` markers at 8 implementation sites covering the separated borders model: `border-collapse` and `border-spacing` struct fields, their property getters (both in fc.rs and getters.rs), table size calculation that adds border-spacing, cell positioning with border-spacing offsets, and the `empty-cells` helper. The existing implementation correctly handles the spec requirements — border-spacing is applied only when `border-collapse: separate`, distances include `(n+1)` spacings for n columns/rows, and cells start offset by one spacing unit from the table content edge.

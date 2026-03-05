@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=74
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:block-formatting-context-p014` markers to the `establishes_new_bfc` overflow check (the spec's example of "overflow other than visible") and the `is_block_level_replaced` function. The existing implementation correctly handles all aspects of the spec paragraph: BFC elements/tables/replaced elements avoid float margin boxes, clear below floats if insufficient space, and may be narrowed.

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=64
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:block-formatting-context-p017` markers at the `layout_bfc` and `layout_ifc` function definitions to complement existing markers at the dispatch site (fc.rs:447, fc.rs:451) and relative positioning step (mod.rs:685). All three aspects of the §9.3 normal flow definition (block formatting, inline formatting, relative positioning) are correctly implemented and annotated.

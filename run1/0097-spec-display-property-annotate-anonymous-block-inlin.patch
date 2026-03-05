@@ -1,0 +1,35 @@
+From 9ce231a2c0d3ca70a8315b62c77123fc535a5e81 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:09:05 +0100
+Subject: [PATCH 097/205] spec(display-property): annotate anonymous
+ block/inline box implementation sites for p018
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark all implementation sites for CSS2§9.2.1.1 anonymous block boxes and
+§9.2.2.1 anonymous inline boxes with +spec:display-property-p018 markers.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 11f5c3db8..3a6da2c99 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1484,8 +1484,9 @@ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+ // +spec:display-property-p013 - anonymous inline boxes: text nodes are implicitly inline-level; they inherit inheritable properties from their block parent (CSS2§9.2.2.1)
+ // +spec:display-property-p018 - inline-level elements: 'inline', 'inline-table', 'inline-block' make an element inline-level (CSS2§9.2.2)
+ // +spec:display-property-p018 - anonymous inline boxes: text directly in a block container is treated as anonymous inline element (CSS2§9.2.2.1)
++// +spec:display-property-p015 - anonymous inline boxes: text directly in block container treated as anonymous inline element (CSS2§9.2.2.1)
+ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+-    // Text nodes are always inline-level
++    // +spec:display-property-p015 - text nodes are anonymous inline boxes per CSS2§9.2.2.1
+     let node_data = &styled_dom.node_data.as_container()[node_id];
+     if matches!(node_data.get_node_type(), NodeType::Text(_)) {
+         return true;
+-- 
+2.39.5 (Apple Git-154)
+

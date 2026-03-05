@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=84
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added `+spec:positioning-p005` markers at 5 implementation sites covering §9.3.2: the `PositionOffsets` struct (initial value = auto), `get_position_type` (positioned = position != static), `resolve_position_offsets` (percentage references: top/bottom → CB height, left/right → CB width), absolute offset application (top margin edge offset from CB top), and relative offset application (offset relative to the box itself).

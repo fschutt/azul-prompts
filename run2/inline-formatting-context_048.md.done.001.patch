@@ -1,0 +1,110 @@
+From ffe66c2d18fbee5329abe89ee00caa48d58cf6aa Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:09:58 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A74.1.1=20Phase=20I=20white-space=20collapsing=20and=20add?=
+ =?UTF-8?q?=20bidi=20control=20filtering=20(inline-formatting-context-p048?=
+ =?UTF-8?q?)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add is_bidi_control() helper and strip bidi formatting characters before
+white-space processing in split_text_for_whitespace(), per CSS Text 3 §4.1.1:
+"ignoring bidi formatting characters as if they were not there."
+
+Annotate all call sites where Phase I processing occurs for inlines
+(anonymous, root text nodes, DOM children, and inline spans) within IFCs.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 38 +++++++++++++++++++++++++++++++++-----
+ 1 file changed, 33 insertions(+), 5 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..2fa869e8 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -5608,7 +5608,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+                 );
+                 // Get style from the TEXT NODE itself (dom_id), not the IFC root
+                 // This ensures inline styles like color: #666666 are applied to the text
+-                // Uses split_text_for_whitespace to correctly handle white-space: pre with \n
++                // +spec:inline-formatting-context-p048 - Phase I processing for anonymous inlines in IFC
+                 let style = Arc::new(get_style_properties(ctx.styled_dom, dom_id, ctx.system_style.as_ref()));
+                 let text_items = split_text_for_whitespace(
+                     ctx.styled_dom,
+@@ -5949,7 +5949,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+ 
+     // SPECIAL CASE: If the IFC root itself is a text node (leaf node),
+     // add its text content directly instead of iterating over children
+-    // Uses split_text_for_whitespace to correctly handle white-space: pre with \n
++    // +spec:inline-formatting-context-p048 - Phase I processing for IFC root text node
+     if let NodeType::Text(ref text_content) = ifc_root_node_data.get_node_type() {
+         let style = Arc::new(get_style_properties(ctx.styled_dom, ifc_root_dom_id, ctx.system_style.as_ref()));
+         let text_items = split_text_for_whitespace(
+@@ -5994,7 +5994,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+             
+             // Get style from the TEXT NODE itself (dom_child_id), not the IFC root
+             // This ensures inline styles like color: #666666 are applied to the text
+-            // Uses split_text_for_whitespace to correctly handle white-space: pre with \n
++            // +spec:inline-formatting-context-p048 - Phase I processing for DOM child text nodes in IFC
+             let style = Arc::new(get_style_properties(ctx.styled_dom, dom_child_id, ctx.system_style.as_ref()));
+             let text_items = split_text_for_whitespace(
+                 ctx.styled_dom,
+@@ -6450,7 +6450,7 @@ fn collect_inline_span_recursive<T: ParsedFontTrait>(
+                 "[collect_inline_span_recursive] ✓ Found text in span: '{}'",
+                 text_content.as_str()
+             );
+-            // Use split_text_for_whitespace to correctly handle white-space: pre with \n
++            // +spec:inline-formatting-context-p048 - Phase I processing for inline span text in IFC
+             let text_items = split_text_for_whitespace(
+                 ctx.styled_dom,
+                 child_dom_id,
+@@ -7117,6 +7117,27 @@ fn generate_list_marker_segments(
+ /// 3. Otherwise: returns the text as a single `InlineContent::Text`
+ ///
+ /// Returns a Vec of InlineContent items that correctly represent line breaks.
++/// Returns true if the character has the Bidi_Control property (UAX #9).
++/// These characters are ignored during white-space processing per CSS Text 3 § 4.1.1.
++fn is_bidi_control(c: char) -> bool {
++    matches!(c,
++        '\u{200E}' | // LEFT-TO-RIGHT MARK
++        '\u{200F}' | // RIGHT-TO-LEFT MARK
++        '\u{202A}' | // LEFT-TO-RIGHT EMBEDDING
++        '\u{202B}' | // RIGHT-TO-LEFT EMBEDDING
++        '\u{202C}' | // POP DIRECTIONAL FORMATTING
++        '\u{202D}' | // LEFT-TO-RIGHT OVERRIDE
++        '\u{202E}' | // RIGHT-TO-LEFT OVERRIDE
++        '\u{2066}' | // LEFT-TO-RIGHT ISOLATE
++        '\u{2067}' | // RIGHT-TO-LEFT ISOLATE
++        '\u{2068}' | // FIRST STRONG ISOLATE
++        '\u{2069}' | // POP DIRECTIONAL ISOLATE
++        '\u{061C}'   // ARABIC LETTER MARK
++    )
++}
++
++// +spec:inline-formatting-context-p048 - §4.1.1 Phase I: for each inline within an IFC,
++// white space characters are processed prior to line breaking and bidi reordering
+ pub fn split_text_for_whitespace(
+     styled_dom: &StyledDom,
+     dom_id: NodeId,
+@@ -7124,7 +7145,14 @@ pub fn split_text_for_whitespace(
+     style: Arc<StyleProperties>,
+ ) -> Vec<InlineContent> {
+     use crate::text3::cache::{BreakType, ClearType, InlineBreak};
+-    
++
++    // +spec:inline-formatting-context-p048 - §4.1.1: "ignoring bidi formatting characters
++    // (characters with the Bidi_Control property) as if they were not there"
++    // Strip bidi control characters before white-space processing so they don't
++    // interfere with collapsing (e.g. a bidi mark between two spaces).
++    let text: String = text.chars().filter(|c| !is_bidi_control(*c)).collect();
++    let text: &str = &text;
++
+     // Get the white-space property - TEXT NODES inherit from parent!
+     // We need to check the parent element's white-space, not the text node itself
+     let node_hierarchy = styled_dom.node_hierarchy.as_container();
+-- 
+2.39.5 (Apple Git-154)
+

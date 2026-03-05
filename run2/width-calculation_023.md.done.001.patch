@@ -1,0 +1,43 @@
+From bf932045204a9c8be7f9f9fb7dd7814d481f5112 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:39:40 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20annotate=20=C2=A710.?=
+ =?UTF-8?q?3.5=20floating=20non-replaced=20auto=20margins=20resolve=20to?=
+ =?UTF-8?q?=200=20(width-calculation-p023)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 1 +
+ layout/src/solver3/sizing.rs   | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2bf..741080330 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -157,6 +157,7 @@ impl UnresolvedMargin {
+             // +spec:height-calculation-p014 - §10.6.2/§10.6.3: if margin-top or margin-bottom are auto, their used value is 0
+             // +spec:height-calculation-p008 - §10.6: auto vertical margins resolve to 0 for most box categories (§10.6.2-§10.6.3, §10.6.6)
+             // +spec:height-calculation-p023 - §10.6: auto margin-top/margin-bottom used value is 0 for non-absolutely-positioned elements
++            // +spec:width-calculation-p023 - §10.3.5: if margin-left or margin-right are auto, their used value is 0 (floating, non-replaced elements)
+             UnresolvedMargin::Auto => 0.0, // Auto is handled separately in layout
+             UnresolvedMargin::Length(pv) => pv.resolve_with_context(ctx, PropertyContext::Margin),
+         }
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6fd..24675e1ea 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1166,6 +1166,7 @@ pub fn calculate_used_size_for_node(
+             // containing block width minus used margins, borders, padding (and scrollbars).
+             // shrink-to-fit = min(max(preferred minimum width, available width), preferred width)
+             if float_prop != LayoutFloat::None {
++                // +spec:width-calculation-p023 - §10.3.5: floating non-replaced elements — auto margins use 0 (resolved in UnresolvedMargin::resolve)
+                 // +spec:box-model-p035 - available width = CB width - margins - borders - padding
+                 // +spec:box-model-p047 - §9.2 line-sizing example: floated auto-sized flex container available width = CB width minus container's margin, border, padding in horizontal dimension
+                 let available_width = (containing_block_size.width
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,58 @@
+From bcbbdd4f6683429873ba0c5857ab8d8aa6411b57 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:56:58 +0100
+Subject: [PATCH] fix(floats): use margin box (outer edges) in float move-down
+ overlap check (floats-p042)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+§9.5.1: "its top must be lower than the bottom of the earlier box" — the
+"bottom" here means the bottom outer edge (margin box bottom). The move-down
+loop was using content box bounds for both the overlap filter and the target
+position, while available_line_box_space correctly used margin box bounds.
+
+Before: f_main_start = f.rect.origin.main(wm) (content box top)
+        f_main_end = f_main_start + f.rect.size.main(wm) (content box bottom)
+After:  f_main_start = f.rect.origin.main(wm) - f.margin.main_start(wm) (margin box top)
+        f_main_end = ... + f.margin.main_start(wm) + f.margin.main_end(wm) (margin box bottom)
+        move-down target includes f.margin.main_end(wm)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 13 ++++++++-----
+ 1 file changed, 8 insertions(+), 5 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..e54e83a9 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -818,17 +818,20 @@ fn position_float(
+         }
+ 
+         // +spec:floats-p033 - §9.5.1: higher position preferred over further left/right — only move down when no horizontal space fits
+-        // +spec:floats-p042 - §9.5.1: when left outer edge cannot be right of earlier float's right outer edge (no horizontal space), top is moved lower than earlier float's bottom
+-        // Not enough space at this Y, move down past the lowest overlapping float
++        // +spec:floats-p042 - §9.5.1: when left outer edge cannot be right of earlier float's right outer edge (no horizontal space), top is moved lower than earlier float's bottom (outer edge)
++        // Not enough space at this Y, move down past the lowest overlapping float's margin box bottom
+         let next_main = float_ctx
+             .floats
+             .iter()
+             .filter(|f| {
+-                let f_main_start = f.rect.origin.main(wm);
+-                let f_main_end = f_main_start + f.rect.size.main(wm);
++                // +spec:floats-p042 - §9.5.1: use margin box (outer edges) for overlap check, matching available_line_box_space
++                let f_main_start = f.rect.origin.main(wm) - f.margin.main_start(wm);
++                let f_main_end = f_main_start + f.rect.size.main(wm)
++                    + f.margin.main_start(wm) + f.margin.main_end(wm);
+                 f_main_end > main_start && f_main_start < main_start + total_main
+             })
+-            .map(|f| f.rect.origin.main(wm) + f.rect.size.main(wm))
++            // +spec:floats-p042 - §9.5.1: move past bottom outer edge (margin box bottom) of earlier float
++            .map(|f| f.rect.origin.main(wm) + f.rect.size.main(wm) + f.margin.main_end(wm))
+             .max_by(|a, b| a.partial_cmp(b).unwrap());
+ 
+         if let Some(next) = next_main {
+-- 
+2.39.5 (Apple Git-154)
+

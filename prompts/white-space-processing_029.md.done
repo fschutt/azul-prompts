@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=1
+elapsed_secs=198
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `css/src/props/style/text.rs`, `layout/src/text3/cache.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `StyleLineBreak` enum (Auto, Loose, Normal, Strict, Anywhere) for the CSS `line-break` property and annotated all key implementation sites (`break_one_line`, `peek_next_unit`, `is_break_opportunity`, white-space mapping) where `line-break: anywhere` would create soft wrap opportunities around every typographic character unit including preserved white spaces.

@@ -1,0 +1,63 @@
+From 1363d8e81a7485d885ac755c10b82c7c372c7543 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:08:48 +0100
+Subject: [PATCH] spec(inline-block): annotate CSS-DISPLAY-3 CR exit criteria
+ index terms (inline-block-p027)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/layout_tree.rs | 4 ++++
+ 2 files changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..41c3591f 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -459,6 +459,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:inline-block-p003 - inside of inline-block is formatted as a block box (CSS2§9.2.4)
+         // +spec:inline-block-p004 - inside of inline-block formatted as block box; element itself is atomic inline-level box (CSS2§9.2.2/9.2.4)
+         // +spec:inline-block-p006 - atomic inline: inline-block establishes new formatting context and cannot split across lines (CSS-DISPLAY-3 glossary)
++        // +spec:inline-block-p027 - CR exit criteria index: "BFC", "block formatting context", "block formatting context root" terms (inline-block establishes BFC)
+         FormattingContext::InlineBlock => {
+             // CSS 2.2 § 9.4.1: "inline-blocks... establish new block formatting contexts"
+             // InlineBlock ALWAYS establishes a BFC for its contents.
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..f946bd67 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -639,6 +639,7 @@ pub enum PseudoElement {
+ // +spec:display-property-p038 - CSS-DISPLAY-3 CR index defines "anonymous", "anonymous box", "block box", "block container box" terms (all implemented here)
+ // +spec:display-property-p041 - CSS-GRID-1 references CSS-DISPLAY-4 "anonymous", "block box", "block container" terms (defined here)
+ // +spec:display-property-p036 - "anonymous", "anonymous box", "block box", "block container", "block container box" terms in CSS-DISPLAY-3 CR exit criteria index
++// +spec:inline-block-p027 - CR exit criteria index: "anonymous box", "block box", "block container box" terms (inline-block generates block container box)
+ // +spec:display-property-p040 - property index references "anonymous box" definition (#anonymous) used throughout spec
+ // +spec:display-property-p044 - CSS-FLEXBOX-1 references CSS-DISPLAY-4 "anonymous block box" term (implemented as AnonymousBoxType)
+ /// Types of anonymous boxes that can be generated
+@@ -1658,6 +1659,7 @@ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+ // +spec:display-property-p031 - "inline-level box", "inline-level content", "inline box" terms defined in CSS-DISPLAY-3 index
+ // +spec:display-property-p034 - "inline", "inline box", "inline-level", "atomic inline", "atomic inline box" terms from CSS-DISPLAY-3 defined-here index
+ // +spec:display-property-p036 - "atomic inline", "atomic inline box", "inline-level" terms in CSS-DISPLAY-3 CR exit criteria index
++// +spec:inline-block-p027 - CR exit criteria index: "atomic inline", "atomic inline box", "block container" terms (inline-block is atomic inline per CSS-DISPLAY-3)
+ // +spec:display-property-p043 - property index: inline-level box classification per display keyword values
+ // +spec:display-property-p033 - "atomic inline", "atomic inline box", "inline-level" terms from CSS-DISPLAY-3 CR exit criteria index
+ // +spec:display-property-p050 - glossary defines "inline-level box": boxes with outer display type "inline" (CSS-DISPLAY-3 property index / glossary)
+@@ -1693,6 +1695,7 @@ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+ // +spec:display-property-p031 - "in flow", "in-flow", "flow", "flow layout", "flow-root" terms defined in CSS-DISPLAY-3 index
+ // +spec:display-property-p041 - CSS-GRID-1 references CSS-DISPLAY-4 "block layout", "flow layout" terms (block container check)
+ // +spec:display-property-p036 - "blockification", "blockify", "containing block", "display", "display type", "flow", "flow layout", "flow-root" terms in CSS-DISPLAY-3 CR exit criteria index
++// +spec:inline-block-p027 - CR exit criteria index: "containing block", "display", "flow", "flow layout", "flow-root", "formatting context" terms
+ // +spec:display-property-p033 - "block container", "block container box", "block layout" terms from CSS-DISPLAY-3 CR exit criteria index
+ // +spec:display-property-p044 - CSS-FLEXBOX-1 references CSS-DISPLAY-4 "block container" and "containing block" terms (block container check here)
+ fn has_only_inline_children(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+@@ -2180,6 +2183,7 @@ fn needs_table_parent_wrapper(
+ // Delegates to getters::get_display_property which uses the compact cache fast path.
+ // +spec:display-property-p021 - "display", "blockify", "block box" terms defined by CSS-DISPLAY-3
+ // +spec:display-property-p038 - CSS-DISPLAY-3 CR index defines "display", "display type", "blockification", "blockify" terms (implemented here)
++// +spec:inline-block-p027 - CR exit criteria index: "blockification", "blockify" terms (inline-block blockifies to block per §9.7)
+ // +spec:display-property-p024 - "display", "blockify", "block box", "block container" terms defined by [CSS-DISPLAY-4]
+ // +spec:display-property-p028 - CSS-FLEXBOX-1 references CSS-DISPLAY-4 "display", "blockify", "block container", "formatting context" terms
+ // +spec:display-property-p031 - "display", "display type", "inlinification", "inlinify" terms defined in CSS-DISPLAY-3 index
+-- 
+2.39.5 (Apple Git-154)
+

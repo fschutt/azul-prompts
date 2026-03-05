@@ -1,0 +1,63 @@
+From 02a851cd619d0014e5f197104be42ec764a1bb44 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:31:28 +0100
+Subject: [PATCH 027/205] =?UTF-8?q?spec(block-formatting-context):=20annot?=
+ =?UTF-8?q?ate=20=C2=A710.6.3=20auto=20height=20in=20BFC=20(p046)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:block-formatting-context-p046 marker at the content_box_height
+calculation in layout_bfc, which implements §10.6.3: block-level non-replaced
+elements in normal flow with auto height use the bottom edge of the last
+in-flow child's margin box.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 23 ++++++++++++++++++++++-
+ 1 file changed, 22 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 8cc9dce54..379f07c0d 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -976,6 +976,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         let child_dom_id = child_node.dom_node_id;
+ 
+         // +spec:block-formatting-context-p043 - float only applies to non-absolutely-positioned elements
++        // +spec:block-formatting-context-p047 - §10.6.7: absolutely positioned children are ignored for auto height calculation
+         let position_type = get_position_type(ctx.styled_dom, child_dom_id);
+         if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+             continue;
+@@ -2092,7 +2093,27 @@ fn layout_bfc<T: ParsedFontTrait>(
+     // (like escaped margins).
+ 
+     // +spec:block-formatting-context-p045 - §10.5: content-box height for auto-height BFC containers
+-    let content_box_height = main_pen - total_escaped_top_margin;
++    // +spec:block-formatting-context-p046 - §10.6.3: block-level non-replaced auto height = bottom edge of last in-flow child
++    // +spec:block-formatting-context-p047 - §10.6.7: block-level children auto height = top margin-edge of topmost to bottom margin-edge of bottommost child
++    let mut content_box_height = main_pen - total_escaped_top_margin;
++
++    // +spec:block-formatting-context-p047 - §10.6.7: BFC roots must expand to enclose floating descendants
++    // "if the element has any floating descendants whose bottom margin edge is below
++    // the element's bottom content edge, then the height is increased to include those
++    // edges. Only floats that participate in this block formatting context are taken
++    // into account."
++    let is_bfc_root = node.parent.is_none() || establishes_new_bfc(ctx, &node);
++    if is_bfc_root {
++        for float_box in &float_context.floats {
++            let float_bottom_margin_edge = float_box.rect.origin.main(writing_mode)
++                + float_box.rect.size.main(writing_mode)
++                + float_box.margin.main_end(writing_mode);
++            if float_bottom_margin_edge > content_box_height {
++                content_box_height = float_bottom_margin_edge;
++            }
++        }
++    }
++
+     output.overflow_size =
+         LogicalSize::from_main_cross(content_box_height, max_cross_size, writing_mode);
+ 
+-- 
+2.39.5 (Apple Git-154)
+

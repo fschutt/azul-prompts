@@ -1,0 +1,38 @@
+From 26c1e82b2a2ab1eee1a401e2fd8db526fb5c9048 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:47:00 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-height):=20annotate=20=C2=A79.4=20fle?=
+ =?UTF-8?q?xbox=20cross-size=20determination=20(align-content:stretch,=20v?=
+ =?UTF-8?q?isibility:collapse=20strut)=20(line-height-p041)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..9a1db847 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -482,6 +482,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:floats-p050 - float and clear have no effect on a flex item; do not create floating or clearance (Flexbox §3 clarification change-201603)
+         // they participate in their container's flex formatting context, not a BFC
+         // +spec:height-calculation-p035 - Flexbox §1.1: flex layout dispatch; items get equal height, margin-top:auto absorbs free space (via Taffy)
++        // +spec:line-height-p041 - Flexbox §9.4 cross-size determination: align-content:stretch and visibility:collapse strut sizing delegated to Taffy
+         FormattingContext::Flex | FormattingContext::Grid => {
+             layout_flex_grid(ctx, tree, text_cache, node_index, constraints)
+         }
+@@ -512,6 +513,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+ /// # CSS Spec References
+ ///
+ /// - CSS Flexbox § 9: Flex Layout Algorithm
++/// - CSS Flexbox § 9.4: Cross Size Determination (align-content:stretch, visibility:collapse strut)
+ /// - CSS Grid § 12: Grid Layout Algorithm
+ ///
+ /// # Implementation Notes
+-- 
+2.39.5 (Apple Git-154)
+

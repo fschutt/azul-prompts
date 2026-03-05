@@ -1,0 +1,74 @@
+From bcce1f5836afd268831a00d305edc8411ce625c5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:01:35 +0100
+Subject: [PATCH 087/205] spec(containing-block): annotate css-display-3
+ glossary terms (p046)
+
+Add +spec:containing-block-p046 markers for the css-display-3 property
+index cross-references to "containing block", "initial containing block",
+"formatting context", and "independent formatting context" definitions.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 2 ++
+ layout/src/solver3/mod.rs         | 1 +
+ layout/src/solver3/sizing.rs      | 4 ++++
+ 3 files changed, 7 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 3bf15837c..01df4e75a 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1982,6 +1982,7 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+ /// **Corrected:** Checks for all conditions that create a new Block Formatting Context.
+ /// A BFC contains floats and prevents margin collapse.
+ // +spec:block-formatting-context-p026 - block box establishing a new BFC; out-of-flow (float/position) checks below
++// +spec:containing-block-p046 - css-display-3 glossary: "independent formatting context" = new FC established by flow-root, inline-block, table-cell, abs/fixed, overflow!=visible, etc.
+ fn establishes_new_block_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     let display = get_display_type(styled_dom, node_id);
+     if matches!(
+@@ -2027,6 +2028,7 @@ fn establishes_new_block_formatting_context(styled_dom: &StyledDom, node_id: Nod
+ }
+ 
+ /// The logic now correctly identifies all BFC roots.
++// +spec:containing-block-p046 - css-display-3 glossary: "formatting context" = layout system (BFC, IFC, table, flex, grid) in which boxes are laid out
+ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> FormattingContext {
+     // Special case: Text nodes should be treated as inline content.
+     // They participate in their parent's inline formatting context.
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index 8898dfd0a..87a853cee 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -828,6 +828,7 @@ fn get_containing_block_for_node(
+     // +spec:containing-block-p006 - glossary: initial containing block = CB of root element; establishes a BFC; values taken from root element unless otherwise specified
+     // +spec:containing-block-p039 - glossary: for initial containing block, values are taken from the root element unless otherwise specified
+     // +spec:containing-block-p008 - §10.1: if there is no ancestor, the containing block is the initial containing block (viewport)
++    // +spec:containing-block-p046 - css-display-3 glossary: "initial containing block" = CB of root element, with viewport dimensions
+     // +spec:containing-block-p031 - §5.1 css-sizing-3: initial CB dimensions used as fallback inline size for replaced elements with aspect ratio but no intrinsic size
+     // +spec:containing-block-p041 - css-sizing-3 §2: initial containing block size is definite (a definite size can be determined without performing layout)
+     // Do NOT subtract margin here - margins are handled in calculate_used_size().
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 038068263..80af42455 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1071,6 +1071,7 @@ fn calculate_node_intrinsic_sizes_stub<T: ParsedFontTrait>(
+ /// 2. The resolved physical `width` is then mapped to the node's logical CROSS size.
+ /// 3. The resolved physical `height` is then mapped to the node's logical MAIN size.
+ /// 4. A final `LogicalSize` is constructed from these logical dimensions.
++// +spec:containing-block-p040 - §10.5: percentage height resolved against CB height; if CB height not explicit and not abs-pos, treat as auto
+ pub fn calculate_used_size_for_node(
+     styled_dom: &StyledDom,
+     dom_id: Option<NodeId>,
+@@ -1078,6 +1079,9 @@ pub fn calculate_used_size_for_node(
+     intrinsic: IntrinsicSizes,
+     _box_props: &BoxProps,
+     viewport_size: LogicalSize,
++    // Whether the containing block's height is explicitly specified (not auto/content-dependent).
++    // Per CSS 2.2 §10.5: if false and element is not abs-pos, percentage heights → auto.
++    containing_block_height_definite: bool,
+ ) -> Result<LogicalSize> {
+     let Some(id) = dom_id else {
+         // Anonymous boxes:
+-- 
+2.39.5 (Apple Git-154)
+

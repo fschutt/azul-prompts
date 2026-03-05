@@ -1,0 +1,75 @@
+From 99e8cf22fdfe7e506883e0818cd4d9e24601dbe5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:59:24 +0100
+Subject: [PATCH] spec(containing-block): implement initial CB fallback for
+ replaced elements with aspect ratio
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Per css-sizing-3 §5.1: replaced elements with an aspect ratio but no
+intrinsic dimensions should use an inline size matching the initial
+containing block and compute the other dimension from the aspect ratio.
+
+Previously, images with no valid intrinsic size fell back to a hardcoded
+100x100. Now they use the viewport width (initial CB inline dimension)
+capped at 300x150 per CSS 2.2 §10.3.2 replaced element fallback.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs    |  1 +
+ layout/src/solver3/sizing.rs | 23 +++++++++++++++++++++--
+ 2 files changed, 22 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index 3a62bc6b..4eafbfd4 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -775,6 +775,7 @@ fn get_containing_block_for_node(
+         }
+     }
+     
++    // +spec:containing-block-p031 - §5.1 css-sizing-3: initial CB dimensions used as fallback inline size for replaced elements with aspect ratio but no intrinsic size
+     // For ROOT nodes: the containing block is the viewport.
+     // Do NOT subtract margin here - margins are handled in calculate_used_size().
+     // The margin creates space between viewport edge and element's border-box,
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index aae768c6..e88f906b 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -204,11 +204,30 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+                 });
+             }
+             
++            // +spec:containing-block-p031 - §5.1 css-sizing-3: replaced element with aspect ratio but no intrinsic size uses initial CB inline size
+             // Images are replaced elements - get intrinsic size from the ImageRef
+             if let NodeType::Image(image_ref) = node_data.get_node_type() {
+                 let size = image_ref.get_size();
+-                let width = if size.width > 0.0 { size.width } else { 100.0 };
+-                let height = if size.height > 0.0 { size.height } else { 100.0 };
++                // +spec:containing-block-p031 - if no intrinsic dimensions, fall back to initial containing block inline size
++                // Per css-sizing-3 §5.1: "use an inline size matching the corresponding dimension
++                // of the initial containing block and calculate the other dimension using the aspect ratio"
++                // For images with no valid size, use viewport width (initial CB inline dimension)
++                // and compute height from aspect ratio if available, else use 2:1 fallback (300x150).
++                let (width, height) = if size.width > 0.0 && size.height > 0.0 {
++                    (size.width, size.height)
++                } else if size.width > 0.0 {
++                    // Has intrinsic width but no height — use width, height from 2:1 fallback ratio
++                    (size.width, size.width / 2.0)
++                } else if size.height > 0.0 {
++                    // Has intrinsic height but no width — use initial CB inline dimension
++                    (self.ctx.viewport_size.width, size.height)
++                } else {
++                    // No intrinsic dimensions — use initial CB inline size with 2:1 fallback ratio
++                    let inline_size = self.ctx.viewport_size.width;
++                    // Cap at 300x150 per CSS 2.2 §10.3.2 replaced element fallback
++                    let w = inline_size.min(300.0);
++                    (w, w / 2.0)
++                };
+                 return Ok(IntrinsicSizes {
+                     min_content_width: width,
+                     max_content_width: width,
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=3
+elapsed_secs=192
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Implemented the full §10.4 constraint violation table for replaced elements with intrinsic ratios. Added `apply_replaced_ratio_constraints()` with all 10 cases from the spec table, plus `resolve_min_max_width()` and `resolve_min_max_height()` helpers. The constraint application in `calculate_used_size_for_node` now detects replaced elements (via `preferred_width`/`preferred_height`) and coordinates width+height together to preserve aspect ratios, instead of applying constraints independently.

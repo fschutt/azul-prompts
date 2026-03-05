@@ -1,0 +1,30 @@
+From ffdfef061e37906ebaf942b46b8a65a4de5b4d98 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:43:50 +0100
+Subject: [PATCH] =?UTF-8?q?spec(containing-block):=20annotate=20=C2=A710.1?=
+ =?UTF-8?q?=20fallback=20to=20initial=20containing=20block=20when=20no=20p?=
+ =?UTF-8?q?ositioned=20ancestor=20exists=20(containing-block-p009)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index e3bc9e34..ee05d108 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -842,6 +842,7 @@ fn get_containing_block_for_node(
+     // +spec:containing-block-p006 - glossary: initial containing block = CB of root element; establishes a BFC; values taken from root element unless otherwise specified
+     // +spec:containing-block-p039 - glossary: for initial containing block, values are taken from the root element unless otherwise specified
+     // +spec:containing-block-p008 - §10.1: if there is no ancestor, the containing block is the initial containing block (viewport)
++    // +spec:containing-block-p009 - §10.1: when no positioned ancestor boxes exist, CB becomes the initial containing block
+     // +spec:containing-block-p046 - css-display-3 glossary: "initial containing block" = CB of root element, with viewport dimensions
+     // +spec:containing-block-p031 - §5.1 css-sizing-3: initial CB dimensions used as fallback inline size for replaced elements with aspect ratio but no intrinsic size
+     // +spec:containing-block-p041 - css-sizing-3 §2: initial containing block size is definite (a definite size can be determined without performing layout)
+-- 
+2.39.5 (Apple Git-154)
+

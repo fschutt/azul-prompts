@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=3
+elapsed_secs=256
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `css/src/props/style/text.rs`, `css/src/compact_cache.rs`, `layout/src/solver3/fc.rs`, `layout/src/solver3/getters.rs`
+- **DESCRIPTION**: Added `Percentage(PercentageValue)` and `Length(PixelValue)` variants to `StyleVerticalAlign` per CSS 2.2 §10.8.1, which requires `vertical-align` to accept `<percentage>` (referring to `line-height`) and `<length>` values. Wired the new variants through parsing, compact cache, and layout conversion to `VerticalAlign::Offset`. Annotated all line-height resolution sites with `+spec:inline-formatting-context-p027` markers.

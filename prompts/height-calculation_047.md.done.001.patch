@@ -1,0 +1,334 @@
+From 68a919dbeb56d27e4a67be475cc806a2ab31f9c5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:05:20 +0100
+Subject: [PATCH] =?UTF-8?q?spec(height-calculation):=20implement=20=C2=A71?=
+ =?UTF-8?q?0.4=20constraint=20violation=20table=20for=20replaced=20element?=
+ =?UTF-8?q?s=20(height-calculation-p047)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Implement the 10-case constraint violation table from CSS 2.2 §10.4 for
+replaced elements with intrinsic ratios. Previously, min/max width and
+height constraints were applied independently, which is incorrect for
+replaced elements — the spec requires coordinated resolution that
+preserves the aspect ratio while respecting all min/max constraints.
+
+The new apply_constraint_violation_table() function handles all 10 rows:
+- none (no violation)
+- w > max-width (single axis)
+- w < min-width (single axis)
+- h > max-height (single axis)
+- h < min-height (single axis)
+- (w > max-width) and (h > max-height) with two sub-cases
+- (w < min-width) and (h < min-height) with two sub-cases
+- (w < min-width) and (h > max-height)
+- (w > max-width) and (h < min-height)
+
+Non-replaced elements continue to use independent clamping.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 268 +++++++++++++++++++++++++++++++----
+ 1 file changed, 240 insertions(+), 28 deletions(-)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..573e244d 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1382,8 +1382,6 @@ pub fn calculate_used_size_for_node(
+     // +spec:height-calculation-p047 - §10.4: "Then apply the rules under 'Calculating widths and
+     // margins' above, as if 'width' were computed as this value." After constraint resolution,
+     // the resolved width feeds back into margin/width calculations.
+-    // NOTE: for replaced elements with intrinsic ratios, the full 10-case constraint violation
+-    // table should coordinate width and height together — currently handled independently (TODO).
+     // Step 3: Apply min/max constraints (CSS 2.2 § 10.4 and § 10.7)
+     // "The tentative used width is calculated (without 'min-width' and 'max-width')
+     // ...If the tentative used width is greater than 'max-width', the rules above are
+@@ -1391,27 +1389,53 @@ pub fn calculate_used_size_for_node(
+     // If the resulting width is smaller than 'min-width', the rules above are applied again
+     // using the value of 'min-width' as the computed value for 'width'."
+ 
+-    let constrained_width = apply_width_constraints(
+-        styled_dom,
+-        id,
+-        node_state,
+-        resolved_width,
+-        containing_block_size.width,
+-        _box_props,
+-    );
++    // +spec:height-calculation-p047 - §10.4: for replaced elements with intrinsic ratios,
++    // use the 10-case constraint violation table to coordinate width and height together;
++    // for non-replaced elements, apply width and height constraints independently.
++    let has_intrinsic_ratio = intrinsic.preferred_width.is_some()
++        && intrinsic.preferred_height.is_some()
++        && intrinsic.preferred_width.unwrap_or(0.0) > 0.0
++        && intrinsic.preferred_height.unwrap_or(0.0) > 0.0;
++
++    let (constrained_width, constrained_height) = if has_intrinsic_ratio {
++        // Replaced element with intrinsic ratio — use the §10.4 constraint violation table
++        apply_constraint_violation_table(
++            styled_dom,
++            id,
++            node_state,
++            resolved_width,
++            resolved_height,
++            containing_block_size.width,
++            containing_block_size.height,
++            _box_props,
++            containing_block_height_definite,
++            is_absolutely_positioned,
++        )
++    } else {
++        // Non-replaced element — apply width and height constraints independently
++        let cw = apply_width_constraints(
++            styled_dom,
++            id,
++            node_state,
++            resolved_width,
++            containing_block_size.width,
++            _box_props,
++        );
+ 
+-    // +spec:height-calculation-p004 - §10.6: used value of 'height' is tentative; may be
+-    // recalculated multiple times depending on 'min-height' and 'max-height'
+-    let constrained_height = apply_height_constraints(
+-        styled_dom,
+-        id,
+-        node_state,
+-        resolved_height,
+-        containing_block_size.height,
+-        _box_props,
+-        containing_block_height_definite,
+-        is_absolutely_positioned,
+-    );
++        // +spec:height-calculation-p004 - §10.6: used value of 'height' is tentative; may be
++        // recalculated multiple times depending on 'min-height' and 'max-height'
++        let ch = apply_height_constraints(
++            styled_dom,
++            id,
++            node_state,
++            resolved_height,
++            containing_block_size.height,
++            _box_props,
++            containing_block_height_definite,
++            is_absolutely_positioned,
++        );
++        (cw, ch)
++    };
+ 
+     // +spec:height-calculation-p013 - §8.1: width/height define content edge; padding/border/margin are optional surrounding areas
+     // Step 4: Convert to border-box dimensions, respecting box-sizing property
+@@ -1465,15 +1489,203 @@ pub fn calculate_used_size_for_node(
+     Ok(result)
+ }
+ 
++// +spec:height-calculation-p047 - §10.4: constraint violation table for replaced elements
++// with intrinsic ratios. Implements all 10 cases from the spec table, coordinating
++// width and height together to preserve the aspect ratio while respecting min/max constraints.
++// "Take the max-width and max-height as max(min, max) so that min ≤ max holds true."
++fn apply_constraint_violation_table(
++    styled_dom: &StyledDom,
++    id: NodeId,
++    node_state: &StyledNodeState,
++    w: f32,  // tentative width (ignoring min/max)
++    h: f32,  // tentative height (ignoring min/max)
++    containing_block_width: f32,
++    containing_block_height: f32,
++    box_props: &BoxProps,
++    containing_block_height_definite: bool,
++    is_absolutely_positioned: bool,
++) -> (f32, f32) {
++    use azul_css::props::basic::{
++        pixel::{DEFAULT_FONT_SIZE, PT_TO_PX},
++        SizeMetric,
++    };
++    use crate::solver3::getters::{
++        get_css_min_width, get_css_max_width, get_css_min_height, get_css_max_height, MultiValue,
++    };
++
++    // Helper to resolve a dimension value to pixels
++    fn resolve_dim(
++        px: &azul_css::props::basic::pixel::PixelValue,
++        containing: f32,
++        box_props: &BoxProps,
++        is_horizontal: bool,
++        containing_definite: bool,
++        is_abspos: bool,
++    ) -> Option<f32> {
++        let pixels_opt = match px.metric {
++            SizeMetric::Px => Some(px.number.get()),
++            SizeMetric::Pt => Some(px.number.get() * PT_TO_PX),
++            SizeMetric::In => Some(px.number.get() * 96.0),
++            SizeMetric::Cm => Some(px.number.get() * 96.0 / 2.54),
++            SizeMetric::Mm => Some(px.number.get() * 96.0 / 25.4),
++            SizeMetric::Em | SizeMetric::Rem => Some(px.number.get() * DEFAULT_FONT_SIZE),
++            SizeMetric::Percent => None,
++            _ => None,
++        };
++        match pixels_opt {
++            Some(v) => Some(v),
++            None => {
++                if !is_horizontal && !containing_definite && !is_abspos {
++                    None // percentage on height axis with indefinite CB
++                } else {
++                    px.to_percent().map(|p| {
++                        let (m1, m2, b1, b2, p1, p2) = if is_horizontal {
++                            (box_props.margin.left, box_props.margin.right,
++                             box_props.border.left, box_props.border.right,
++                             box_props.padding.left, box_props.padding.right)
++                        } else {
++                            (box_props.margin.top, box_props.margin.bottom,
++                             box_props.border.top, box_props.border.bottom,
++                             box_props.padding.top, box_props.padding.bottom)
++                        };
++                        resolve_percentage_with_box_model(containing, p.get(), (m1, m2), (b1, b2), (p1, p2))
++                    })
++                }
++            }
++        }
++    }
++
++    // Resolve min-width (default 0)
++    let min_w = match get_css_min_width(styled_dom, id, node_state) {
++        MultiValue::Exact(mw) => resolve_dim(&mw.inner, containing_block_width, box_props, true, true, true).unwrap_or(0.0),
++        _ => 0.0,
++    };
++
++    // Resolve max-width (default infinity)
++    let max_w = match get_css_max_width(styled_dom, id, node_state) {
++        MultiValue::Exact(mw) => {
++            if mw.inner.number.get() >= core::f32::MAX - 1.0 {
++                f32::MAX
++            } else {
++                resolve_dim(&mw.inner, containing_block_width, box_props, true, true, true).unwrap_or(f32::MAX)
++            }
++        }
++        _ => f32::MAX,
++    };
++
++    // Resolve min-height (default 0)
++    let min_h = match get_css_min_height(styled_dom, id, node_state) {
++        MultiValue::Exact(mh) => resolve_dim(&mh.inner, containing_block_height, box_props, false, containing_block_height_definite, is_absolutely_positioned).unwrap_or(0.0),
++        _ => 0.0,
++    };
++
++    // Resolve max-height (default infinity)
++    let max_h = match get_css_max_height(styled_dom, id, node_state) {
++        MultiValue::Exact(mh) => {
++            if mh.inner.number.get() >= core::f32::MAX - 1.0 {
++                f32::MAX
++            } else {
++                resolve_dim(&mh.inner, containing_block_height, box_props, false, containing_block_height_definite, is_absolutely_positioned).unwrap_or(f32::MAX)
++            }
++        }
++        _ => f32::MAX,
++    };
++
++    // +spec:height-calculation-p047 - §10.4: "Take the max-width and max-height as
++    // max(min, max) so that min ≤ max holds true."
++    let max_w = max_w.max(min_w);
++    let max_h = max_h.max(min_h);
++
++    // Guard against zero dimensions (avoid division by zero)
++    if w <= 0.0 || h <= 0.0 {
++        return (w.max(min_w).min(max_w), h.max(min_h).min(max_h));
++    }
++
++    // +spec:height-calculation-p047 - §10.4: constraint violation table (10 cases)
++    // w and h are tentative width/height ignoring min/max properties.
++    // The table selects resolved width/height based on which constraints are violated.
++    let w_over = w > max_w;
++    let w_under = w < min_w;
++    let h_over = h > max_h;
++    let h_under = h < min_h;
++
++    match (w_over, w_under, h_over, h_under) {
++        // Row 1: none — no constraint violation
++        (false, false, false, false) => (w, h),
++
++        // Row 2: w > max-width (only width too large)
++        (true, false, false, false) => {
++            let rw = max_w;
++            let rh = (max_w * h / w).max(min_h);
++            (rw, rh)
++        }
++
++        // Row 3: w < min-width (only width too small)
++        (false, true, false, false) => {
++            let rw = min_w;
++            let rh = (min_w * h / w).min(max_h);
++            (rw, rh)
++        }
++
++        // Row 4: h > max-height (only height too large)
++        (false, false, true, false) => {
++            let rw = (max_h * w / h).max(min_w);
++            let rh = max_h;
++            (rw, rh)
++        }
++
++        // Row 5: h < min-height (only height too small)
++        (false, false, false, true) => {
++            let rw = (min_h * w / h).min(max_w);
++            let rh = min_h;
++            (rw, rh)
++        }
++
++        // Row 6 & 7: (w > max-width) and (h > max-height)
++        (true, false, true, false) => {
++            if max_w / w <= max_h / h {
++                // Row 6: max-width/w ≤ max-height/h
++                let rw = max_w;
++                let rh = (max_w * h / w).max(min_h);
++                (rw, rh)
++            } else {
++                // Row 7: max-width/w > max-height/h
++                let rw = (max_h * w / h).max(min_w);
++                let rh = max_h;
++                (rw, rh)
++            }
++        }
++
++        // Row 8 & 9: (w < min-width) and (h < min-height)
++        (false, true, false, true) => {
++            if min_w / w <= min_h / h {
++                // Row 8: min-width/w ≤ min-height/h
++                let rw = (min_h * w / h).min(max_w);
++                let rh = min_h;
++                (rw, rh)
++            } else {
++                // Row 9: min-width/w > min-height/h
++                let rw = min_w;
++                let rh = (min_w * h / w).min(max_h);
++                (rw, rh)
++            }
++        }
++
++        // Row 10: (w < min-width) and (h > max-height)
++        (false, true, true, false) => (min_w, max_h),
++
++        // Row 11: (w > max-width) and (h < min-height)
++        (true, false, false, true) => (max_w, min_h),
++
++        // Remaining impossible combinations (e.g. w_over && w_under) — fallback to simple clamp
++        _ => (w.max(min_w).min(max_w), h.max(min_h).min(max_h)),
++    }
++}
++
+ /// Apply min-width and max-width constraints to tentative width
+ /// Per CSS 2.2 § 10.4: min-width overrides max-width if min > max
+ // +spec:height-calculation-p039 - §10.4: min-width/max-width constraint application
+-// +spec:height-calculation-p043 - §10.4: simple min/max clamping for non-replaced elements;
+-// +spec:height-calculation-p047 - §10.4: constraint violation table for replaced elements with
+-// intrinsic ratios (10 cases coordinating width+height while preserving aspect ratio);
+-// currently only simple clamping is implemented — the full table (w>max-width && h>max-height,
+-// w<min-width && h<min-height, mixed cases) with ratio-preserving resolution is TODO
+-// TODO: implement the §10.4 constraint violation table for replaced elements with intrinsic ratios
++// +spec:height-calculation-p043 - §10.4: simple min/max clamping for non-replaced elements
+ fn apply_width_constraints(
+     styled_dom: &StyledDom,
+     id: NodeId,
+-- 
+2.39.5 (Apple Git-154)
+

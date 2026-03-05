@@ -1,0 +1,65 @@
+From 892b4b25060933d7725f1498c9a8d9185e83a7b4 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:05:20 +0100
+Subject: [PATCH] spec(display-property): annotate box generation and display
+ type classification (p006)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:display-property-p006 markers at all implementation sites for
+CSS2§9.2 (box generation, block/inline-level classification, anonymous
+boxes, display property, and blockification rules).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index c2de5502..197cc1e3 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -618,6 +618,7 @@ pub enum PseudoElement {
+     After,
+ }
+ 
++// +spec:display-property-p006 - anonymous box types per CSS2§9.2.1.1 and §9.2.2.1
+ /// Types of anonymous boxes that can be generated
+ #[derive(Debug, Clone, Copy, PartialEq)]
+ pub enum AnonymousBoxType {
+@@ -970,6 +971,7 @@ impl LayoutTreeBuilder {
+             return Ok(());
+         }
+ 
++        // +spec:display-property-p006 - anonymous block boxes wrap inline runs when mixed with block-level boxes (CSS2§9.2.1.1)
+         // Mixed block and inline content requires anonymous wrappers.
+         let mut inline_run = Vec::new();
+ 
+@@ -1431,6 +1433,7 @@ impl LayoutTreeBuilder {
+     }
+ }
+ 
++// +spec:display-property-p006 - block-level elements generate block-level boxes (CSS2§9.2.1)
+ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     matches!(
+         get_display_type(styled_dom, node_id),
+@@ -1453,6 +1456,7 @@ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+ /// - Text nodes
+ /// - Generated content
+ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
++// +spec:display-property-p006 - inline-level elements generate inline-level boxes (CSS2§9.2.2)
+     // Text nodes are always inline-level
+     let node_data = &styled_dom.node_data.as_container()[node_id];
+     if matches!(node_data.get_node_type(), NodeType::Text(_)) {
+@@ -1907,6 +1911,7 @@ fn needs_table_parent_wrapper(
+ // Determines the display type of a node based on its tag and CSS properties.
+ // Delegates to getters::get_display_property which uses the compact cache fast path.
+ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDisplay {
++// +spec:display-property-p006 - display property controls box generation and blockification (CSS2§9.2.4, §9.7)
+     use crate::solver3::getters::get_display_property;
+     get_display_property(styled_dom, Some(node_id)).unwrap_or(LayoutDisplay::Inline)
+ }
+-- 
+2.39.5 (Apple Git-154)
+

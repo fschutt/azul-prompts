@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=48
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:margin-collapsing-p022` marker at the `layout_flex_grid` function, which delegates flex-direction, flex-wrap, and order handling to the Taffy layout engine — matching the spec paragraph about flex containers laying out contents in any direction and order.

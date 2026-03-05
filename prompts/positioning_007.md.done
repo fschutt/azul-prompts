@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=130
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:positioning-p007` markers at 7 implementation sites covering: "positioned" element definition (position != static), fixed positioning model (viewport/page-box CB), margin non-collapsing for fixed/absolute elements (BFC skip in both Pass 1 and Pass 2), box offset percentage resolution (top/bottom → CB height, left/right → CB width), absolute top offset semantics (margin edge below CB top), and relative positioning offsets (w.r.t. the box itself).

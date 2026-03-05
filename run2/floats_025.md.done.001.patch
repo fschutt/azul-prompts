@@ -1,0 +1,30 @@
+From 255e7ab0f38db32a73ab0423a948f5f63114527b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:54:40 +0100
+Subject: [PATCH] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.8.3=20clear?=
+ =?UTF-8?q?=20property=20interaction=20with=20float=20positioning=20(float?=
+ =?UTF-8?q?s-p025)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..b03fb8e5 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -347,6 +347,7 @@ impl FloatingContext {
+     // +spec:floats-p017 - §9.5.2 Controlling flow next to floats: the 'clear' property
+     // +spec:height-calculation-p017 - §9.5.2: clearance computation; C = max(C1,C2), negative clearance supported (e.g. clearance = 2em - 3em = -1em)
+     // +spec:height-calculation-p019 - §9.5.2: clearance computation; clearance + margin-top = distance to clear; can be negative (e.g. clearance = 2em - 3em = -1em)
++    // +spec:floats-p025 - §9.8.3: clear property on sibling prevents position next to floats; sibling content begins below float
+     // +spec:floats-p022 - §9.8.3: clear:right on sibling pushes it below float:right elements
+     // +spec:floats-p008 - §9.5.2: clearance computation (C = max(C1,C2), uses simpler C1-only
+     //   alternative since spec proves C2 < C1); negative clearance supported (e.g. -1em)
+-- 
+2.39.5 (Apple Git-154)
+

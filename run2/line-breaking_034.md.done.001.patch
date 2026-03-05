@@ -1,0 +1,226 @@
+From ecf440f2ca7639800bcaf6357e341e9d684ab11f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:34:35 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-breaking):=20implement=20word-break?=
+ =?UTF-8?q?=20property=20(=C2=A75.2)=20for=20Knuth-Plass=20line=20breaker?=
+ =?UTF-8?q?=20(line-breaking-p034)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add WordBreak enum (Normal, BreakAll, KeepAll) to UnifiedConstraints and
+implement word-break logic in the Knuth-Plass line breaking algorithm:
+
+- break-all: inserts zero-cost break opportunities between every cluster,
+  allowing lines to break within any word
+- keep-all: groups all adjacent clusters (including CJK) into single words,
+  suppressing intra-word break opportunities
+- normal: allows breaks between CJK characters but keeps Latin/other
+  script words intact (default behavior)
+
+The deprecated break-word keyword decomposes to normal + overflow-wrap:
+anywhere at the caller level per spec.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs       | 32 ++++++++++++++++++-
+ layout/src/text3/knuth_plass.rs | 54 ++++++++++++++++++++++++++++++---
+ 2 files changed, 80 insertions(+), 6 deletions(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..306c6b9d 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -723,6 +723,9 @@ pub struct UnifiedConstraints {
+     pub columns: u32,
+     pub column_gap: f32,
+     pub hanging_punctuation: bool,
++
++    // +spec:line-breaking-p034 - §5.2 word-break property controls soft wrap opportunities
++    pub word_break: WordBreak,
+ }
+ 
+ impl Default for UnifiedConstraints {
+@@ -759,6 +762,7 @@ impl Default for UnifiedConstraints {
+             initial_letter: None,
+             line_clamp: None,
+             text_wrap: TextWrap::default(),
++            word_break: WordBreak::default(),
+         }
+     }
+ }
+@@ -787,6 +791,7 @@ impl Hash for UnifiedConstraints {
+         self.columns.hash(state);
+         (self.column_gap.round() as usize).hash(state);
+         self.hanging_punctuation.hash(state);
++        self.word_break.hash(state);
+     }
+ }
+ 
+@@ -815,6 +820,7 @@ impl PartialEq for UnifiedConstraints {
+             && self.columns == other.columns
+             && round_eq(self.column_gap, other.column_gap)
+             && self.hanging_punctuation == other.hanging_punctuation
++            && self.word_break == other.word_break
+     }
+ }
+ 
+@@ -1072,6 +1078,18 @@ pub enum TextWrap {
+     NoWrap,
+ }
+ 
++// +spec:line-breaking-p034 - §5.2 word-break property: normal, break-all, keep-all, break-word
++#[derive(Debug, Clone, Copy, PartialEq, Hash, Eq, PartialOrd, Ord, Default)]
++pub enum WordBreak {
++    /// Default line break rules; CJK characters can break between each other.
++    #[default]
++    Normal,
++    /// Allow line breaks between any two characters (including within words).
++    BreakAll,
++    /// Suppress soft wrapping opportunities within words, including CJK.
++    KeepAll,
++}
++
+ // initial-letter
+ #[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
+ pub struct InitialLetter {
+@@ -6375,7 +6393,7 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+ /// - This is "overflow-wrap: break-word" behavior
+ ///
+ /// # Missing Features:
+-/// - \u274c word-break property (normal, break-all, keep-all)
++/// - \u2705 word-break property (normal, break-all, keep-all)
+ /// - \u274c line-break property (auto, loose, normal, strict, anywhere)
+ /// - \u274c overflow-wrap: anywhere vs break-word distinction
+ /// - \u274c white-space: break-spaces handling
+@@ -7370,6 +7388,18 @@ fn is_arabic_cluster(cluster: &ShapedCluster) -> bool {
+     cluster.glyphs.iter().any(|g| g.script == Script::Arabic)
+ }
+ 
++// +spec:line-breaking-p034 - §5.2 word-break: helper to identify CJK script clusters
++/// Returns true if a cluster is from a CJK script (Chinese/Japanese/Korean),
++/// where line breaks between characters are normally allowed (word-break: normal)
++/// but suppressed under word-break: keep-all.
++pub fn is_cjk_cluster(cluster: &ShapedCluster) -> bool {
++    use crate::text3::script::Script;
++    cluster.glyphs.iter().any(|g| matches!(
++        g.script,
++        Script::Mandarin | Script::Hiragana | Script::Katakana | Script::Hangul
++    ))
++}
++
+ /// Helper to identify if an item is a word separator (like a space).
+ pub fn is_word_separator(item: &ShapedItem) -> bool {
+     if let ShapedItem::Cluster(c) = item {
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..e44f0798 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -9,10 +9,10 @@ use hyphenation::{Hyphenator, Standard};
+ use crate::text3::cache::Standard;
+ 
+ use crate::text3::cache::{
+-    get_base_direction_from_logical, get_item_measure, is_word_separator, AvailableSpace,
+-    BidiDirection, GlyphKind, JustifyContent, LayoutError, LoadedFonts, LogicalItem, OverflowInfo,
+-    ParsedFontTrait, Point, PositionedItem, Rect, ShapedCluster, ShapedGlyph, ShapedItem,
+-    TextAlign, UnifiedConstraints, UnifiedLayout,
++    get_base_direction_from_logical, get_item_measure, is_cjk_cluster, is_word_separator,
++    AvailableSpace, BidiDirection, GlyphKind, JustifyContent, LayoutError, LoadedFonts,
++    LogicalItem, OverflowInfo, ParsedFontTrait, Point, PositionedItem, Rect, ShapedCluster,
++    ShapedGlyph, ShapedItem, TextAlign, UnifiedConstraints, UnifiedLayout, WordBreak,
+ };
+ 
+ const INFINITY_BADNESS: f32 = 10000.0;
+@@ -81,7 +81,8 @@ pub(crate) fn kp_layout<T: ParsedFontTrait>(
+     }
+ 
+     // Convert ShapedItems into a sequence of Boxes, Glue, and Penalties
+-    let nodes = convert_items_to_nodes(items, hyphenator, fonts);
++    // +spec:line-breaking-p034 - §5.2 word-break property affects break opportunity generation
++    let nodes = convert_items_to_nodes(items, hyphenator, fonts, constraints.word_break);
+ 
+     // Dynamic Programming to find optimal breakpoints
+     let breaks = find_optimal_breakpoints(&nodes, constraints);
+@@ -93,11 +94,13 @@ pub(crate) fn kp_layout<T: ParsedFontTrait>(
+     Ok(final_layout)
+ }
+ 
++// +spec:line-breaking-p034 - §5.2 word-break property: converts items respecting word-break rules
+ /// Converts a slice of ShapedItems into the Box/Glue/Penalty model.
+ fn convert_items_to_nodes<T: ParsedFontTrait>(
+     items: &[ShapedItem],
+     hyphenator: Option<&Standard>,
+     fonts: &LoadedFonts<T>,
++    word_break: WordBreak,
+ ) -> Vec<LayoutNode> {
+     let mut nodes = Vec::new();
+     let is_vertical = false; // Knuth-Plass is horizontal-only for now
+@@ -120,10 +123,38 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                 });
+             }
+             ShapedItem::Cluster(cluster) => {
++                // +spec:line-breaking-p034 - §5.2 word-break: break-all inserts break
++                // opportunities between every character pair
++                if word_break == WordBreak::BreakAll {
++                    // break-all: each cluster is its own "word" with a break after it
++                    nodes.push(LayoutNode::Box(
++                        ShapedItem::Cluster(cluster.clone()),
++                        cluster.advance,
++                    ));
++                    // Insert a zero-width penalty to allow breaking after each cluster
++                    nodes.push(LayoutNode::Penalty {
++                        item: None,
++                        width: 0.0,
++                        penalty: 0.0,
++                    });
++                    continue;
++                }
++
+                 // 1. Collect all adjacent clusters to form a full "word".
+                 let mut current_word_clusters = vec![cluster.clone()];
+                 while let Some(peeked_item) = item_iter.peek() {
+                     if let ShapedItem::Cluster(next_cluster) = peeked_item {
++                        // +spec:line-breaking-p034 - §5.2 word-break: normal allows breaks
++                        // between CJK characters; keep-all suppresses them
++                        if word_break == WordBreak::Normal
++                            && (is_cjk_cluster(current_word_clusters.last().unwrap())
++                                || is_cjk_cluster(next_cluster))
++                        {
++                            // Under normal mode, CJK clusters are individual break units.
++                            // Stop collecting here so each CJK cluster gets its own
++                            // break opportunity.
++                            break;
++                        }
+                         current_word_clusters.push(next_cluster.clone());
+                         item_iter.next(); // Consume the peeked item
+                     } else {
+@@ -132,6 +163,11 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     }
+                 }
+ 
++                // +spec:line-breaking-p034 - §5.2 word-break: normal - insert break
++                // opportunity after CJK clusters
++                let last_is_cjk = word_break == WordBreak::Normal
++                    && current_word_clusters.last().map_or(false, is_cjk_cluster);
++
+                 // 2. Try to find all hyphenation opportunities for this word.
+                 let hyphenation_breaks = hyphenator.and_then(|h| {
+                     crate::text3::cache::find_all_hyphenation_breaks(
+@@ -147,6 +183,14 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     for c in current_word_clusters {
+                         nodes.push(LayoutNode::Box(ShapedItem::Cluster(c.clone()), c.advance));
+                     }
++                    // Allow break after CJK characters under normal mode
++                    if last_is_cjk {
++                        nodes.push(LayoutNode::Penalty {
++                            item: None,
++                            width: 0.0,
++                            penalty: 0.0,
++                        });
++                    }
+                 } else {
+                     // 3. Convert word + hyphenation breaks into a sequence of Boxes and Penalties.
+                     let breaks = hyphenation_breaks.unwrap();
+-- 
+2.39.5 (Apple Git-154)
+

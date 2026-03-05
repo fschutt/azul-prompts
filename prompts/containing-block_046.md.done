@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=64
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:containing-block-p046` marker at the `layout_formatting_context` dispatch function in fc.rs, complementing existing p046 markers in mod.rs (containing block and initial containing block definitions at lines 765/845) and layout_tree.rs (independent formatting context and formatting context definitions at lines 2283/2336). The spec paragraph is a css-display-3 property index cross-referencing these glossary terms; all implementations are correct.

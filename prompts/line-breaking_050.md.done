@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=4
+elapsed_secs=94
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Added handling for U+200B (zero width space) as a soft wrap opportunity per CSS Text 3 §5. The spec states that scripts like Thai, Lao, and Khmer use U+200B as an explicit word delimiter since they don't use spaces between words. Previously U+200B was not recognized as a break opportunity because Rust's `char::is_whitespace()` excludes it. Added `is_zero_width_space()` helper, wired it into both the greedy (`is_break_opportunity`) and Knuth-Plass (`convert_items_to_nodes`) line breakers as a zero-width break point.

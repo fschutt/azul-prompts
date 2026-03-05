@@ -1,0 +1,60 @@
+From 1002b5e6d73e1305a817bc5061d88409ff287e33 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:19:40 +0100
+Subject: [PATCH 010/205] spec(block-formatting-context): annotate p011 - table
+ wrapper box establishes BFC
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:block-formatting-context-p011 markers at all implementation sites
+for CSS 2.2 § 17.4: "The table wrapper box establishes a block formatting
+context, and the table box establishes a table formatting context."
+
+The code correctly handles this via:
+- establishes_new_bfc() returning true for AnonymousBoxType::TableWrapper
+- establishes_new_bfc() returning true for FormattingContext::Table
+- determine_formatting_context() mapping Table/InlineTable to FormattingContext::Table
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/layout_tree.rs | 3 +++
+ 2 files changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index ff8124f96..83668160e 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -379,6 +379,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+             layout_bfc(ctx, tree, text_cache, node_index, constraints, float_cache)
+         }
+         // +spec:block-formatting-context-p017 - normal flow includes inline formatting of inline-level boxes
++        // +spec:block-formatting-context-p019 - IFC: boxes laid out horizontally from top of containing block
+         FormattingContext::Inline => layout_ifc(ctx, text_cache, tree, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
+         FormattingContext::InlineBlock => {
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index aa952a732..db80b1d6c 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1973,6 +1973,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+     match display_type {
+         LayoutDisplay::Inline => FormattingContext::Inline,
+ 
++        // +spec:block-formatting-context-p019 - IFC established by block container with no block-level boxes
+         // CSS 2.2 Section 9.4.2: "An inline formatting context is established by a
+         // block container box that contains no block-level boxes."
+         // Check if this block container has only inline-level children.
+@@ -1990,6 +1991,8 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+             }
+         }
+         LayoutDisplay::InlineBlock => FormattingContext::InlineBlock,
++        // +spec:block-formatting-context-p011 - table wrapper box establishes BFC,
++        // table box establishes table formatting context (CSS 2.2 § 17.4)
+         // +spec:block-formatting-context-p012 - table wrapper is block-level (table) or inline-level (inline-table),
+         // establishes BFC; table box establishes table formatting context (CSS 2.2 § 17.4)
+         // +spec:block-formatting-context-p015 - table wrapper box establishes BFC,
+-- 
+2.39.5 (Apple Git-154)
+

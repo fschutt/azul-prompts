@@ -1,0 +1,57 @@
+From 7fcfb7ba1af251bd70b7a88c5539447e88afa99c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:09:31 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-block):=20annotate=20=C2=A78.1=20te?=
+ =?UTF-8?q?xt-indent=20inheritance=20into=20inline-block=20elements=20(inl?=
+ =?UTF-8?q?ine-block-p031)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+CSS Text 3 §8.1 notes that text-indent inherits and therefore affects
+descendant inline-block elements. The implementation correctly handles
+this: layout_bfc resolves text-indent per-node from CSS properties,
+and inline-blocks dispatch to layout_bfc, so inherited text-indent
+values are properly applied.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 2 ++
+ layout/src/text3/cache.rs | 1 +
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..603a406c 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -459,6 +459,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:inline-block-p003 - inside of inline-block is formatted as a block box (CSS2§9.2.4)
+         // +spec:inline-block-p004 - inside of inline-block formatted as block box; element itself is atomic inline-level box (CSS2§9.2.2/9.2.4)
+         // +spec:inline-block-p006 - atomic inline: inline-block establishes new formatting context and cannot split across lines (CSS-DISPLAY-3 glossary)
++        // +spec:inline-block-p031 - inline-block establishes BFC; inherited text-indent resolved inside layout_bfc (CSS Text 3 §8.1 Note)
+         FormattingContext::InlineBlock => {
+             // CSS 2.2 § 9.4.1: "inline-blocks... establish new block formatting contexts"
+             // InlineBlock ALWAYS establishes a BFC for its contents.
+@@ -3158,6 +3159,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+     );
+ 
+     // +spec:floats-p029 - resolve text-indent property value for first-line indentation (CSS Text 3 §8.1)
++    // +spec:inline-block-p031 - text-indent inherits; resolved here per-node so inherited value applies to inline-block BFCs (CSS Text 3 §8.1 Note)
+     // Get text-indent
+     let text_indent = styled_dom
+         .css_property_cache
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..752bb938 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6872,6 +6872,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+         }
+ 
+         // +spec:floats-p029 - text-indent applied to first line; adds to start_x which already accounts for float exclusions
++        // +spec:inline-block-p031 - text-indent affects first line of each block container including inline-blocks (CSS Text 3 §8.1)
+         // Apply text-indent only to the very first segment of the first line.
+         if is_first_line_of_para && segment_idx == 0 {
+             main_axis_pen += constraints.text_indent;
+-- 
+2.39.5 (Apple Git-154)
+

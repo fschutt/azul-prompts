@@ -1,0 +1,58 @@
+From 3461c49bd78137d3f7ff916e19836fea7f3a635a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:27:11 +0100
+Subject: [PATCH] =?UTF-8?q?spec(block-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A79.1=20visual=20formatting=20model=20introduction?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:block-formatting-context-p038 markers at implementation sites for
+CSS 2.2 §9.1 (Introduction to the visual formatting model):
+- layout_formatting_context: dispatches by formatting context type (box
+  dimensions/type, positioning scheme)
+- match on FormattingContext: each element generates boxes laid out per
+  its formatting context (normal flow, float, absolute)
+- layout_document: viewport handling per §9.1.1
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 2 ++
+ layout/src/solver3/mod.rs | 1 +
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 74b79038..f775b296 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -344,6 +344,7 @@ pub struct LayoutResult {
+ /// - CSS 2.2 § 9.4: Formatting contexts
+ /// - CSS Flexbox § 3: Flex formatting contexts
+ /// - CSS Grid § 5: Grid formatting contexts
++// +spec:block-formatting-context-p038 - §9.1 layout governed by box dimensions/type, positioning scheme (normal flow, float, absolute)
+ pub fn layout_formatting_context<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     tree: &mut LayoutTree,
+@@ -362,6 +363,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         constraints.available_size
+     );
+ 
++    // +spec:block-formatting-context-p038 - §9.1 each element generates boxes; dispatch by formatting context type
+     match node.formatting_context {
+         FormattingContext::Block { .. } => {
+             layout_bfc(ctx, tree, text_cache, node_index, constraints, float_cache)
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index 3a62bc6b..0ebcb754 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -399,6 +399,7 @@ impl<'a, T: ParsedFontTrait> LayoutContext<'a, T> {
+ 
+ /// Main entry point for the incremental, cached layout engine
+ #[cfg(feature = "text_layout")]
++// +spec:block-formatting-context-p038 - §9.1.1 viewport: user agents offer viewport, may change layout when resized
+ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+     cache: &mut LayoutCache,
+     text_cache: &mut TextLayoutCache,
+-- 
+2.39.5 (Apple Git-154)
+

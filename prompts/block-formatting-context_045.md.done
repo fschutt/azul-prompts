@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=66
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:block-formatting-context-p045` marker at the tentative height constraint application site (sizing.rs:1405) where min-height/max-height are applied to the tentative used height, as required by §10.6's note that "the used value of 'height' calculated below is a tentative value, and may have to be calculated multiple times." Three existing p045 markers already covered §10.5 content-box height (fc.rs:2315), §10.6 height resolution (sizing.rs:1269), and §10.6.2/§10.6.3 auto-margin=0 (geometry.rs:147).

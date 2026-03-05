@@ -1,0 +1,69 @@
+From 5086bcb4af21bdb7a7e7fbadaa4555fccadd3297 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:44:38 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20annotate=20=C2=A78.1?=
+ =?UTF-8?q?=20box=20dimensions=20(content/padding/border/margin=20areas=20?=
+ =?UTF-8?q?and=20edges)=20(width-calculation-p042)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 3 +++
+ layout/src/solver3/sizing.rs   | 4 +++-
+ 2 files changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2bf..f08b7fe4e 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -28,6 +28,7 @@ pub enum BoxSizing {
+ // +spec:height-calculation-p041 - §8.1: margin edge surrounds margin; if margin is 0, margin edge = border edge; four margin edges define the margin box
+ // +spec:height-calculation-p044 - §8.1: each box has content area and optional surrounding padding, border, margin areas; four edges define four boxes
+ // +spec:height-calculation-p050 - §8.1: box has content area and optional surrounding padding, border, margin areas; size of each area specified by properties
++// +spec:width-calculation-p042 - §8.1: each box has content area and optional surrounding padding, border, margin areas; width is part of content edge
+ #[derive(Debug, Clone, PartialEq, PartialOrd)]
+ pub struct PositionedRectangle {
+     /// The outer bounds of the rectangle
+@@ -43,6 +44,7 @@ pub struct PositionedRectangle {
+ // +spec:box-model-p002 - §8.1: each box has four edges (content, padding, border, margin) with top/right/bottom/left
+ // +spec:box-model-p003 - each edge (margin, padding, border) broken down into top, right, bottom, left
+ // +spec:box-model-p006 - §8.1: margin, border, padding broken into top, right, bottom, left segments
++// +spec:width-calculation-p042 - §8.1: margin/border/padding broken into top, right, bottom, left segments (LM, RP, TB, etc.)
+ // +spec:box-model-p023 - §10.8: empty inline elements still have margins, padding, borders that influence line height
+ // +spec:box-model-p050 - css-box-4 defines the terms: margin, padding, border (referenced by css-text-3)
+ // +spec:height-calculation-p013 - §8.1: margin/border/padding broken down into top, right, bottom, left segments
+@@ -329,6 +331,7 @@ impl ResolvedBoxProps {
+     // +spec:height-calculation-p013 - §8.1: content edge (inner edge) surrounds the rectangle given by width and height
+     // +spec:height-calculation-p044 - §8.1: content edge surrounds rectangle given by width and height; padding edge = content edge if padding is 0
+     // +spec:height-calculation-p050 - §8.1: content edge (inner edge) surrounds rectangle given by width and height; padding/border/margin edges nest outward
++    // +spec:width-calculation-p042 - §8.1: content edge surrounds rectangle given by width; padding/border/margin edges nest outward
+     /// Calculates the inner content-box size from an outer border-box size,
+     /// correctly accounting for the specified writing mode.
+     pub fn inner_size(&self, outer_size: LogicalSize, wm: LayoutWritingMode) -> LogicalSize {
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6fd..8e71d3690 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -404,7 +404,8 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+                     // The measurement above only accounts for the text content.
+                     // Since this node is an InlineBlock, it is a box that includes its own chrome.
+                     // We use the resolved box_props (resolved during tree generation).
+-                    let h_extras = node.box_props.padding.left + node.box_props.padding.right 
++                    // +spec:width-calculation-p042 - §8.1: padding and border areas surround content area horizontally
++                    let h_extras = node.box_props.padding.left + node.box_props.padding.right
+                                  + node.box_props.border.left + node.box_props.border.right;
+                     // +spec:height-calculation-p034 - §8.1: padding and border areas surround content area vertically
+                     let v_extras = node.box_props.padding.top + node.box_props.padding.bottom
+@@ -1414,6 +1415,7 @@ pub fn calculate_used_size_for_node(
+     );
+ 
+     // +spec:height-calculation-p013 - §8.1: width/height define content edge; padding/border/margin are optional surrounding areas
++    // +spec:width-calculation-p042 - §8.1: width defines content edge; content-box adds padding+border outside, border-box includes them
+     // Step 4: Convert to border-box dimensions, respecting box-sizing property
+     // CSS box-sizing:
+     // - content-box (default): width/height set content size, border+padding are added
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,29 @@
+From f7672e5f758f72e4645122a3452b1a1483a561fd Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:55:27 +0100
+Subject: [PATCH] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.3=20float=20?=
+ =?UTF-8?q?initial=20sizing=20step=20(floats-p034)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..f87967eb 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1122,6 +1122,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+             let float_type = get_float_property(ctx.styled_dom, Some(node_id));
+ 
+             if float_type != LayoutFloat::None {
++                // +spec:floats-p034 - §9.3: float box is first laid out (sized) according to the normal flow before being shifted
+                 // Calculate float size just-in-time if not already computed
+                 let float_size = match child_node.used_size {
+                     Some(size) => size,
+-- 
+2.39.5 (Apple Git-154)
+

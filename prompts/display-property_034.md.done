@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=44
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Added `+spec:display-property-p034` marker comments at the formatting context dispatcher in `fc.rs` and the containing block / in-flow handling in `mod.rs`, complementing the 5 existing markers in `layout_tree.rs` that already cover the CSS-DISPLAY-3 defined-here index terms.

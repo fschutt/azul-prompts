@@ -1,0 +1,79 @@
+From 6e3f8d9cabe004b4904d3edc33c9c914b7e8e19f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:00:51 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A79.4.2=20text-align=20horizontal=20distribution=20and=20fi?=
+ =?UTF-8?q?x=20justify=20for=20inline-block=20(inline-formatting-context-p?=
+ =?UTF-8?q?015)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Fix: can_justify_after() was returning true for Object items (inline-blocks,
+inline-tables), which meant extra justification spacing was added after them.
+Per CSS 2.2 §9.4.2, text-align:justify may stretch spaces and words in inline
+boxes but NOT in inline-table and inline-block boxes. Changed to return false
+for non-Cluster, non-Break items.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 1 +
+ layout/src/text3/cache.rs | 9 +++++++--
+ 2 files changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..48e59962 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3354,6 +3354,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             StyleHyphens::Auto => true,
+         },
+         text_orientation,
++        // +spec:inline-formatting-context-p015 - §9.4.2: text-align property controls horizontal distribution of inline boxes within line box
+         text_align: match text_align {
+             StyleTextAlign::Start => text3::cache::TextAlign::Start,
+             StyleTextAlign::End => text3::cache::TextAlign::End,
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..61673a2a 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6797,6 +6797,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             continue;
+         }
+ 
++        // +spec:inline-formatting-context-p015 - §9.4.2: text-align:justify stretches spaces/words in inline boxes but not inline-table/inline-block
+         // 2. Calculate justification spacing *for this segment only*.
+         let (extra_word_spacing, extra_char_spacing) = if constraints.text_justify
+             != JustifyContent::None
+@@ -6842,6 +6843,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             .map(|item| get_item_measure(item, is_vertical))
+             .sum();
+ 
++        // +spec:inline-formatting-context-p015 - §9.4.2: when total inline-level box width < line box width, text-align determines horizontal distribution
+         // +spec:containing-block-p037 - §6.1 text-align: alignment is w.r.t. line box start/end sides, NOT viewport or containing block
+         // 3. Calculate alignment offset *within this segment*.
+         let remaining_space = segment.width - final_segment_width;
+@@ -7381,6 +7383,7 @@ pub fn is_word_separator(item: &ShapedItem) -> bool {
+     }
+ }
+ 
++// +spec:inline-formatting-context-p015 - §9.4.2: justify stretches spaces/words in inline boxes, not inline-table/inline-block
+ /// Helper to identify if space can be added after an item.
+ fn can_justify_after(item: &ShapedItem) -> bool {
+     if let ShapedItem::Cluster(c) = item {
+@@ -7388,8 +7391,10 @@ fn can_justify_after(item: &ShapedItem) -> bool {
+             !g.is_whitespace() && classify_character(g as u32) != CharacterClass::Combining
+         })
+     } else {
+-        // Can generally justify after inline objects unless they are followed by a break.
+-        !matches!(item, ShapedItem::Break { .. })
++        // Per CSS 2.2 §9.4.2, justification must NOT stretch inline-table and
++        // inline-block boxes. Object items represent these atomic inline-level
++        // boxes, so we return false to prevent adding justification space after them.
++        false
+     }
+ }
+ 
+-- 
+2.39.5 (Apple Git-154)
+

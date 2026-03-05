@@ -1,0 +1,80 @@
+From 0a54fbcf76e02bb6180fb752b9453d821c2fb4a8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:09:26 +0100
+Subject: [PATCH] spec(intrinsic-sizing): annotate css-sizing-3 term
+ definitions referenced by css-flexbox-1 (intrinsic-sizing-p007)
+
+Mark implementation sites for CSS-SIZING-3 terms: min-content size, max-content size,
+intrinsic size contribution, automatic size, available space, definite/indefinite,
+min-content constraint, max-content constraint, and preferred size.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 1 +
+ layout/src/solver3/sizing.rs   | 4 ++++
+ layout/src/text3/cache.rs      | 1 +
+ 3 files changed, 6 insertions(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2b..2ee074d9 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -356,6 +356,7 @@ pub type BoxProps = ResolvedBoxProps;
+ pub use azul_css::props::layout::{LayoutClear, LayoutFloat};
+ 
+ // +spec:box-model-p046 - css-sizing-3 references: intrinsic sizes (min-content, max-content) defined by css-sizing-3
++// +spec:intrinsic-sizing-p007 - css-sizing-3 §: min-content size, max-content size, preferred size, intrinsic size contribution definitions
+ /// Represents the intrinsic sizing information for an element, calculated
+ /// without knowledge of the final containing block size.
+ #[derive(Debug, Clone, Copy, Default)]
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..d72f5c45 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -114,6 +114,7 @@ pub fn resolve_percentage_with_box_model(
+     (containing_block_dimension * percentage).max(0.0)
+ }
+ 
++// +spec:intrinsic-sizing-p007 - css-sizing-3 §: intrinsic sizing pass computes min-content and max-content sizes bottom-up
+ /// Phase 2a: Calculate intrinsic sizes (bottom-up pass)
+ pub fn calculate_intrinsic_sizes<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+@@ -1160,6 +1161,7 @@ pub fn calculate_used_size_for_node(
+     // Step 1: Resolve the CSS `width` property into a concrete pixel value.
+     // Percentage values for `width` are resolved against the containing block's width.
+     let resolved_width = match css_width.unwrap_or_default() {
++        // +spec:intrinsic-sizing-p007 - css-sizing-3 §: automatic size (auto) — resolved per display type
+         LayoutWidth::Auto => {
+             // +spec:box-model-p035 - §10.3.5: floating non-replaced elements with auto width use shrink-to-fit
+             // CSS 2.2 §10.3.5: For floats, the available width for shrink-to-fit is the
+@@ -1260,6 +1262,7 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:intrinsic-sizing-p007 - css-sizing-3 §: min-content and max-content as width keywords resolve to intrinsic sizes
+         LayoutWidth::MinContent => intrinsic.min_content_width,
+         LayoutWidth::MaxContent => intrinsic.max_content_width,
+         LayoutWidth::Calc(_) => intrinsic.max_content_width, // TODO: resolve calc
+@@ -1371,6 +1374,7 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:intrinsic-sizing-p007 - css-sizing-3 §: min-content and max-content as height keywords resolve to intrinsic sizes
+         LayoutHeight::MinContent => intrinsic.min_content_height,
+         LayoutHeight::MaxContent => intrinsic.max_content_height,
+         LayoutHeight::Calc(_) => intrinsic.max_content_height, // TODO: resolve calc
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..71c6653a 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -59,6 +59,7 @@ use crate::text3::script::{script_to_language, Language, Script};
+ ///
+ /// This is critical for proper handling of intrinsic sizing in Flexbox/Grid
+ /// where the available space may be indefinite during the measure phase.
++// +spec:intrinsic-sizing-p007 - css-sizing-3 §: available space, definite/indefinite, min-content constraint, max-content constraint
+ #[derive(Debug, Clone, Copy, PartialEq)]
+ pub enum AvailableSpace {
+     /// A specific amount of space is available (in pixels)
+-- 
+2.39.5 (Apple Git-154)
+

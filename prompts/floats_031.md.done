@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=54
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The `clearance_offset` function correctly implements §9.5.2's requirement that `clear:both` places the top border edge below the bottom outer edge of all earlier left- and right-floating boxes. Added `+spec:floats-p031` markers at both call sites (floating elements at line 1167 and non-floating block elements at line 1403) in addition to the existing markers on the function itself.

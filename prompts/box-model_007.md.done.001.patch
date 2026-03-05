@@ -1,0 +1,26 @@
+From 31876a44632be4486647a1005ea96e8ec294d46c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:39:08 +0100
+Subject: [PATCH] spec(box-model): annotate CSS Flexbox substantive change -
+ auto margins as zero for abspos static position (box-model-p007)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2b..22ff3387 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -147,6 +147,7 @@ impl UnresolvedMargin {
+             // +spec:block-formatting-context-p045 - §10.6.2/10.6.3: auto margin-top/margin-bottom used value is 0
+             // +spec:block-formatting-context-p046 - §10.6.2/§10.6.3: auto vertical margins resolve to 0
+             // +spec:box-model-p004 - §10.6.2/§10.6.3: auto margin-top/margin-bottom used value is 0
++            // +spec:box-model-p007 - CSS Flexbox substantive change: auto margins treated as zero for abspos flex child static position
+             // +spec:box-model-p008 - CSS Flexbox: auto margins treated as zero for abspos flex child static position
+             // +spec:box-model-p025 - §10.6.3: if margin-top or margin-bottom are auto, their used value is 0
+             // +spec:height-calculation-p012 - §10.6.3: if margin-top or margin-bottom are auto, their used value is 0
+-- 
+2.39.5 (Apple Git-154)
+

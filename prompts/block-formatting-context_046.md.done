@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=62
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Existing markers already covered all §10.6 requirements (tentative height + min/max, auto vertical margins = 0, replaced element intrinsic height, block-level non-replaced auto height from content). Added a clarifying annotation about §10.6.3's note that the same rules apply when overflow is not visible but has been propagated to the viewport.

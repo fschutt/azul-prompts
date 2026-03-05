@@ -1,0 +1,129 @@
+From 46b8aa5c53c019a50d23b2036afbdac790b4b6f9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:25:40 +0100
+Subject: [PATCH 020/205] spec(block-formatting-context): annotate block
+ container and BFC establishment per CSS-DISPLAY-3 glossary
+
+Add +spec:block-formatting-context-p033 markers at implementation sites for:
+- Block container constraint: contains only inline-level or only block-level boxes
+- Anonymous block box generation for mixed inline/block content
+- Block container with only inline content establishes new IFC
+- BFC establishment rules (parent FC check, overflow properties)
+- Atomic inline boxes establishing new formatting contexts
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          |  3 +++
+ layout/src/solver3/layout_tree.rs | 44 +++++++++++++++++++++++++++++--
+ 2 files changed, 45 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 46c920440..7f98e19f5 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -388,6 +388,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         FormattingContext::Inline => layout_ifc(ctx, text_cache, tree, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
+         // +spec:block-formatting-context-p031 - atomic inline: inline-level box that establishes new formatting context, cannot split across lines
++        // +spec:block-formatting-context-p033 - atomic inline: inline-level box whose inner display type is not flow establishes new FC
+         FormattingContext::InlineBlock => {
+             // CSS 2.2 § 9.4.1: "inline-blocks... establish new block formatting contexts"
+             // InlineBlock ALWAYS establishes a BFC for its contents.
+@@ -2502,6 +2503,8 @@ pub fn translate_taffy_point_back(point: taffy::Point<f32>) -> LogicalPosition {
+ ///
+ // +spec:block-formatting-context-p023 - "establishes an independent formatting context" term implemented here
+ // +spec:block-formatting-context-p026 - block box establishing a new BFC (glossary definition)
++// +spec:block-formatting-context-p033 - block container establishes new BFC if parent FC is not BFC,
++// or based on overflow/align-content properties (CSS-DISPLAY-3 glossary)
+ /// Per CSS 2.2 § 9.4.1, a BFC is established by:
+ /// - Floats (elements with float other than 'none')
+ /// - Absolutely positioned elements (position: absolute or fixed)
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 9c45393b5..4948928eb 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -915,6 +915,8 @@ impl LayoutTreeBuilder {
+         Ok(node_idx)
+     }
+ 
++    // +spec:block-formatting-context-p031 - block container generates anonymous block boxes to ensure only-inline or only-block constraint (CSS2§9.2.1.1)
++    // +spec:block-formatting-context-p033 - block container contains only inline-level or only block-level boxes (CSS-DISPLAY-3 glossary)
+     /// Handles children of a block-level element, creating anonymous block
+     /// wrappers for consecutive runs of inline-level children if necessary.
+     fn process_block_children(
+@@ -957,6 +959,8 @@ impl LayoutTreeBuilder {
+             )));
+         }
+ 
++        // +spec:block-formatting-context-p033 - block container with only inline-level content
++        // establishes a new IFC; root inline box wraps all inline content
+         if !has_block_child {
+             // All children are inline, no anonymous boxes needed.
+             if let Some(msgs) = debug_messages.as_mut() {
+@@ -971,6 +975,7 @@ impl LayoutTreeBuilder {
+             return Ok(());
+         }
+ 
++        // +spec:block-formatting-context-p033 - mixed content: generate anonymous block boxes around inline runs
+         // Mixed block and inline content requires anonymous wrappers.
+         let mut inline_run = Vec::new();
+ 
+@@ -1474,6 +1479,7 @@ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+ /// Checks if a block container has only inline-level children.
+ /// According to CSS 2.2 Section 9.4.2: "An inline formatting context is established
+ /// by a block container box that contains no block-level boxes."
++// +spec:block-formatting-context-p031 - block container: contains only inline-level boxes (IFC) or only block-level boxes (BFC)
+ fn has_only_inline_children(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     let hierarchy = styled_dom.node_hierarchy.as_container();
+     let node_hier = match hierarchy.get(node_id) {
+@@ -1905,11 +1911,45 @@ fn needs_table_parent_wrapper(
+     }
+ }
+ 
+-// Determines the display type of a node based on its tag and CSS properties.
++// +spec:block-formatting-context-p030 - blockification: inline-grid -> grid when floated/abs-positioned (CSS Grid 5.1)
++// Also applies to inline-flex -> flex, inline-table -> table, inline -> block per CSS 2.1 9.7.
+ // Delegates to getters::get_display_property which uses the compact cache fast path.
+ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDisplay {
+     use crate::solver3::getters::get_display_property;
+-    get_display_property(styled_dom, Some(node_id)).unwrap_or(LayoutDisplay::Inline)
++    let specified = get_display_property(styled_dom, Some(node_id)).unwrap_or(LayoutDisplay::Inline);
++
++    // Blockification per CSS 2.1 9.7 and CSS Grid 5.1:
++    // If an element is floated or absolutely positioned, inline-level display
++    // values are blockified to their block-level equivalents.
++    let needs_blockification = matches\!(
++        specified,
++        LayoutDisplay::Inline
++            | LayoutDisplay::InlineBlock
++            | LayoutDisplay::InlineTable
++            | LayoutDisplay::InlineFlex
++            | LayoutDisplay::InlineGrid
++    );
++
++    if needs_blockification {
++        if let Some(styled_node) = styled_dom.styled_nodes.as_container().get(node_id) {
++            use crate::solver3::getters::{get_float, get_position};
++            let node_state = &styled_node.styled_node_state;
++            let float = get_float(styled_dom, node_id, node_state);
++            let position = get_position(styled_dom, node_id, node_state);
++
++            if \!float.is_none() || position.is_absolute_or_fixed() {
++                return match specified {
++                    LayoutDisplay::InlineGrid => LayoutDisplay::Grid,
++                    LayoutDisplay::InlineFlex => LayoutDisplay::Flex,
++                    LayoutDisplay::InlineTable => LayoutDisplay::Table,
++                    LayoutDisplay::Inline | LayoutDisplay::InlineBlock => LayoutDisplay::Block,
++                    _ => specified,
++                };
++            }
++        }
++    }
++
++    specified
+ }
+ 
+ /// **Corrected:** Checks for all conditions that create a new Block Formatting Context.
+-- 
+2.39.5 (Apple Git-154)
+

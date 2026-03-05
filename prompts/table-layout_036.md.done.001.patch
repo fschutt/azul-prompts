@@ -1,0 +1,86 @@
+From 0532188e6fd0fa937d5e6f557bb6ea5102479fd7 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:17:47 +0100
+Subject: [PATCH] =?UTF-8?q?spec(table-layout):=20annotate=20=C2=A717.5.1?=
+ =?UTF-8?q?=20table=20layers/transparency=20and=20=C2=A717.5.2=20table-lay?=
+ =?UTF-8?q?out=20property=20(table-layout-p036)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..1711f1608 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3780,6 +3780,7 @@ fn get_border_info<T: ParsedFontTrait>(
+     (top, right, bottom, left)
+ }
+ 
++// +spec:table-layout-p036 - §17.5.2: table-layout property (auto|fixed), initial:auto, applies to table/inline-table
+ /// Get the table-layout property for a table node
+ fn get_table_layout_property<T: ParsedFontTrait>(
+     ctx: &LayoutContext<'_, T>,
+@@ -3924,6 +3925,7 @@ fn is_visibility_collapsed<T: ParsedFontTrait>(
+ }
+ 
+ // +spec:box-model-p010 - §17.6.1.1: empty-cells controls rendering in separated border model
++// +spec:table-layout-p036 - §17.5.1: empty-cells:hide makes empty cells transparent in separated border model
+ /// CSS 2.2 Section 17.6.1.1 - Borders and Backgrounds around empty cells
+ ///
+ /// In the separated borders model, the 'empty-cells' property controls the rendering of
+@@ -4066,6 +4068,7 @@ pub fn layout_table_fc<T: ParsedFontTrait>(
+     // Phase 1: Analyze table structure
+     let mut table_ctx = analyze_table_structure(tree, node_index, ctx)?;
+ 
++    // +spec:table-layout-p036 - §17.5.2: determine fixed vs auto table layout algorithm
+     // Phase 2: Read CSS properties and determine layout algorithm
+     let table_layout = get_table_layout_property(ctx, &table_node);
+     table_ctx.use_fixed_layout = matches!(table_layout, LayoutTableLayout::Fixed);
+@@ -4082,6 +4085,7 @@ pub fn layout_table_fc<T: ParsedFontTrait>(
+         table_ctx.border_spacing
+     );
+ 
++    // +spec:table-layout-p036 - §17.5.2: dispatch to fixed (§17.5.2.1) or auto algorithm
+     // Phase 3: Calculate column widths
+     if table_ctx.use_fixed_layout {
+         // DEBUG: Log available width passed into fixed column calculation
+@@ -4145,6 +4149,7 @@ pub fn layout_table_fc<T: ParsedFontTrait>(
+     // +spec:box-model-p010 - §17.6.1: table width includes border-spacing (separated model)
+     // +spec:box-model-p012 - §17.6.1: table width = left inner padding edge to right inner padding edge
+     // +spec:box-model-p013 - §17.6.1: table width includes border-spacing but excludes padding and border
++    // +spec:table-layout-p036 - §17.5.1: border-spacing area background is always the table element's background
+     //   (includes border-spacing but excludes padding and border)
+     // Add border-spacing to table size if border-collapse is separate
+     if table_ctx.border_collapse == StyleBorderCollapse::Separate {
+@@ -4408,6 +4413,7 @@ fn analyze_table_colgroup<T: ParsedFontTrait>(
+     Ok(())
+ }
+ 
++// +spec:table-layout-p036 - §17.5.1: missing cells (unoccupied grid slots) rendered as anonymous table-cell boxes
+ /// Analyze a table row to identify cells and update column count
+ fn analyze_table_row<T: ParsedFontTrait>(
+     tree: &LayoutTree,
+@@ -4462,6 +4468,7 @@ fn analyze_table_row<T: ParsedFontTrait>(
+     Ok(())
+ }
+ 
++// +spec:table-layout-p036 - §17.5.2.1: fixed table layout algorithm
+ /// Calculate column widths using the fixed table layout algorithm
+ ///
+ /// CSS 2.2 Section 17.5.2.1: In fixed table layout, the table width is
+@@ -4637,6 +4644,7 @@ fn measure_cell_max_content_width<T: ParsedFontTrait>(
+     Ok(max_width)
+ }
+ 
++// +spec:table-layout-p036 - §17.5.2: auto table layout algorithm (UA-dependent)
+ /// Calculate column widths using the auto table layout algorithm
+ fn calculate_column_widths_auto<T: ParsedFontTrait>(
+     table_ctx: &mut TableLayoutContext,
+-- 
+2.39.5 (Apple Git-154)
+

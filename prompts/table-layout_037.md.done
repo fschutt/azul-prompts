@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=100
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:table-layout-p037` markers at all implementation sites for §17.1-17.2: the display-to-formatting-context mappings (`table`, `inline-table`, `table-row`, `table-row-group`, `table-header-group`, `table-footer-group`, `table-column-group`, `table-column`, `table-cell`, `table-caption`) and the row-primary table structure analysis in `analyze_table_structure`. The implementation correctly maps all spec-defined display values and uses the row-primary model where columns are derived from cells.

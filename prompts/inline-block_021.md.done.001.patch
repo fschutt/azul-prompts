@@ -1,0 +1,47 @@
+From cbffa87ccd834e5fca5b6e34d3f83aad74d917d4 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:07:33 +0100
+Subject: [PATCH] spec(inline-block): annotate CSS-DISPLAY-3 term definitions
+ referenced by CSS-TEXT-3 index (inline-block-p021)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/layout_tree.rs | 2 ++
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..25902cd0 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -459,6 +459,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:inline-block-p003 - inside of inline-block is formatted as a block box (CSS2§9.2.4)
+         // +spec:inline-block-p004 - inside of inline-block formatted as block box; element itself is atomic inline-level box (CSS2§9.2.2/9.2.4)
+         // +spec:inline-block-p006 - atomic inline: inline-block establishes new formatting context and cannot split across lines (CSS-DISPLAY-3 glossary)
++        // +spec:inline-block-p021 - CSS-DISPLAY-3 defines "atomic inline" term: inline-block is an atomic inline-level box (CSS-TEXT-3 index reference)
+         FormattingContext::InlineBlock => {
+             // CSS 2.2 § 9.4.1: "inline-blocks... establish new block formatting contexts"
+             // InlineBlock ALWAYS establishes a BFC for its contents.
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..10601871 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -637,6 +637,7 @@ pub enum PseudoElement {
+ // +spec:display-property-p031 - "box", "box tree", "collapse", "contents" terms defined in CSS-DISPLAY-3 index
+ // +spec:display-property-p034 - "anonymous", "anonymous box", "block box", "block container", "block container box" terms from CSS-DISPLAY-3 defined-here index
+ // +spec:display-property-p038 - CSS-DISPLAY-3 CR index defines "anonymous", "anonymous box", "block box", "block container box" terms (all implemented here)
++// +spec:inline-block-p021 - CSS-DISPLAY-3 defines "block container" term: block containers hold inline-level or block-level content (CSS-TEXT-3 index reference)
+ // +spec:display-property-p041 - CSS-GRID-1 references CSS-DISPLAY-4 "anonymous", "block box", "block container" terms (defined here)
+ // +spec:display-property-p036 - "anonymous", "anonymous box", "block box", "block container", "block container box" terms in CSS-DISPLAY-3 CR exit criteria index
+ // +spec:display-property-p040 - property index references "anonymous box" definition (#anonymous) used throughout spec
+@@ -1657,6 +1658,7 @@ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+ // +spec:display-property-p028 - CSS-FLEXBOX-1 references CSS-DISPLAY-4 "inline-level", "text node", "non-replaced element", "replaced element" terms
+ // +spec:display-property-p031 - "inline-level box", "inline-level content", "inline box" terms defined in CSS-DISPLAY-3 index
+ // +spec:display-property-p034 - "inline", "inline box", "inline-level", "atomic inline", "atomic inline box" terms from CSS-DISPLAY-3 defined-here index
++// +spec:inline-block-p021 - CSS-DISPLAY-3 defines "atomic inline" and "block" terms referenced by CSS-TEXT-3 index
+ // +spec:display-property-p036 - "atomic inline", "atomic inline box", "inline-level" terms in CSS-DISPLAY-3 CR exit criteria index
+ // +spec:display-property-p043 - property index: inline-level box classification per display keyword values
+ // +spec:display-property-p033 - "atomic inline", "atomic inline box", "inline-level" terms from CSS-DISPLAY-3 CR exit criteria index
+-- 
+2.39.5 (Apple Git-154)
+

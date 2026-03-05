@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=56
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:box-model-p027` marker to the `margin-right:auto` branch (line 1882). The existing implementation correctly handles the spec rule via `.max(0.0)` clamping on remaining space, which treats auto margins as zero when the element's border-box plus non-auto margins exceed the containing block width. All three auto-margin branches (both-auto, left-auto, right-auto) now have markers.

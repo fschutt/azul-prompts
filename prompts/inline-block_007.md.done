@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=70
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:inline-block-p007` markers at 5 implementation sites covering the CSS-DISPLAY-3 index term definitions for "inline block"/"inline-block", "atomic inline"/"atomic inline box", "block container"/"block container box", and "BFC"/"block formatting context". All terms are correctly implemented in the existing code.

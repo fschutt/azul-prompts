@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=3
+elapsed_secs=126
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Fixed `needs_table_parent_wrapper` to handle all §17.2.1 misparenting cases: added missing `table-column` check, added `table-column-group`/`table-caption` misparenting, and added `InlineTable` as valid parent for `table-row` and row-groups. Added `+spec:table-layout-p002` markers at all implementation sites covering §17.2.1 anonymous table objects, §17.3 column border conflict resolution, and §17.4 table wrapper box generation.

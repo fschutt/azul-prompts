@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=98
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: The code correctly implements §10.3.6. Auto margins already resolve to 0 via `UnresolvedMargin::Auto => 0.0`, and the shrink-to-fit formula for floats produces intrinsic width for replaced elements (since `min_content_width == max_content_width == intrinsic_width`). Added `+spec:width-calculation-p009` markers at both implementation sites.

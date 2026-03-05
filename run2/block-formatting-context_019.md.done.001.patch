@@ -1,0 +1,56 @@
+From 09f360ce4aadd2ff13a1585acfe7ab09da2b9f60 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:21:46 +0100
+Subject: [PATCH] =?UTF-8?q?spec(block-formatting-context):=20annotate=20IF?=
+ =?UTF-8?q?C=20establishment=20per=20CSS=202.2=20=C2=A7=209.4.2?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:block-formatting-context-p019 markers at implementation sites for
+the spec paragraph defining inline formatting context establishment:
+- determine_formatting_context(): IFC established by block container with no block-level boxes
+- has_only_inline_children(): the "contains no block-level boxes" predicate
+- layout_formatting_context() dispatch: IFC boxes laid out horizontally
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/layout_tree.rs | 2 ++
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 74b79038..4171d0c1 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -366,6 +366,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         FormattingContext::Block { .. } => {
+             layout_bfc(ctx, tree, text_cache, node_index, constraints, float_cache)
+         }
++        // +spec:block-formatting-context-p019 - IFC: boxes laid out horizontally from top of containing block
+         FormattingContext::Inline => layout_ifc(ctx, text_cache, tree, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
+         FormattingContext::InlineBlock => {
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index c2de5502..7ec6f8d0 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1473,6 +1473,7 @@ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+ /// Checks if a block container has only inline-level children.
+ /// According to CSS 2.2 Section 9.4.2: "An inline formatting context is established
+ /// by a block container box that contains no block-level boxes."
++// +spec:block-formatting-context-p019 - checks "contains no block-level boxes" condition for IFC
+ fn has_only_inline_children(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     let hierarchy = styled_dom.node_hierarchy.as_container();
+     let node_hier = match hierarchy.get(node_id) {
+@@ -1973,6 +1974,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+     match display_type {
+         LayoutDisplay::Inline => FormattingContext::Inline,
+ 
++        // +spec:block-formatting-context-p019 - IFC established by block container with no block-level boxes
+         // CSS 2.2 Section 9.4.2: "An inline formatting context is established by a
+         // block container box that contains no block-level boxes."
+         // Check if this block container has only inline-level children.
+-- 
+2.39.5 (Apple Git-154)
+

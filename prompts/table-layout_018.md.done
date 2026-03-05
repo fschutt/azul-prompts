@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=0
+elapsed_secs=138
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `css/src/props/layout/display.rs`, `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Fixed two bugs where `display:inline-table` and `display:table-header-group`/`display:table-footer-group` fell through to the default match arm instead of dispatching to proper table children processing. Added `+spec:table-layout-p018` marker comments at all implementation sites covering §17.2's display value to table formatting context mapping.

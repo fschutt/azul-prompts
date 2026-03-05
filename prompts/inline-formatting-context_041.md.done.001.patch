@@ -1,0 +1,75 @@
+From 28f53231fa1884a70a28afd60b0913dfcca08a1e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:06:43 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A79.4.3=20relative=20positioning=20and=20=C2=A79.5=20float?=
+ =?UTF-8?q?=20behavior=20(inline-formatting-context-p041)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 5 +++++
+ layout/src/solver3/positioning.rs | 1 +
+ 2 files changed, 6 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..4b607bf3 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -254,6 +254,7 @@ impl FloatingContext {
+         self.floats.push(FloatBox { kind, rect, margin });
+     }
+ 
++    // +spec:inline-formatting-context-p041 - §9.5: line boxes next to a float are shortened to make room for the margin box of the float
+     // +spec:floats-p045 - §9.4.2: line boxes generally span full containing block width (left edge to right edge), but floats may reduce available width
+     // +spec:floats-p041 - §9.5: line boxes to the right of a float are shortened due to float's presence, resume normal width after the float
+     // +spec:floats-p037 - §9.8.3: line boxes to the left of the float are shortened; remaining text flows into them
+@@ -279,6 +280,7 @@ impl FloatingContext {
+         let mut available_cross_start = 0.0_f32;
+         let mut available_cross_end = bfc_cross_size;
+ 
++        // +spec:inline-formatting-context-p041 - §9.5: "next to" conditions (a-d) checked via vertical overlap; zero/negative outer height floats do not shorten line boxes
+         // +spec:block-formatting-context-p014 - use float margin box for overlap checks
+         // +spec:floats-p004 - floats with zero outer height do not shorten line boxes (zero-height floats naturally fail the overlap check below)
+         // +spec:floats-p010 - §9.5: line box "next to" float when vertical overlap exists (conditions a-d); floats with zero/negative outer height do not shorten line boxes
+@@ -758,6 +760,7 @@ fn resolve_explicit_dimension_height<T: ParsedFontTrait>(
+ // +spec:floats-p020 - §9.1: float is one of three positioning schemes governing box layout
+ /// Position a float within a BFC, considering existing floats.
+ /// Returns the LogicalRect (margin box) for the float.
++// +spec:inline-formatting-context-p041 - §9.5: float shifted left/right until outer edge touches CB edge or another float; if not enough room, shifted downward
+ fn position_float(
+     float_ctx: &FloatingContext,
+     float_type: LayoutFloat,
+@@ -1700,6 +1703,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         let child_node = tree.get(child_index).ok_or(LayoutError::InvalidTree)?;
+         // +spec:block-formatting-context-p020 - tables, block-level replaced elements, and
+         // BFC-establishing elements must not overlap the margin box of any floats (CSS 2.2 § 9.5)
++        // +spec:inline-formatting-context-p041 - §9.5: border box of table, block-level replaced element, or BFC-establishing element must not overlap margin box of any floats in same BFC
+         // +spec:floats-p010 - §9.5: border box of table, block-level replaced element, or BFC-establishing element must not overlap margin box of any floats
+         // +spec:floats-p004 - border box of table, block-level replaced element, or BFC-establishing element must not overlap float margin boxes
+         // +spec:floats-p047 - §9.5: border box of table, block-level replaced element, or BFC-establishing element must not overlap margin box of any floats in same BFC
+@@ -1773,6 +1777,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+             (start, end, available)
+             // +spec:floats-p034 - §9.3: content may flow along the side of a float (inline content shortens around floats)
+         } else {
++            // +spec:inline-formatting-context-p041 - §9.5: non-positioned block boxes flow vertically as if float did not exist
+             // +spec:floats-p041 - §9.5: normal flow block boxes resume normal (containing block) width; line boxes shorten only where float is present
+             // +spec:floats-p010 - §9.5: normal flow block boxes flow vertically as if float did not exist; only line boxes (inline content) shorten around floats
+             // Normal flow: Overlaps floats, positioned at full width
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..521ac436 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -489,6 +489,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+         //   - In LTR: if both specified, `left` wins and `right` is ignored
+         //   - In RTL: if both specified, `right` wins and `left` is ignored
+ 
++        // +spec:inline-formatting-context-p041 - §9.4.3: top moves boxes down, bottom moves up; used values always top = -bottom
+         // +spec:block-formatting-context-p016 - §9.4.3: top moves boxes down, bottom moves up;
+         // both auto → 0; one auto → negative of other; neither auto → bottom ignored (top wins)
+         // Vertical positioning: `top` takes precedence over `bottom`
+-- 
+2.39.5 (Apple Git-154)
+

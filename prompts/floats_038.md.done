@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=52
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:floats-p038` marker at the BFC establishment check site (line ~2804) where floated elements are identified. The existing markers at lines 1105 and 6690 already correctly annotate the float-skipping logic for absolutely positioned elements and the `get_float_property` getter. The implementation correctly handles §9.5.1: float property is checked via `LayoutFloat` enum (`Left`/`Right`/`None`), and absolutely positioned elements are skipped before float processing (enforcing "only applies to elements that are not absolutely positioned").

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=60
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added `+spec:height-calculation-p026` marker to `get_item_vertical_metrics()` in `text3/cache.rs`, which is the core function implementing the UA-chosen font metric (ascent + descent) for inline non-replaced element content height per §10.6.1. Three other markers already existed in `fc.rs` and `layout_tree.rs`.

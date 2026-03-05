@@ -1,0 +1,30 @@
+From 4f4b8eb43e19d385cde5e4b72eb717b1bc5adbac Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:53:14 +0100
+Subject: [PATCH] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.5.1=20float:?=
+ =?UTF-8?q?left=20generates=20block=20box=20floated=20to=20the=20left=20(f?=
+ =?UTF-8?q?loats-p011)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..b8f86a9a 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -6688,6 +6688,7 @@ fn position_floated_child(
+ // CSS Property Getters
+ 
+ // +spec:floats-p038 - §9.5.1: float property specifies whether a box should float left, right, or not at all; may be set for any element
++// +spec:floats-p011 - §9.5.1: resolves float:left to generate a block box floated to the left
+ /// Get the CSS `float` property for a node.
+ fn get_float_property(styled_dom: &StyledDom, dom_id: Option<NodeId>) -> LayoutFloat {
+     let Some(id) = dom_id else {
+-- 
+2.39.5 (Apple Git-154)
+

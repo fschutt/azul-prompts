@@ -1,0 +1,45 @@
+From 6de1917382a1a68ec20dc907bc8602b5915a73bd Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:00:12 +0100
+Subject: [PATCH] =?UTF-8?q?spec(height-calculation):=20fix=20=C2=A710.6.4?=
+ =?UTF-8?q?=20rule=205=20to=20solve=20for=20height=20and=20annotate=20p016?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Rule 5 (height auto, top+bottom not auto) was only setting the position
+but not solving for height from the constraint equation. Now computes
+solved_border_box_height = cb_height - top - margin_top - margin_bottom - bottom
+and updates the element's used_size accordingly.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..8b4d234d 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -385,7 +385,18 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 // +spec:containing-block-p026 - §10.6.4 rule 5: height auto, top+bottom not auto - auto margins to 0, solve for height
+                 // +spec:block-formatting-context-p050 - §10.6.4 rule 5: height auto, top and bottom not auto
+                 let top = top_val.unwrap();
++                let bottom = bottom_val.unwrap();
+                 let m_top = if margin_top_auto { 0.0 } else { margin_top };
++                let m_bottom = if margin_bottom_auto { 0.0 } else { margin_bottom };
++                // +spec:height-calculation-p016 - §10.6.4 rule 5: solve for height from constraint equation
++                // solved_border_box_height = cb_height - top - margin_top - margin_bottom - bottom
++                let solved_border_box_height = (cb_height - top - m_top - m_bottom - bottom).max(0.0);
++                // Update the element's used size with the solved height
++                if let Some(node_mut) = tree.get_mut(node_index) {
++                    if let Some(ref mut used) = node_mut.used_size {
++                        used.height = solved_border_box_height;
++                    }
++                }
+                 final_pos.y = containing_block_rect.origin.y + top + m_top;
+             } else if bottom_is_auto && !top_is_auto && !height_is_auto {
+                 // +spec:height-calculation-p016 - §10.6.4 rule 6: bottom auto, top+height not auto - auto margins to 0, solve for bottom
+-- 
+2.39.5 (Apple Git-154)
+

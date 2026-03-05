@@ -1,0 +1,67 @@
+From 00427bfb81bbb1f436b8db1e410078511a5d3026 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 12:59:03 +0100
+Subject: [PATCH] =?UTF-8?q?spec(positioning):=20annotate=20=C2=A74.1=20abs?=
+ =?UTF-8?q?pos=20flex=20children=20and=20=C2=A74.2=20flex=20item=20margins?=
+ =?UTF-8?q?=20(positioning-p010)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs           | 2 ++
+ layout/src/solver3/taffy_bridge.rs | 3 +++
+ 2 files changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..59525109 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -507,6 +507,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+ // intrinsic size clamping by min/max main size)
+ // +spec:box-model-p043 - Flexbox §4.1: abspos flex children excluded from flex layout;
+ // main-axis static-position = where margin edges would be if sole flex item (auto margins = 0)
++// +spec:positioning-p010 - Flexbox §4.1: abspos flex children use align-self for cross-axis centering via auto offsets
+ /// Lays out a Flex or Grid formatting context using the Taffy layout engine.
+ ///
+ /// # CSS Spec References
+@@ -634,6 +635,7 @@ fn layout_flex_grid<T: ParsedFontTrait>(
+         // context for their contents (CSS Flexbox § 4)
+         // context for their contents (not a block formatting context)
+         // Flex and Grid containers establish a new BFC, preventing margin collapse.
++        // +spec:positioning-p010 - Flexbox §4.2: margins of adjacent flex items do not collapse
+         vertical_margins_are_collapsible: Line::FALSE,
+     };
+ 
+diff --git a/layout/src/solver3/taffy_bridge.rs b/layout/src/solver3/taffy_bridge.rs
+index 64a71234..c740839a 100644
+--- a/layout/src/solver3/taffy_bridge.rs
++++ b/layout/src/solver3/taffy_bridge.rs
+@@ -169,6 +169,7 @@ pub fn layout_display_to_taffy(val: LayoutDisplayValue) -> taffy::Display {
+ pub fn layout_position_to_taffy(val: LayoutPositionValue) -> taffy::Position {
+     match val.get_property_or_default().unwrap_or_default() {
+         // +spec:box-model-p043 - abspos flex child does not participate in flex layout (Flexbox §4.1)
++        // +spec:positioning-p010 - Flexbox §4.1: abspos flex children positioned via align-self auto offsets (centering in cross axis)
+         LayoutPosition::Absolute => taffy::Position::Absolute,
+         LayoutPosition::Fixed => taffy::Position::Absolute, // Taffy kennt kein Fixed
+         LayoutPosition::Relative => taffy::Position::Relative,
+@@ -467,6 +468,7 @@ fn multi_value_to_lpa(mv: MultiValue<PixelValue>) -> taffy::LengthPercentageAuto
+ // +spec:box-model-p036 - Flexbox §8.1: auto margins preserved so Taffy distributes positive free space to them prior to justify-content/align-self; overflowing boxes ignore auto margins
+ // +spec:box-model-p038 - CSS Flexbox §8.1: auto margins absorb free space before alignment; if free space goes to auto margins, alignment properties have no effect
+ // +spec:box-model-p040 - Flexbox §8.1: auto margins steal all free space left after flexing, so alignment properties have no effect in that dimension
++// +spec:positioning-p010 - Flexbox §4.2: auto margins expand to absorb extra space in corresponding dimension (used for alignment or pushing items apart)
+ // Helper function to convert MultiValue<PixelValue> to LengthPercentageAuto for margins
+ // CSS spec: margin initial value is 0, but `auto` has special centering meaning in flexbox
+ fn multi_value_to_lpa_margin(mv: MultiValue<PixelValue>) -> taffy::LengthPercentageAuto {
+@@ -723,6 +725,7 @@ impl<'a, 'b, T: ParsedFontTrait> TaffyBridge<'a, 'b, T> {
+         // +spec:height-calculation-p035 - Flexbox §1.1: margin-top:auto on flex items pushes content to bottom by absorbing free cross-axis space
+         // +spec:height-calculation-p038 - Flexbox §1.1 overview: auto margins on flex items (e.g. margin-top:auto) absorb remaining space, pushing item to opposite edge
+         // +spec:height-calculation-p046 - Flexbox §1.1 overview: CSS auto margins passed to Taffy for flex items (e.g. margin-top:auto pushes button to bottom)
++        // +spec:positioning-p010 - Flexbox §4.2: auto margins on flex items expand to absorb extra space; percentage margins resolve against inline size of CB
+         taffy_style.margin = taffy::Rect {
+             left: multi_value_to_lpa_margin(margin_left_css),
+             right: multi_value_to_lpa_margin(margin_right_css),
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=118
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/taffy_bridge.rs`
+- **DESCRIPTION**: Annotated the two implementation sites for CSS Flexbox §4.5 automatic minimum size of flex items: the `min_size: auto` mapping (line 672) that enables Taffy's auto minimum size algorithm, and the content size suggestion path (line 1658) that returns min-content intrinsic sizes for flex item measurement. Noted that the transferred size suggestion (aspect ratio conversion) is incomplete since `aspect_ratio` is not yet forwarded to Taffy.

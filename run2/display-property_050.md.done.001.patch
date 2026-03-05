@@ -1,0 +1,26 @@
+From 4ac9463375b27d758796a5e931e3e41efc61de81 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:51:57 +0100
+Subject: [PATCH] spec(display-property): annotate run-in keyword from
+ CSS-DISPLAY-3 property index glossary (display-property-p050)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..46aa7a91 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -929,6 +929,7 @@ impl LayoutTreeBuilder {
+             // formatting context layout and don't require anonymous box generation at this stage.
+             // +spec:display-property-p035 - RunIn falls through here; run-in sequence fixup (wrapping
+             // in anonymous block or merging into following block) is not yet implemented (CSS-DISPLAY-3 §5)
++            // +spec:display-property-p050 - glossary defines "run-in": display keyword that generates run-in box (CSS-DISPLAY-3 §5)
+             // +spec:box-model-p034 - TODO: for flex/grid containers, children with display:table
+             // should generate a table wrapper box that becomes the flex item; caption contents
+             // contribute to wrapper's min/max-content sizes; flex longhands apply to inner table box
+-- 
+2.39.5 (Apple Git-154)
+

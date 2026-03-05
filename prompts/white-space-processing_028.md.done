@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=5
+elapsed_secs=168
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `LineBreakStrictness` enum (Auto/Loose/Normal/Strict/Anywhere) per CSS Text Level 3 §5.3, wired it into `UnifiedConstraints`, and implemented `is_cjk_break_allowed_by_strictness()` with `is_small_kana()` for CJ-class character detection. Annotated the white-space/line-break interaction point in fc.rs.

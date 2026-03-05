@@ -1,0 +1,97 @@
+From a966f0c8b82044ba73616cee581860f5c2325a4c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:05:26 +0100
+Subject: [PATCH] spec(positioning): annotate abspos flex child static position
+ rules (positioning-p036)
+
+Annotate the implementation sites for CSS Flexbox abspos static position:
+- Abspos flex children are excluded from flex layout beyond reordering (taffy_bridge.rs)
+- Taffy computes static position based on adjacent in-flow items or justify-content
+- When both left/right or top/bottom are auto, the static position is used
+- Fallback static position set to content-box origin, overridden by Taffy output
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/cache.rs        | 2 ++
+ layout/src/solver3/fc.rs           | 1 +
+ layout/src/solver3/positioning.rs  | 2 ++
+ layout/src/solver3/taffy_bridge.rs | 4 ++++
+ 4 files changed, 9 insertions(+)
+
+diff --git a/layout/src/solver3/cache.rs b/layout/src/solver3/cache.rs
+index 1d287b93..2f535cc2 100644
+--- a/layout/src/solver3/cache.rs
++++ b/layout/src/solver3/cache.rs
+@@ -1549,6 +1549,8 @@ fn process_out_of_flow_children<T: ParsedFontTrait>(
+         // +spec:box-model-p004 - §10.6.4: static position for abspos = position element would have in normal flow
+         // +spec:box-model-p007 - CSS Flexbox §9: auto margins on abs-pos flex children treated as zero for static position
+         // +spec:box-model-p043 - Flexbox §4.1: cross-axis static-position edges = content edges of flex container
++        // +spec:positioning-p036 - fallback static position for abspos flex children (content-box origin);
++        // Taffy overrides this with precise position based on adjacent flex items / justify-content
+         // Set static position to parent's content-box origin
+         super::pos_set(calculated_positions, child_index, self_content_box_pos);
+ 
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..2ee8889d 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -507,6 +507,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+ // intrinsic size clamping by min/max main size)
+ // +spec:box-model-p043 - Flexbox §4.1: abspos flex children excluded from flex layout;
+ // main-axis static-position = where margin edges would be if sole flex item (auto margins = 0)
++// +spec:positioning-p036 - abspos flex child static position determined by adjacent in-flow items or justify-content (delegated to Taffy)
+ /// Lays out a Flex or Grid formatting context using the Taffy layout engine.
+ ///
+ /// # CSS Spec References
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..73365976 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -302,6 +302,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             // +spec:containing-block-p026 - §10.6.4: all three of top, height, bottom are auto - set top to static position and apply rule 3
+             // +spec:block-formatting-context-p050 - §10.6.4: if all three of top, height, bottom are auto, set top to static position
+             // +spec:box-model-p007 - CSS Flexbox: auto margins treated as zero when computing abspos static position
++            // +spec:positioning-p036 - if both top and bottom are auto, position abspos flex child at static position (vertical axis)
+             // +spec:containing-block-p025 - §10.6.4: static position for top = distance from CB top to hypothetical box's top margin edge
+             // +spec:floats-p044 - §9.8.4: top:auto positions element at current line (static position), as in change bars example
+             // +spec:height-calculation-p014 - §10.6.4: static position for top = distance from CB top edge to top margin edge of hypothetical box in normal flow
+@@ -406,6 +407,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             // +spec:floats-p044 - §9.8.4: left offset positions abs element relative to CB left edge (e.g. left:-1em for change bars)
+             // +spec:containing-block-p012 - §9.8.4: top/left offsets position box relative to its containing block
+             // +spec:containing-block-p022 - §9.8.4: top/left offsets position the box relative to its containing block (e.g. top:200px, left:200px from CB edges)
++            // +spec:positioning-p036 - if both left and right are auto, position abspos flex child at static position (horizontal axis)
+             // Horizontal Positioning
+             if let Some(left) = offsets.left {
+                 final_pos.x = containing_block_rect.origin.x + left;
+diff --git a/layout/src/solver3/taffy_bridge.rs b/layout/src/solver3/taffy_bridge.rs
+index 64a71234..4969c157 100644
+--- a/layout/src/solver3/taffy_bridge.rs
++++ b/layout/src/solver3/taffy_bridge.rs
+@@ -169,6 +169,7 @@ pub fn layout_display_to_taffy(val: LayoutDisplayValue) -> taffy::Display {
+ pub fn layout_position_to_taffy(val: LayoutPositionValue) -> taffy::Position {
+     match val.get_property_or_default().unwrap_or_default() {
+         // +spec:box-model-p043 - abspos flex child does not participate in flex layout (Flexbox §4.1)
++        // +spec:positioning-p036 - abspos flex child excluded from flex layout beyond reordering step
+         LayoutPosition::Absolute => taffy::Position::Absolute,
+         LayoutPosition::Fixed => taffy::Position::Absolute, // Taffy kennt kein Fixed
+         LayoutPosition::Relative => taffy::Position::Relative,
+@@ -1348,6 +1349,8 @@ impl<'a, 'b, T: ParsedFontTrait> LayoutPartialTree for TaffyBridge<'a, 'b, T> {
+         self.get_taffy_style(node_idx)
+     }
+ 
++    // +spec:positioning-p036 - Taffy computes static position for abspos flex children
++    // (based on subsequent/preceding in-flow items or justify-content); result stored here
+     fn set_unrounded_layout(&mut self, node_id: taffy::NodeId, layout: &Layout) {
+         let node_idx: usize = node_id.into();
+ 
+@@ -2014,6 +2017,7 @@ fn from_layout_position(val: LayoutPosition) -> Position {
+         LayoutPosition::Static => Position::Relative, // Taffy treats Static as Relative
+         LayoutPosition::Relative => Position::Relative,
+         // +spec:box-model-p043 - abspos flex child does not participate in flex layout (Flexbox §4.1)
++        // +spec:positioning-p036 - abspos flex child excluded from flex layout beyond reordering step
+         LayoutPosition::Absolute => Position::Absolute,
+         LayoutPosition::Fixed => Position::Absolute, // Taffy doesn't distinguish Fixed
+         LayoutPosition::Sticky => Position::Relative, // Sticky = Relative for Taffy
+-- 
+2.39.5 (Apple Git-154)
+

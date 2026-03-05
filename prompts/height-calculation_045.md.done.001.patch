@@ -1,0 +1,32 @@
+From 615d455de349c5d57243577e3a8bfa8a993ecfb2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:03:17 +0100
+Subject: [PATCH] =?UTF-8?q?spec(height-calculation):=20annotate=20=C2=A75.?=
+ =?UTF-8?q?2.1=20intrinsic=20contributions=20of=20percentage-sized=20boxes?=
+ =?UTF-8?q?=20in=20fc.rs=20(height-calculation-p045)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..cac96c36 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -173,6 +173,9 @@ pub struct LayoutConstraints<'a> {
+     // +spec:height-calculation-p037 - css-sizing-3 §5.2.1: this flag controls cyclic
+     // percentage resolution — when false, percentage-sized children use auto (content
+     // height) for their intrinsic contribution instead of resolving the percentage
++    // +spec:height-calculation-p045 - css-sizing-3 §5.2.1: this flag is critical for the
++    // three cases in the spec: when CB height is auto (case 2), percentage heights behave
++    // as auto; when CB height is definite (cases 1 & 3), percentages resolve normally
+     pub containing_block_height_definite: bool,
+ }
+ 
+-- 
+2.39.5 (Apple Git-154)
+

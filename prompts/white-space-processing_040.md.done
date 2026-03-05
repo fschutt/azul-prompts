@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=164
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Annotated the segment break transformation rules (§4.1.3) in `split_text_for_whitespace()`. The `Normal`/`Nowrap` branch correctly implements the spec by converting all collapsible segment breaks to spaces and collapsing consecutive ones (UA-default behavior). The `PreLine` branch correctly preserves segment breaks as forced line breaks since they are non-collapsible in that mode.

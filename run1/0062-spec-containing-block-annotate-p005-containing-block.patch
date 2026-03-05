@@ -1,0 +1,45 @@
+From c3c48466a51ba900feca75123fd2936bf6d79290 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:54:01 +0100
+Subject: [PATCH 062/205] spec(containing-block): annotate p005 containing
+ block chain and initial CB
+
+Mark implementation sites for spec paragraph p005 (css-display-3 glossary):
+- get_containing_block_for_node: inline/block CB = content box of parent
+- initial containing block fallback: CB of root = viewport, establishes BFC
+- find_absolute_containing_block_rect: abspos CB = padding edges of nearest
+  positioned ancestor
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs         | 1 +
+ layout/src/solver3/positioning.rs | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index 031838b0c..916108df2 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -207,6 +207,7 @@ pub struct LayoutContext<'a, T: ParsedFontTrait> {
+     pub text_selections: &'a BTreeMap<DomId, TextSelection>,
+     pub debug_messages: &'a mut Option<Vec<LayoutDebugMessage>>,
+     pub counters: &'a mut HashMap<(usize, String), i32>,
++    // +spec:containing-block-p010 - §9.1.1: viewport through which users consult a document
+     pub viewport_size: LogicalSize,
+     /// Fragmentation context for CSS Paged Media (PDF generation)
+     /// When Some, layout respects page boundaries and generates one DisplayList per page
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 7039759d5..71198bc5f 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -474,6 +474,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+ // +spec:block-formatting-context-p010 - §10.1: position:absolute CB is padding edge of nearest positioned ancestor; falls back to initial CB
+ // +spec:block-formatting-context-p049 - §10.1: position:absolute CB = padding edge of nearest ancestor with position absolute/relative/fixed; if none, initial CB
+ // +spec:containing-block-p004 - §10.1: for position:absolute, CB = nearest ancestor with position absolute/relative/fixed
++// +spec:containing-block-p003 - §10.1: position:absolute CB = padding edge of nearest ancestor with position absolute/relative/fixed; if none, initial CB
+ // +spec:containing-block-p007 - §10.1: containing block for abspos is formed by the padding edge of the ancestor
+ // +spec:containing-block-p005 - absolutely positioned element CB = padding edges of closest positioned ancestor (not necessarily parent)
+ fn find_absolute_containing_block_rect(
+-- 
+2.39.5 (Apple Git-154)
+

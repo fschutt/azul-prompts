@@ -1,0 +1,69 @@
+From f691510a1e2a5e4fb12c3b98cacb408f5b442833 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:23:04 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-breaking):=20annotate=20=C2=A75=20lin?=
+ =?UTF-8?q?e=20breaking=20terms=20index=20in=20knuth=5Fplass.rs=20(line-br?=
+ =?UTF-8?q?eaking-p001)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Annotated implementation sites for CSS Text Level 3 §5 line breaking concepts:
+- line breaking process: kp_layout entry point
+- soft wrap opportunity: word separator → Glue + Penalty nodes
+- hyphenation opportunity: hyphenation break insertion within words
+- forced line break: ShapedItem::Break → -infinity penalty
+- soft wrap break: find_optimal_breakpoints determines actual break positions
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/knuth_plass.rs | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..a8dd7282 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -49,6 +49,7 @@ struct Breakpoint {
+     line: usize,
+ }
+ 
++// +spec:line-breaking-p001 - line breaking process (§5): entry point for the line breaking algorithm
+ /// Main entry point for the Knuth-Plass layout algorithm.
+ ///
+ /// This implements optimal line-breaking as described in "Breaking Paragraphs into Lines"
+@@ -105,6 +106,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+ 
+     while let Some(item) = item_iter.next() {
+         match item {
++            // +spec:line-breaking-p001 - soft wrap opportunity (§5): word separators create inter-word soft wrap points
+             item if is_word_separator(item) => {
+                 let width = get_item_measure(item, is_vertical);
+                 nodes.push(LayoutNode::Glue {
+@@ -132,6 +134,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     }
+                 }
+ 
++                // +spec:line-breaking-p001 - hyphenation opportunity (§5.4): find hyphen break points within words
+                 // 2. Try to find all hyphenation opportunities for this word.
+                 let hyphenation_breaks = hyphenator.and_then(|h| {
+                     crate::text3::cache::find_all_hyphenation_breaks(
+@@ -204,6 +207,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     shrink: bounds.width * 0.33,
+                 });
+             }
++            // +spec:line-breaking-p001 - line break (§5): forced line break (e.g. <br> or preserved newline)
+             ShapedItem::Break { .. } => {
+                 nodes.push(LayoutNode::Penalty {
+                     item: None,
+@@ -217,6 +221,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+     nodes
+ }
+ 
++// +spec:line-breaking-p001 - soft wrap break (§5): determines where soft wrap breaks actually occur
+ /// Uses dynamic programming to find the optimal set of line breaks.
+ fn find_optimal_breakpoints(nodes: &[LayoutNode], constraints: &UnifiedConstraints) -> Vec<usize> {
+     // For Knuth-Plass, we need a definite line width.
+-- 
+2.39.5 (Apple Git-154)
+

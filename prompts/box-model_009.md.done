@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=64
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Added missing `+spec:box-model-p009` marker for the §10.1 requirement that the direction property of the initial containing block matches the root element. All other §10.1 requirements (initial CB = viewport, relative/static → content edge, fixed → viewport, absolute → padding edge of nearest positioned ancestor) were already correctly implemented and annotated across `mod.rs` and `positioning.rs`.

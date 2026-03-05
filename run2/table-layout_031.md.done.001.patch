@@ -1,0 +1,80 @@
+From fad885eb111ab84cd94d7f4ebffde15408b36231 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:15:42 +0100
+Subject: [PATCH] =?UTF-8?q?spec(table-layout):=20annotate=20=C2=A72.4=20la?=
+ =?UTF-8?q?yout-internal=20display=20types=20(table-layout-p031)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark implementation sites for CSS-DISPLAY-3 §2.4 layout-internal display types
+(table-row, table-cell, table-caption, table-row-group, table-header-group,
+table-footer-group, table-column, table-column-group) including:
+- Display-to-FormattingContext mapping in layout_tree.rs
+- Blockification of internal table elements when floated/abs-positioned
+- Anonymous box generation for missing table parent wrappers
+- BFC establishment by table-cell and table-caption
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/layout_tree.rs | 7 +++++++
+ 2 files changed, 8 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..869c7c089 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2818,6 +2818,7 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+     }
+ 
+     // +spec:inline-block-p004 - inline-blocks are block containers that are not block boxes, so they establish BFC (CSS2§9.4.1/9.2.2)
++    // +spec:table-layout-p031 - table-cell and table-caption are layout-internal display types (CSS-DISPLAY-3 §2.4) that establish BFC
+     // 3. Inline-blocks, table-cells, table-captions establish BFC
+     let display = get_display_property(ctx.styled_dom, Some(dom_id));
+     if matches!(
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668e..4256de0a5 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2120,6 +2120,7 @@ fn should_skip_for_table_structure(
+ ///
+ /// This function checks if a node needs a parent wrapper and returns the appropriate
+ /// anonymous box type, or None if no wrapper is needed.
++// +spec:table-layout-p031 - internal table elements need proper parent wrappers per CSS-DISPLAY-3 §2.4 layout-internal display types
+ fn needs_table_parent_wrapper(
+     styled_dom: &StyledDom,
+     node_id: NodeId,
+@@ -2221,6 +2222,7 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+             | LayoutDisplay::InlineFlex
+             | LayoutDisplay::InlineGrid
+             // +spec:display-property-p008 - layout-internal boxes are blockified when floated/abs-pos
++            // +spec:table-layout-p031 - internal table elements (CSS-DISPLAY-3 §2.4) blockify to block when floated/abs-positioned
+             | LayoutDisplay::TableRowGroup
+             | LayoutDisplay::TableHeaderGroup
+             | LayoutDisplay::TableFooterGroup
+@@ -2386,16 +2388,21 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         // element acts as both, with FormattingContext::Table implying BFC via
+         // establishes_new_bfc() in fc.rs.
+         LayoutDisplay::Table | LayoutDisplay::InlineTable => FormattingContext::Table,
++        // +spec:table-layout-p031 - layout-internal display types (CSS-DISPLAY-3 §2.4): table-row-group, table-header-group, table-footer-group map to TableRowGroup FC
+         LayoutDisplay::TableRowGroup
+         | LayoutDisplay::TableHeaderGroup
+         | LayoutDisplay::TableFooterGroup => FormattingContext::TableRowGroup,
++        // +spec:table-layout-p031 - layout-internal display type table-row (CSS-DISPLAY-3 §2.4) maps to TableRow FC
+         LayoutDisplay::TableRow => FormattingContext::TableRow,
++        // +spec:table-layout-p031 - layout-internal display type table-cell (CSS-DISPLAY-3 §2.4) maps to TableCell FC
+         LayoutDisplay::TableCell => FormattingContext::TableCell,
+         // +spec:display-property-p013 - display:none causes element to generate no boxes; element and content removed from formatting structure entirely
+         // +spec:inline-block-p002 - display:none creates no box at all; descendants do not generate boxes either (CSS2§9.2.4)
+         LayoutDisplay::None => FormattingContext::None,
+         LayoutDisplay::Flex | LayoutDisplay::InlineFlex => FormattingContext::Flex,
++        // +spec:table-layout-p031 - layout-internal display type table-column-group (CSS-DISPLAY-3 §2.4)
+         LayoutDisplay::TableColumnGroup => FormattingContext::TableColumnGroup,
++        // +spec:table-layout-p031 - layout-internal display type table-caption (CSS-DISPLAY-3 §2.4)
+         LayoutDisplay::TableCaption => FormattingContext::TableCaption,
+         // +spec:block-formatting-context-p027 - inline-grid floated/abs-positioned computes to grid (both map to same FC)
+         // +spec:display-property-p046 - grid container establishes grid FC; sized per formatting context rules (CSS Grid 5.2)
+-- 
+2.39.5 (Apple Git-154)
+

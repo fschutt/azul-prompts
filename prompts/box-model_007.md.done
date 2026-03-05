@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=50
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: Added `+spec:box-model-p007` marker at the `UnresolvedMargin::Auto => 0.0` resolution site in geometry.rs, complementing existing p007 markers in cache.rs, positioning.rs, fc.rs, and layout_tree.rs that already cover the three substantive Flexbox changes (table wrapper as flex item, auto margins as zero for abspos static position, intrinsic size clamping by min/max).

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=84
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/taffy_bridge.rs`
+- **DESCRIPTION**: Added `+spec:margin-collapsing-p030` markers at the flex layout dispatch site and the Taffy bridge TODO where `visibility:collapse` for flex items is noted as not yet translated. The spec paragraph is a non-normative note explaining that `visibility:collapse` on flex items triggers a partial re-run of the flex algorithm; the actual `visibility` property mapping to Taffy remains a TODO.

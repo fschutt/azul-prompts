@@ -1,0 +1,94 @@
+From 94ab6bb013b29570dcadcbfd59e54d0016638b57 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:00:28 +0100
+Subject: [PATCH] =?UTF-8?q?spec(positioning):=20annotate=20=C2=A79.6.1=20f?=
+ =?UTF-8?q?ixed=20positioning=20and=20=C2=A79.7=20display/position/float?=
+ =?UTF-8?q?=20interaction=20(positioning-p015)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/layout_tree.rs | 6 ++++++
+ layout/src/solver3/positioning.rs | 2 ++
+ 3 files changed, 9 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..c9a1996b 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1027,6 +1027,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+             // +spec:containing-block-p023 - §9.3: absolutely positioned boxes taken out of normal flow, have no impact on layout of later siblings
+             // +spec:block-formatting-context-p042 - § 9.3: out-of-flow elements (absolute/fixed) skipped during normal flow layout
+             // +spec:containing-block-p027 - §9.6: absolutely positioned box removed from normal flow entirely (no impact on later siblings)
++            // +spec:positioning-p015 - §9.7 rule 2: absolutely positioned (including fixed) boxes are out of normal flow
+             // Skip absolutely/fixed positioned children — they're laid out separately
+             let position_type = get_position_type(ctx.styled_dom, child_dom_id);
+             if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..57027ea2 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2198,11 +2198,13 @@ fn needs_table_parent_wrapper(
+ // +spec:display-property-p050 - property index: display property dispatches box generation by keyword (block, inline, run-in, etc.)
+ // +spec:floats-p017 - §9.7 Relationships between 'display', 'position', and 'float' (blockification)
+ // +spec:inline-block-p002 - §9.2.4 display property: resolves specified display value to computed value (blockification for float/abspos per §9.7)
++// +spec:positioning-p015 - §9.7: display/position/float interaction — if display:none, position and float don't apply; if position:absolute/fixed, float computes to none and display blockified per table
+ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDisplay {
+     use crate::solver3::getters::get_display_property;
+     let specified = get_display_property(styled_dom, Some(node_id)).unwrap_or(LayoutDisplay::Inline);
+ 
+     // +spec:display-property-p008 - blockification has no effect on display:none
++    // +spec:positioning-p015 - §9.7 rule 1: if display:none, position and float do not apply; element generates no box
+     if specified == LayoutDisplay::None {
+         return specified;
+     }
+@@ -2243,6 +2245,7 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+ 
+             if \!float.is_none() || position.is_absolute_or_fixed() {
+                 // +spec:floats-p039 - §9.7: when position is absolute/fixed, float computes to none and display is set per blockification table
++                // +spec:positioning-p015 - §9.7 rule 2: position:absolute/fixed → float computes to none, display set per blockification table
+                 return match specified {
+                     // +spec:display-property-p008 - inline-grid blockifies to grid
+                     // +spec:display-property-p047 - inline-grid floated/abs-positioned computes to grid (CSS Grid 5.1 table amendment)
+@@ -2251,12 +2254,15 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+                     // +spec:display-property-p008 - inline-flex blockifies to flex
+                     LayoutDisplay::InlineFlex => LayoutDisplay::Flex,
+                     // +spec:display-property-p008 - inline-table blockifies to table
++                    // +spec:positioning-p015 - §9.7 blockification table: inline-table → table
+                     LayoutDisplay::InlineTable => LayoutDisplay::Table,
+                     // +spec:display-property-p008 - inline/inline-block blockify to block
+                     // (inline-block loses its flow-root nature per spec)
+                     // +spec:inline-block-p002 - computed value for positioned/floated elements per §9.7 (CSS2§9.2.4)
++                    // +spec:positioning-p015 - §9.7 blockification table: inline, inline-block → block
+                     LayoutDisplay::Inline | LayoutDisplay::InlineBlock => LayoutDisplay::Block,
+                     // +spec:display-property-p008 - layout-internal boxes blockify to block (inner becomes flow)
++                    // +spec:positioning-p015 - §9.7 blockification table: table-row-group, table-column, table-column-group, table-header-group, table-footer-group, table-row, table-cell, table-caption → block
+                     LayoutDisplay::TableRowGroup
+                     | LayoutDisplay::TableHeaderGroup
+                     | LayoutDisplay::TableFooterGroup
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..431a211c 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -151,6 +151,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+ 
+             // +spec:containing-block-p023 - §9.3: position:absolute/fixed boxes are out of normal flow, no impact on later siblings
+         // +spec:containing-block-p013 - §9.6.1: fixed positioning is a subcategory of absolute positioning
++        // +spec:positioning-p015 - §9.6.1: fixed positioned elements use viewport as CB; §9.7: abs/fixed elements are absolutely positioned
+         if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+             // Get parent info before any mutable borrows
+             let parent_info: Option<(usize, LogicalPosition, f32, f32, f32, f32)> = {
+@@ -195,6 +196,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             // +spec:containing-block-p025 - §10.6.4: for fixed positioned elements, the containing block is the initial containing block
+             // +spec:containing-block-p033 - §10.1: position:fixed CB = viewport (continuous media) or page area (paged media)
+             // +spec:height-calculation-p049 - §10.1: position:fixed CB = viewport (continuous media) or page area (paged media)
++            // +spec:positioning-p015 - §9.6.1: fixed positioning CB is the viewport (continuous media) or page area (paged media)
+             let containing_block_rect = if position_type == LayoutPosition::Fixed {
+                 // For paged media, use the page area instead of the viewport
+                 if let Some(ref frag_ctx) = ctx.fragmentation_context {
+-- 
+2.39.5 (Apple Git-154)
+

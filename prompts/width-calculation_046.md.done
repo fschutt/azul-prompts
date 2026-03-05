@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=90
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`, `layout/src/solver3/getters.rs`
+- **DESCRIPTION**: Added `+spec:width-calculation-p046` markers at 6 implementation sites covering §9.8.4 absolute positioning examples (CB from positioned ancestor, fallback to initial CB, `top:auto` static position for change bars, relative positioning with margin-right offset) and §9.9.1 z-index property (`auto` → 0, `<integer>` → establishes stacking context). All behaviors were already correctly implemented.

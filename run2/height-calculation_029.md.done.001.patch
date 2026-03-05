@@ -1,0 +1,43 @@
+From 4c87db687494a14ea17d887180a9e1a7a3ceecd5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:01:27 +0100
+Subject: [PATCH] =?UTF-8?q?spec(height-calculation):=20annotate=20=C2=A710?=
+ =?UTF-8?q?.7=20percentage=20min/max-height=20resolution=20against=20CB=20?=
+ =?UTF-8?q?height=20(height-calculation-p029)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ layout/src/solver3/sizing.rs | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..30c789d7 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1633,8 +1633,10 @@ pub(crate) fn apply_height_constraints(
+                 Some(pixels) => pixels,
+                 // +spec:height-calculation-p029 - §10.7: if CB height not explicit and not abs-pos,
+                 // percentage min-height is treated as '0'
++                // +spec:height-calculation-p029 - §10.7: percentage min-height resolved against CB height
+                 None => {
+                     if !containing_block_height_definite && !is_absolutely_positioned {
++                        // +spec:height-calculation-p029 - §10.7: CB height not explicit + not abs-pos → treat as '0'
+                         0.0
+                     } else {
+                         px.to_percent()
+@@ -1678,8 +1680,10 @@ pub(crate) fn apply_height_constraints(
+                     Some(pixels) => Some(pixels),
+                     // +spec:height-calculation-p029 - §10.7: if CB height not explicit and not abs-pos,
+                     // percentage max-height is treated as 'none'
++                    // +spec:height-calculation-p029 - §10.7: percentage max-height resolved against CB height
+                     None => {
+                         if !containing_block_height_definite && !is_absolutely_positioned {
++                            // +spec:height-calculation-p029 - §10.7: CB height not explicit + not abs-pos → treat as 'none'
+                             None
+                         } else {
+                             px.to_percent().map(|p| {
+-- 
+2.39.5 (Apple Git-154)
+

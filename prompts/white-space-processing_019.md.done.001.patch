@@ -1,0 +1,65 @@
+From 93a1568b9cec059b9a34d1afc70d8b090b66e04f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:24:23 +0100
+Subject: [PATCH] spec(white-space-processing): annotate index-defined-here
+ terms (white-space-processing-p019)
+
+Added +spec:white-space-processing-p019 markers at implementation sites for
+CSS Text Level 3 defined terms: white-space property values, preserved white
+space, segment break, spaces, tabs, and soft wrap opportunity.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 8 +++++---
+ 1 file changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..1eaa6e86b 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3213,6 +3213,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             get_element_font_size(styled_dom, id, node_state)
+         });
+ 
++    // +spec:white-space-processing-p019 - white-space property values mapped to wrapping behavior
+     // Map white-space CSS property to TextWrap
+     let text_wrap = match get_white_space_property(styled_dom, id, node_state) {
+         MultiValue::Exact(ws) => match ws {
+@@ -7105,6 +7106,7 @@ fn generate_list_marker_segments(
+     }]
+ }
+ 
++// +spec:white-space-processing-p019 - implements defined terms: preserved white space, segment break, spaces, tabs, soft wrap opportunity
+ /// Splits text content into InlineContent items based on white-space CSS property.
+ ///
+ /// For `white-space: pre`, `pre-wrap`, and `pre-line`, newlines (`\n`) are treated as
+@@ -7152,7 +7154,7 @@ pub fn split_text_for_whitespace(
+     // CSS Text Level 3: "Newlines in the source will be honored as forced line breaks."
+     match white_space {
+         StyleWhiteSpace::Pre | StyleWhiteSpace::PreWrap | StyleWhiteSpace::BreakSpaces => {
+-            // Pre, pre-wrap, break-spaces: preserve whitespace and honor newlines
++            // +spec:white-space-processing-p019 - "preserved" white space and "segment break" handling for pre/pre-wrap/break-spaces
+             // Split by newlines and insert LineBreak between parts
+             // Also handle tab characters (\t) by inserting InlineContent::Tab
+             let mut lines = text.split('\n').peekable();
+@@ -7190,7 +7192,7 @@ pub fn split_text_for_whitespace(
+             }
+         }
+         StyleWhiteSpace::PreLine => {
+-            // Pre-line: collapse whitespace but honor newlines
++            // +spec:white-space-processing-p019 - pre-line: segment breaks preserved, spaces/tabs collapsed
+             let mut lines = text.split('\n').peekable();
+             let mut content_index = 0;
+             
+@@ -7219,7 +7221,7 @@ pub fn split_text_for_whitespace(
+             }
+         }
+         StyleWhiteSpace::Normal | StyleWhiteSpace::Nowrap => {
+-            // CSS Text Level 3, Section 4.1.1 - Phase I: Collapsing and Transformation
++            // +spec:white-space-processing-p019 - normal/nowrap: spaces, tabs, segment breaks all collapsed
+             // https://www.w3.org/TR/css-text-3/#white-space-phase-1
+             //
+             // For `white-space: normal` and `nowrap`:
+-- 
+2.39.5 (Apple Git-154)
+

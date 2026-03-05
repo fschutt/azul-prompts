@@ -1,0 +1,59 @@
+From 8f0194416a4000e68da164df062b8382726dc776 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:35:07 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20annotate=20=C2=A710.?=
+ =?UTF-8?q?3.1=20inline=20non-replaced=20elements=20width/margin=20rules?=
+ =?UTF-8?q?=20(width-calculation-p008)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+§10.3.1: The 'width' property does not apply to inline, non-replaced elements.
+A computed value of 'auto' for margin-left or margin-right becomes a used value of 0.
+
+Fix: When display is Inline (non-replaced), override any explicit CSS width
+to Auto so that the width property is ignored per spec. Previously, an
+explicit width (e.g. width:200px) on a <span> would incorrectly be honored.
+
+Also annotate the auto-margin → 0 resolution in geometry.rs.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 1 +
+ layout/src/solver3/sizing.rs   | 8 ++++++++
+ 2 files changed, 9 insertions(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2bf..a732cccac 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -157,6 +157,7 @@ impl UnresolvedMargin {
+             // +spec:height-calculation-p014 - §10.6.2/§10.6.3: if margin-top or margin-bottom are auto, their used value is 0
+             // +spec:height-calculation-p008 - §10.6: auto vertical margins resolve to 0 for most box categories (§10.6.2-§10.6.3, §10.6.6)
+             // +spec:height-calculation-p023 - §10.6: auto margin-top/margin-bottom used value is 0 for non-absolutely-positioned elements
++            // +spec:width-calculation-p008 - §10.3.1: auto margin-left/margin-right on inline non-replaced elements becomes used value 0
+             UnresolvedMargin::Auto => 0.0, // Auto is handled separately in layout
+             UnresolvedMargin::Length(pv) => pv.resolve_with_context(ctx, PropertyContext::Margin),
+         }
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6fd..5739a94ba 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1152,6 +1152,14 @@ pub fn calculate_used_size_for_node(
+     // +spec:height-calculation-p008 - §10.6: height/margin calculation distinguishes box kinds
+     // by display (block/inline/inline-block), float, position (absolute), and replaced status
+     let display = get_display_property(styled_dom, Some(id));
++
++    // +spec:width-calculation-p008 - §10.3.1: the 'width' property does not apply to inline, non-replaced elements
++    // If this is an inline non-replaced element, override any explicit width to Auto.
++    let css_width = if display.unwrap_or_default() == LayoutDisplay::Inline {
++        Some(LayoutWidth::Auto)
++    } else {
++        css_width
++    };
+     let float_prop = get_float(styled_dom, id, node_state).unwrap_or(LayoutFloat::None);
+     let position = get_position(styled_dom, id, node_state);
+ 
+-- 
+2.39.5 (Apple Git-154)
+

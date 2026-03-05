@@ -1,0 +1,35 @@
+From a95b687e7096099406513a6425bb09920a947509 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 12:52:22 +0100
+Subject: [PATCH] =?UTF-8?q?spec(margin-collapsing):=20annotate=20css-grid-?=
+ =?UTF-8?q?1=20=C2=A711.8.1=20transferred=20size=20suggestion=20via=20aspe?=
+ =?UTF-8?q?ct=20ratio=20(margin-collapsing-p017)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The spec paragraph describes the "transferred size suggestion" for grid items
+with a preferred aspect ratio: if the opposite-axis preferred size is definite,
+it is clamped and converted through the aspect ratio. This grid-specific sizing
+behavior is delegated to Taffy in our codebase.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..91dcec7d 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -482,6 +482,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:floats-p050 - float and clear have no effect on a flex item; do not create floating or clearance (Flexbox §3 clarification change-201603)
+         // they participate in their container's flex formatting context, not a BFC
+         // +spec:height-calculation-p035 - Flexbox §1.1: flex layout dispatch; items get equal height, margin-top:auto absorbs free space (via Taffy)
++        // +spec:margin-collapsing-p017 - css-grid-1 §11.8.1: transferred size suggestion via aspect ratio (delegated to Taffy)
+         FormattingContext::Flex | FormattingContext::Grid => {
+             layout_flex_grid(ctx, tree, text_cache, node_index, constraints)
+         }
+-- 
+2.39.5 (Apple Git-154)
+

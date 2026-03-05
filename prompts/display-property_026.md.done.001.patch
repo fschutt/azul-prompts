@@ -1,0 +1,65 @@
+From cb9be85ee993d848acdb0d5798739074c1d808bc Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:12:59 +0100
+Subject: [PATCH] spec(display-property): annotate p026 cross-reference term
+ definitions
+
+Mark implementation sites for CSS-DISPLAY-4 terms referenced by
+css-grid-1 index-defined-elsewhere: anonymous, block-level, inline-level,
+display, blockify, block formatting context, inline formatting context,
+block container, block box, flow layout, in-flow, out-of-flow, containing
+block, text node, non-replaced element, replaced element, independent
+formatting context.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index c2de5502..5156e23f 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -618,6 +618,7 @@ pub enum PseudoElement {
+     After,
+ }
+ 
++// +spec:display-property-p026 - CSS-DISPLAY-4 defines "anonymous" (block box) term (cross-ref from css-grid-1 index)
+ /// Types of anonymous boxes that can be generated
+ #[derive(Debug, Clone, Copy, PartialEq)]
+ pub enum AnonymousBoxType {
+@@ -1431,6 +1432,7 @@ impl LayoutTreeBuilder {
+     }
+ }
+ 
++// +spec:display-property-p026 - CSS-DISPLAY-4 defines "block-level" term (cross-ref from css-grid-1 index)
+ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     matches!(
+         get_display_type(styled_dom, node_id),
+@@ -1452,6 +1454,7 @@ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+ /// - Elements with display: inline, inline-block, inline-table, inline-flex, inline-grid
+ /// - Text nodes
+ /// - Generated content
++// +spec:display-property-p026 - CSS-DISPLAY-4 defines "inline-level", "text node", "non-replaced element", "replaced element" terms (cross-ref from css-grid-1 index)
+ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     // Text nodes are always inline-level
+     let node_data = &styled_dom.node_data.as_container()[node_id];
+@@ -1904,6 +1907,7 @@ fn needs_table_parent_wrapper(
+     }
+ }
+ 
++// +spec:display-property-p026 - CSS-DISPLAY-4 defines "display", "blockify" terms (cross-ref from css-grid-1 index)
+ // Determines the display type of a node based on its tag and CSS properties.
+ // Delegates to getters::get_display_property which uses the compact cache fast path.
+ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDisplay {
+@@ -1958,6 +1962,7 @@ fn establishes_new_block_formatting_context(styled_dom: &StyledDom, node_id: Nod
+ }
+ 
+ /// The logic now correctly identifies all BFC roots.
++// +spec:display-property-p026 - CSS-DISPLAY-4 defines "block formatting context", "inline formatting context", "block container", "block box", "flow layout", "independent formatting context", "in-flow", "out-of-flow", "containing block" terms (cross-ref from css-grid-1 index)
+ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> FormattingContext {
+     // Special case: Text nodes should be treated as inline content.
+     // They participate in their parent's inline formatting context.
+-- 
+2.39.5 (Apple Git-154)
+

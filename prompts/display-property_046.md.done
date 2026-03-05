@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=72
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added p046 markers for grid container auto block size = max-content (CSS Grid 5.2, delegated to Taffy), ::first-line/::first-letter non-applicability to grid containers, and grid container block-level sizing rules. Existing markers already covered float/clear/vertical-align suppression on grid items and inline-grid→grid blockification.

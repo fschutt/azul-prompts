@@ -1,0 +1,59 @@
+From 4fc426a7e299ca2ebfdbdb31cdffca27f98e4f0c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:44:48 +0100
+Subject: [PATCH] spec(line-height): annotate vertical-align has no effect on
+ flex items (line-height-p027)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Flexbox §3: vertical-align has no effect on a flex item, and
+::first-line/::first-letter pseudo-elements do not apply to flex
+containers. The code is already correct — flex layout is delegated
+to Taffy which uses align-items/align-self for cross-axis alignment,
+not CSS vertical-align. Added spec markers at:
+- fc.rs: flex/grid dispatch site (vertical-align ignored)
+- fc.rs: layout_flex_grid function (Taffy handles alignment)
+- layout_tree.rs: ::first-line/::first-letter exclusion for flex containers
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 2 ++
+ layout/src/solver3/layout_tree.rs | 1 +
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..516b0e4a 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -480,6 +480,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:floats-p049 - float and clear do not create floating or clearance of flex item, do not take it out-of-flow (Flexbox §3)
+         // +spec:floats-p016 - float and clear do not create floating or clearance of flex item (Flexbox §3)
+         // +spec:floats-p050 - float and clear have no effect on a flex item; do not create floating or clearance (Flexbox §3 clarification change-201603)
++        // +spec:line-height-p027 - vertical-align has no effect on a flex item (Flexbox §3); flex layout uses align-items/align-self instead, handled by Taffy
+         // they participate in their container's flex formatting context, not a BFC
+         // +spec:height-calculation-p035 - Flexbox §1.1: flex layout dispatch; items get equal height, margin-top:auto absorbs free space (via Taffy)
+         FormattingContext::Flex | FormattingContext::Grid => {
+@@ -507,6 +508,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+ // intrinsic size clamping by min/max main size)
+ // +spec:box-model-p043 - Flexbox §4.1: abspos flex children excluded from flex layout;
+ // main-axis static-position = where margin edges would be if sole flex item (auto margins = 0)
++// +spec:line-height-p027 - vertical-align not consulted here; Taffy uses align-items/align-self for cross-axis alignment of flex items
+ /// Lays out a Flex or Grid formatting context using the Taffy layout engine.
+ ///
+ /// # CSS Spec References
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..b65345fa 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2186,6 +2186,7 @@ fn needs_table_parent_wrapper(
+ // +spec:display-property-p034 - "display", "display type", "blockify", "blockification", "flow", "flow-root", "flex", "grid", "contents", "hidden" terms from CSS-DISPLAY-3 defined-here index
+ // +spec:display-property-p042 - inline-level display on flex children computing to block-level was REVERTED (no blockification of flex children by parent context)
+ // +spec:display-property-p042 - ::first-line and ::first-letter pseudo-elements do not apply to flex containers (not block containers)
++// +spec:line-height-p027 - ::first-line and ::first-letter pseudo-elements do not apply to flex containers; flex containers do not contribute a first formatted line or first letter to ancestors
+ // +spec:display-property-p048 - clarified: inline-level→block-level conversion for flex children was reverted; ::first-line/::first-letter don't apply to flex containers (CSS-FLEXBOX-1 changes-2014)
+ // +spec:display-property-p048 - clarified: stretch checks computed value of cross-size property being auto, not percentage-that-behaves-as-auto (CSS-FLEXBOX-1 changes-2014)
+ // +spec:display-property-p048 - clarified: overflow property applies to flex containers (CSS-FLEXBOX-1 changes-2014)
+-- 
+2.39.5 (Apple Git-154)
+

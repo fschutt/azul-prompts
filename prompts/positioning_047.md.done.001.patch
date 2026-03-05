@@ -1,0 +1,51 @@
+From 82c5ac6146c2842d1e4a85013496eb7a314b044d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:06:32 +0100
+Subject: [PATCH] =?UTF-8?q?spec(positioning):=20annotate=20=C2=A79.8.2=20r?=
+ =?UTF-8?q?elative=20positioning=20shifts=20boxes=20from=20normal=20flow?=
+ =?UTF-8?q?=20position=20(positioning-p047)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs         | 1 +
+ layout/src/solver3/positioning.rs | 2 ++
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index e3bc9e34..c41563ff 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -691,6 +691,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+     // positioning absolute elements, the absolute elements will be positioned
+     // relative to the wrong (pre-adjustment) position of their containing block.
+     // +spec:containing-block-p023 - §9.3: relative positioning applied AFTER normal flow layout, so following boxes are calculated as though B were not offset
++    // +spec:positioning-p047 - §9.8.2: relative positioning applied as post-layout pass so following content is unaffected by the offset
+     // Pass the viewport to correctly resolve percentage offsets for the root element.
+     positioning::adjust_relative_positions(
+         &mut ctx,
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..7fe2a823 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -428,6 +428,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+ /// This function now correctly resolves percentage-based offsets for `top`, `left`, etc.
+ /// According to the CSS spec, for relatively positioned elements, these percentages are
+ /// relative to the dimensions of the parent element's content box.
++// +spec:positioning-p047 - §9.8.2: relative positioning shifts inline/block boxes as a unit from their normal flow position; following content is unaffected; large offsets may cause overlap
+ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     tree: &LayoutTree,
+@@ -479,6 +480,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+         let initial_pos = *current_pos;
+ 
+         // +spec:containing-block-p023 - §9.3: position:relative offsets box from normal flow position; following boxes calculated as if B were not offset
++        // +spec:positioning-p047 - §9.8.2: offsets applied relative to static (normal flow) position; nested relative elements accumulate offsets
+         // top/bottom/left/right offsets are applied relative to the static position.
+         let mut delta_x = 0.0;
+         let mut delta_y = 0.0;
+-- 
+2.39.5 (Apple Git-154)
+

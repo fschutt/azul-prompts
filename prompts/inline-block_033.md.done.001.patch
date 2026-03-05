@@ -1,0 +1,91 @@
+From 7c3487db461ccee5b58f0c381bb39a51ff9166a6 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 07:54:08 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-block):=20annotate=20=C2=A710.8.1?=
+ =?UTF-8?q?=20leading=20and=20half-leading=20(line-height=20and=20vertical?=
+ =?UTF-8?q?-align)=20(inline-block-p033)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/style/text.rs   | 1 +
+ layout/src/solver3/fc.rs      | 6 +++++-
+ layout/src/solver3/getters.rs | 3 ++-
+ 3 files changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/css/src/props/style/text.rs b/css/src/props/style/text.rs
+index bd48a448..4605e7b3 100644
+--- a/css/src/props/style/text.rs
++++ b/css/src/props/style/text.rs
+@@ -157,6 +157,7 @@ impl PrintAsCssValue for StyleWordSpacing {
+ pub struct StyleLineHeight {
+     pub inner: PercentageValue,
+ }
++// +spec:inline-block-p033 - §10.8.1: 'normal' line-height defaults to 1.2 (within recommended 1.0-1.2 range)
+ impl Default for StyleLineHeight {
+     fn default() -> Self {
+         Self {
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..5bd3a456 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3099,6 +3099,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         .and_then(|s| s.get_property().copied())
+         .unwrap_or_default();
+ 
++    // +spec:inline-block-p033 - §10.8.1: line-height resolved as <number> × font-size (normal defaults to 1.2)
+     // +spec:height-calculation-p039 - §10.8: line height calculation (line-height and vertical-align properties)
+     // Get font-size for resolving line-height
+     // Use helper function which checks dependency chain first
+@@ -3120,6 +3121,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+ 
+     let overflow_behaviour = get_overflow_x(styled_dom, id, node_state).unwrap_or_default();
+ 
++    // +spec:inline-block-p033 - §10.8.1: vertical-align applies to inline-level and table-cell elements
+     // +spec:block-formatting-context-p039 - vertical-align property retrieval for inline elements
+     // Get vertical-align from CSS property cache (defaults to Baseline per CSS spec)
+     let vertical_align = match get_vertical_align_property(styled_dom, id, node_state) {
+@@ -3369,7 +3371,8 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             LayoutTextJustify::InterCharacter => text3::cache::JustifyContent::InterCharacter,
+             LayoutTextJustify::Distribute => text3::cache::JustifyContent::Distribute,
+         },
+-        line_height: line_height_value.inner.normalized() * font_size, /* Resolve line-height relative to font-size */
++        // +spec:inline-block-p033 - §10.8.1: line-height <number>/<percentage> computed as normalized × font-size
++        line_height: line_height_value.inner.normalized() * font_size,
+         vertical_align, // CSS vertical-align property (defaults to Baseline)
+     }
+ }
+@@ -6397,6 +6400,7 @@ fn collect_inline_span_recursive<T: ParsedFontTrait>(
+             .and_then(|v| v.get_property().cloned())
+             .map(|v| v.inner.get().to_pixels(DEFAULT_FONT_SIZE))
+             .unwrap_or(DEFAULT_FONT_SIZE);
++        // +spec:inline-block-p033 - §10.8.1: line-height on empty inline elements uses same resolution
+         let line_height = crate::solver3::getters::get_line_height_value(ctx.styled_dom, span_dom_id, &node_state)
+             .map(|lh| lh.inner.normalized() * font_size)
+             .unwrap_or(font_size * 1.2);
+diff --git a/layout/src/solver3/getters.rs b/layout/src/solver3/getters.rs
+index 647e5892..eea58e10 100644
+--- a/layout/src/solver3/getters.rs
++++ b/layout/src/solver3/getters.rs
+@@ -2068,6 +2068,7 @@ pub fn get_style_properties(
+     // should only be used when referenced through CSS system-color keywords.
+     let color = color_from_cache.unwrap_or(ColorU::BLACK);
+ 
++    // +spec:inline-block-p033 - §10.8.1: line-height resolution (normal=1.2, <number>/<percentage> × font-size)
+     let line_height = {
+         // FAST PATH: compact cache for line-height (stored as normalized × 1000 i16)
+         let mut fast_lh = None;
+@@ -2090,7 +2091,7 @@ pub fn get_style_properties(
+                 .get_line_height(node_data, &dom_id, node_state)
+                 .and_then(|v| v.get_property().cloned())
+                 .map(|v| v.inner.normalized() * font_size)
+-                .unwrap_or(font_size * 1.2)
++                .unwrap_or(font_size * 1.2) // +spec:inline-block-p033 - §10.8.1: 'normal' line-height recommended 1.0-1.2
+         })
+     };
+ 
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,30 @@
+From 1719c7895a549ab8898ae2f79056d7bf61ad62ea Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:36:50 +0100
+Subject: [PATCH] =?UTF-8?q?spec(block-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A79.4.1=20BFC=20establishment=20rule=20(block-formatting-co?=
+ =?UTF-8?q?ntext-p028)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..a1ebcdaf 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2783,6 +2783,7 @@ pub fn translate_taffy_point_back(point: taffy::Point<f32>) -> LogicalPosition {
+ ///
+ /// This is critical for correct float interaction: normal blocks should overlap floats
+ /// (not shrink around them), while their inline content wraps around floats.
++// +spec:block-formatting-context-p028 - §9.4.1: floats, abspos, inline-blocks, table-cells/captions, and overflow!=visible establish new BFCs
+ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &LayoutNode) -> bool {
+     // +spec:block-formatting-context-p011 - anonymous table wrapper establishes a BFC (CSS 2.2 § 17.4)
+     // +spec:block-formatting-context-p013 - table wrapper box establishes a BFC (CSS 2.2 § 17.4)
+-- 
+2.39.5 (Apple Git-154)
+

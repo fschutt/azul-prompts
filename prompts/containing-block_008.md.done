@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=36
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: The spec paragraph "if there is no such ancestor, the containing block is the initial containing block" is correctly implemented in two places: `get_containing_block_for_node()` (mod.rs:844) falls back to viewport when no block container ancestor is found, and `find_containing_block_for_abspos()` (positioning.rs:632) falls back to viewport when no positioned ancestor exists. Updated the marker comment for clarity.

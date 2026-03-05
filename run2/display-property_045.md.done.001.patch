@@ -1,0 +1,78 @@
+From d1d16f502a80948432b28c291d9924de17780c54 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:16:46 +0100
+Subject: [PATCH] spec(display-property): annotate box type classification with
+ p045 markers
+
+Add +spec:display-property-p045 markers at all implementation sites for
+css-display-3 glossary definitions (block-level, inline box, block
+container, block box, replaced element, anonymous block box).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index c2de5502..8804d87f 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -622,6 +622,7 @@ pub enum PseudoElement {
+ #[derive(Debug, Clone, Copy, PartialEq)]
+ pub enum AnonymousBoxType {
+     /// Anonymous block box wrapping inline content
++    // +spec:display-property-p045 - anonymous block box per css-display-3 box construction
+     InlineWrapper,
+     /// Anonymous box for a list item marker (bullet or number)
+     /// DEPRECATED: Use PseudoElement::Marker instead
+@@ -916,6 +917,7 @@ impl LayoutTreeBuilder {
+ 
+     /// Handles children of a block-level element, creating anonymous block
+     /// wrappers for consecutive runs of inline-level children if necessary.
++    // +spec:display-property-p045 - anonymous block box generation for mixed inline/block content
+     fn process_block_children(
+         &mut self,
+         styled_dom: &StyledDom,
+@@ -1431,6 +1433,7 @@ impl LayoutTreeBuilder {
+     }
+ }
+ 
++// +spec:display-property-p045 - block-level box classification per css-display-3 glossary
+ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     matches!(
+         get_display_type(styled_dom, node_id),
+@@ -1452,6 +1455,7 @@ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+ /// - Elements with display: inline, inline-block, inline-table, inline-flex, inline-grid
+ /// - Text nodes
+ /// - Generated content
++// +spec:display-property-p045 - inline-level box classification per css-display-3 glossary
+ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     // Text nodes are always inline-level
+     let node_data = &styled_dom.node_data.as_container()[node_id];
+@@ -1473,6 +1477,7 @@ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+ /// Checks if a block container has only inline-level children.
+ /// According to CSS 2.2 Section 9.4.2: "An inline formatting context is established
+ /// by a block container box that contains no block-level boxes."
++// +spec:display-property-p045 - block container definition: contains no block-level boxes
+ fn has_only_inline_children(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     let hierarchy = styled_dom.node_hierarchy.as_container();
+     let node_hier = match hierarchy.get(node_id) {
+@@ -1906,6 +1911,7 @@ fn needs_table_parent_wrapper(
+ 
+ // Determines the display type of a node based on its tag and CSS properties.
+ // Delegates to getters::get_display_property which uses the compact cache fast path.
++// +spec:display-property-p045 - display property resolution for box type classification
+ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDisplay {
+     use crate::solver3::getters::get_display_property;
+     get_display_property(styled_dom, Some(node_id)).unwrap_or(LayoutDisplay::Inline)
+@@ -1958,6 +1964,7 @@ fn establishes_new_block_formatting_context(styled_dom: &StyledDom, node_id: Nod
+ }
+ 
+ /// The logic now correctly identifies all BFC roots.
++// +spec:display-property-p045 - block box = block-level + block container; inline box dispatch
+ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> FormattingContext {
+     // Special case: Text nodes should be treated as inline content.
+     // They participate in their parent's inline formatting context.
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=110
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: Added `+spec:intrinsic-sizing-p004` marker comments at 8 implementation sites covering the css-sizing-3 Table of Contents sections: §2 terminology (`IntrinsicSizes` struct), §3.1 sizing properties (width/height resolution), §3.2 sizing values (min-content/max-content keywords), §3.3 box-sizing property, §4.1 percentage sizing (extrinsic size determination), §5.1 intrinsic sizes (bottom-up calculation pass and IFC root measurement), and §5.2 intrinsic contributions (block child aggregation). The fit-content() value is only partially supported (grid tracks via taffy_bridge, not for width/height properties).

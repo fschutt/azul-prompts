@@ -1,0 +1,65 @@
+From 16740a41c492a6812971bbe325a48c5b45a3521b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:04:07 +0100
+Subject: [PATCH] spec(display-property): annotate
+ block-level/inline-level/block-container definitions
+
+Add +spec:display-property-p005 markers at all implementation sites for the
+CSS Display 3 glossary terms: block-level, inline-level, block box, inline box,
+and block container classification functions.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index c2de5502..98170e58 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -621,6 +621,7 @@ pub enum PseudoElement {
+ /// Types of anonymous boxes that can be generated
+ #[derive(Debug, Clone, Copy, PartialEq)]
+ pub enum AnonymousBoxType {
++    // +spec:display-property-p005 - anonymous block box per CSS Display 3 §2.6
+     /// Anonymous block box wrapping inline content
+     InlineWrapper,
+     /// Anonymous box for a list item marker (bullet or number)
+@@ -1431,6 +1432,10 @@ impl LayoutTreeBuilder {
+     }
+ }
+ 
++// +spec:display-property-p005 - block-level classification per CSS Display 3 §2
++// CSS Display 3: "block-level" boxes have an outer display type of "block".
++// Note: TableRow, TableRowGroup, TableCaption are included here for anonymous
++// box generation purposes, though strictly they are internal table display types.
+ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     matches!(
+         get_display_type(styled_dom, node_id),
+@@ -1446,6 +1451,7 @@ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     )
+ }
+ 
++// +spec:display-property-p005 - inline-level classification per CSS Display 3 §2
+ /// Checks if a node is inline-level (including text nodes).
+ /// According to CSS spec, inline-level content includes:
+ ///
+@@ -1470,6 +1476,7 @@ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     )
+ }
+ 
++// +spec:display-property-p005 - block container IFC establishment per CSS Display 3
+ /// Checks if a block container has only inline-level children.
+ /// According to CSS 2.2 Section 9.4.2: "An inline formatting context is established
+ /// by a block container box that contains no block-level boxes."
+@@ -1957,6 +1964,7 @@ fn establishes_new_block_formatting_context(styled_dom: &StyledDom, node_id: Nod
+     false
+ }
+ 
++// +spec:display-property-p005 - box type determination (block box, inline box, block container)
+ /// The logic now correctly identifies all BFC roots.
+ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> FormattingContext {
+     // Special case: Text nodes should be treated as inline content.
+-- 
+2.39.5 (Apple Git-154)
+

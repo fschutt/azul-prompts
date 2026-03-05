@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=74
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:inline-formatting-context-p008` markers at 4 sites where css-text-3's cross-referenced terms are implemented: the IFC dispatch point (`inline formatting context` from CSS-DISPLAY-3), `available_line_box_space` (`line box` from CSS-INLINE-3), baseline extraction (`baseline` from CSS-INLINE-3), and vertical-align property retrieval (`vertical-align` from CSS-INLINE-3).

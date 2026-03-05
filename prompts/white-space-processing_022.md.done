@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=60
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added `+spec:white-space-processing-p022` markers at three implementation sites: the white-space→TextWrap mapping (fc.rs:3216), the `split_text_for_whitespace()` function (fc.rs:7110) which implements preserved white space/segment break/tab handling per the defined terms, and the `TextWrap` enum (cache.rs:1067) which models the nowrap/soft-wrap-opportunity concepts.

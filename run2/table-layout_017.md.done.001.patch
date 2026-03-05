@@ -1,0 +1,77 @@
+From b966f3b0d4aa1fe70adaa99fe6b01f8591ca3f82 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:11:36 +0100
+Subject: [PATCH] =?UTF-8?q?spec(table-layout):=20annotate=20=C2=A79.2.2=20?=
+ =?UTF-8?q?inline-level=20elements=20and=20=C2=A79.2.4=20display=20propert?=
+ =?UTF-8?q?y=20table=20values=20(table-layout-p017)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 3 ++-
+ layout/src/solver3/layout_tree.rs | 8 ++++++++
+ 2 files changed, 10 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..1a0c84f96 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -5638,7 +5638,8 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+ 
+             if display != LayoutDisplay::Inline {
+                 // +spec:inline-block-p004 - atomic inline-level boxes (inline-block, replaced inline-level) participate in IFC as single opaque box (CSS2§9.2.2)
+-                // This is an atomic inline-level box (e.g., inline-block, image).
++                // +spec:table-layout-p017 - inline-table elements are atomic inline-level boxes, participate in IFC as single opaque box (CSS2§9.2.2)
++                // This is an atomic inline-level box (e.g., inline-block, inline-table, image).
+                 // We must determine its size and baseline before passing it to text3.
+ 
+                 // The intrinsic sizing pass has already calculated its preferred size.
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668e..10f982725 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1247,6 +1247,7 @@ impl LayoutTreeBuilder {
+     ///
+     /// Handles children of a `display: table`, inserting anonymous `table-row`
+     /// wrappers for any direct `table-cell` children.
++    // +spec:table-layout-p017 - "more types of anonymous boxes arise when formatting tables" (CSS2§9.2.2.1)
+     ///
+     /// Per CSS 2.2 Section 17.2.1, Stage 2 & 3:
+     /// - Stage 2: Wrap consecutive table-cell children in anonymous table-rows
+@@ -1647,6 +1648,7 @@ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+ // +spec:display-property-p019 - anonymous inline boxes: bare text in block-level element without associated inline element generates anonymous inline boxes (CSS2§9.2.2.1)
+ // +spec:display-property-p014 - inline box (display:inline non-replaced) vs atomic inline-level box (inline-block, inline-table, replaced inline-level) (CSS2§9.2.2)
+ // +spec:display-property-p017 - inline-level elements: inline, inline-table, inline-block make an element inline-level (CSS2§9.2.2)
++// +spec:table-layout-p017 - inline-table elements are inline-level and atomic inline-level boxes (CSS2§9.2.2)
+ // +spec:display-property-p013 - anonymous inline boxes: text nodes are implicitly inline-level; they inherit inheritable properties from their block parent (CSS2§9.2.2.1)
+ // +spec:display-property-p018 - inline-level elements: 'inline', 'inline-table', 'inline-block' make an element inline-level (CSS2§9.2.2)
+ // +spec:display-property-p018 - anonymous inline boxes: text directly in a block container is treated as anonymous inline element (CSS2§9.2.2.1)
+@@ -2385,17 +2387,23 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         // NOTE: currently we do not split into wrapper + table box; the table
+         // element acts as both, with FormattingContext::Table implying BFC via
+         // establishes_new_bfc() in fc.rs.
++        // +spec:table-layout-p017 - display:table and display:inline-table both establish table formatting context (CSS2§9.2.4)
+         LayoutDisplay::Table | LayoutDisplay::InlineTable => FormattingContext::Table,
++        // +spec:table-layout-p017 - display:table-row-group/header-group/footer-group map to TableRowGroup FC (CSS2§9.2.4)
+         LayoutDisplay::TableRowGroup
+         | LayoutDisplay::TableHeaderGroup
+         | LayoutDisplay::TableFooterGroup => FormattingContext::TableRowGroup,
++        // +spec:table-layout-p017 - display:table-row maps to TableRow FC (CSS2§9.2.4)
+         LayoutDisplay::TableRow => FormattingContext::TableRow,
++        // +spec:table-layout-p017 - display:table-cell maps to TableCell FC (CSS2§9.2.4)
+         LayoutDisplay::TableCell => FormattingContext::TableCell,
+         // +spec:display-property-p013 - display:none causes element to generate no boxes; element and content removed from formatting structure entirely
+         // +spec:inline-block-p002 - display:none creates no box at all; descendants do not generate boxes either (CSS2§9.2.4)
+         LayoutDisplay::None => FormattingContext::None,
+         LayoutDisplay::Flex | LayoutDisplay::InlineFlex => FormattingContext::Flex,
++        // +spec:table-layout-p017 - display:table-column-group maps to TableColumnGroup FC (CSS2§9.2.4)
+         LayoutDisplay::TableColumnGroup => FormattingContext::TableColumnGroup,
++        // +spec:table-layout-p017 - display:table-caption maps to TableCaption FC (CSS2§9.2.4)
+         LayoutDisplay::TableCaption => FormattingContext::TableCaption,
+         // +spec:block-formatting-context-p027 - inline-grid floated/abs-positioned computes to grid (both map to same FC)
+         // +spec:display-property-p046 - grid container establishes grid FC; sized per formatting context rules (CSS Grid 5.2)
+-- 
+2.39.5 (Apple Git-154)
+

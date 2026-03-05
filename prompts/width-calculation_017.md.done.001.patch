@@ -1,0 +1,68 @@
+From 73f81ecdb6c4010657c2b52d79b296eb840df2c0 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:39:06 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20annotate=20=C2=A717.?=
+ =?UTF-8?q?5.2=20table=20width=20algorithms=20and=20table-layout=20propert?=
+ =?UTF-8?q?y=20(width-calculation-p017)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- sizing.rs: explicit Table/InlineTable match arm for width:auto using intrinsic
+  (max-content) width instead of filling containing block per §17.5.2
+- fc.rs: marker on auto margin centering (§10.3 applies after table width calc)
+- fc.rs: marker on table-layout property dispatch (auto vs fixed)
+- fc.rs: marker on fixed table layout algorithm (§17.5.2.1)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs     | 3 +++
+ layout/src/solver3/sizing.rs | 4 +++-
+ 2 files changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..4c06bbc1f 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1854,6 +1854,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+             
+             // CSS 2.2 § 10.3.3: If both margin-left and margin-right are auto,
+             // center the element within the available space
++            // +spec:width-calculation-p017 - §17.5.2: once table width is calculated, §10.3 applies; table can be centered using left and right auto margins
+             // +spec:box-model-p027 - §10.3.3: if width is not auto and total exceeds containing block, auto margins treated as zero (achieved via .max(0.0) clamp on remaining space)
+             // +spec:box-model-p036 - §8.1 auto margins: positive free space distributed to auto margins; overflowing boxes ignore auto margins (.max(0.0))
+             let cross_pos = if child_margin_auto.left && child_margin_auto.right {
+@@ -4066,6 +4067,7 @@ pub fn layout_table_fc<T: ParsedFontTrait>(
+     // Phase 1: Analyze table structure
+     let mut table_ctx = analyze_table_structure(tree, node_index, ctx)?;
+ 
++    // +spec:width-calculation-p017 - §17.5.2: table-layout property (auto|fixed) controls layout algorithm
+     // Phase 2: Read CSS properties and determine layout algorithm
+     let table_layout = get_table_layout_property(ctx, &table_node);
+     table_ctx.use_fixed_layout = matches!(table_layout, LayoutTableLayout::Fixed);
+@@ -4464,6 +4466,7 @@ fn analyze_table_row<T: ParsedFontTrait>(
+ 
+ /// Calculate column widths using the fixed table layout algorithm
+ ///
++/// +spec:width-calculation-p017 - §17.5.2.1: fixed table layout; horizontal layout does not depend on cell contents
+ /// CSS 2.2 Section 17.5.2.1: In fixed table layout, the table width is
+ /// not dependent on cell contents
+ ///
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6fd..f4e6826b2 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1217,7 +1217,9 @@ pub fn calculate_used_size_for_node(
+                     // which is the max-content width
+                     intrinsic.max_content_width
+                 }
+-                // Table and other display types use intrinsic sizing
++                // +spec:width-calculation-p017 - §17.5.2: table with width:auto does NOT fill containing block; uses intrinsic (max-content) width
++                LayoutDisplay::Table | LayoutDisplay::InlineTable => intrinsic.max_content_width,
++                // Other display types use intrinsic sizing
+                 _ => intrinsic.max_content_width,
+             }
+             }
+-- 
+2.39.5 (Apple Git-154)
+

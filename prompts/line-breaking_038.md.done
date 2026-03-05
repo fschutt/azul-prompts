@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=1
+elapsed_secs=314
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `css/src/props/style/text.rs`, `layout/src/solver3/fc.rs`, `layout/src/text3/cache.rs`, `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Implemented the `each-line` and `hanging` keywords for the `text-indent` CSS property (§8.1). Added boolean fields to `StyleTextIndent`, updated parsing to recognize the keywords, threaded the flags through `UnifiedConstraints`, and updated `position_one_line` to correctly apply indent after forced line breaks (each-line) and invert indentation (hanging). Also tracks `is_after_forced_break` state across lines in the greedy line breaker.

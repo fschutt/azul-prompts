@@ -1,0 +1,218 @@
+From e731206fcdd5d020fb0a5d896e5587bc90454ca8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:28:31 +0100
+Subject: [PATCH] spec(white-space-processing): implement Phase II trailing
+ whitespace hanging (white-space-processing-p030)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Implements CSS Text Level 3 §4.1.2 Phase II trailing whitespace handling:
+
+- Added WhiteSpaceMode enum to preserve the CSS white-space property value
+  through to the text layout engine (previously only TextWrap was tracked,
+  losing the distinction between normal/pre-wrap/break-spaces).
+- Added white_space_mode field to UnifiedConstraints, wired from fc.rs.
+- In position_one_line: trailing whitespace is now "hung" (excluded from
+  content width for alignment calculations) based on white-space mode:
+  - normal/nowrap/pre-line: unconditionally hang trailing WS
+  - pre-wrap: unconditionally hang, unless before forced break (then
+    conditionally hang — only if it would overflow)
+  - break-spaces: trailing spaces cannot hang or collapse (treated as
+    visible characters)
+  - pre: no hanging (whitespace preserved as-is)
+- Added measure_trailing_whitespace() helper to sum trailing WS advance widths.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 31 ++++++++++-----
+ layout/src/text3/cache.rs | 80 ++++++++++++++++++++++++++++++++++++++-
+ 2 files changed, 100 insertions(+), 11 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..bac3f0d18 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3214,16 +3214,26 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         });
+ 
+     // Map white-space CSS property to TextWrap
+-    let text_wrap = match get_white_space_property(styled_dom, id, node_state) {
+-        MultiValue::Exact(ws) => match ws {
+-            StyleWhiteSpace::Normal => text3::cache::TextWrap::Wrap,
+-            StyleWhiteSpace::Nowrap => text3::cache::TextWrap::NoWrap,
+-            StyleWhiteSpace::Pre => text3::cache::TextWrap::NoWrap,
+-            StyleWhiteSpace::PreWrap => text3::cache::TextWrap::Wrap,
+-            StyleWhiteSpace::PreLine => text3::cache::TextWrap::Wrap,
+-            StyleWhiteSpace::BreakSpaces => text3::cache::TextWrap::Wrap,
+-        },
+-        _ => text3::cache::TextWrap::Wrap,
++    let resolved_ws = match get_white_space_property(styled_dom, id, node_state) {
++        MultiValue::Exact(ws) => ws,
++        _ => StyleWhiteSpace::Normal,
++    };
++    let text_wrap = match resolved_ws {
++        StyleWhiteSpace::Normal => text3::cache::TextWrap::Wrap,
++        StyleWhiteSpace::Nowrap => text3::cache::TextWrap::NoWrap,
++        StyleWhiteSpace::Pre => text3::cache::TextWrap::NoWrap,
++        StyleWhiteSpace::PreWrap => text3::cache::TextWrap::Wrap,
++        StyleWhiteSpace::PreLine => text3::cache::TextWrap::Wrap,
++        StyleWhiteSpace::BreakSpaces => text3::cache::TextWrap::Wrap,
++    };
++    // +spec:white-space-processing-p030 - preserve white-space mode for trailing WS handling
++    let white_space_mode = match resolved_ws {
++        StyleWhiteSpace::Normal => text3::cache::WhiteSpaceMode::Normal,
++        StyleWhiteSpace::Nowrap => text3::cache::WhiteSpaceMode::Nowrap,
++        StyleWhiteSpace::Pre => text3::cache::WhiteSpaceMode::Pre,
++        StyleWhiteSpace::PreWrap => text3::cache::WhiteSpaceMode::PreWrap,
++        StyleWhiteSpace::PreLine => text3::cache::WhiteSpaceMode::PreLine,
++        StyleWhiteSpace::BreakSpaces => text3::cache::WhiteSpaceMode::BreakSpaces,
+     };
+ 
+     // Get initial-letter for drop caps
+@@ -3324,6 +3334,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         column_gap,
+         hanging_punctuation,
+         text_wrap,
++        white_space_mode,
+         text_combine_upright,
+         segment_alignment: SegmentAlignment::Total,
+         overflow: match overflow_behaviour {
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 664036436..a3642c0c8 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -720,6 +720,8 @@ pub struct UnifiedConstraints {
+ 
+     // text-wrap: balance
+     pub text_wrap: TextWrap,
++    // +spec:white-space-processing-p030 - white-space mode for trailing WS hang/collapse
++    pub white_space_mode: WhiteSpaceMode,
+     pub columns: u32,
+     pub column_gap: f32,
+     pub hanging_punctuation: bool,
+@@ -759,6 +761,7 @@ impl Default for UnifiedConstraints {
+             initial_letter: None,
+             line_clamp: None,
+             text_wrap: TextWrap::default(),
++            white_space_mode: WhiteSpaceMode::default(),
+         }
+     }
+ }
+@@ -787,6 +790,7 @@ impl Hash for UnifiedConstraints {
+         self.columns.hash(state);
+         (self.column_gap.round() as usize).hash(state);
+         self.hanging_punctuation.hash(state);
++        self.white_space_mode.hash(state);
+     }
+ }
+ 
+@@ -815,6 +819,7 @@ impl PartialEq for UnifiedConstraints {
+             && self.columns == other.columns
+             && round_eq(self.column_gap, other.column_gap)
+             && self.hanging_punctuation == other.hanging_punctuation
++            && self.white_space_mode == other.white_space_mode
+     }
+ }
+ 
+@@ -1072,6 +1077,28 @@ pub enum TextWrap {
+     NoWrap,
+ }
+ 
++// +spec:white-space-processing-p030 - CSS white-space mode for trailing whitespace handling
++/// Preserves the CSS `white-space` property value so that Phase II
++/// (trimming and positioning) can decide whether trailing whitespace
++/// at end of line should be hung, conditionally hung, or kept.
++#[derive(Debug, Clone, Copy, PartialEq, Hash, Eq, PartialOrd, Ord, Default)]
++pub enum WhiteSpaceMode {
++    /// `normal`: trailing whitespace is unconditionally hung
++    #[default]
++    Normal,
++    /// `nowrap`: trailing whitespace is unconditionally hung
++    Nowrap,
++    /// `pre`: whitespace is preserved, no wrapping
++    Pre,
++    /// `pre-wrap`: trailing whitespace is unconditionally hung,
++    /// unless followed by a forced line break (then conditionally hung)
++    PreWrap,
++    /// `pre-line`: trailing whitespace is unconditionally hung
++    PreLine,
++    /// `break-spaces`: trailing spaces/tabs cannot hang or collapse
++    BreakSpaces,
++}
++
+ // initial-letter
+ #[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
+ pub struct InitialLetter {
+@@ -6842,9 +6869,44 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             .map(|item| get_item_measure(item, is_vertical))
+             .sum();
+ 
++        // +spec:white-space-processing-p030 - Phase II trailing whitespace handling:
++        // For normal/nowrap/pre-line: unconditionally hang trailing WS (exclude from alignment width).
++        // For pre-wrap: unconditionally hang trailing WS (unless before forced break, then conditionally hang).
++        // For break-spaces: trailing spaces cannot hang — they are visible characters.
++        // For pre: no hanging (whitespace is preserved as-is, no wrapping).
++        // "Hanging" means the whitespace is not counted toward the line's content width
++        // for alignment/overflow purposes but is still present for selection.
++        let trailing_ws_width = match constraints.white_space_mode {
++            WhiteSpaceMode::BreakSpaces | WhiteSpaceMode::Pre => 0.0,
++            WhiteSpaceMode::Normal | WhiteSpaceMode::Nowrap | WhiteSpaceMode::PreLine => {
++                // Unconditionally hang: measure trailing whitespace width
++                measure_trailing_whitespace(&justified_segment_items, is_vertical)
++            }
++            WhiteSpaceMode::PreWrap => {
++                // Unconditionally hang, unless followed by a forced break
++                // (in which case conditionally hang — only hang if it overflows).
++                let has_forced_break = justified_segment_items.last()
++                    .map(|item| matches!(item, ShapedItem::Break { .. }))
++                    .unwrap_or(false);
++                let ws_width = measure_trailing_whitespace(&justified_segment_items, is_vertical);
++                if has_forced_break {
++                    // Conditionally hang: only hang if it would overflow
++                    let content_width = final_segment_width - ws_width;
++                    if content_width + ws_width > segment.width {
++                        ws_width // overflows, so hang it
++                    } else {
++                        0.0 // fits, don't hang
++                    }
++                } else {
++                    ws_width // unconditionally hang
++                }
++            }
++        };
++        let effective_segment_width = final_segment_width - trailing_ws_width;
++
+         // +spec:containing-block-p037 - §6.1 text-align: alignment is w.r.t. line box start/end sides, NOT viewport or containing block
+         // 3. Calculate alignment offset *within this segment*.
+-        let remaining_space = segment.width - final_segment_width;
++        let remaining_space = segment.width - effective_segment_width;
+ 
+         // Handle MaxContent/indefinite width: when available_width is MaxContent (for intrinsic
+         // sizing), segment.width will be f32::MAX / 2.0. Alignment calculations would
+@@ -7371,6 +7433,22 @@ fn is_arabic_cluster(cluster: &ShapedCluster) -> bool {
+ }
+ 
+ /// Helper to identify if an item is a word separator (like a space).
++// +spec:white-space-processing-p030 - measure trailing whitespace width for hanging
++/// Measures the total advance width of trailing whitespace items at the end of a line.
++/// Used to implement the "hanging" behavior: trailing whitespace is excluded from
++/// the line's content width for alignment and overflow calculations.
++fn measure_trailing_whitespace(items: &[ShapedItem], is_vertical: bool) -> f32 {
++    let mut trailing_ws = 0.0;
++    for item in items.iter().rev() {
++        if is_word_separator(item) {
++            trailing_ws += get_item_measure(item, is_vertical);
++        } else {
++            break;
++        }
++    }
++    trailing_ws
++}
++
+ pub fn is_word_separator(item: &ShapedItem) -> bool {
+     if let ShapedItem::Cluster(c) = item {
+         // A cluster is a word separator if its text is whitespace.
+-- 
+2.39.5 (Apple Git-154)
+

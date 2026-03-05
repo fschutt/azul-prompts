@@ -1,0 +1,219 @@
+From b8a474e28035ccdb256065e370d7612754c3f132 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:36:54 +0100
+Subject: [PATCH] spec(line-breaking): implement missing hyphens:manual value
+ and fix default (line-breaking-p045)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+§5.4 Hyphenation: the hyphens property defines three values:
+- none: no hyphenation, even soft hyphens (U+00AD) are suppressed
+- manual: only break at soft hyphens (this is the spec's initial value)
+- auto: UA may automatically hyphenate in addition to manual opportunities
+
+Changes:
+- Add StyleHyphens::Manual variant to css/src/props/style/text.rs
+- Fix default from None to Manual (spec says initial value is "manual")
+- Add parser support for "manual" keyword
+- Replace bool hyphenation field with Hyphens enum in UnifiedConstraints
+- Update fc.rs mapping to handle all three variants
+- Suppress soft hyphen break opportunities when hyphens:none
+- Add +spec:line-breaking-p045 markers at all implementation sites
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/style/text.rs     | 20 ++++++++++++----
+ layout/src/solver3/fc.rs        |  6 +++--
+ layout/src/text3/cache.rs       | 42 ++++++++++++++++++++++++++-------
+ layout/src/text3/knuth_plass.rs |  1 +
+ 4 files changed, 54 insertions(+), 15 deletions(-)
+
+diff --git a/css/src/props/style/text.rs b/css/src/props/style/text.rs
+index bd48a448..af934de8 100644
+--- a/css/src/props/style/text.rs
++++ b/css/src/props/style/text.rs
+@@ -253,13 +253,23 @@ impl PrintAsCssValue for StyleWhiteSpace {
+ /// Hyphenation rules.
+ #[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+ #[repr(C)]
++// +spec:line-breaking-p045 - §5.4 hyphens property: none / manual / auto
+ pub enum StyleHyphens {
+-    Auto,
++    /// Words are not broken at line breaks, even if characters
++    /// inside the word suggest line break points.
+     None,
++    /// Words are only broken at line breaks where there are characters
++    /// inside the word that suggest line break points (soft hyphens U+00AD).
++    Manual,
++    /// Words can be broken at appropriate hyphenation points, as determined
++    /// by any language-appropriate hyphenation resource in addition to
++    /// those suggested by soft hyphens.
++    Auto,
+ }
++// +spec:line-breaking-p045 - §5.4 initial value of hyphens is "manual"
+ impl Default for StyleHyphens {
+     fn default() -> Self {
+-        StyleHyphens::None
++        StyleHyphens::Manual
+     }
+ }
+ impl_option!(
+@@ -270,8 +280,9 @@ impl_option!(
+ impl PrintAsCssValue for StyleHyphens {
+     fn print_as_css_value(&self) -> String {
+         String::from(match self {
+-            StyleHyphens::Auto => "auto",
+             StyleHyphens::None => "none",
++            StyleHyphens::Manual => "manual",
++            StyleHyphens::Auto => "auto",
+         })
+     }
+ }
+@@ -1371,8 +1382,9 @@ impl StyleHyphensParseErrorOwned {
+ #[cfg(feature = "parser")]
+ pub fn parse_style_hyphens(input: &str) -> Result<StyleHyphens, StyleHyphensParseError> {
+     match input.trim() {
+-        "auto" => Ok(StyleHyphens::Auto),
+         "none" => Ok(StyleHyphens::None),
++        "manual" => Ok(StyleHyphens::Manual),
++        "auto" => Ok(StyleHyphens::Auto),
+         other => Err(StyleHyphensParseError::InvalidValue(InvalidValueErr(other))),
+     }
+ }
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..d95f2986 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3349,9 +3349,11 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             LayoutWritingMode::VerticalLr => text3::cache::WritingMode::VerticalLr,
+         }),
+         direction, // Use the CSS direction property (currently defaulting to LTR)
++        // +spec:line-breaking-p045 - §5.4 hyphens property maps to Hyphens enum
+         hyphenation: match hyphenation {
+-            StyleHyphens::None => false,
+-            StyleHyphens::Auto => true,
++            StyleHyphens::None => text3::cache::Hyphens::None,
++            StyleHyphens::Manual => text3::cache::Hyphens::Manual,
++            StyleHyphens::Auto => text3::cache::Hyphens::Auto,
+         },
+         text_orientation,
+         text_align: match text_align {
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..53d15399 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -662,7 +662,7 @@ pub struct CursorBoundsError {
+ /// ## CSS Text Module Level 3
+ /// - `text_indent`: \u2705 First line indentation
+ /// - `text_justify`: \u2705 Justification algorithm (auto, inter-word, inter-character)
+-/// - `hyphenation`: \u2705 Automatic hyphenation
++/// - `hyphenation`: \u2705 Hyphens property (none / manual / auto)
+ /// - `hanging_punctuation`: \u2705 Hanging punctuation at line edges
+ ///
+ /// ## CSS Text Level 4
+@@ -712,7 +712,8 @@ pub struct UnifiedConstraints {
+     // Advanced features
+     pub text_combine_upright: Option<TextCombineUpright>,
+     pub exclusion_margin: f32,
+-    pub hyphenation: bool,
++    // +spec:line-breaking-p045 - §5.4 hyphens property (none/manual/auto)
++    pub hyphenation: Hyphens,
+     pub hyphenation_language: Option<Language>,
+     pub text_indent: f32,
+     pub initial_letter: Option<InitialLetter>,
+@@ -750,7 +751,7 @@ impl Default for UnifiedConstraints {
+             segment_alignment: SegmentAlignment::default(),
+             text_combine_upright: None,
+             exclusion_margin: 0.0,
+-            hyphenation: false,
++            hyphenation: Hyphens::default(),
+             hyphenation_language: None,
+             columns: 1,
+             column_gap: 0.0,
+@@ -1072,6 +1073,19 @@ pub enum TextWrap {
+     NoWrap,
+ }
+ 
++// +spec:line-breaking-p045 - §5.4 hyphens property values
++/// Controls whether hyphenation is allowed to create soft wrap opportunities.
++#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
++pub enum Hyphens {
++    /// No hyphenation: U+00AD soft hyphens are not treated as break points.
++    None,
++    /// Only break at manually-inserted soft hyphens (U+00AD) or explicit hyphens.
++    #[default]
++    Manual,
++    /// The UA may automatically hyphenate words in addition to manual opportunities.
++    Auto,
++}
++
+ // initial-letter
+ #[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
+ pub struct InitialLetter {
+@@ -6046,7 +6060,8 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+         // Get the shaped items from the cursor
+         let shaped_items: Vec<ShapedItem> = cursor.drain_remaining();
+ 
+-        let hyphenator = if fragment_constraints.hyphenation {
++        // +spec:line-breaking-p045 - §5.4 only use automatic hyphenator for hyphens:auto
++        let hyphenator = if fragment_constraints.hyphenation == Hyphens::Auto {
+             fragment_constraints
+                 .hyphenation_language
+                 .and_then(|lang| get_hyphenator(lang).ok())
+@@ -6064,7 +6079,8 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+         );
+     }
+ 
+-    let hyphenator = if fragment_constraints.hyphenation {
++    // +spec:line-breaking-p045 - §5.4 only use automatic hyphenator for hyphens:auto
++    let hyphenator = if fragment_constraints.hyphenation == Hyphens::Auto {
+         fragment_constraints
+             .hyphenation_language
+             .and_then(|lang| get_hyphenator(lang).ok())
+@@ -7721,7 +7737,12 @@ fn get_hyphenator(_language: Language) -> Result<Standard, LayoutError> {
+     Err(LayoutError::HyphenationError("Hyphenation feature not enabled".to_string()))
+ }
+ 
++// +spec:line-breaking-p045 - §5.4 hyphens:none suppresses soft hyphen break opportunities
+ fn is_break_opportunity(item: &ShapedItem) -> bool {
++    is_break_opportunity_with_hyphens(item, Hyphens::Manual)
++}
++
++fn is_break_opportunity_with_hyphens(item: &ShapedItem, hyphens: Hyphens) -> bool {
+     // Break after spaces or explicit break items.
+     if is_word_separator(item) {
+         return true;
+@@ -7729,10 +7750,13 @@ fn is_break_opportunity(item: &ShapedItem) -> bool {
+     if let ShapedItem::Break { .. } = item {
+         return true;
+     }
+-    // Also consider soft hyphens as opportunities.
+-    if let ShapedItem::Cluster(c) = item {
+-        if c.text.starts_with('\u{00AD}') {
+-            return true;
++    // Soft hyphens (U+00AD) are break opportunities only when hyphens != none.
++    // With hyphens:none, even soft hyphens do not create break points.
++    if hyphens != Hyphens::None {
++        if let ShapedItem::Cluster(c) = item {
++            if c.text.starts_with('\u{00AD}') {
++                return true;
++            }
+         }
+     }
+     false
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..b010a3d2 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -80,6 +80,7 @@ pub(crate) fn kp_layout<T: ParsedFontTrait>(
+         });
+     }
+ 
++    // +spec:line-breaking-p045 - §5.4 hyphenator is only passed for hyphens:auto
+     // Convert ShapedItems into a sequence of Boxes, Glue, and Penalties
+     let nodes = convert_items_to_nodes(items, hyphenator, fonts);
+ 
+-- 
+2.39.5 (Apple Git-154)
+

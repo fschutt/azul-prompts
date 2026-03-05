@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=188
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The spec paragraph's key normative requirement — §4.1.1 Phase I removal of collapsible whitespace at block start and after forced line breaks — is already implemented in two places: Phase I collapsing in `fc.rs:7221` (whitespace→space conversion + collapse for `normal`/`nowrap`) and leading-whitespace stripping at line start in `cache.rs:6396` (which handles both block beginning and post-forced-break cases). Added `+spec:white-space-processing-p039` markers at both sites. Appendix D script categories (block/clustered/cursive) for justification are informational context not directly triggering code changes.

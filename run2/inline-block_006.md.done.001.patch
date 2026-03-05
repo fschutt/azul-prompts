@@ -1,0 +1,71 @@
+From 219425728f1a286e3df985601447325a71bac50d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:05:51 +0100
+Subject: [PATCH] spec(inline-block): annotate CSS-DISPLAY-3 glossary terms:
+ atomic inline, block container, inline box (inline-block-p006)
+
+Add +spec:inline-block-p006 markers at implementation sites for the
+CSS-DISPLAY-3 Appendix A glossary definitions:
+
+- fc.rs:461 (existing) - atomic inline: inline-block establishes new FC
+- layout_tree.rs is_inline_level() - inline-block is atomic inline
+- layout_tree.rs process_block_children() - block container constraint
+  (only-inline or only-block children, anonymous block box generation)
+- layout_tree.rs process_block_children() - block container with only
+  inline content establishes new IFC with root inline box
+- layout_tree.rs determine_formatting_context() - InlineBlock FC assignment
+- layout_tree.rs determine_formatting_context() - Block container BFC/IFC
+  establishment logic
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..8cf4ee26 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -953,6 +953,7 @@ impl LayoutTreeBuilder {
+     // +spec:block-formatting-context-p031 - block container generates anonymous block boxes to ensure only-inline or only-block constraint (CSS2§9.2.1.1)
+     // +spec:block-formatting-context-p033 - block container contains only inline-level or only block-level boxes (CSS-DISPLAY-3 glossary)
+     // +spec:inline-block-p005 - block container generates anonymous block boxes to ensure only-inline or only-block constraint (glossary: "possibly generating anonymous block boxes")
++    // +spec:inline-block-p006 - block container: contains only inline-level (IFC) or only block-level (BFC) boxes, generating anonymous block boxes to ensure constraint (CSS-DISPLAY-3 glossary)
+     // +spec:display-property-p004 - anonymous block boxes: block container with mixed inline/block content wraps inline runs in anonymous block boxes (CSS2§9.2.1.1)
+     // +spec:display-property-p018 - anonymous block boxes: inline content chunks around block-level elements get wrapped in anonymous block boxes (CSS2§9.2.1.1)
+     // +spec:display-property-p017 - if a block container has a block-level box inside it, force it to have only block-level boxes by wrapping inline runs in anonymous block boxes (CSS2§9.2.1.1)
+@@ -1003,6 +1004,7 @@ impl LayoutTreeBuilder {
+ 
+         // +spec:block-formatting-context-p033 - block container with only inline-level content
+         // +spec:display-property-p011 - block container with only inline-level content establishes new IFC; root inline box wraps all inline content
++        // +spec:inline-block-p006 - block container with only inline-level content establishes new IFC; generates root inline box wrapping all inline content (CSS-DISPLAY-3 glossary)
+         if !has_block_child {
+             // All children are inline, no anonymous boxes needed.
+             if let Some(msgs) = debug_messages.as_mut() {
+@@ -1664,6 +1666,7 @@ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+ // +spec:inline-block-p001 - inline-block is inline-level, formatted as atomic inline-level box (CSS2§9.2.4)
+ // +spec:inline-block-p003 - anonymous inline boxes inherit from block parent; inline-block is inline-level (CSS2§9.2.2.1/9.2.4)
+ // +spec:inline-block-p004 - inline-block is inline-level; atomic inline-level boxes participate in IFC as single opaque box (CSS2§9.2.2)
++// +spec:inline-block-p006 - inline-block is an atomic inline: inline-level box that establishes new FC and cannot split across lines (CSS-DISPLAY-3 glossary)
+ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     // +spec:display-property-p015 - text nodes are anonymous inline boxes per CSS2§9.2.2.1
+     // +spec:inline-block-p004 - anonymous inline boxes: text directly in block container treated as anonymous inline element (CSS2§9.2.2.1)
+@@ -2357,6 +2360,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         // block container box that contains no block-level boxes."
+         // Check if this block container has only inline-level children.
+         // +spec:display-property-p011 - block box = block-level + block container; establishes IFC if only inline children, else BFC
++        // +spec:inline-block-p006 - block container establishes new BFC if parent FC is not BFC, otherwise continues or creates new based on overflow/align-content (CSS-DISPLAY-3 glossary)
+         LayoutDisplay::Block | LayoutDisplay::FlowRoot | LayoutDisplay::ListItem => {
+             if has_only_inline_children(styled_dom, node_id) {
+                 // +spec:display-property-p011 - block container with only inline content establishes new IFC
+@@ -2375,6 +2379,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         // +spec:inline-block-p003 - inside of inline-block formatted as block box, element itself as atomic inline-level box (CSS2§9.2.4)
+         // +spec:inline-block-p001 - inline-block element formatted as atomic inline-level box (CSS2§9.2.4)
+         // +spec:inline-block-p002 - inline-block: inside formatted as block box, element itself formatted as atomic inline-level box (CSS2§9.2.4)
++        // +spec:inline-block-p006 - atomic inline: inline-block establishes new formatting context (InlineBlock FC), inner display type is not flow (CSS-DISPLAY-3 glossary)
+         LayoutDisplay::InlineBlock => FormattingContext::InlineBlock,
+         // +spec:block-formatting-context-p011 - table wrapper box establishes BFC,
+         // table box establishes table formatting context (CSS 2.2 § 17.4)
+-- 
+2.39.5 (Apple Git-154)
+

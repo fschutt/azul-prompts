@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=46
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: The initial containing block is correctly implemented in `get_containing_block_for_node` — for root nodes (no parent), it returns `(viewport.origin, viewport.size)`, matching the spec requirement that the initial containing block has viewport dimensions and is anchored at the canvas origin. Added `+spec:containing-block-p011` markers at the root-node fallthrough in `get_containing_block_for_node` (line 778) and at the `viewport_size` assignment in `layout_document` (line 490).

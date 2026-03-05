@@ -1,0 +1,95 @@
+From 4c7d46a65725757b6d9467728df8f824ab315752 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:30:17 +0100
+Subject: [PATCH] =?UTF-8?q?spec(block-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A7=209.3=20positioning=20schemes=20(p042)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:block-formatting-context-p042 markers at all implementation sites
+for CSS 2.2 § 9.3 positioning schemes:
+- Three schemes: normal flow, floats, absolute positioning
+- position property (static/relative/absolute/fixed)
+- Out-of-flow elements skipped during normal flow layout
+- Relative positioning applied as post-pass (siblings unaffected by offset)
+- Absolute/fixed positioned separately after relative adjustment
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 2 ++
+ layout/src/solver3/mod.rs         | 2 ++
+ layout/src/solver3/positioning.rs | 3 +++
+ 3 files changed, 7 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 74b79038..6d951ea7 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -862,6 +862,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+             let child_node = tree.get(child_index).ok_or(LayoutError::InvalidTree)?;
+             let child_dom_id = child_node.dom_node_id;
+ 
++            // +spec:block-formatting-context-p042 - § 9.3: out-of-flow elements (absolute/fixed) skipped during normal flow layout
+             // Skip absolutely/fixed positioned children — they're laid out separately
+             let position_type = get_position_type(ctx.styled_dom, child_dom_id);
+             if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+@@ -2433,6 +2434,7 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+ 
+     let node_state = &ctx.styled_dom.styled_nodes.as_container()[dom_id].styled_node_state;
+ 
++    // +spec:block-formatting-context-p042 - § 9.3: floated element is out-of-flow (laid out per normal flow then shifted left/right)
+     // 1. Floats establish BFC
+     let float_val = get_float(ctx.styled_dom, dom_id, node_state);
+     if matches!(
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index 3a62bc6b..f0d70014 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -678,6 +678,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+         break;
+     }
+ 
++    // +spec:block-formatting-context-p042 - § 9.3: three positioning schemes (normal flow, floats, absolute); relative applied after normal flow
+     // --- Step 3: Adjust Relatively Positioned Elements ---
+     // This must be done BEFORE positioning out-of-flow elements, because
+     // relatively positioned elements establish containing blocks for their
+@@ -692,6 +693,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+         viewport,
+     )?;
+ 
++    // +spec:block-formatting-context-p042 - § 9.3: absolute positioning removes box from normal flow, positions relative to containing block
+     // --- Step 3.5: Position Out-of-Flow Elements ---
+     // This must be done AFTER adjusting relative positions, so that absolutely
+     // positioned elements are positioned relative to the final (post-adjustment)
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 29253ce1..b71ddd72 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -42,6 +42,7 @@ struct PositionOffsets {
+ }
+ 
+ /// Looks up the `position` property using the compact-cache-aware getter.
++// +spec:block-formatting-context-p042 - § 9.3.1: 'position' property (static|relative|absolute|fixed) determines positioning scheme
+ pub fn get_position_type(styled_dom: &StyledDom, dom_id: Option<NodeId>) -> LayoutPosition {
+     let Some(id) = dom_id else {
+         return LayoutPosition::Static;
+@@ -121,6 +122,7 @@ fn resolve_position_offsets(
+ 
+ /// After the main layout pass, this function iterates through the tree and correctly
+ /// calculates the final positions of out-of-flow elements (`absolute`, `fixed`).
++// +spec:block-formatting-context-p042 - § 9.3.1: position:absolute/fixed boxes removed from normal flow, positioned relative to containing block
+ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     tree: &mut LayoutTree,
+@@ -263,6 +265,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+ /// This function now correctly resolves percentage-based offsets for `top`, `left`, etc.
+ /// According to the CSS spec, for relatively positioned elements, these percentages are
+ /// relative to the dimensions of the parent element's content box.
++// +spec:block-formatting-context-p042 - § 9.3.1: position:relative offsets box after normal flow; following boxes unaffected by offset
+ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     tree: &LayoutTree,
+-- 
+2.39.5 (Apple Git-154)
+

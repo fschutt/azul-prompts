@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=52
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:inline-block-p001` markers at two additional BFC-establishment sites where `InlineBlock` is matched — `establishes_new_block_formatting_context()` in layout_tree.rs and the BFC check in fc.rs. The spec requirement that "the inside of an inline-block is formatted as a block box, and the element itself is formatted as an atomic inline-level box" was already correctly implemented across all code paths.

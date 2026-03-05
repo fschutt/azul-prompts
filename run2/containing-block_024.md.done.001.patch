@@ -1,0 +1,29 @@
+From 6ba85a9d5135a9e90df3c558e1a0d54eca032e42 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:44:35 +0100
+Subject: [PATCH] =?UTF-8?q?spec(containing-block):=20annotate=20=C2=A79.1?=
+ =?UTF-8?q?=20visual=20formatting=20model=20entry=20point=20(containing-bl?=
+ =?UTF-8?q?ock-p024)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ layout/src/solver3/mod.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index e3bc9e34..b2d17712 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -399,6 +399,7 @@ impl<'a, T: ParsedFontTrait> LayoutContext<'a, T> {
+ }
+ 
+ /// Main entry point for the incremental, cached layout engine
++// +spec:containing-block-p024 - §9.1: visual formatting model: each element generates boxes; layout governed by box dimensions/type, positioning scheme, relationships, and external info (viewport)
+ // +spec:containing-block-p010 - §9.1.1: UA may change layout when viewport is resized (re-invokes layout with new viewport)
+ #[cfg(feature = "text_layout")]
+ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+-- 
+2.39.5 (Apple Git-154)
+

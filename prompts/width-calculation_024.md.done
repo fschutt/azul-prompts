@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=0
+elapsed_secs=42
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Fixed inline-block auto width calculation to use the proper shrink-to-fit formula (`min(max(preferred_minimum, available), preferred)`) per CSS 2.2 §10.3.9, instead of just using `max_content_width` directly. The fix mirrors the identical formula already used for floats (§10.3.5).

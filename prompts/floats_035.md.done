@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=40
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The `clear:right` behavior from §9.8.3 is correctly implemented across two sites: `clearance_offset()` (line ~370) checks right floats when `clear == Right || Both`, and the BFC layout loop (line ~1403) applies the computed clearance to push the sibling below. Added a more specific `+spec:floats-p035` marker at the right-float check in `clearance_offset`.

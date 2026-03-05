@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=82
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/knuth_plass.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The spec paragraph requires that language-specific typographic tailorings (line breaking, hyphenation) are only applied when the content language is known. The code correctly implements this: `hyphenator` is `Option<&Standard>` — it's `None` when no `hyphenation_language` is declared, so language-dependent hyphenation is skipped. Added `+spec:line-breaking-p049` markers at all 5 relevant sites (kp_layout entry, hyphenation break lookup, both hyphenator creation points, and `get_hyphenator`).

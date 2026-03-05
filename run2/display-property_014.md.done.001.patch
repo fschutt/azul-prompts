@@ -1,0 +1,77 @@
+From ccbb5a52f7662ba1ed4c70b1bc0595834fc58f1f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:08:38 +0100
+Subject: [PATCH] spec(display-property): annotate p014 inline boxes, atomic
+ inline-level, anonymous inline boxes
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:display-property-p014 markers at all implementation sites for
+CSS2§9.2.2 (inline-level elements and inline boxes):
+- is_inline_level(): inline box vs atomic inline-level box classification
+- determine_formatting_context(): text nodes as anonymous inline boxes,
+  display:inline generating inline boxes, inline-block as atomic inline-level
+- process_block_children(): whitespace collapsing for anonymous inline boxes
+- display:none generating no boxes
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index c2de5502..0ed4a36f 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -976,6 +976,7 @@ impl LayoutTreeBuilder {
+         for child_id in children {
+             if is_block_level(styled_dom, child_id) {
+                 // End the current inline run — but skip if all nodes are whitespace-only text.
++                // +spec:display-property-p014 - white space that would be collapsed does not generate anonymous inline boxes (CSS2§9.2.2.1)
+                 // CSS 2.1 §9.2.2.1: "White space content that would subsequently be collapsed
+                 // away according to the 'white-space' property does not generate any anonymous
+                 // inline boxes."
+@@ -1452,6 +1453,7 @@ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+ /// - Elements with display: inline, inline-block, inline-table, inline-flex, inline-grid
+ /// - Text nodes
+ /// - Generated content
++// +spec:display-property-p014 - inline box (display:inline non-replaced) vs atomic inline-level box (inline-block, inline-table, replaced inline-level) (CSS2§9.2.2)
+ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     // Text nodes are always inline-level
+     let node_data = &styled_dom.node_data.as_container()[node_id];
+@@ -1964,6 +1966,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+     let node_data = &styled_dom.node_data.as_container()[node_id];
+ 
+     if matches!(node_data.get_node_type(), NodeType::Text(_)) {
++        // +spec:display-property-p014 - anonymous inline boxes: text directly in a block container is treated as anonymous inline element (CSS2§9.2.2.1)
+         // Text nodes are inline-level content within their parent's IFC
+         return FormattingContext::Inline;
+     }
+@@ -1971,6 +1974,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+     let display_type = get_display_type(styled_dom, node_id);
+ 
+     match display_type {
++        // +spec:display-property-p014 - display:inline on non-replaced element generates an inline box (CSS2§9.2.2)
+         LayoutDisplay::Inline => FormattingContext::Inline,
+ 
+         // CSS 2.2 Section 9.4.2: "An inline formatting context is established by a
+@@ -1989,6 +1993,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+                 }
+             }
+         }
++        // +spec:display-property-p014 - inline-block is an atomic inline-level box: formatted as block internally, inline-level externally (CSS2§9.2.2)
+         LayoutDisplay::InlineBlock => FormattingContext::InlineBlock,
+         LayoutDisplay::Table | LayoutDisplay::InlineTable => FormattingContext::Table,
+         LayoutDisplay::TableRowGroup
+@@ -1996,6 +2001,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         | LayoutDisplay::TableFooterGroup => FormattingContext::TableRowGroup,
+         LayoutDisplay::TableRow => FormattingContext::TableRow,
+         LayoutDisplay::TableCell => FormattingContext::TableCell,
++        // +spec:display-property-p014 - display:none causes element to not appear in formatting structure (CSS2§9.2.4)
+         LayoutDisplay::None => FormattingContext::None,
+         LayoutDisplay::Flex | LayoutDisplay::InlineFlex => FormattingContext::Flex,
+         LayoutDisplay::TableColumnGroup => FormattingContext::TableColumnGroup,
+-- 
+2.39.5 (Apple Git-154)
+

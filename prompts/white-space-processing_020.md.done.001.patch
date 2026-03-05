@@ -1,0 +1,34 @@
+From 676133f88de43e5cd0b55e50432c0e87f8ad04cc Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:24:15 +0100
+Subject: [PATCH] spec(white-space-processing): annotate white-space property
+ term definitions index (white-space-processing-p020)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..7a4a0693f 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3213,6 +3213,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             get_element_font_size(styled_dom, id, node_state)
+         });
+ 
++    // +spec:white-space-processing-p020 - map white-space property values (normal, nowrap, pre, pre-wrap, pre-line, break-spaces) to wrapping behavior
+     // Map white-space CSS property to TextWrap
+     let text_wrap = match get_white_space_property(styled_dom, id, node_state) {
+         MultiValue::Exact(ws) => match ws {
+@@ -7105,6 +7106,7 @@ fn generate_list_marker_segments(
+     }]
+ }
+ 
++// +spec:white-space-processing-p020 - implements white-space property terms: preserved white space, segment break handling, nowrap/pre/pre-wrap/pre-line/break-spaces
+ /// Splits text content into InlineContent items based on white-space CSS property.
+ ///
+ /// For `white-space: pre`, `pre-wrap`, and `pre-line`, newlines (`\n`) are treated as
+-- 
+2.39.5 (Apple Git-154)
+

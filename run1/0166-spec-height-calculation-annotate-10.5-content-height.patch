@@ -1,0 +1,156 @@
+From e14c54f8a8e0bfae0817220abd77869116b29065 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:23:23 +0100
+Subject: [PATCH 166/205] =?UTF-8?q?spec(height-calculation):=20annotate=20?=
+ =?UTF-8?q?=C2=A710.5=20content=20height=20and=20=C2=A710.6=20tentative=20?=
+ =?UTF-8?q?height=20rules=20(height-calculation-p004)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark implementation sites for CSS 2.2 §10.5 percentage height resolution
+(against CB height, auto fallback when CB height is indefinite and not
+abs-pos) and §10.6 tentative height recalculation with min/max constraints.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          |  3 +++
+ layout/src/solver3/geometry.rs    |  2 ++
+ layout/src/solver3/positioning.rs |  1 +
+ layout/src/solver3/sizing.rs      | 21 ++++++++++++++++-----
+ layout/src/text3/cache.rs         |  1 +
+ 5 files changed, 23 insertions(+), 5 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index b2d3a9eec..b7f266150 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -260,6 +260,7 @@ impl FloatingContext {
+     // +spec:block-formatting-context-p041 - §9.5: line boxes next to a float are shortened due to float's presence
+     // +spec:floats-p004 - line boxes next to a float are shortened; resume normal width after the float
+     // +spec:floats-p010 - §9.5: line boxes next to a float are shortened to make room for the margin box of the float
++    // +spec:floats-p048 - §9.5: computes shortened line box width; if too small, caller shifts line downward and recomputes
+     /// Finds the available space on the cross-axis for a line box at a given main-axis range.
+     ///
+     /// Returns a tuple of (`cross_start_offset`, `cross_end_offset`) relative to the
+@@ -302,6 +303,7 @@ impl FloatingContext {
+                     // +spec:floats-p011 - §9.5.1: content flows on the right side of a left float (cross_start pushed past float)
+                     // +spec:floats-p032 - §9.5.1: left float's right outer edge constrained by narrowing avail_start past existing left floats
+                     // +spec:floats-p042 - §9.5.1: ensures current left float's left outer edge is to the right of earlier left float's right outer edge (when vertically overlapping)
++                    // +spec:floats-p048 - §9.5: inline-level boxes on the line are moved to the right of the left float
+                     // "line-left", i.e., cross-start
+                     available_cross_start = available_cross_start.max(float_cross_end);
+                 } else {
+@@ -310,6 +312,7 @@ impl FloatingContext {
+                     // +spec:floats-p024 - §9.8.3: line boxes to the left of float:right are shortened (cross_end clamped)
+                     // +spec:floats-p032 - §9.5.1: right float's left outer edge constrains avail_end so left floats cannot exceed it
+                     // +spec:floats-p042 - §9.5.1: analogous rule for right floats — ensures current right float's right outer edge is to the left of earlier right float's left outer edge
++                    // +spec:floats-p048 - §9.5: inline-level boxes on the line are moved to the left of the right float (vice versa for rtl)
+                     // Float::Right, i.e., cross-end
+                     available_cross_end = available_cross_end.min(float_cross_start);
+                 }
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index b5c0f2edd..4553b27a8 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -136,6 +136,8 @@ impl UnresolvedMargin {
+             // +spec:box-model-p004 - §10.6.2/§10.6.3: auto margin-top/margin-bottom used value is 0
+             // +spec:box-model-p008 - CSS Flexbox: auto margins treated as zero for abspos flex child static position
+             // +spec:box-model-p025 - §10.6.3: if margin-top or margin-bottom are auto, their used value is 0
++            // +spec:height-calculation-p005 - §10.6.2: if margin-top or margin-bottom are auto, their used value is 0
++            // +spec:height-calculation-p006 - §10.6.2/§10.6.3: auto margin-top/margin-bottom used value is 0
+             UnresolvedMargin::Auto => 0.0, // Auto is handled separately in layout
+             UnresolvedMargin::Length(pv) => pv.resolve_with_context(ctx, PropertyContext::Margin),
+         }
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 25f756129..f9cf283fa 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -341,6 +341,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             } else if top_is_auto && !height_is_auto && !bottom_is_auto {
+                 // +spec:containing-block-p026 - §10.6.4 rule 4: top auto, height+bottom not auto - auto margins to 0, solve for top
+                 // +spec:block-formatting-context-p050 - §10.6.4 rule 4: top auto, height and bottom not auto
++                // +spec:height-calculation-p007 - §10.6.4: top is auto, height and bottom not auto, set auto margins to 0, solve for top
+                 let bottom = bottom_val.unwrap();
+                 let m_top = if margin_top_auto { 0.0 } else { margin_top };
+                 let m_bottom = if margin_bottom_auto { 0.0 } else { margin_bottom };
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index aab5c4c33..4dd5eaeea 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -110,6 +110,7 @@ pub fn resolve_percentage_with_box_model(
+ ) -> f32 {
+     // CSS 2.1 Section 10.2: percentages resolve against containing block,
+     // not available space after margins/borders/padding
++    // +spec:height-calculation-p004 - §10.5: negative values for 'height' are illegal; clamp to 0.0
+     (containing_block_dimension * percentage).max(0.0)
+ }
+ 
+@@ -1082,7 +1083,8 @@ pub fn calculate_used_size_for_node(
+     _box_props: &BoxProps,
+     viewport_size: LogicalSize,
+     // Whether the containing block's height is explicitly specified (not auto/content-dependent).
+-    // Per CSS 2.2 §10.5: if false and element is not abs-pos, percentage heights → auto.
++    // +spec:height-calculation-p004 - §10.5: percentage height requires CB height to be explicit;
++    // if CB height depends on content and element is not abs-pos, percentage → auto
+     containing_block_height_definite: bool,
+ ) -> Result<LogicalSize> {
+     let Some(id) = dom_id else {
+@@ -1223,6 +1225,9 @@ pub fn calculate_used_size_for_node(
+     // +spec:height-calculation-p002 - §10.5: height property specifies content height of boxes
+     // Step 2: Resolve the CSS `height` property into a concrete pixel value.
+     // Percentage values for `height` are resolved against the containing block's height.
++    // +spec:height-calculation-p004 - §10.5: abs-pos elements can always resolve percentage height
++    // (CB height is independent of element size); for abs-pos whose CB is block-level,
++    // percentage is calculated w.r.t. padding box of that element (change from CSS1)
+     let is_absolutely_positioned = matches!(
+         position,
+         MultiValue::Exact(LayoutPosition::Absolute) | MultiValue::Exact(LayoutPosition::Fixed)
+@@ -1264,15 +1269,19 @@ pub fn calculate_used_size_for_node(
+                 // if CB height not explicitly specified and element is not absolutely positioned,
+                 // the used height is calculated as if 'auto' was specified.
+                 // For abs-pos elements whose CB is block-level, percentage is against padding box (handled by CB setup).
++                // +spec:height-calculation-p004 - §10.5: percentage height calculated w.r.t.
++                // containing block height; if CB height not explicit and not abs-pos → auto
+                 None => match px.to_percent() {
+                     Some(p) => {
+                         if !containing_block_height_definite && !is_absolutely_positioned {
+-                            // §10.5: "If the height of the containing block is not specified
+-                            // explicitly (i.e., it depends on content height), and this element
+-                            // is not absolutely positioned, the used height is calculated as
+-                            // if 'auto' was specified."
++                            // +spec:height-calculation-p004 - §10.5: "If the height of the
++                            // containing block is not specified explicitly (i.e., it depends on
++                            // content height), and this element is not absolutely positioned,
++                            // the used height is calculated as if 'auto' was specified."
+                             intrinsic.max_content_height
+                         } else {
++                            // +spec:height-calculation-p004 - §10.5: percentage height resolved
++                            // against CB height; for abs-pos, CB height is always definite
+                             resolve_percentage_with_box_model(
+                                 containing_block_size.height,
+                                 p.get(),
+@@ -1309,6 +1318,8 @@ pub fn calculate_used_size_for_node(
+         _box_props,
+     );
+ 
++    // +spec:height-calculation-p004 - §10.6: used value of 'height' is tentative; may be
++    // recalculated multiple times depending on 'min-height' and 'max-height'
+     let constrained_height = apply_height_constraints(
+         styled_dom,
+         id,
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 0f14cf404..30975134b 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7494,6 +7494,7 @@ fn get_line_constraints(
+         )));
+     }
+ 
++    // +spec:floats-p048 - §9.5: inline-level boxes already on the line are moved to the other side of the float (exclusions narrow available segments so content reflows around floats)
+     for (idx, exclusion) in constraints.shape_exclusions.iter().enumerate() {
+         if let Some(msgs) = debug_messages {
+             msgs.push(LayoutDebugMessage::info(format!(
+-- 
+2.39.5 (Apple Git-154)
+

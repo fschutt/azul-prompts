@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=68
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added `+spec:inline-block-p031` markers at three sites where text-indent interacts with inline-block layout. The implementation correctly handles inherited text-indent on inline-blocks: `layout_bfc` resolves text-indent per-node from CSS properties, and inline-blocks dispatch to `layout_bfc`, so inherited values apply as the spec requires.

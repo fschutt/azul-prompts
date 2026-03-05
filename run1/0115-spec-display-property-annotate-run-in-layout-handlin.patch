@@ -1,0 +1,36 @@
+From feb80557b848c167a5d6ba651fe2cb8446ed51ee Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:16:45 +0100
+Subject: [PATCH 115/205] spec(display-property): annotate run-in layout
+ handling (p035)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:display-property-p035 marker at process_node dispatch where
+RunIn boxes fall through to the default arm. The spec (CSS-DISPLAY-3 §5)
+requires run-in sequence fixup: wrapping in anonymous block or merging
+into following block. This is not yet implemented; RunIn falls back to
+block behavior.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 3e7df1fe3..ad7d45a58 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -914,6 +914,8 @@ impl LayoutTreeBuilder {
+             }
+             // Inline, TableCell, etc., have their children processed as part of their
+             // formatting context layout and don't require anonymous box generation at this stage.
++            // +spec:display-property-p035 - RunIn falls through here; run-in sequence fixup (wrapping
++            // in anonymous block or merging into following block) is not yet implemented (CSS-DISPLAY-3 §5)
+             // +spec:box-model-p034 - TODO: for flex/grid containers, children with display:table
+             // should generate a table wrapper box that becomes the flex item; caption contents
+             // contribute to wrapper's min/max-content sizes; flex longhands apply to inner table box
+-- 
+2.39.5 (Apple Git-154)
+

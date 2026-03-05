@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=84
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/glyphs.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added `+spec:line-height-p045` markers at all sites where §10.6.1's requirement is implemented — content area height for inline non-replaced elements is based on font metrics (max ascender/descender), not the `height` property. The `get_item_vertical_metrics` function correctly uses font ascent/descent scaled by font size, and all glyph rendering functions (`get_glyph_runs`, `get_glyph_runs_simple`, `get_glyph_runs_pdf`, `get_glyph_positions`) correctly derive baseline position from this.

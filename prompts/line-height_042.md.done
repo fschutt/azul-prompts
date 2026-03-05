@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=70
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/glyphs.rs`
+- **DESCRIPTION**: Added `+spec:line-height-p042` markers at all 8 baseline calculation and glyph vertical offset sites across `get_glyph_runs_simple`, `get_glyph_runs`, `get_glyph_runs_pdf`, and `get_glyph_positions`. These implement the CSS-INLINE-3 terms (baseline, vertical-align) referenced by the css-text-3 term index.

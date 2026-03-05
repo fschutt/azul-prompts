@@ -1,0 +1,46 @@
+From 539c18ea45cf5b7208996301b1f8a76143474675 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:41:27 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-height):=20annotate=20=C2=A710.8.1=20?=
+ =?UTF-8?q?strut=20concept=20-=20minimum=20line=20box=20height=20from=20bl?=
+ =?UTF-8?q?ock=20container's=20line-height=20(line-height-p017)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..694f2d95 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -702,6 +702,7 @@ pub struct UnifiedConstraints {
+     pub text_orientation: TextOrientation,
+     pub text_align: TextAlign,
+     pub text_justify: JustifyContent,
++    // +spec:line-height-p017 - block container's line-height: acts as the "strut" minimum height for all line boxes
+     pub line_height: f32,
+     pub vertical_align: VerticalAlign,
+ 
+@@ -5968,6 +5969,7 @@ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+ /// This determines the "line box" used for vertical alignment.
+ // +spec:box-model-p026 - §10.6.1: only line-height (via font metrics) used for line box height, not vertical padding/border/margin of inline non-replaced boxes
+ // +spec:height-calculation-p030 - §10.8.1: line box height derived from item vertical metrics which exclude inline non-replaced margin/border/padding; if line-height < content height, backgrounds may bleed into adjoining line boxes
++// +spec:line-height-p017 - computes actual line content height (ascent+descent) which is then compared against the strut minimum in perform_fragment_layout
+ fn calculate_line_metrics(items: &[ShapedItem]) -> (f32, f32) {
+     // (max_ascent, max_descent)
+     items
+@@ -6297,6 +6299,7 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+             }
+ 
+             // +spec:box-model-p026 - §10.6.1: line box height determined by line-height, not by vertical padding/border/margin of inline non-replaced boxes
++            // +spec:line-height-p017 - strut: line box height is at least fragment_constraints.line_height (the block container's line-height), implementing the "strut" minimum
+             line_top_y += line_height.max(fragment_constraints.line_height);
+             line_index += 1;
+             positioned_items.extend(line_pos_items);
+-- 
+2.39.5 (Apple Git-154)
+

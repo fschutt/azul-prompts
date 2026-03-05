@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=96
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/taffy_bridge.rs`
+- **DESCRIPTION**: Added `+spec:positioning-p010` markers at 5 sites covering Flexbox §4.1 (abspos flex children use align-self for cross-axis centering via auto offsets, delegated to Taffy) and §4.2 (flex item margins don't collapse via `Line::FALSE`, auto margins absorb extra space, percentage margins resolve against inline size of containing block — all correctly handled by Taffy delegation).

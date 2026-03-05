@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=68
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: The existing code correctly implements CSS 2.2 § 8.1 box dimensions — `EdgeSizes` models the four-side decomposition (top/right/bottom/left), `ResolvedBoxProps` tracks the three surrounding areas (margin/padding/border), `PositionedRectangle` stores the margin-edge bounds, and `inner_size()` correctly derives the content edge from the border edge. Added `+spec:box-model-p001` markers at all five implementation sites.

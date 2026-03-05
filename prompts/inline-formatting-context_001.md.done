@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=98
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:inline-formatting-context-p001` markers at all implementation sites covering §9.4.2 requirements: line box height calculation (`calculate_line_metrics`), line box sizing in `position_one_line`, vertical-align positioning of inline boxes, and line stacking with no vertical separation in `perform_fragment_layout`. The existing code correctly implements all aspects of this spec paragraph.

@@ -1,0 +1,84 @@
+From d94c5d951873ae76caff83a377f8ea5a033e3013 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:02:00 +0100
+Subject: [PATCH] =?UTF-8?q?spec(positioning):=20annotate=20=C2=A79.6=20abs?=
+ =?UTF-8?q?olute=20positioning=20and=20=C2=A79.6.1=20fixed=20positioning?=
+ =?UTF-8?q?=20(positioning-p021)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 2 ++
+ layout/src/solver3/mod.rs         | 1 +
+ layout/src/solver3/positioning.rs | 7 +++++++
+ 3 files changed, 10 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..fd0d87a7 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1027,6 +1027,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+             // +spec:containing-block-p023 - §9.3: absolutely positioned boxes taken out of normal flow, have no impact on layout of later siblings
+             // +spec:block-formatting-context-p042 - § 9.3: out-of-flow elements (absolute/fixed) skipped during normal flow layout
+             // +spec:containing-block-p027 - §9.6: absolutely positioned box removed from normal flow entirely (no impact on later siblings)
++            // +spec:positioning-p021 - §9.6: absolutely positioned box removed from normal flow entirely (has no impact on later siblings)
+             // Skip absolutely/fixed positioned children — they're laid out separately
+             let position_type = get_position_type(ctx.styled_dom, child_dom_id);
+             if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+@@ -1108,6 +1109,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         // +spec:block-formatting-context-p040 - §10.6.7: absolutely positioned children are ignored for auto height
+         // +spec:height-calculation-p014 - §10.6.3: only children in normal flow taken into account (floating boxes and absolutely positioned boxes ignored)
+         // +spec:height-calculation-p019 - §9.6: absolutely positioned box removed from normal flow entirely (no impact on later siblings)
++        // +spec:positioning-p021 - §9.6: absolutely positioned box removed from normal flow entirely (no impact on later siblings)
+         let position_type = get_position_type(ctx.styled_dom, child_dom_id);
+         // +spec:containing-block-p023 - §9.3: absolutely positioned elements taken out of normal flow, skipped during block positioning
+         if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index e3bc9e34..a0ab07c7 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -700,6 +700,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+     )?;
+ 
+     // +spec:floats-p019 - §9.1: absolute positioning is one of the three positioning schemes
++    // +spec:positioning-p021 - §9.6/§9.6.1: position out-of-flow elements (absolute/fixed) after relative positioning is applied
+     // --- Step 3.5: Position Out-of-Flow Elements ---
+     // This must be done AFTER adjusting relative positions, so that absolutely
+     // positioned elements are positioned relative to the final (post-adjustment)
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..a62929c1 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -132,6 +132,10 @@ fn resolve_position_offsets(
+ // +spec:height-calculation-p019 - §9.6.1: fixed positioning is subcategory of absolute positioning; CB established by viewport
+ // +spec:containing-block-p027 - §9.6: absolutely positioned box removed from normal flow, establishes new CB for normal flow children and absolutely (but not fixed) positioned descendants
+ // +spec:containing-block-p027 - §9.6.1: fixed positioning CB is established by the viewport
++// +spec:positioning-p021 - §9.6: absolute positioning removes box from normal flow entirely, explicitly offset w.r.t. containing block
++// +spec:positioning-p021 - §9.6: absolutely positioned box establishes new CB for normal flow children and absolutely (but not fixed) positioned descendants
++// +spec:positioning-p021 - §9.6: contents of absolutely positioned element do not flow around other boxes (may obscure or be obscured depending on stack levels)
++// +spec:positioning-p021 - §9.6.1: fixed positioning is subcategory of absolute positioning; only difference is CB established by viewport
+ /// After the main layout pass, this function iterates through the tree and correctly
+ /// calculates the final positions of out-of-flow elements (`absolute`, `fixed`).
+ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+@@ -195,6 +199,8 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             // +spec:containing-block-p025 - §10.6.4: for fixed positioned elements, the containing block is the initial containing block
+             // +spec:containing-block-p033 - §10.1: position:fixed CB = viewport (continuous media) or page area (paged media)
+             // +spec:height-calculation-p049 - §10.1: position:fixed CB = viewport (continuous media) or page area (paged media)
++            // +spec:positioning-p021 - §9.6.1: for fixed positioned box, CB is established by viewport (continuous media) or page area (paged media)
++            // +spec:positioning-p021 - §9.6.1: fixed boxes do not move when document is scrolled; for paged media, repeated on every page
+             let containing_block_rect = if position_type == LayoutPosition::Fixed {
+                 // For paged media, use the page area instead of the viewport
+                 if let Some(ref frag_ctx) = ctx.fragmentation_context {
+@@ -564,6 +570,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+ // +spec:containing-block-p030 - §10.1 example: positioning an element makes its CB the nearest positioned ancestor (e.g., positioning "em1" makes its CB "div1")
+ // +spec:containing-block-p041 - css-sizing-3 §2: the size of the containing block of an absolutely positioned element is always definite with respect to that element
+ // +spec:floats-p022 - §9.8.4: CB for absolutely positioned box = nearest positioned ancestor; if none, initial CB
++// +spec:positioning-p021 - §9.6: absolutely positioned box is explicitly offset w.r.t. its containing block (nearest positioned ancestor or initial CB)
+ fn find_absolute_containing_block_rect(
+     tree: &LayoutTree,
+     node_index: usize,
+-- 
+2.39.5 (Apple Git-154)
+

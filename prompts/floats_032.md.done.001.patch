@@ -1,0 +1,42 @@
+From cd7f1bd8eed2a74ab5dd80c68738e4d16b3af3b3 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:16:49 +0100
+Subject: [PATCH] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.5.1=20left/r?=
+ =?UTF-8?q?ight=20float=20adjacency=20constraint=20(floats-p032)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 874e3f36..c5139177 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -291,10 +291,12 @@ impl FloatingContext {
+                 if float.kind == LayoutFloat::Left {
+                     // +spec:floats-p014 - §9.5: content flows down the right side of a left-floated box
+                     // +spec:floats-p011 - §9.5.1: content flows on the right side of a left float (cross_start pushed past float)
++                    // +spec:floats-p032 - §9.5.1: left float's right outer edge constrained by narrowing avail_start past existing left floats
+                     // "line-left", i.e., cross-start
+                     available_cross_start = available_cross_start.max(float_cross_end);
+                 } else {
+                     // +spec:floats-p014 - §9.5: content flows down the left side of a right-floated box
++                    // +spec:floats-p032 - §9.5.1: right float's left outer edge constrains avail_end so left floats cannot exceed it
+                     // Float::Right, i.e., cross-end
+                     available_cross_end = available_cross_end.min(float_cross_start);
+                 }
+@@ -744,6 +746,7 @@ fn position_float(
+ 
+         let available_width = avail_end - avail_start;
+ 
++        // +spec:floats-p032 - §9.5.1: right outer edge of left float may not exceed left outer edge of adjacent right float (if not enough space, move down)
+         if available_width >= total_cross {
+             // Found space that fits
+             if float_type == LayoutFloat::Left {
+-- 
+2.39.5 (Apple Git-154)
+

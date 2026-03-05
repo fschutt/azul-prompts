@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=70
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added `+spec:floats-p027` marker to the text3 exclusion reflow loop (line 7499) where float exclusion zones narrow available line segments, implementing the spec's "content displaced by the float is reflowed down its right side" behavior. Existing markers in `fc.rs` (lines 304 and 2924) were already correct.

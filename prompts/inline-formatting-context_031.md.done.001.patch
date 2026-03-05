@@ -1,0 +1,93 @@
+From a7f96822971394d84aee86a1d889c5b191f7a8a9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:04:36 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A79.2.1.1=20anonymous=20block/inline=20boxes,=20=C2=A79.2.2?=
+ =?UTF-8?q?=20inline-level=20elements,=20=C2=A79.2.2.1=20anonymous=20inlin?=
+ =?UTF-8?q?e=20boxes=20(inline-formatting-context-p031)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 8 ++++++++
+ layout/src/solver3/mod.rs | 1 +
+ 2 files changed, 9 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..a69d7aca 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -451,6 +451,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:block-formatting-context-p017 - normal flow includes inline formatting of inline-level boxes
+         // +spec:block-formatting-context-p019 - IFC: boxes laid out horizontally from top of containing block
+         // +spec:box-model-p033 - §9.4.2: IFC established by block container with no block-level boxes; boxes laid out horizontally
++        // +spec:inline-formatting-context-p031 - §9.2.2: inline-level elements generate inline-level boxes participating in IFC
+         FormattingContext::Inline => layout_ifc(ctx, text_cache, tree, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
+         // +spec:block-formatting-context-p031 - atomic inline: inline-level box that establishes new formatting context, cannot split across lines
+@@ -459,6 +460,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:inline-block-p003 - inside of inline-block is formatted as a block box (CSS2§9.2.4)
+         // +spec:inline-block-p004 - inside of inline-block formatted as block box; element itself is atomic inline-level box (CSS2§9.2.2/9.2.4)
+         // +spec:inline-block-p006 - atomic inline: inline-block establishes new formatting context and cannot split across lines (CSS-DISPLAY-3 glossary)
++        // +spec:inline-formatting-context-p031 - §9.2.2: inline-block is atomic inline-level box (not inline box); participates in IFC as single opaque box
+         FormattingContext::InlineBlock => {
+             // CSS 2.2 § 9.4.1: "inline-blocks... establish new block formatting contexts"
+             // InlineBlock ALWAYS establishes a BFC for its contents.
+@@ -5576,6 +5578,8 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+         is_anonymous
+     );
+ 
++    // +spec:inline-formatting-context-p031 - §9.2.2.1: text directly in a block container is treated as anonymous inline boxes;
++    // anonymous inline boxes inherit inheritable properties from their block parent box
+     // For anonymous IFC wrappers, we collect content from layout tree children
+     // For regular IFC roots, we also check DOM children for text nodes
+     if is_anonymous {
+@@ -5606,6 +5610,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+                     dom_id,
+                     text_content.as_str()
+                 );
++                // +spec:inline-formatting-context-p031 - §9.2.2.1: anonymous inline boxes inherit inheritable properties from block parent; non-inherited have initial value
+                 // Get style from the TEXT NODE itself (dom_id), not the IFC root
+                 // This ensures inline styles like color: #666666 are applied to the text
+                 // Uses split_text_for_whitespace to correctly handle white-space: pre with \n
+@@ -5638,6 +5643,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+ 
+             if display != LayoutDisplay::Inline {
+                 // +spec:inline-block-p004 - atomic inline-level boxes (inline-block, replaced inline-level) participate in IFC as single opaque box (CSS2§9.2.2)
++                // +spec:inline-formatting-context-p031 - §9.2.2: atomic inline-level boxes (replaced, inline-block, inline-table) participate as single opaque box
+                 // This is an atomic inline-level box (e.g., inline-block, image).
+                 // We must determine its size and baseline before passing it to text3.
+ 
+@@ -6316,6 +6322,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+             child_map.insert(image_content_index, child_index);
+         } else {
+             // +spec:block-formatting-context-p031 - inline box: non-replaced inline-level box with inner display type flow, contents participate in same IFC
++            // +spec:inline-formatting-context-p031 - §9.2.2: inline box = non-replaced element with display:inline; contents participate in containing IFC
+             // This is a regular inline box (display: inline) - e.g., <span>, <em>, <strong>
+             //
+             // According to CSS Inline-3 spec §2, inline boxes are "transparent" wrappers
+@@ -7219,6 +7226,7 @@ pub fn split_text_for_whitespace(
+             }
+         }
+         StyleWhiteSpace::Normal | StyleWhiteSpace::Nowrap => {
++            // +spec:inline-formatting-context-p031 - §9.2.2.1: white space collapsed away per 'white-space' does not generate anonymous inline boxes
+             // CSS Text Level 3, Section 4.1.1 - Phase I: Collapsing and Transformation
+             // https://www.w3.org/TR/css-text-3/#white-space-phase-1
+             //
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index e3bc9e34..67c09939 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -778,6 +778,7 @@ fn get_containing_block_for_node(
+     // values; the closest non-anonymous ancestor box is used instead (CSS2§9.2.1.1)
+     // +spec:display-property-p017 - anonymous block boxes ignored when resolving percentage values; closest non-anonymous ancestor box used instead (CSS2§9.2.1.1)
+     // +spec:display-property-p018 - anonymous block boxes ignored for percentage resolution; closest non-anonymous ancestor used (CSS2§9.2.1.1)
++    // +spec:inline-formatting-context-p031 - §9.2.1.1: anonymous block boxes ignored for percentage resolution; closest non-anonymous ancestor used
+     let mut ancestor_idx = tree.get(node_idx).and_then(|n| n.parent);
+     while let Some(idx) = ancestor_idx {
+         if let Some(ancestor_node) = tree.get(idx) {
+-- 
+2.39.5 (Apple Git-154)
+

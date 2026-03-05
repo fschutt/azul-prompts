@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=94
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/text3/cache.rs`, `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Added `+spec:margin-collapsing-p024` markers at all implementation sites for §6.4.1 text justification: the CSS property mapping in `fc.rs`, the per-segment justification spacing calculation in `cache.rs`, the core `calculate_justification_spacing` function in `cache.rs`, and the line-breaking justification path in `knuth_plass.rs`. Note: the spec mentions distributing negative space (compression), which is not yet implemented — both code paths bail out when content exceeds available width.

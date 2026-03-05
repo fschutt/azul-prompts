@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=2
+elapsed_secs=124
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Replaced the simplified horizontal positioning for absolutely positioned elements (which ignored margins entirely) with the full §10.3.7 constraint equation dispatch. The key fix implements rule 4 ("left is auto, width and right are not auto → solve for left") along with all other rules including auto margin resolution and over-constrained handling, mirroring the already-correct vertical positioning logic.

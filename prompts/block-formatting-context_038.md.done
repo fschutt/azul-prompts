@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=72
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Added `+spec:block-formatting-context-p038` marker comments at the three key implementation sites for CSS 2.2 §9.1 (visual formatting model introduction): the `layout_formatting_context` dispatcher, the formatting context match block, and `layout_document` for viewport handling. The existing code correctly implements the spec's requirements for box generation and layout dispatch by formatting context type.

@@ -1,0 +1,63 @@
+From 1a5350a5003bece36b8141c674657a85c43d0182 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:08:46 +0100
+Subject: [PATCH] spec(table-layout): annotate display property table-related
+ values mapping to formatting contexts (table-layout-p005)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/layout/display.rs   | 1 +
+ layout/src/solver3/layout_tree.rs | 7 +++++++
+ 2 files changed, 8 insertions(+)
+
+diff --git a/css/src/props/layout/display.rs b/css/src/props/layout/display.rs
+index 909a424f6..e80c1d32d 100644
+--- a/css/src/props/layout/display.rs
++++ b/css/src/props/layout/display.rs
+@@ -21,6 +21,7 @@ pub enum LayoutDisplay {
+     Flex,
+     InlineFlex,
+ 
++    // +spec:table-layout-p005 - <display-inside> = table; <display-internal> = table-row-group | table-header-group | table-footer-group | table-row | table-cell | table-column-group | table-column | table-caption; <display-legacy> = inline-table
+     // Table layout
+     Table,
+     InlineTable,
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668e..644769711 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2385,17 +2385,23 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         // NOTE: currently we do not split into wrapper + table box; the table
+         // element acts as both, with FormattingContext::Table implying BFC via
+         // establishes_new_bfc() in fc.rs.
++        // +spec:table-layout-p005 - <display-inside> = table maps to Table FC; <display-legacy> inline-table also maps to Table FC
+         LayoutDisplay::Table | LayoutDisplay::InlineTable => FormattingContext::Table,
++        // +spec:table-layout-p005 - <display-internal> table-row-group/header-group/footer-group map to TableRowGroup FC
+         LayoutDisplay::TableRowGroup
+         | LayoutDisplay::TableHeaderGroup
+         | LayoutDisplay::TableFooterGroup => FormattingContext::TableRowGroup,
++        // +spec:table-layout-p005 - <display-internal> table-row maps to TableRow FC
+         LayoutDisplay::TableRow => FormattingContext::TableRow,
++        // +spec:table-layout-p005 - <display-internal> table-cell maps to TableCell FC
+         LayoutDisplay::TableCell => FormattingContext::TableCell,
+         // +spec:display-property-p013 - display:none causes element to generate no boxes; element and content removed from formatting structure entirely
+         // +spec:inline-block-p002 - display:none creates no box at all; descendants do not generate boxes either (CSS2§9.2.4)
+         LayoutDisplay::None => FormattingContext::None,
+         LayoutDisplay::Flex | LayoutDisplay::InlineFlex => FormattingContext::Flex,
++        // +spec:table-layout-p005 - <display-internal> table-column-group maps to TableColumnGroup FC
+         LayoutDisplay::TableColumnGroup => FormattingContext::TableColumnGroup,
++        // +spec:table-layout-p005 - <display-internal> table-caption maps to TableCaption FC
+         LayoutDisplay::TableCaption => FormattingContext::TableCaption,
+         // +spec:block-formatting-context-p027 - inline-grid floated/abs-positioned computes to grid (both map to same FC)
+         // +spec:display-property-p046 - grid container establishes grid FC; sized per formatting context rules (CSS Grid 5.2)
+@@ -2410,6 +2416,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         // reparented into following non-BFC block (or wrapped in anon block if no such
+         // block follows). Unimplemented: falls back to block FC.
+         // +spec:display-property-p035 - run-in sequence not followed by block generates anonymous block box around run-in + inline content
++        // +spec:table-layout-p005 - <display-internal> table-column: columns don't generate boxes with content, falls back to block FC
+         LayoutDisplay::TableColumn | LayoutDisplay::RunIn | LayoutDisplay::Marker => {
+             FormattingContext::Block {
+                 establishes_new_context: true,
+-- 
+2.39.5 (Apple Git-154)
+

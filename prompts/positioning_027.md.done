@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=76
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added `+spec:positioning-p027` marker at `find_absolute_containing_block_rect` where grid container CB logic would apply. The CSS Grid §9.1 rule (abspos CB = grid area from placement properties) is not yet implemented because grid area resolution is delegated to Taffy; the annotation tracks this gap.

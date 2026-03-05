@@ -1,0 +1,30 @@
+From 8da28e9eb3f6efc634277a3d6b91eae190bcdf0b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:56:14 +0100
+Subject: [PATCH] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.5=20content?=
+ =?UTF-8?q?=20formatted=20beside=20float,=20line=20boxes=20shortened=20and?=
+ =?UTF-8?q?=20resume=20normal=20width=20(floats-p041)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..17097087 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -747,6 +747,7 @@ fn resolve_explicit_dimension_height<T: ParsedFontTrait>(
+ // +spec:floats-p018 - §9.1: float positioning scheme — float box shifted left/right within containing block
+ // +spec:floats-p023 - §9.8.3: float:right pulls box out of flow, floated to right margin; width assigned explicitly
+ // +spec:floats-p014 - §9.5: a float is a box shifted to the left or right on the current line
++// +spec:floats-p041 - §9.5: content following a float is formatted beside it, starting on the same line as the float
+ // +spec:floats-p001 - §9.5: float positioning (float:left positions at line-left, content flows to the right)
+ // +spec:floats-p003 - §9.5.1: implements position_float covering Rules 1-8 for float placement
+ // +spec:floats-p002 - §9.5.1: float property (left/right/none), positioning rules
+-- 
+2.39.5 (Apple Git-154)
+

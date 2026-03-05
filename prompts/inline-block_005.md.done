@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=80
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:inline-block-p005` markers for glossary terms that were missing annotations: inline-level (at `is_inline_level`), inline box (at `FormattingContext::Inline` IFC dispatch), atomic inline (at `FormattingContext::InlineBlock` dispatch), and additional boxes (at list-item marker generation). Existing markers for principal box, block-level, and block container were already present and correct.

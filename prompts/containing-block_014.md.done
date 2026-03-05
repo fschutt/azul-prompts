@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=60
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Added `+spec:containing-block-p014` markers at the two implementation sites for the initial containing block: `get_containing_block_for_node` (returns viewport origin/size for root nodes) and `LayoutContext.viewport_size` (stores ICB dimensions). The existing code correctly implements CSS 2.2 §10.1 — the ICB has viewport dimensions, is anchored at the canvas origin, and the direction property is resolved from root element styles.

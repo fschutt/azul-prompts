@@ -1,0 +1,118 @@
+From ab62fd6c5d874f3d93add5bd670b97750abba2e5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:29:51 +0100
+Subject: [PATCH] spec(white-space-processing): implement hanging behavior for
+ preserved trailing spaces (white-space-processing-p036)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+CSS Text Level 3 §4.1.2 Phase II specifies two distinct behaviors for
+preserved spaces at end of lines:
+
+1. Soft wrap (no forced break): trailing spaces MUST hang — they are
+   excluded from the line width used for text-align calculations.
+2. Forced break (\n in pre-wrap): trailing spaces CONDITIONALLY hang —
+   they are excluded only if they would overflow the line box.
+
+Previously, position_one_line() included all trailing whitespace in the
+alignment width calculation regardless of break type. This caused
+incorrect centering/right-alignment when pre-wrap text had trailing
+spaces before soft wraps.
+
+The fix calculates trailing whitespace width, checks whether the line
+ends with a forced break (BreakType::Hard), and applies the appropriate
+hanging rule before computing alignment_offset.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  |  1 +
+ layout/src/text3/cache.rs | 51 ++++++++++++++++++++++++++++++++++++++-
+ 2 files changed, 51 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..f83c14ede 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -7152,6 +7152,7 @@ pub fn split_text_for_whitespace(
+     // CSS Text Level 3: "Newlines in the source will be honored as forced line breaks."
+     match white_space {
+         StyleWhiteSpace::Pre | StyleWhiteSpace::PreWrap | StyleWhiteSpace::BreakSpaces => {
++            // +spec:white-space-processing-p036 - pre-wrap preserves spaces; hanging behavior handled in position_one_line
+             // Pre, pre-wrap, break-spaces: preserve whitespace and honor newlines
+             // Split by newlines and insert LineBreak between parts
+             // Also handle tab characters (\t) by inserting InlineContent::Tab
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 664036436..8dc669fd1 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6714,6 +6714,7 @@ fn try_hyphenate_word_cluster<T: ParsedFontTrait>(
+ /// - \u274c \u00a7 3.3 Initial Letters (drop caps)
+ /// - \u2705 Full vertical-align support (sub, super, text-top, text-bottom, lengths/percentages via Offset)
+ /// - \u274c white-space: break-spaces alignment behavior
++/// - \u2705 \u00a74.1.2 Phase II: hanging preserved trailing spaces (must-hang vs conditionally-hang)
+ pub fn position_one_line<T: ParsedFontTrait>(
+     line_items: Vec<ShapedItem>,
+     line_constraints: &LineConstraints,
+@@ -6842,9 +6843,57 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             .map(|item| get_item_measure(item, is_vertical))
+             .sum();
+ 
++        // +spec:white-space-processing-p036 - §4.1.2 Phase II: hanging behavior of preserved trailing spaces
++        // Preserved spaces at end of lines without a forced break MUST hang (excluded from alignment).
++        // Preserved spaces at end of lines with a forced break CONDITIONALLY hang
++        // (excluded only if they would overflow the line box).
++        //
++        // Calculate trailing whitespace width for hanging space logic.
++        let trailing_ws_width: f32 = {
++            let mut ws_width = 0.0;
++            for item in justified_segment_items.iter().rev() {
++                if is_word_separator(item) {
++                    ws_width += get_item_measure(item, is_vertical);
++                } else {
++                    break;
++                }
++            }
++            ws_width
++        };
++
++        // Determine if the line ends with a forced break (hard break like \n or <br>).
++        let ends_with_forced_break = justified_segment_items.iter().any(|item| {
++            matches!(item, ShapedItem::Break { break_info, .. } if break_info.break_type == BreakType::Hard)
++        });
++
++        // +spec:white-space-processing-p036 - hanging width calculation
++        // For soft wraps: trailing spaces MUST hang → always excluded from alignment width
++        // For forced breaks: trailing spaces CONDITIONALLY hang → excluded only if they overflow
++        let hanging_width = if trailing_ws_width > 0.0 {
++            if !ends_with_forced_break {
++                // Soft wrap: spaces must hang unconditionally
++                trailing_ws_width
++            } else {
++                // Forced break: spaces conditionally hang (only if they overflow)
++                let content_width_without_trailing = final_segment_width - trailing_ws_width;
++                if content_width_without_trailing + trailing_ws_width > segment.width {
++                    // Trailing spaces would overflow → they hang
++                    trailing_ws_width
++                } else {
++                    // Trailing spaces fit → they don't hang, included in alignment
++                    0.0
++                }
++            }
++        } else {
++            0.0
++        };
++
++        // Width used for alignment excludes hanging spaces
++        let alignment_width = final_segment_width - hanging_width;
++
+         // +spec:containing-block-p037 - §6.1 text-align: alignment is w.r.t. line box start/end sides, NOT viewport or containing block
+         // 3. Calculate alignment offset *within this segment*.
+-        let remaining_space = segment.width - final_segment_width;
++        let remaining_space = segment.width - alignment_width;
+ 
+         // Handle MaxContent/indefinite width: when available_width is MaxContent (for intrinsic
+         // sizing), segment.width will be f32::MAX / 2.0. Alignment calculations would
+-- 
+2.39.5 (Apple Git-154)
+

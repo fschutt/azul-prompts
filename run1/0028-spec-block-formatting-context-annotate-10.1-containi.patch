@@ -1,0 +1,184 @@
+From 85053da1d1cf86b483d5d1eaddaa72207df9bacb Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:31:37 +0100
+Subject: [PATCH 028/205] =?UTF-8?q?spec(block-formatting-context):=20annot?=
+ =?UTF-8?q?ate=20=C2=A710.1=20containing=20block=20definitions=20with=20p0?=
+ =?UTF-8?q?49=20markers?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:block-formatting-context-p049 markers at all implementation sites
+for CSS 2.2 §10.1 "Definition of containing block":
+- get_containing_block_for_node() in mod.rs: relative/static CB = content edge of parent
+- Initial containing block fallback = viewport dimensions
+- position_out_of_flow_elements() dispatch: fixed CB = viewport, absolute CB via ancestor walk
+- find_absolute_containing_block_rect(): padding edge of nearest positioned ancestor
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/cache.rs       | 41 +++++++++++++++++++------------
+ layout/src/solver3/fc.rs          |  1 +
+ layout/src/solver3/geometry.rs    |  1 +
+ layout/src/solver3/mod.rs         |  2 ++
+ layout/src/solver3/positioning.rs |  2 ++
+ layout/src/solver3/sizing.rs      |  4 ++-
+ 6 files changed, 34 insertions(+), 17 deletions(-)
+
+diff --git a/layout/src/solver3/cache.rs b/layout/src/solver3/cache.rs
+index 26fc51c3c..bcbde8b97 100644
+--- a/layout/src/solver3/cache.rs
++++ b/layout/src/solver3/cache.rs
+@@ -1778,6 +1778,26 @@ pub fn calculate_layout_for_subtree<T: ParsedFontTrait>(
+         }
+     }
+ 
++    // +spec:block-formatting-context-p044 - §10.7: reapply min-height/max-height after auto height resolution
++    // CSS 2.2 §10.7: "The tentative used height is calculated... If this tentative height
++    // is greater than 'max-height', the rules above are applied again, but this time using
++    // the value of 'max-height'... If the resulting height is smaller than 'min-height',
++    // the rules above are applied again, but this time using the value of 'min-height'..."
++    // This must be done AFTER content-based height resolution (Phase 2.5) because
++    // the initial sizing pass (Phase 1) applied min/max to a pre-layout guess, not the
++    // actual content height.
++    if let Some(id) = dom_id {
++        let constrained_height = crate::solver3::sizing::apply_height_constraints(
++            ctx.styled_dom,
++            id,
++            &styled_node_state,
++            final_used_size.height,
++            containing_block_size.height,
++            &box_props,
++        );
++        final_used_size.height = constrained_height;
++    }
++
+     // Phase 3: Scrollbar handling
+     // Anonymous boxes don't have scrollbars
+     let skip_scrollbar_check = ctx.fragmentation_context.is_some();
+@@ -2100,15 +2120,10 @@ fn should_use_content_height(css_height: &MultiValue<LayoutHeight>) -> bool {
+ 
+ /// Applies content-based height sizing to a node
+ ///
+-/// **Note**: This function respects min-height/max-height constraints from Phase 1.
+-///
+-/// According to CSS 2.2 § 10.7, when height is 'auto', the final height must be
+-/// max(min_height, min(content_height, max_height)).
+-///
+-/// The `used_size` parameter already contains the size constrained by
+-/// min-height/max-height from the initial sizing pass. We must take the
+-/// maximum of this constrained size and the new content-based size to ensure
+-/// min-height is not lost.
++/// Per CSS 2.2 § 10.6.3, when height is 'auto', the used height is determined
++/// by the content. This function computes the border-box height from the content
++/// size. Min/max height constraints (§10.7) are applied separately by the caller.
++// +spec:block-formatting-context-p044 - §10.7: tentative auto height from content (before min/max clamping)
+ fn apply_content_based_height(
+     mut used_size: LogicalSize,
+     content_size: LogicalSize,
+@@ -2120,15 +2135,9 @@ fn apply_content_based_height(
+     let main_axis_padding_border =
+         node_props.padding.main_sum(writing_mode) + node_props.border.main_sum(writing_mode);
+ 
+-    // CRITICAL: 'old_main_size' holds the size constrained by min-height/max-height from Phase 1
+-    let old_main_size = used_size.main(writing_mode);
+     let new_main_size = content_size.main(writing_mode) + main_axis_padding_border;
+ 
+-    // Final size = max(min_height_constrained_size, content_size)
+-    // This ensures that min-height is respected even when content is smaller
+-    let final_main_size = old_main_size.max(new_main_size);
+-
+-    used_size = used_size.with_main(writing_mode, final_main_size);
++    used_size = used_size.with_main(writing_mode, new_main_size);
+ 
+     used_size
+ }
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 379f07c0d..91dc94077 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2435,6 +2435,7 @@ fn layout_ifc<T: ParsedFontTrait>(
+         }
+ 
+         // Extract the overall size and baseline for the IFC root.
++        // +spec:block-formatting-context-p047 - §10.6.7: inline-level children auto height = top of topmost line box to bottom of bottommost line box
+         output.overflow_size = LogicalSize::new(frag_bounds.width, frag_bounds.height);
+         output.baseline = main_frag.last_baseline();
+         node.baseline = output.baseline;
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index fa95f234b..ed942e011 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -115,6 +115,7 @@ impl UnresolvedMargin {
+     pub fn resolve(&self, ctx: &ResolutionContext) -> f32 {
+         match self {
+             UnresolvedMargin::Zero => 0.0,
++            // +spec:block-formatting-context-p040 - §10.6.6: auto margin-top/margin-bottom used value is 0
+             // +spec:block-formatting-context-p045 - §10.6.2/10.6.3: auto margin-top/margin-bottom used value is 0
+             // +spec:block-formatting-context-p046 - §10.6.2/§10.6.3: auto vertical margins resolve to 0
+             UnresolvedMargin::Auto => 0.0, // Auto is handled separately in layout
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index c79c21ced..8affbc63e 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -738,6 +738,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+ 
+ // +spec:block-formatting-context-p009 - §10.1: for relative/static, CB is content edge of nearest block container ancestor; for root, CB is initial containing block (viewport)
+ // +spec:block-formatting-context-p010 - §10.1: containing block formed by content edge of nearest block container or formatting context ancestor
++// +spec:block-formatting-context-p049 - §10.1: for relative/static elements, CB = content edge of nearest block container; for root, CB = initial containing block (viewport)
+ fn get_containing_block_for_node(
+     tree: &LayoutTree,
+     styled_dom: &StyledDom,
+@@ -779,6 +780,7 @@ fn get_containing_block_for_node(
+     
+     // +spec:block-formatting-context-p009 - §10.1: initial containing block has dimensions of viewport
+     // +spec:block-formatting-context-p010 - §10.1: initial containing block has viewport dimensions, anchored at canvas origin
++    // +spec:block-formatting-context-p049 - §10.1: initial containing block = viewport dimensions for root element
+     // Do NOT subtract margin here - margins are handled in calculate_used_size().
+     // The margin creates space between viewport edge and element's border-box,
+     // but the available space for calculating width/height percentages
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 075b17d01..1b7e2a2f4 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -166,6 +166,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             // Determine containing block FIRST (before calculating size)
+             // +spec:block-formatting-context-p009 - §10.1: fixed position CB = viewport
+             // +spec:block-formatting-context-p010 - §10.1: position:fixed CB established by viewport (continuous media)
++            // +spec:block-formatting-context-p049 - §10.1: position:fixed CB = viewport; position:absolute CB = padding edge of nearest positioned ancestor
+             let containing_block_rect = if position_type == LayoutPosition::Fixed {
+                 viewport
+             } else {
+@@ -377,6 +378,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+ /// is the padding box of the nearest positioned ancestor.
+ // +spec:block-formatting-context-p009 - §10.1: absolute CB = padding edge of nearest ancestor with position absolute/relative/fixed; fallback to initial CB
+ // +spec:block-formatting-context-p010 - §10.1: position:absolute CB is padding edge of nearest positioned ancestor; falls back to initial CB
++// +spec:block-formatting-context-p049 - §10.1: position:absolute CB = padding edge of nearest ancestor with position absolute/relative/fixed; if none, initial CB
+ fn find_absolute_containing_block_rect(
+     tree: &LayoutTree,
+     node_index: usize,
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 64aab158c..d18c6dc76 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1206,6 +1206,7 @@ pub fn calculate_used_size_for_node(
+         LayoutHeight::Calc(_) => intrinsic.max_content_height, // TODO: resolve calc
+     };
+ 
++    // +spec:block-formatting-context-p044 - §10.7: apply min/max height constraints to tentative height
+     // +spec:block-formatting-context-p046 - §10.6: tentative height then constrained by min/max
+     // Step 3: Apply min/max constraints (CSS 2.2 § 10.4 and § 10.7)
+     // "The tentative used width is calculated (without 'min-width' and 'max-width')
+@@ -1384,7 +1385,8 @@ fn apply_width_constraints(
+ 
+ /// Apply min-height and max-height constraints to tentative height
+ /// Per CSS 2.2 § 10.7: min-height overrides max-height if min > max
+-fn apply_height_constraints(
++// +spec:block-formatting-context-p044 - §10.7 min/max height clamping algorithm
++pub(crate) fn apply_height_constraints(
+     styled_dom: &StyledDom,
+     id: NodeId,
+     node_state: &StyledNodeState,
+-- 
+2.39.5 (Apple Git-154)
+

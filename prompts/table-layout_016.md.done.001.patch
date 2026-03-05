@@ -1,0 +1,83 @@
+From 04f8dfe9ff833a8f5186dccde02ca3ce2ed40ceb Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:12:00 +0100
+Subject: [PATCH] =?UTF-8?q?spec(table-layout):=20annotate=20=C2=A79.2.2.1?=
+ =?UTF-8?q?=20anonymous=20inline=20boxes=20and=20=C2=A79.2.4=20display=20p?=
+ =?UTF-8?q?roperty=20table=20values=20(table-layout-p016)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/layout_tree.rs | 9 +++++++++
+ 2 files changed, 10 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..897886bdc 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2818,6 +2818,7 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+     }
+ 
+     // +spec:inline-block-p004 - inline-blocks are block containers that are not block boxes, so they establish BFC (CSS2§9.4.1/9.2.2)
++    // +spec:table-layout-p016 - table-cell and table-caption display types establish BFC (CSS2§9.2.4)
+     // 3. Inline-blocks, table-cells, table-captions establish BFC
+     let display = get_display_property(ctx.styled_dom, Some(dom_id));
+     if matches!(
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668e..32cef78cd 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -652,6 +652,7 @@ pub enum AnonymousBoxType {
+     ListItemMarker,
+     // +spec:box-model-p007 - CSS Flexbox §3: for flex items with display:table, the table wrapper box becomes the flex item
+     // +spec:box-model-p034 - table wrapper box becomes the flex item; align-self applies to wrapper
++    // +spec:table-layout-p016 - anonymous table boxes arise when formatting tables (CSS2§9.2.2.1)
+     /// Anonymous table wrapper
+     TableWrapper,
+     /// Anonymous table row group (tbody)
+@@ -2120,6 +2121,7 @@ fn should_skip_for_table_structure(
+ ///
+ /// This function checks if a node needs a parent wrapper and returns the appropriate
+ /// anonymous box type, or None if no wrapper is needed.
++// +spec:table-layout-p016 - "more types of anonymous boxes that arise when formatting tables" (CSS2§9.2.2.1)
+ fn needs_table_parent_wrapper(
+     styled_dom: &StyledDom,
+     node_id: NodeId,
+@@ -2342,6 +2344,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+ 
+     if matches!(node_data.get_node_type(), NodeType::Text(_)) {
+         // +spec:display-property-p019 - text nodes are anonymous inline boxes within parent IFC (CSS2§9.2.2.1)
++        // +spec:table-layout-p016 - anonymous inline boxes: text not wrapped in inline element inherits from block parent (CSS2§9.2.2.1)
+         return FormattingContext::Inline;
+     }
+ 
+@@ -2385,17 +2388,23 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         // NOTE: currently we do not split into wrapper + table box; the table
+         // element acts as both, with FormattingContext::Table implying BFC via
+         // establishes_new_bfc() in fc.rs.
++        // +spec:table-layout-p016 - display:table/inline-table mapped to table FC (CSS2§9.2.4)
+         LayoutDisplay::Table | LayoutDisplay::InlineTable => FormattingContext::Table,
++        // +spec:table-layout-p016 - display:table-row-group/table-header-group/table-footer-group mapped to table row group FC (CSS2§9.2.4)
+         LayoutDisplay::TableRowGroup
+         | LayoutDisplay::TableHeaderGroup
+         | LayoutDisplay::TableFooterGroup => FormattingContext::TableRowGroup,
++        // +spec:table-layout-p016 - display:table-row mapped to table row FC (CSS2§9.2.4)
+         LayoutDisplay::TableRow => FormattingContext::TableRow,
++        // +spec:table-layout-p016 - display:table-cell mapped to table cell FC (CSS2§9.2.4)
+         LayoutDisplay::TableCell => FormattingContext::TableCell,
+         // +spec:display-property-p013 - display:none causes element to generate no boxes; element and content removed from formatting structure entirely
+         // +spec:inline-block-p002 - display:none creates no box at all; descendants do not generate boxes either (CSS2§9.2.4)
+         LayoutDisplay::None => FormattingContext::None,
+         LayoutDisplay::Flex | LayoutDisplay::InlineFlex => FormattingContext::Flex,
++        // +spec:table-layout-p016 - display:table-column-group mapped to column group FC (CSS2§9.2.4)
+         LayoutDisplay::TableColumnGroup => FormattingContext::TableColumnGroup,
++        // +spec:table-layout-p016 - display:table-caption mapped to table caption FC (CSS2§9.2.4)
+         LayoutDisplay::TableCaption => FormattingContext::TableCaption,
+         // +spec:block-formatting-context-p027 - inline-grid floated/abs-positioned computes to grid (both map to same FC)
+         // +spec:display-property-p046 - grid container establishes grid FC; sized per formatting context rules (CSS Grid 5.2)
+-- 
+2.39.5 (Apple Git-154)
+

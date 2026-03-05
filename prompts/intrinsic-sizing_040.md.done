@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=130
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`, `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:intrinsic-sizing-p040` marker comments at all key implementation sites for the css-sizing-3 index terms: the `IntrinsicSizes` struct (min-content/max-content fields), the IFC root min-content and max-content layout passes, the `LayoutWidth/LayoutHeight::MinContent/MaxContent` keyword resolution in `calculate_used_size_for_node`, and the replaced element natural dimensions handling. The existing implementation correctly covers the defined terms.

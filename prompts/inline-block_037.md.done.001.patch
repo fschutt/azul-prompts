@@ -1,0 +1,59 @@
+From 712fd471cf1bbee04e13771cb7e2fa79453eec31 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 07:54:03 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-block):=20annotate=20=C2=A710.1=20c?=
+ =?UTF-8?q?ontaining=20block=20definition=20for=20inline-block=20elements?=
+ =?UTF-8?q?=20(inline-block-p037)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ layout/src/solver3/mod.rs         | 3 +++
+ 2 files changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..ff17365c 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2375,6 +2375,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         // +spec:inline-block-p003 - inside of inline-block formatted as block box, element itself as atomic inline-level box (CSS2§9.2.4)
+         // +spec:inline-block-p001 - inline-block element formatted as atomic inline-level box (CSS2§9.2.4)
+         // +spec:inline-block-p002 - inline-block: inside formatted as block box, element itself formatted as atomic inline-level box (CSS2§9.2.4)
++        // +spec:inline-block-p037 - §10.1: inline-block is a block container, establishing a containing block for its descendants
+         LayoutDisplay::InlineBlock => FormattingContext::InlineBlock,
+         // +spec:block-formatting-context-p011 - table wrapper box establishes BFC,
+         // table box establishes table formatting context (CSS 2.2 § 17.4)
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index e3bc9e34..ed03980c 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -765,6 +765,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+ // +spec:containing-block-p046 - css-display-3 glossary: "containing block" = rectangle w.r.t. which box positions/sizes are calculated
+ // +spec:containing-block-p050 - css-display-3 property index: cross-references "containing block", "initial containing block", and "formatting context" definitions
+ // +spec:height-calculation-p049 - §10.1: containing block determination (static/relative→content edge of nearest block container; absolute→nearest positioned ancestor; root→initial CB)
++// +spec:inline-block-p037 - §10.1: for relative/static, CB = content edge of nearest block container or FC ancestor (inline-block qualifies as block container)
+ fn get_containing_block_for_node(
+     tree: &LayoutTree,
+     styled_dom: &StyledDom,
+@@ -783,6 +784,7 @@ fn get_containing_block_for_node(
+         if let Some(ancestor_node) = tree.get(idx) {
+             use azul_core::dom::FormattingContext;
+             // A block container or FC establisher is anything NOT purely inline/none
++            // +spec:inline-block-p037 - §10.1: inline-block is a block container, so it forms a CB for static/relative descendants
+             let is_block_container_or_fc = !matches!(
+                 &ancestor_node.formatting_context,
+                 FormattingContext::Inline | FormattingContext::None
+@@ -838,6 +840,7 @@ fn get_containing_block_for_node(
+     // +spec:block-formatting-context-p009 - §10.1: initial containing block has dimensions of viewport
+     // +spec:block-formatting-context-p010 - §10.1: initial containing block has viewport dimensions, anchored at canvas origin
+     // +spec:block-formatting-context-p049 - §10.1: initial containing block = viewport dimensions for root element
++    // +spec:inline-block-p037 - §10.1: if no block container ancestor found, fallback to initial containing block (viewport)
+     // +spec:containing-block-p005 - initial containing block: CB of root element, establishes a BFC, dimensions = viewport
+     // +spec:containing-block-p006 - glossary: initial containing block = CB of root element; establishes a BFC; values taken from root element unless otherwise specified
+     // +spec:containing-block-p039 - glossary: for initial containing block, values are taken from the root element unless otherwise specified
+-- 
+2.39.5 (Apple Git-154)
+

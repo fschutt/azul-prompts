@@ -1,0 +1,59 @@
+From 148a0d97de14cf498dd5dab276c1894052bddc3e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:30:55 +0100
+Subject: [PATCH] =?UTF-8?q?spec(white-space-processing):=20annotate=20?=
+ =?UTF-8?q?=C2=A74.1.3=20segment=20break=20transformation=20precondition?=
+ =?UTF-8?q?=20(white-space-processing-p044)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The spec note says tabs and spaces around segment breaks are already
+removed by Phase I white space processing before segment break
+transformation rules are evaluated. The code satisfies this by:
+- Normal/Nowrap: converting all whitespace to spaces and collapsing in
+  one pass, so tabs/spaces adjacent to newlines become a single space.
+- PreLine: splitting by newlines first, then collapsing whitespace
+  within each resulting line.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 14 ++++++++++++--
+ 1 file changed, 12 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..5d047f673 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -7191,6 +7191,9 @@ pub fn split_text_for_whitespace(
+         }
+         StyleWhiteSpace::PreLine => {
+             // Pre-line: collapse whitespace but honor newlines
++            // +spec:white-space-processing-p044 - §4.1.3 note: for pre-line, splitting
++            // by \n and then collapsing whitespace within each line removes any tabs/spaces
++            // adjacent to segment breaks before the break is preserved as a forced break.
+             let mut lines = text.split('\n').peekable();
+             let mut content_index = 0;
+             
+@@ -7227,9 +7230,16 @@ pub fn split_text_for_whitespace(
+             // 2. Any sequence of consecutive spaces/tabs is collapsed to a single space
+             // 3. Leading/trailing spaces at line boundaries are handled during line layout
+             //
+-            // Note: We perform basic collapsing here. Full inter-element collapsing 
++            // Note: We perform basic collapsing here. Full inter-element collapsing
+             // (removing spaces at start/end of lines) happens during line breaking.
+-            
++
++            // +spec:white-space-processing-p044 - §4.1.3 note: tabs and spaces around
++            // segment breaks are removed by Phase I collapsing before segment break
++            // transformation. Our approach converts all whitespace (tabs, spaces,
++            // newlines) to spaces and collapses them in one pass, which satisfies
++            // this precondition: any tabs/spaces adjacent to a segment break (newline)
++            // become part of a single collapsed space.
++            //
+             // Step 1: Replace all whitespace (including newlines, tabs) with spaces
+             // Step 2: Collapse consecutive spaces to a single space
+             let collapsed: String = text
+-- 
+2.39.5 (Apple Git-154)
+

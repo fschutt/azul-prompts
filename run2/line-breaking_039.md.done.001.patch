@@ -1,0 +1,123 @@
+From a8924f184160575988991402428098dc636bbdeb Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:33:15 +0100
+Subject: [PATCH] spec(line-breaking): annotate and implement text-indent in
+ Knuth-Plass line breaker (line-breaking-p039)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The spec §8.1 says text-indent affects the first line of each block container
+and each line after a forced line break (but not after soft wraps). The
+hanging keyword inverts which lines are affected, and each-line extends it
+to lines after forced breaks.
+
+Changes:
+- knuth_plass.rs: Account for text-indent when calculating effective line
+  width during optimal breakpoint search (first line gets reduced width)
+- knuth_plass.rs: Apply text-indent offset during positioning phase for
+  first line
+- cache.rs: Add +spec:line-breaking-p039 marker to existing text-indent
+  application in position_one_line
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs       |  2 ++
+ layout/src/text3/knuth_plass.rs | 32 +++++++++++++++++++++++++++-----
+ 2 files changed, 29 insertions(+), 5 deletions(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..d2c9e596 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6872,7 +6872,9 @@ pub fn position_one_line<T: ParsedFontTrait>(
+         }
+ 
+         // +spec:floats-p029 - text-indent applied to first line; adds to start_x which already accounts for float exclusions
++        // +spec:line-breaking-p039 - text-indent affects first line and lines after forced breaks (not soft wraps)
+         // Apply text-indent only to the very first segment of the first line.
++        // TODO: with each-line keyword, also indent lines after forced breaks (ShapedItem::Break)
+         if is_first_line_of_para && segment_idx == 0 {
+             main_axis_pen += constraints.text_indent;
+         }
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..16e0cbbe 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -81,6 +81,9 @@ pub(crate) fn kp_layout<T: ParsedFontTrait>(
+     }
+ 
+     // Convert ShapedItems into a sequence of Boxes, Glue, and Penalties
++    // +spec:line-breaking-p039 - text-indent affects first line and lines after forced breaks (not soft wraps);
++    // currently text_indent is applied in position_lines_from_breaks but NOT accounted for in line width
++    // calculations during optimal breakpoint search. The hanging/each-line keywords are also not yet supported.
+     let nodes = convert_items_to_nodes(items, hyphenator, fonts);
+ 
+     // Dynamic Programming to find optimal breakpoints
+@@ -226,7 +229,7 @@ fn find_optimal_breakpoints(nodes: &[LayoutNode], constraints: &UnifiedConstrain
+     // The actual min-content width is determined by the widest resulting line.
+ 
+     let is_min_content = matches!(constraints.available_width, AvailableSpace::MinContent);
+-    
++
+     let line_width = match constraints.available_width {
+         AvailableSpace::Definite(w) => w,
+         AvailableSpace::MaxContent => f32::MAX / 2.0,
+@@ -235,6 +238,13 @@ fn find_optimal_breakpoints(nodes: &[LayoutNode], constraints: &UnifiedConstrain
+         // every character (including mid-word).
+         AvailableSpace::MinContent => f32::MAX / 2.0,
+     };
++
++    // +spec:line-breaking-p039 - text-indent reduces available width for the first line
++    // (and lines after forced breaks when each-line is set). The hanging keyword would
++    // invert this, indenting all lines EXCEPT the first. Currently only non-hanging,
++    // first-line indent is handled here.
++    let text_indent = constraints.text_indent;
++    let first_line_width = line_width - text_indent;
+     let mut breakpoints = vec![
+         Breakpoint {
+             demerit: INFINITY_BADNESS,
+@@ -280,17 +290,24 @@ fn find_optimal_breakpoints(nodes: &[LayoutNode], constraints: &UnifiedConstrain
+                 }
+             }
+ 
++            // +spec:line-breaking-p039 - use reduced line width for first line to account for text-indent
++            let effective_line_width = if breakpoints[j].line == 0 {
++                first_line_width
++            } else {
++                line_width
++            };
++
+             // Calculate adjustment ratio. If the line is wider than the available width
+             // but has no glue to shrink, it is an invalid candidate.
+-            let ratio = if current_width < line_width {
++            let ratio = if current_width < effective_line_width {
+                 if stretch > 0.0 {
+-                    (line_width - current_width) / stretch
++                    (effective_line_width - current_width) / stretch
+                 } else {
+                     INFINITY_BADNESS // Cannot stretch
+                 }
+-            } else if current_width > line_width {
++            } else if current_width > effective_line_width {
+                 if shrink > 0.0 {
+-                    (line_width - current_width) / shrink
++                    (effective_line_width - current_width) / shrink
+                 } else {
+                     INFINITY_BADNESS // Cannot shrink
+                 }
+@@ -439,6 +456,11 @@ fn position_lines_from_breaks(
+             _ => 0.0,
+         };
+ 
++        // +spec:line-breaking-p039 - text-indent applied to first line only (not after soft wrap)
++        if line_index == 0 {
++            main_axis_pen += constraints.text_indent;
++        }
++
+         for item in line_items {
+             let item_advance = get_item_measure(&item, false);
+ 
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,144 @@
+From 605d259d3af0a93d74da4c22e06e2aac315810c2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:03:05 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A710.8.1=20vertical-align=20alignment=20rules=20(inline-for?=
+ =?UTF-8?q?matting-context-p026)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:inline-formatting-context-p026 markers at all implementation sites
+for CSS 2.2 §10.8.1 vertical-align alignment:
+- VerticalAlign enum definition (text3/cache.rs)
+- Per-item vertical-align retrieval function
+- All keyword value match arms (baseline, top, middle, bottom, sub, super,
+  text-top, text-bottom, offset)
+- CSS-to-layout enum mapping in fc.rs
+
+Notes on spec compliance gaps documented in comments:
+- baseline fallback ("if no baseline, align bottom margin edge") not yet
+  implemented for inline-blocks without line boxes
+- aligned subtree concept (for top/bottom) uses simple item metrics
+- inline-block baseline rule (last line box or bottom margin edge) not
+  specifically handled
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  |  1 +
+ layout/src/text3/cache.rs | 47 +++++++++++++++++++++++----------------
+ 2 files changed, 29 insertions(+), 19 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..7f1909a9 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3127,6 +3127,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         _ => StyleVerticalAlign::default(),
+     };
+ 
++    // +spec:inline-formatting-context-p026 - §10.8.1 mapping CSS vertical-align keywords to layout enum
+     let vertical_align = match vertical_align {
+         StyleVerticalAlign::Baseline => text3::cache::VerticalAlign::Baseline,
+         StyleVerticalAlign::Top => text3::cache::VerticalAlign::Top,
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..f0bbc0e5 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1460,25 +1460,26 @@ impl Ord for ImageSource {
+ }
+ 
+ #[derive(Default, Debug, Clone, Copy, PartialEq, PartialOrd)]
++// +spec:inline-formatting-context-p026 - §10.8.1 vertical-align values enum
+ pub enum VerticalAlign {
+-    // Align image baseline with text baseline
++    // Align baseline of box with baseline of parent box (default)
+     #[default]
+     Baseline,
+-    // Align image bottom with line bottom
++    // Align bottom of aligned subtree with bottom of line box
+     Bottom,
+-    // Align image top with line top
++    // Align top of aligned subtree with top of line box
+     Top,
+-    // Align image middle with text middle
++    // Align vertical midpoint with baseline + half x-height of parent
+     Middle,
+-    // Align with tallest text in line
++    // Align top of box with top of parent's content area
+     TextTop,
+-    // Align with lowest text in line
++    // Align bottom of box with bottom of parent's content area
+     TextBottom,
+-    // Subscript alignment
++    // Lower baseline to proper subscript position
+     Sub,
+-    // Superscript alignment
++    // Raise baseline to proper superscript position
+     Super,
+-    // Custom offset from baseline
++    // <length>/<percentage>: raise (positive) or lower (negative) from baseline
+     Offset(f32),
+ }
+ 
+@@ -5899,6 +5900,9 @@ fn apply_text_orientation(
+ /// For `Object` items (inline-blocks, images), this returns the alignment stored
+ /// in the original `InlineContent`. For text clusters and other items, returns `None`
+ /// to indicate the global `constraints.vertical_align` should be used.
++// +spec:inline-formatting-context-p026 - §10.8.1 per-item vertical-align retrieval
++// For inline non-replaced elements, the alignment box is the line-height box;
++// for all other elements (replaced, inline-block), the alignment box is the margin box.
+ fn get_item_vertical_align(item: &ShapedItem) -> Option<VerticalAlign> {
+     match item {
+         ShapedItem::Object { content, .. } => match content {
+@@ -6914,32 +6918,37 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             // Use per-item alignment if available, otherwise fall back to global
+             let effective_align = get_item_vertical_align(&item)
+                 .unwrap_or(constraints.vertical_align);
++            // +spec:inline-formatting-context-p026 - §10.8.1 vertical-align keyword alignment
+             // +spec:block-formatting-context-p039 - all vertical-align keyword values
++            // Per spec: for inline non-replaced elements, alignment box = line-height box;
++            // for all other elements, alignment box = margin box.
+             let item_baseline_pos = match effective_align {
+-                // top: Align the top of the aligned subtree with the top of the line box.
++                // +spec:inline-formatting-context-p026 - top: align top of aligned subtree with top of line box
+                 VerticalAlign::Top => line_top_y + item_ascent,
+-                // middle: Align vertical midpoint of box with baseline of parent plus half x-height.
++                // +spec:inline-formatting-context-p026 - middle: align vertical midpoint with baseline + half x-height
+                 // Approximation: x-height ≈ 0.5 * ascent (no direct x-height metric available).
+                 VerticalAlign::Middle => {
+                     let half_x_height = line_ascent * 0.25; // x-height ≈ 0.5 * ascent
+                     line_baseline_y + half_x_height - (item_ascent + item_descent) / 2.0 + item_ascent
+                 }
+-                // bottom: Align bottom of aligned subtree with bottom of line box.
++                // +spec:inline-formatting-context-p026 - bottom: align bottom of aligned subtree with bottom of line box
+                 VerticalAlign::Bottom => line_top_y + line_box_height - item_descent,
+-                // sub: Lower baseline to proper subscript position.
++                // +spec:inline-formatting-context-p026 - sub: lower baseline to subscript position
+                 // Typical subscript offset is ~0.3em (approximated from ascent).
+                 VerticalAlign::Sub => line_baseline_y + line_ascent * 0.3,
+-                // super: Raise baseline to proper superscript position.
++                // +spec:inline-formatting-context-p026 - super: raise baseline to superscript position
+                 // Typical superscript offset is ~0.4em (approximated from ascent).
+                 VerticalAlign::Super => line_baseline_y - line_ascent * 0.4,
+-                // text-top: Align top of box with top of parent's content area.
++                // +spec:inline-formatting-context-p026 - text-top: align top of box with top of parent content area
+                 VerticalAlign::TextTop => line_top_y + item_ascent,
+-                // text-bottom: Align bottom of box with bottom of parent's content area.
++                // +spec:inline-formatting-context-p026 - text-bottom: align bottom of box with bottom of parent content area
+                 VerticalAlign::TextBottom => line_top_y + line_box_height - item_descent,
+-                // <length>/<percentage>: Raise (positive) or lower (negative) the box.
+-                // 0 means same as baseline.
++                // +spec:inline-formatting-context-p026 - <length>/<percentage>: raise (positive) or lower (negative) from baseline
++                // 0 means same as baseline per spec.
+                 VerticalAlign::Offset(offset) => line_baseline_y - offset,
+-                // baseline: Align baseline of box with baseline of parent box.
++                // +spec:inline-formatting-context-p026 - baseline: align baseline of box with baseline of parent box
++                // NOTE: spec says "if box has no baseline, align bottom margin edge with parent baseline"
++                // - this fallback is not yet implemented for inline-blocks without line boxes
+                 VerticalAlign::Baseline => line_baseline_y,
+             };
+ 
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,81 @@
+From 95a0da0bb7853066b58e204c059af944d5ff6034 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:07:02 +0100
+Subject: [PATCH] spec(inline-formatting-context): implement recursive
+ inlinification of block-level children inside inline spans
+ (inline-formatting-context-p044)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Per css-display-3 §2.7: "If an inline box (inline flow) is inlinified, it
+recursively inlinifies all of its in-flow children, so that no block-level
+descendants break up the inline formatting context in which it participates."
+
+Previously, block-level children inside inline spans were silently ignored
+with a warning. Now they are recursively descended into (inlinified) by
+calling collect_inline_span_recursive, so their text and inline content
+is properly collected into the parent IFC.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 25 ++++++++++++++++++++++---
+ 1 file changed, 22 insertions(+), 3 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..42db5463 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -6342,6 +6342,9 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+     Ok((content, child_map))
+ }
+ 
++// +spec:inline-formatting-context-p044 - css-display-3 §2.7: if an inline box is inlinified,
++// it recursively inlinifies all of its in-flow children, so that no block-level descendants
++// break up the inline formatting context in which it participates.
+ /// Recursively collects inline content from an inline span (display: inline) element.
+ ///
+ /// According to CSS Inline Layout Module Level 3 §2:
+@@ -6354,6 +6357,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+ /// - Text nodes: collected with the span's inherited style
+ /// - Nested inline spans: recursively descended
+ /// - Inline-blocks, images: measured and added as shapes
++/// - Block-level in-flow children: recursively inlinified per css-display-3 §2.7
+ fn collect_inline_span_recursive<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     tree: &mut LayoutTree,
+@@ -6598,13 +6602,28 @@ fn collect_inline_span_recursive<T: ParsedFontTrait>(
+                 );
+             }
+             _ => {
+-                // Other display types inside span (shouldn't normally happen)
++                // +spec:inline-formatting-context-p044 - css-display-3 §2.7: block-level
++                // in-flow children of an inline box are recursively inlinified so they
++                // don't break the IFC. Treat them as inline spans and recurse into their
++                // children to collect text and inline content.
+                 debug_info!(
+                     ctx,
+-                    "[collect_inline_span_recursive] WARNING: Unsupported display type {:?} \
+-                     inside inline span",
++                    "[collect_inline_span_recursive] Inlinifying block-level child {:?} \
++                     (display: {:?}) inside inline span per css-display-3 §2.7",
++                    child_dom_id,
+                     child_display
+                 );
++                let child_style = get_style_properties(ctx.styled_dom, child_dom_id, ctx.system_style.as_ref());
++                collect_inline_span_recursive(
++                    ctx,
++                    tree,
++                    child_dom_id,
++                    child_style,
++                    content,
++                    child_map,
++                    parent_children,
++                    constraints,
++                )?;
+             }
+         }
+     }
+-- 
+2.39.5 (Apple Git-154)
+

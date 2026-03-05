@@ -1,0 +1,50 @@
+From 22bb9046b719e2693bcd9afb4b9dfa14ba6b7e16 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:01:50 +0100
+Subject: [PATCH] spec(containing-block): annotate p044 cross-reference terms
+ from css-sizing-3
+
+Mark locations where css-sizing-3's cross-referenced terms "containing block"
+and "initial containing block" (defined by css-display-3) are used in sizing.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs    | 2 ++
+ layout/src/solver3/sizing.rs | 1 +
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index 3a62bc6b..c9b304fd 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -736,6 +736,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+ }
+ 
+ // STUB: This helper is required by the main loop
++// +spec:containing-block-p044 - css-sizing-3 references "containing block" and "initial containing block" (from css-display-3) for sizing calculations
+ fn get_containing_block_for_node(
+     tree: &LayoutTree,
+     styled_dom: &StyledDom,
+@@ -775,6 +776,7 @@ fn get_containing_block_for_node(
+         }
+     }
+     
++    // +spec:containing-block-p044 - css-sizing-3 references "initial containing block" (from css-display-3); root CB = viewport
+     // For ROOT nodes: the containing block is the viewport.
+     // Do NOT subtract margin here - margins are handled in calculate_used_size().
+     // The margin creates space between viewport edge and element's border-box,
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index aae768c6..a38093e7 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -98,6 +98,7 @@ use crate::{
+ /// Margins, borders, and padding are NOT subtracted from the base for percentage
+ /// resolution in content-box sizing. They may cause overflow if the total exceeds
+ /// the containing block width.
++// +spec:containing-block-p044 - css-sizing-3 references "containing block" (from css-display-3) for percentage resolution
+ pub fn resolve_percentage_with_box_model(
+     containing_block_dimension: f32,
+     percentage: f32,
+-- 
+2.39.5 (Apple Git-154)
+

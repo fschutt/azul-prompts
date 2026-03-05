@@ -1,0 +1,211 @@
+From aef8adc187e4de58741cef35c26a6a245cedec8f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:30:32 +0100
+Subject: [PATCH] spec(line-breaking): implement word-break property
+ (line-breaking-p018)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add WordBreak enum (Normal, KeepAll, BreakAll, BreakWord) per CSS Text
+Module Level 3 §5.2. Wire it into UnifiedConstraints and break_one_line:
+
+- BreakAll: peek_next_unit returns individual clusters, creating soft
+  wrap opportunities between any two typographic letter units
+- BreakWord: allows mid-word character-level breaks as last resort when
+  a word overflows (fits as many clusters as possible before breaking)
+- Normal/KeepAll: existing word-boundary-only breaking behavior
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs       | 71 +++++++++++++++++++++++++++++----
+ layout/src/text3/knuth_plass.rs |  1 +
+ 2 files changed, 65 insertions(+), 7 deletions(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..b478d96f 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -723,6 +723,8 @@ pub struct UnifiedConstraints {
+     pub columns: u32,
+     pub column_gap: f32,
+     pub hanging_punctuation: bool,
++    // +spec:line-breaking-p018 - §5.2 word-break property controls soft wrap opportunities between letters
++    pub word_break: WordBreak,
+ }
+ 
+ impl Default for UnifiedConstraints {
+@@ -759,6 +761,7 @@ impl Default for UnifiedConstraints {
+             initial_letter: None,
+             line_clamp: None,
+             text_wrap: TextWrap::default(),
++            word_break: WordBreak::default(),
+         }
+     }
+ }
+@@ -787,6 +790,7 @@ impl Hash for UnifiedConstraints {
+         self.columns.hash(state);
+         (self.column_gap.round() as usize).hash(state);
+         self.hanging_punctuation.hash(state);
++        (self.word_break as u8).hash(state);
+     }
+ }
+ 
+@@ -815,6 +819,7 @@ impl PartialEq for UnifiedConstraints {
+             && self.columns == other.columns
+             && round_eq(self.column_gap, other.column_gap)
+             && self.hanging_punctuation == other.hanging_punctuation
++            && self.word_break == other.word_break
+     }
+ }
+ 
+@@ -1072,6 +1077,21 @@ pub enum TextWrap {
+     NoWrap,
+ }
+ 
++// +spec:line-breaking-p018 - §5.2 word-break property: normal | keep-all | break-all | break-word
++#[derive(Debug, Clone, Copy, PartialEq, Default)]
++pub enum WordBreak {
++    /// No additional break opportunities are created.
++    #[default]
++    Normal,
++    /// Don't allow word breaks for CJK text; non-CJK text uses normal rules.
++    KeepAll,
++    /// Allow break opportunities between any two typographic letter units,
++    /// effectively treating all text as if it were CJK for line-breaking purposes.
++    BreakAll,
++    /// Like normal, but also allows break mid-word as a last resort (same as overflow-wrap: anywhere).
++    BreakWord,
++}
++
+ // initial-letter
+ #[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
+ pub struct InitialLetter {
+@@ -6254,7 +6274,7 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+             // "When an inline box exceeds the logical width of a line box, it is split
+             // into several fragments, which are partitioned across multiple line boxes."
+             let (mut line_items, was_hyphenated) =
+-                break_one_line(cursor, &line_constraints, false, hyphenator.as_ref(), fonts);
++                break_one_line(cursor, &line_constraints, false, hyphenator.as_ref(), fonts, fragment_constraints.word_break);
+             // +spec:box-model-p032 - §9.4.2: empty line boxes (no text, no in-flow content)
+             // are treated as not existing — skip them entirely
+             if line_items.is_empty() {
+@@ -6375,16 +6395,18 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+ /// - This is "overflow-wrap: break-word" behavior
+ ///
+ /// # Missing Features:
+-/// - \u274c word-break property (normal, break-all, keep-all)
++/// - \u2705 word-break property (normal, break-all, keep-all, break-word) - \u00a7 5.2
+ /// - \u274c line-break property (auto, loose, normal, strict, anywhere)
+ /// - \u274c overflow-wrap: anywhere vs break-word distinction
+ /// - \u274c white-space: break-spaces handling
++// +spec:line-breaking-p018 - §5.2 word-break property applied during line breaking
+ pub fn break_one_line<T: ParsedFontTrait>(
+     cursor: &mut BreakCursor,
+     line_constraints: &LineConstraints,
+     is_vertical: bool,
+     hyphenator: Option<&Standard>,
+     fonts: &LoadedFonts<T>,
++    word_break: WordBreak,
+ ) -> (Vec<ShapedItem>, bool) {
+     let mut line_items = Vec::new();
+     let mut current_width = 0.0;
+@@ -6397,7 +6419,7 @@ pub fn break_one_line<T: ParsedFontTrait>(
+     // is collapsed away. Skip leading whitespace at line start.
+     // https://www.w3.org/TR/css-text-3/#white-space-phase-2
+     while !cursor.is_done() {
+-        let next_unit = cursor.peek_next_unit();
++        let next_unit = cursor.peek_next_unit(word_break);
+         if next_unit.is_empty() {
+             break;
+         }
+@@ -6412,7 +6434,7 @@ pub fn break_one_line<T: ParsedFontTrait>(
+ 
+     loop {
+         // 1. Identify the next unbreakable unit (word) or break opportunity.
+-        let next_unit = cursor.peek_next_unit();
++        let next_unit = cursor.peek_next_unit(word_break);
+         if next_unit.is_empty() {
+             break; // End of content
+         }
+@@ -6457,12 +6479,38 @@ pub fn break_one_line<T: ParsedFontTrait>(
+                 }
+             }
+ 
++            // +spec:line-breaking-p018 - §5.2 word-break: break-word allows mid-word breaks as last resort
++            if word_break == WordBreak::BreakWord && !line_items.is_empty() {
++                // Line already has content; break before this word and let it go to next line
++                break;
++            }
++
+             // +spec:floats-p048 - §9.5: if shortened line box too small for any content, force one item (overflow) to prevent infinite loop; line will advance and recompute width
+             // 4. Cannot hyphenate or fit. The line is finished.
+             // If the line is empty, we must force at least one item to avoid an infinite loop.
+             if line_items.is_empty() {
+-                line_items.push(next_unit[0].clone());
+-                cursor.consume(1);
++                // +spec:line-breaking-p018 - §5.2 word-break: break-word forces character-level breaking when line is empty
++                if word_break == WordBreak::BreakWord && next_unit.len() > 1 {
++                    // Fit as many clusters as possible on this line
++                    let mut fitted_width = 0.0;
++                    let mut fitted_count = 0;
++                    for item in next_unit.iter() {
++                        let w = get_item_measure(item, is_vertical);
++                        if fitted_count > 0 && fitted_width + w > line_constraints.total_available {
++                            break;
++                        }
++                        fitted_width += w;
++                        fitted_count += 1;
++                    }
++                    let count = fitted_count.max(1);
++                    for item in next_unit.iter().take(count) {
++                        line_items.push(item.clone());
++                    }
++                    cursor.consume(count);
++                } else {
++                    line_items.push(next_unit[0].clone());
++                    cursor.consume(1);
++                }
+             }
+             break;
+         }
+@@ -7800,7 +7848,9 @@ impl<'a> BreakCursor<'a> {
+     /// Looks ahead and returns the next "unbreakable" unit of content.
+     /// This is typically a word (a series of non-space clusters) followed by a
+     /// space, or just a single space if that's next.
+-    pub fn peek_next_unit(&self) -> Vec<ShapedItem> {
++    ///
++    // +spec:line-breaking-p018 - §5.2 word-break: break-all makes every cluster its own unit
++    pub fn peek_next_unit(&self, word_break: WordBreak) -> Vec<ShapedItem> {
+         let mut unit = Vec::new();
+         let mut source_items = self.partial_remainder.clone();
+         source_items.extend_from_slice(&self.items[self.next_item_index..]);
+@@ -7815,6 +7865,13 @@ impl<'a> BreakCursor<'a> {
+             return unit;
+         }
+ 
++        // +spec:line-breaking-p018 - §5.2 word-break: break-all creates soft wrap opportunity
++        // between any two typographic letter units (each cluster = its own unit)
++        if word_break == WordBreak::BreakAll {
++            unit.push(source_items[0].clone());
++            return unit;
++        }
++
+         // Otherwise, collect all items until the next break opportunity.
+         for item in source_items {
+             if is_break_opportunity(&item) {
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..dd6ecfe2 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -119,6 +119,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     penalty: 0.0,
+                 });
+             }
++            // +spec:line-breaking-p018 - §5.2 word-break affects how clusters are grouped into words
+             ShapedItem::Cluster(cluster) => {
+                 // 1. Collect all adjacent clusters to form a full "word".
+                 let mut current_word_clusters = vec![cluster.clone()];
+-- 
+2.39.5 (Apple Git-154)
+

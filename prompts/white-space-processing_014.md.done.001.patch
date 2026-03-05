@@ -1,0 +1,55 @@
+From fe819cbe042ed6e080853e84bb05a5b935013805 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:23:11 +0100
+Subject: [PATCH] =?UTF-8?q?spec(white-space-processing):=20annotate=20?=
+ =?UTF-8?q?=C2=A74.1.3=20segment=20break=20transformation=20rules=20(white?=
+ =?UTF-8?q?-space-processing-p014)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+For normal/nowrap, segment breaks are collapsible and converted to spaces.
+The code correctly implements rule 3 (convert to U+0020). Added notes about
+unimplemented sub-rules for zero-width space adjacency and East Asian Width.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 13 +++++++++++--
+ 1 file changed, 11 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..177438c1f 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -7218,6 +7218,14 @@ pub fn split_text_for_whitespace(
+                 }
+             }
+         }
++        // +spec:white-space-processing-p014 - segment breaks are collapsible for normal/nowrap
++        // CSS Text Level 3, §4.1.3 Segment Break Transformation Rules:
++        // "For other values of white-space, segment breaks are collapsible"
++        // For normal/nowrap, segment breaks (newlines) are collapsed to spaces.
++        // NOTE: The spec also requires two sub-rules not yet implemented:
++        //   1. If adjacent to U+200B (zero-width space), remove the segment break
++        //   2. If both adjacent chars have East Asian Width F/W/H (not Hangul), remove it
++        //   3. Otherwise, convert segment break to U+0020 (implemented below)
+         StyleWhiteSpace::Normal | StyleWhiteSpace::Nowrap => {
+             // CSS Text Level 3, Section 4.1.1 - Phase I: Collapsing and Transformation
+             // https://www.w3.org/TR/css-text-3/#white-space-phase-1
+@@ -7227,10 +7235,11 @@ pub fn split_text_for_whitespace(
+             // 2. Any sequence of consecutive spaces/tabs is collapsed to a single space
+             // 3. Leading/trailing spaces at line boundaries are handled during line layout
+             //
+-            // Note: We perform basic collapsing here. Full inter-element collapsing 
++            // Note: We perform basic collapsing here. Full inter-element collapsing
+             // (removing spaces at start/end of lines) happens during line breaking.
+             
+-            // Step 1: Replace all whitespace (including newlines, tabs) with spaces
++            // +spec:white-space-processing-p014 - segment breaks converted to space (rule 3)
++            // Step 1: Replace all whitespace (including newlines/segment breaks, tabs) with spaces
+             // Step 2: Collapse consecutive spaces to a single space
+             let collapsed: String = text
+                 .chars()
+-- 
+2.39.5 (Apple Git-154)
+

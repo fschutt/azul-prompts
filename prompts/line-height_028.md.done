@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=46
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:line-height-p028` marker at the flex/grid dispatch point (line ~480) confirming that vertical-align has no effect on flex items because they bypass IFC layout entirely and are handled by Taffy.

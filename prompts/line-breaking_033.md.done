@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=54
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Added `+spec:line-breaking-p033` markers at three implementation sites: word-separator soft wrap opportunities (Glue+Penalty model), forced line breaks (Penalty with -INF), and hyphenation break points — corresponding to the CSS Text 3 defined terms for `soft wrap opportunity`, `soft wrap break`, `word-break`, and `overflow-wrap`.

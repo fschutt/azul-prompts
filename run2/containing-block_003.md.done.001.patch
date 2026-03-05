@@ -1,0 +1,30 @@
+From 833bf18da0bbcda945005d884a1b5e958f298534 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:43:09 +0100
+Subject: [PATCH] =?UTF-8?q?spec(containing-block):=20annotate=20=C2=A710.1?=
+ =?UTF-8?q?=20direction=20property=20of=20initial=20containing=20block=20(?=
+ =?UTF-8?q?containing-block-p003)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index e3bc9e34..4c5ccf77 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -833,6 +833,7 @@ fn get_containing_block_for_node(
+     // +spec:containing-block-p042 - css-sizing-3 cross-references "initial containing block" term defined in CSS2 §10.1
+     // +spec:containing-block-p010 - §9.1.1: initial containing block dimensions derived from viewport; layout changes when viewport is resized
+     // +spec:containing-block-p003 - §10.1: initial containing block has dimensions of viewport, anchored at canvas origin
++    // +spec:containing-block-p003 - §10.1: direction property of initial containing block is same as root element (inherited naturally via CSS cascade)
+     // +spec:box-model-p011 - §10.1: initial containing block = viewport dimensions, anchored at canvas origin
+     // +spec:box-model-p009 - §10.1: initial containing block has dimensions of viewport, anchored at canvas origin
+     // +spec:block-formatting-context-p009 - §10.1: initial containing block has dimensions of viewport
+-- 
+2.39.5 (Apple Git-154)
+

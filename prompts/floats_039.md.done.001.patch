@@ -1,0 +1,33 @@
+From bc6956a4fb29e83ae9ce337a6b60ecb7b079ffce Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:56:12 +0100
+Subject: [PATCH] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.7=20absolute?=
+ =?UTF-8?q?/fixed=20position=20overrides=20float=20to=20none=20(floats-p03?=
+ =?UTF-8?q?9)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..5362ac01 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1103,7 +1103,9 @@ fn layout_bfc<T: ParsedFontTrait>(
+         // +spec:block-formatting-context-p043 - float only applies to non-absolutely-positioned elements
+         // +spec:floats-p002 - §9.5.1: float only applies to elements that generate boxes that are not absolutely positioned
+         // +spec:floats-p038 - §9.5.1: float only applies to elements that generate boxes that are not absolutely positioned
+-        // +spec:floats-p039 - §9.7: if position is absolute or fixed, computed value of float is none (enforced by skipping float processing for abs/fixed elements)
++        // +spec:floats-p039 - §9.7: if position is absolute or fixed, computed value of float is none
++        // and display is set per blockification table; position determined by top/right/bottom/left
++        // (enforced here by skipping float processing for abs/fixed elements)
+         // +spec:block-formatting-context-p047 - §10.6.7: absolutely positioned children are ignored for auto height calculation
+         // +spec:block-formatting-context-p040 - §10.6.7: absolutely positioned children are ignored for auto height
+         // +spec:height-calculation-p014 - §10.6.3: only children in normal flow taken into account (floating boxes and absolutely positioned boxes ignored)
+-- 
+2.39.5 (Apple Git-154)
+

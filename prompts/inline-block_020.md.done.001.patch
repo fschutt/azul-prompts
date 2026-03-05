@@ -1,0 +1,62 @@
+From acfb8b153d15a32ddf9231cd15e4979d49891bc4 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:08:11 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-block):=20annotate=20=C2=A75.2=20gr?=
+ =?UTF-8?q?id=20container=20sizing=20as=20atomic=20inline-level=20box=20(i?=
+ =?UTF-8?q?nline-block-p020)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add InlineFlex and InlineGrid to the explicit inline-level match arm for
+auto width resolution, ensuring they are sized as atomic inline-level boxes
+(like inline-block) per CSS Grid §5.2 instead of falling through to the
+catch-all. Also annotate the auto block size path (max-content) and
+block-level grid container path.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 12 ++++++++++--
+ 1 file changed, 10 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..1ffa8186 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1199,6 +1199,7 @@ pub fn calculate_used_size_for_node(
+                     //
+                     // Note: Flex/Grid CONTAINERS behave like blocks for sizing purposes.
+                     // +spec:display-property-p047 - grid container auto inline size calculated as for non-replaced block boxes (CSS Grid 5.2)
++                    // +spec:inline-block-p020 - block-level grid container auto inline size like non-replaced block boxes (CSS Grid §5.2)
+                     // Flex/Grid ITEMS have different sizing, but that's handled by Taffy
+                     // during the formatting context layout, not here.
+                     let available_width = containing_block_size.width
+@@ -1212,9 +1213,15 @@ pub fn calculate_used_size_for_node(
+                     available_width.max(0.0)
+                 }
+                 // +spec:inline-block-p001 - inline-block uses shrink-to-fit width as atomic inline-level box (CSS2§9.2.4)
+-                LayoutDisplay::Inline | LayoutDisplay::InlineBlock => {
++                // +spec:inline-block-p020 - inline-level grid/flex containers sized as atomic inline-level box (like inline-block) per CSS Grid §5.2
++                LayoutDisplay::Inline
++                | LayoutDisplay::InlineBlock
++                | LayoutDisplay::InlineFlex
++                | LayoutDisplay::InlineGrid => {
+                     // For inline-level elements, 'auto' width is the shrink-to-fit width,
+-                    // which is the max-content width
++                    // which is the max-content width.
++                    // CSS Grid §5.2: "As an inline-level box in an inline formatting context,
++                    // it is sized as an atomic inline-level box (such as an inline-block)."
+                     intrinsic.max_content_width
+                 }
+                 // Table and other display types use intrinsic sizing
+@@ -1298,6 +1305,7 @@ pub fn calculate_used_size_for_node(
+         // +spec:height-calculation-p006 - §10.6.2: auto height for replaced elements uses intrinsic height; §10.6.3: auto height for block non-replaced uses content height
+         // +spec:height-calculation-p014 - §10.6.3: block-level non-replaced auto height depends on children (bottom edge of last in-flow child)
+         // +spec:height-calculation-p023 - §10.6: auto height dispatch; height depends on box type (§10.6.2 replaced, §10.6.3 block non-replaced, §10.6.6 complicated cases)
++        // +spec:inline-block-p020 - grid container auto block size is max-content size in both inline and block contexts (CSS Grid §5.2)
+         LayoutHeight::Auto => {
+             // For 'auto' height, we initially use the intrinsic content height.
+             // For block containers, this will be updated later in the layout process
+-- 
+2.39.5 (Apple Git-154)
+

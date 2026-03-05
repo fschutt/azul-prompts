@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=62
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`, `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added `+spec:box-model-p011` marker to `get_position_type()` which determines which containing block rule applies, and clarified the initial containing block annotation to include the direction property matching the root element per §10.1. The implementation correctly handles all four containing block cases: static/relative (content edge), absolute (padding edge of nearest positioned ancestor), fixed (viewport), and initial CB fallback.

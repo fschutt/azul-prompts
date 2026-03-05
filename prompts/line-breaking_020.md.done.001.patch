@@ -1,0 +1,54 @@
+From 5627b35ef5812c4a0934a2fbe6187efcd5fe0b78 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:26:27 +0100
+Subject: [PATCH] spec(line-breaking): annotate CR exit criteria index terms in
+ knuth_plass.rs (line-breaking-p020)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark implementation sites for key CSS Text 3 index terms:
+- forced line break (§5): ShapedItem::Break → penalty=-INF
+- soft wrap opportunities: word separators → Glue + zero-penalty
+- word-break/overflow-wrap: cluster grouping and hyphenation breaks
+
+Note: word-break:break-all, overflow-wrap:break-word, line-break, and
+break-spaces properties are not yet implemented in the Knuth-Plass path.
+These are handled (partially) in the greedy line breaker only.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/knuth_plass.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..dac47bcf 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -105,6 +105,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+ 
+     while let Some(item) = item_iter.next() {
+         match item {
++            // +spec:line-breaking-p020 - soft wrap opportunity at word separators (§5)
+             item if is_word_separator(item) => {
+                 let width = get_item_measure(item, is_vertical);
+                 nodes.push(LayoutNode::Glue {
+@@ -119,6 +120,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     penalty: 0.0,
+                 });
+             }
++            // +spec:line-breaking-p020 - word-break / overflow-wrap: cluster grouping + hyphenation breaks
+             ShapedItem::Cluster(cluster) => {
+                 // 1. Collect all adjacent clusters to form a full "word".
+                 let mut current_word_clusters = vec![cluster.clone()];
+@@ -204,6 +206,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     shrink: bounds.width * 0.33,
+                 });
+             }
++            // +spec:line-breaking-p020 - forced line break (§5): penalty=-INF forces break
+             ShapedItem::Break { .. } => {
+                 nodes.push(LayoutNode::Penalty {
+                     item: None,
+-- 
+2.39.5 (Apple Git-154)
+

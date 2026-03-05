@@ -1,0 +1,42 @@
+From 3395fad6e5e507d1d8b766891b24a5ecee6c6010 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:01:33 +0100
+Subject: [PATCH] =?UTF-8?q?spec(height-calculation):=20annotate=20=C2=A710?=
+ =?UTF-8?q?.6.4=20abs-pos=20non-replaced=20margin=20resolution=20(height-c?=
+ =?UTF-8?q?alculation-p028)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Verified that positioning.rs correctly implements §10.6.4's margin resolution
+for absolutely positioned non-replaced elements when none of top/height/bottom
+are auto:
+- Both margin-top and margin-bottom auto → equal values
+- One auto margin → solve for that value
+- Over-constrained → ignore bottom and solve for it
+
+Added entry-point marker comment for the "none of the three are auto" branch.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..6db90895 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -320,8 +320,10 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 // +spec:height-calculation-p010 - §10.6.5: abs-pos replaced elements also use this constraint; auto margin-top/margin-bottom resolved here
+                 // +spec:containing-block-p026 - §10.6.4: none of top/height/bottom are auto - handle auto margins or over-constrained
+                 // +spec:block-formatting-context-p050 - §10.6.4: none of top/height/bottom are auto (over-constrained or auto margins)
++                // +spec:height-calculation-p028 - §10.6.4: "If none of the three are 'auto'" entry point for margin resolution
+                 let top = top_val.unwrap();
+                 let bottom = bottom_val.unwrap();
++                // remaining = free space for margin-top + margin-bottom after top/height/bottom are resolved
+                 let remaining = cb_height - top - border_box_height - bottom;
+ 
+                 if margin_top_auto && margin_bottom_auto {
+-- 
+2.39.5 (Apple Git-154)
+

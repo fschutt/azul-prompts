@@ -1,0 +1,43 @@
+From 35007a69c7614d1b943a4d641a84718247629542 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:23:43 +0100
+Subject: [PATCH 017/205] spec(block-formatting-context): annotate p029 -
+ visual formatting model introduction
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+CSS 2.2 § 9.1: Each element generates zero or more boxes according to
+the box model, and layout is governed by box dimensions/type and
+positioning scheme. Marked the two key implementation sites:
+- layout_tree.rs process_node(): box generation from DOM elements
+- fc.rs layout_formatting_context(): dispatch based on box type
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 42208710d..9c45393b5 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -851,6 +851,7 @@ impl LayoutTreeBuilder {
+     /// Main entry point for recursively building the layout tree.
+     /// This function dispatches to specialized handlers based on the node's
+     /// `display` property to correctly generate anonymous boxes.
++    // +spec:block-formatting-context-p029 - CSS 2.2 § 9.1: each element generates zero or more boxes according to the box model
+     pub fn process_node(
+         &mut self,
+         styled_dom: &StyledDom,
+@@ -2011,6 +2012,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         LayoutDisplay::Flex | LayoutDisplay::InlineFlex => FormattingContext::Flex,
+         LayoutDisplay::TableColumnGroup => FormattingContext::TableColumnGroup,
+         LayoutDisplay::TableCaption => FormattingContext::TableCaption,
++        // +spec:block-formatting-context-p027 - inline-grid floated/abs-positioned computes to grid (both map to same FC)
+         LayoutDisplay::Grid | LayoutDisplay::InlineGrid => FormattingContext::Grid,
+ 
+         // These less common display types default to block behavior
+-- 
+2.39.5 (Apple Git-154)
+

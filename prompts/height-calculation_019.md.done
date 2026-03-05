@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=48
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added p019 marker to `get_clear_property` for the spec's note that `clear` only applies to block-level elements in CSS 2.2 (CSS1 applied to all elements; inline clear would force a break rather than computing clearance). All other aspects of this paragraph (clearance computation, constraint #10, margin collapsing inhibition, absolute/fixed positioning) were already annotated across fc.rs and positioning.rs.

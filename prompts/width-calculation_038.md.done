@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=104
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/taffy_bridge.rs`, `layout/src/solver3/sizing.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:width-calculation-p038` markers at four sites covering Flexbox §9.8 (definite sizes within flex layout allow percentages to resolve) and §9.9 (intrinsic sizing of flex containers uses fit-content/max-content formulas, auto margins treated as 0). All flex layout is delegated to Taffy which handles these behaviors internally.

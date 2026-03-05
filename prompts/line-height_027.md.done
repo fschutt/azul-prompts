@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=118
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: The code correctly ignores `vertical-align` for flex items because flex layout is delegated to Taffy (which uses `align-items`/`align-self`), and `::first-line`/`::first-letter` already don't apply to flex containers. Added `+spec:line-height-p027` markers at the flex dispatch site, `layout_flex_grid` function, and the pseudo-element exclusion annotations.

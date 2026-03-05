@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=7
+elapsed_secs=98
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Block-level in-flow children inside inline spans were previously silently skipped. Now they are recursively inlinified by descending into them via `collect_inline_span_recursive`, per css-display-3 §2.7 which requires that an inlinified inline box recursively inlinifies all its in-flow children so no block-level descendants break the IFC.

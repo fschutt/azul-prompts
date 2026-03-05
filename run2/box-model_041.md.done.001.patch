@@ -1,0 +1,61 @@
+From c71b47ca146bc122fca356f5465d44a1a749a5c6 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:42:32 +0100
+Subject: [PATCH] =?UTF-8?q?spec(box-model):=20annotate=20=C2=A78.3=20align?=
+ =?UTF-8?q?-items/align-self=20center=20and=20baseline=20cross-axis=20alig?=
+ =?UTF-8?q?nment=20(box-model-p041)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs     | 1 +
+ layout/src/solver3/getters.rs      | 2 ++
+ layout/src/solver3/taffy_bridge.rs | 4 ++--
+ 3 files changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2b..fde26720 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -81,6 +81,7 @@ impl EdgeSizes {
+     }
+ 
+     // +spec:box-model-p044 - §8.3 baseline alignment: "cross-start margin edge" used to measure distance from baseline
++    // +spec:box-model-p041 - §8.3 baseline: item with largest distance between baseline and cross-start margin edge placed flush against cross-start edge
+     /// Returns the size of the edge at the start of the cross/inline axis.
+     pub fn cross_start(&self, wm: LayoutWritingMode) -> f32 {
+         match wm {
+diff --git a/layout/src/solver3/getters.rs b/layout/src/solver3/getters.rs
+index 647e5892..3d4a79fc 100644
+--- a/layout/src/solver3/getters.rs
++++ b/layout/src/solver3/getters.rs
+@@ -4171,7 +4171,9 @@ get_css_property_value!(get_flex_basis_prop, get_flex_basis, LayoutFlexBasisValu
+ 
+ // Alignment properties
+ // +spec:box-model-p044 - §8.3 align-items/align-self: flex cross-axis alignment (baseline, stretch) uses margin edge/margin box
++// +spec:box-model-p041 - §8.3 align-items: center centers margin box in cross axis; baseline aligns baselines with cross-start margin edge
+ get_css_property_value!(get_align_items_prop, get_align_items, LayoutAlignItemsValue);
++// +spec:box-model-p041 - §8.3 align-self: per-item override of align-items (center / baseline behavior)
+ get_css_property_value!(get_align_self_prop, get_align_self, LayoutAlignSelfValue);
+ get_css_property_value!(get_align_content_prop, get_align_content, LayoutAlignContentValue);
+ get_css_property_value!(get_justify_content_prop, get_justify_content, LayoutJustifyContentValue);
+diff --git a/layout/src/solver3/taffy_bridge.rs b/layout/src/solver3/taffy_bridge.rs
+index 64a71234..954634f9 100644
+--- a/layout/src/solver3/taffy_bridge.rs
++++ b/layout/src/solver3/taffy_bridge.rs
+@@ -252,8 +252,8 @@ pub fn layout_align_self_to_taffy(val: LayoutAlignSelfValue) -> Option<taffy::Al
+         LayoutAlignSelf::Auto => None, // Auto means inherit from parent's align-items
+         LayoutAlignSelf::Start => Some(taffy::AlignSelf::FlexStart),
+         LayoutAlignSelf::End => Some(taffy::AlignSelf::FlexEnd),
+-        LayoutAlignSelf::Center => Some(taffy::AlignSelf::Center),
+-        LayoutAlignSelf::Baseline => Some(taffy::AlignSelf::Baseline),
++        LayoutAlignSelf::Center => Some(taffy::AlignSelf::Center), // +spec:box-model-p041 - §8.3 center: margin box centered in cross axis (overrides align-items)
++        LayoutAlignSelf::Baseline => Some(taffy::AlignSelf::Baseline), // +spec:box-model-p041 - §8.3 baseline: align baselines, largest baseline-to-cross-start-margin-edge flush against cross-start
+         LayoutAlignSelf::Stretch => Some(taffy::AlignSelf::Stretch),
+     }
+ }
+-- 
+2.39.5 (Apple Git-154)
+

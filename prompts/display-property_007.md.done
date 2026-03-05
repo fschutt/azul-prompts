@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=48
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added p007 marker at `determine_formatting_context`'s display-type match (line 2350) where the display property determines which formatting context governs layout — directly implementing CSS2 §9.1's "layout governed by box dimensions and type." All other p007 sites (box generation at line 831, display:none at lines 936/969, blockification at line 2172, positioning at line 2335) were already annotated.

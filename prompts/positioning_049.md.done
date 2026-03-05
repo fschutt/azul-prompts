@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=90
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`, `layout/src/solver3/sizing.rs`, `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Added `+spec:positioning-p049` markers at 6 sites covering §10.1 (containing block determination for absolutely positioned elements — nearest positioned ancestor or initial CB, with the div1/em1 example logic) and §10.2 (width property specifies content width, percentage resolved against containing block width, padding box for abs-pos per CSS2.2 change from CSS1). The implementation correctly handles all spec requirements.

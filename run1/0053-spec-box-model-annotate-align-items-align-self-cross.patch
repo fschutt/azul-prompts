@@ -1,0 +1,42 @@
+From a4a0ec5ede4ec1ee9d24c968db8dfb4db7d5a3eb Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:50:22 +0100
+Subject: [PATCH 053/205] spec(box-model): annotate align-items/align-self
+ cross-axis alignment mapping
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
++spec:box-model-p041 - CSS Flexbox §8.3: align-items center centers the
+flex item's margin box in the cross axis; baseline aligns items such that
+their baselines align with the largest baseline-to-cross-start-margin-edge
+placed flush. Implementation delegated to Taffy via mapping functions.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/taffy_bridge.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/taffy_bridge.rs b/layout/src/solver3/taffy_bridge.rs
+index 3e488cec9..1c2cca109 100644
+--- a/layout/src/solver3/taffy_bridge.rs
++++ b/layout/src/solver3/taffy_bridge.rs
+@@ -914,6 +914,7 @@ impl<'a, 'b, T: ParsedFontTrait> TaffyBridge<'a, 'b, T> {
+                 .map(layout_flex_wrap_to_taffy)
+                 .unwrap_or(taffy::FlexWrap::NoWrap)
+         };
++        // +spec:box-model-p041 - §8.3: set align-items on flex container for cross-axis alignment of children
+         taffy_style.align_items = match get_align_items(styled_dom, id, node_state) {
+             MultiValue::Exact(v) => Some(layout_align_items_to_taffy(CssPropertyValue::Exact(v))),
+             _ => None,
+@@ -1039,6 +1040,7 @@ impl<'a, 'b, T: ParsedFontTrait> TaffyBridge<'a, 'b, T> {
+         } else {
+             flex_basis_slow_path(cache, node_data, &id, node_state, &mut taffy_style)
+         };
++        // +spec:box-model-p041 - §8.3: set align-self on flex item to override parent's align-items
+         taffy_style.align_self = cache
+             .get_property(node_data, &id, node_state, &CssPropertyType::AlignSelf)
+             .and_then(|p| {
+-- 
+2.39.5 (Apple Git-154)
+

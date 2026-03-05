@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=86
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:inline-block-p038` markers at 5 implementation sites covering §9.2's key concepts: principal box generation dispatch, block-level element classification (correctly excludes inline-block), block container processing (block/list-item/inline-block all route through `process_block_children`), the anonymous block box type (`InlineWrapper`), and the mixed-content anonymous block box creation logic.

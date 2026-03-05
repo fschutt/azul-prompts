@@ -1,0 +1,43 @@
+From 5fabe327a3d92b867fdebadb53fbda301e3cac73 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 12:52:20 +0100
+Subject: [PATCH] spec(margin-collapsing): annotate Appendix A glossary - float
+ effects do not escape formatting context (margin-collapsing-p021)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..be9eae30 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -928,6 +928,8 @@ fn layout_bfc<T: ParsedFontTrait>(
+ 
+     // Initialize FloatingContext for this BFC
+     //
++    // +spec:margin-collapsing-p021 - Appendix A: float effects do not escape their formatting context;
++    //   each BFC gets a fresh FloatingContext so outside floats cannot protrude in
+     // We always recalculate float positions in this pass, but we'll store them in the cache
+     // so that subsequent layout passes (for auto-sizing) have access to the positioned floats
+     let mut float_context = FloatingContext::default();
+@@ -1698,6 +1700,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         // formatting context as the element itself."
+ 
+         let child_node = tree.get(child_index).ok_or(LayoutError::InvalidTree)?;
++        // +spec:margin-collapsing-p021 - Appendix A: floats from outside a BFC are not allowed to protrude into and affect contents inside
+         // +spec:block-formatting-context-p020 - tables, block-level replaced elements, and
+         // BFC-establishing elements must not overlap the margin box of any floats (CSS 2.2 § 9.5)
+         // +spec:floats-p010 - §9.5: border box of table, block-level replaced element, or BFC-establishing element must not overlap margin box of any floats
+@@ -2322,6 +2325,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+     // +spec:containing-block-p025 - §10.6.3: block non-replaced auto height = bottom edge of last in-flow child; only normal flow children count
+     // +spec:height-calculation-p014 - §10.6.3: auto height = distance from top content edge to bottom edge of last in-flow child; only normal flow children (floats/abspos ignored, relpos without offset)
+     let mut content_box_height = main_pen - total_escaped_top_margin;
++    // +spec:margin-collapsing-p021 - Appendix A: the box establishing the formatting context grows to fully contain floats
+     // +spec:floats-p001 - §9.5/§10.6.7: BFC roots expand to enclose floating descendants
+     // +spec:block-formatting-context-p040 - §10.6.7: BFC roots must expand height to include floating descendants
+     // +spec:block-formatting-context-p047 - §10.6.7: BFC roots must expand to enclose floating descendants
+-- 
+2.39.5 (Apple Git-154)
+

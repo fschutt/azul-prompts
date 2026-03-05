@@ -1,0 +1,50 @@
+From 25b266fffec59cb6a407084efcf903c02665c858 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:31:40 +0100
+Subject: [PATCH] spec(line-breaking): add soft wrap opportunities around
+ atomic inlines (line-breaking-p037)
+
+CSS Text 3 recent changes clarify that for web-compatibility there is a
+soft wrap opportunity before and after each replaced element or other
+atomic inline. Previously, Object and CombinedBlock items were added as
+plain Box nodes with no break opportunities around them. Now penalty
+nodes with zero penalty are inserted before and after these items.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/knuth_plass.rs | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..eee934a5 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -190,11 +190,25 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     }
+                 }
+             }
++            // +spec:line-breaking-p037 - soft wrap opportunity before and after each
++            // replaced element or other atomic inline (CSS Text 3 §5.2 recent changes)
+             ShapedItem::Object { .. } | ShapedItem::CombinedBlock { .. } => {
++                // Soft wrap opportunity before the atomic inline
++                nodes.push(LayoutNode::Penalty {
++                    item: None,
++                    width: 0.0,
++                    penalty: 0.0,
++                });
+                 nodes.push(LayoutNode::Box(
+                     item.clone(),
+                     get_item_measure(item, is_vertical),
+                 ));
++                // Soft wrap opportunity after the atomic inline
++                nodes.push(LayoutNode::Penalty {
++                    item: None,
++                    width: 0.0,
++                    penalty: 0.0,
++                });
+             }
+             ShapedItem::Tab { bounds, .. } => {
+                 nodes.push(LayoutNode::Glue {
+-- 
+2.39.5 (Apple Git-154)
+

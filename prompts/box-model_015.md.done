@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=54
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:box-model-p015` marker to the `clearance_offset` function, which implements the §9.5.2 "simpler alternative" for clearance computation. All implementation sites for the `clear` property (values, clearance computation, margin collapsing inhibition for both parent-child and sibling cases) were already correctly implemented and annotated.

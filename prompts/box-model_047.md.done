@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=120
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:box-model-p047` markers at two implementation sites where the flex container's available space is computed by subtracting margin, border, and padding from the containing block (sizing.rs auto-width resolution for block/flex/grid containers, and fc.rs where available_space is passed to Taffy). The existing implementation correctly follows §9.2: definite container sizes are used directly, and for auto-sized containers the subtraction of margin+border+padding is done in `calculate_used_size_for_node()`.

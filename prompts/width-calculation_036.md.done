@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=3
+elapsed_secs=132
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Replaced the simplistic left/right/static horizontal positioning for absolutely positioned elements with the full §10.3.7 constraint equation. Now correctly handles auto margin centering (with negative-margin guard based on CB direction), single auto margin solving, and over-constrained resolution (ignoring right for LTR, left for RTL).

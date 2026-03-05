@@ -1,0 +1,35 @@
+From b89a098be74f1a4072388a9e074f364974c03d1a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:29:59 +0100
+Subject: [PATCH 026/205] =?UTF-8?q?spec(block-formatting-context):=20annot?=
+ =?UTF-8?q?ate=20=C2=A710.5/10.6=20height=20and=20margin=20calculation=20s?=
+ =?UTF-8?q?ites?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark implementation sites for CSS 2.2 §10.5 (content height) and §10.6
+(calculating heights and margins): auto vertical margins resolve to 0,
+auto height uses intrinsic content height, and BFC content-box height
+calculation from children layout.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 6aaa5a7a3..8cc9dce54 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2091,6 +2091,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+     // Sibling margins are *between* boxes (part of layout), not *outside* boxes
+     // (like escaped margins).
+ 
++    // +spec:block-formatting-context-p045 - §10.5: content-box height for auto-height BFC containers
+     let content_box_height = main_pen - total_escaped_top_margin;
+     output.overflow_size =
+         LogicalSize::from_main_cross(content_box_height, max_cross_size, writing_mode);
+-- 
+2.39.5 (Apple Git-154)
+

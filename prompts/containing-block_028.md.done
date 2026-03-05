@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=3
+elapsed_secs=200
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/positioning.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Implemented the CSS 2.2 § 10.6.4 constraint equation for absolutely positioned non-replaced elements, covering all six rules for resolving auto values of top/height/bottom, auto margin handling, and the over-constrained case. Annotated the existing 10.6.3 compliance in BFC layout where floats and abspos children are correctly excluded from block height calculation.

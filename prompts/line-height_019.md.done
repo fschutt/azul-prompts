@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=5
+elapsed_secs=220
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Fixed table cell vertical-align handling per CSS 2.2 §17.5.3: `sub/super/text-top/text-bottom` now correctly fall back to baseline alignment instead of middle; changed default vertical-align for table cells from `Top` to `Baseline` per spec; added `first_baseline()` method to `UnifiedLayout` for cell baseline determination; annotated row height calculation, rowspan handling, and baseline computation with `+spec:line-height-p019` markers.

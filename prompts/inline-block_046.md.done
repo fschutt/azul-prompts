@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=98
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: The spec states a block container can establish both BFC and IFC simultaneously. This is correctly implemented: `process_block_children` in `layout_tree.rs` either establishes a pure IFC (all-inline children) or wraps inline runs in anonymous block boxes when mixed with block children, letting the container operate as a BFC whose anonymous children each establish IFCs. Added `+spec:inline-block-p046` markers at the three key sites: the all-inline branch, the mixed-content anonymous wrapper branch, and the IFC dispatch in `layout_formatting_context`.

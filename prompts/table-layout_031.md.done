@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=106
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:table-layout-p031` markers at all implementation sites for CSS-DISPLAY-3 §2.4 layout-internal display types — the display-to-formatting-context mapping, blockification of internal table elements, anonymous box generation for missing table parents, and BFC establishment by table-cell/table-caption. The existing implementation correctly handles all the referenced display types.

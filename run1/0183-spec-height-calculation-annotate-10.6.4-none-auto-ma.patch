@@ -1,0 +1,44 @@
+From 00f26de9ffc6b1f189f145c0073503fe54421904 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:37:52 +0100
+Subject: [PATCH 183/205] =?UTF-8?q?spec(height-calculation):=20annotate=20?=
+ =?UTF-8?q?=C2=A710.6.4=20none-auto=20margin=20resolution=20for=20abs-pos?=
+ =?UTF-8?q?=20elements=20(p028)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 721e5d652..b7cd4d2a7 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -325,17 +325,21 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+ 
+                 if margin_top_auto && margin_bottom_auto {
+                     // +spec:containing-block-p026 - §10.6.4: both margin-top and margin-bottom auto - solve with equal values
++                    // +spec:height-calculation-p028 - §10.6.4: both margin-top and margin-bottom auto, solve with equal values
+                     let each_margin = remaining / 2.0;
+                     final_pos.y = containing_block_rect.origin.y + top + each_margin;
+                 } else if margin_top_auto {
+                     // +spec:containing-block-p026 - §10.6.4: one of margin-top/margin-bottom auto - solve for that value
++                    // +spec:height-calculation-p028 - §10.6.4: margin-top auto, solve for margin-top value
+                     let solved_margin_top = remaining - margin_bottom;
+                     final_pos.y = containing_block_rect.origin.y + top + solved_margin_top;
+                 } else if margin_bottom_auto {
+                     // +spec:containing-block-p026 - §10.6.4: margin-bottom auto - solve for it (position unaffected)
++                    // +spec:height-calculation-p028 - §10.6.4: margin-bottom auto, solve for margin-bottom value
+                     final_pos.y = containing_block_rect.origin.y + top + margin_top;
+                 } else {
+                     // +spec:containing-block-p026 - §10.6.4: over-constrained - ignore bottom and solve for that value
++                    // +spec:height-calculation-p028 - §10.6.4: over-constrained, ignore bottom and solve for bottom
+                     final_pos.y = containing_block_rect.origin.y + top + margin_top;
+                 }
+             } else if top_is_auto && height_is_auto && !bottom_is_auto {
+-- 
+2.39.5 (Apple Git-154)
+

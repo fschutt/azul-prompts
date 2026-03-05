@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=54
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Added `+spec:line-breaking-p017` markers at three implementation sites in the Knuth-Plass algorithm: forced line breaks (§5, `-INFINITY_BADNESS` penalty for `ShapedItem::Break`), soft wrap opportunities at word separators (Glue+Penalty nodes), and hyphenation break points (§5.4). The spec paragraph is the CSS Text 3 index of defined terms — these three sites cover the key line-breaking concepts referenced therein.

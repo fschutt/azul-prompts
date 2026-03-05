@@ -1,0 +1,100 @@
+From 8fbdd7578e42acbed2b2fc5d52f0d3d2170bf6e7 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:36:20 +0100
+Subject: [PATCH] spec(line-breaking): handle U+200B zero width space as soft
+ wrap opportunity (line-breaking-p050)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The CSS Text 3 spec §5 states that U+200B (zero width space) can be used
+as an explicit word delimiter in scripts like Thai, Lao, and Khmer that
+don't use spaces between words. Previously, U+200B was not recognized as
+a break opportunity because Rust's char::is_whitespace() excludes it.
+
+Changes:
+- Add is_zero_width_space() helper in cache.rs to detect U+200B clusters
+- Add U+200B check to is_break_opportunity() in the greedy line breaker
+- Add U+200B handling in Knuth-Plass convert_items_to_nodes() as a
+  zero-width penalty node (break opportunity with no visible width)
+- Annotate existing word-separator soft wrap logic with spec marker
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs       | 17 +++++++++++++++++
+ layout/src/text3/knuth_plass.rs | 17 +++++++++++++----
+ 2 files changed, 30 insertions(+), 4 deletions(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..38b0f6ef 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7381,6 +7381,19 @@ pub fn is_word_separator(item: &ShapedItem) -> bool {
+     }
+ }
+ 
++// +spec:line-breaking-p050 - U+200B (zero width space) acts as explicit word delimiter / soft wrap opportunity
++/// Helper to identify if an item is a zero-width space (U+200B),
++/// which provides a soft wrap opportunity with no visible width.
++/// Used in scripts like Thai, Lao, and Khmer that don't use spaces
++/// between words.
++pub fn is_zero_width_space(item: &ShapedItem) -> bool {
++    if let ShapedItem::Cluster(c) = item {
++        c.text.contains('\u{200B}')
++    } else {
++        false
++    }
++}
++
+ /// Helper to identify if space can be added after an item.
+ fn can_justify_after(item: &ShapedItem) -> bool {
+     if let ShapedItem::Cluster(c) = item {
+@@ -7726,6 +7739,10 @@ fn is_break_opportunity(item: &ShapedItem) -> bool {
+     if is_word_separator(item) {
+         return true;
+     }
++    // +spec:line-breaking-p050 - U+200B is a soft wrap opportunity (explicit word delimiter)
++    if is_zero_width_space(item) {
++        return true;
++    }
+     if let ShapedItem::Break { .. } = item {
+         return true;
+     }
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..4f41b5a6 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -9,10 +9,10 @@ use hyphenation::{Hyphenator, Standard};
+ use crate::text3::cache::Standard;
+ 
+ use crate::text3::cache::{
+-    get_base_direction_from_logical, get_item_measure, is_word_separator, AvailableSpace,
+-    BidiDirection, GlyphKind, JustifyContent, LayoutError, LoadedFonts, LogicalItem, OverflowInfo,
+-    ParsedFontTrait, Point, PositionedItem, Rect, ShapedCluster, ShapedGlyph, ShapedItem,
+-    TextAlign, UnifiedConstraints, UnifiedLayout,
++    get_base_direction_from_logical, get_item_measure, is_word_separator, is_zero_width_space,
++    AvailableSpace, BidiDirection, GlyphKind, JustifyContent, LayoutError, LoadedFonts,
++    LogicalItem, OverflowInfo, ParsedFontTrait, Point, PositionedItem, Rect, ShapedCluster,
++    ShapedGlyph, ShapedItem, TextAlign, UnifiedConstraints, UnifiedLayout,
+ };
+ 
+ const INFINITY_BADNESS: f32 = 10000.0;
+@@ -105,6 +105,15 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+ 
+     while let Some(item) = item_iter.next() {
+         match item {
++            // +spec:line-breaking-p050 - U+200B (zero width space) creates a soft wrap opportunity with zero width
++            item if is_zero_width_space(item) => {
++                nodes.push(LayoutNode::Penalty {
++                    item: None,
++                    width: 0.0,
++                    penalty: 0.0, // Same as a normal word boundary break
++                });
++            }
++            // +spec:line-breaking-p050 - spaces/punctuation explicitly separate words, creating soft wrap opportunities
+             item if is_word_separator(item) => {
+                 let width = get_item_measure(item, is_vertical);
+                 nodes.push(LayoutNode::Glue {
+-- 
+2.39.5 (Apple Git-154)
+

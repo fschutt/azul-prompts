@@ -1,0 +1,30 @@
+From 0616541fdf72677ce67c80bd2cf973ea70e3b2a4 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:50:03 +0100
+Subject: [PATCH] =?UTF-8?q?spec(display-property):=20annotate=20=C2=A75=20?=
+ =?UTF-8?q?run-in=20layout=20ordering=20relative=20to=20anonymous=20box=20?=
+ =?UTF-8?q?fixup=20(display-property-p035)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..614a3f5e 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -957,6 +957,7 @@ impl LayoutTreeBuilder {
+     // +spec:display-property-p018 - anonymous block boxes: inline content chunks around block-level elements get wrapped in anonymous block boxes (CSS2§9.2.1.1)
+     // +spec:display-property-p017 - if a block container has a block-level box inside it, force it to have only block-level boxes by wrapping inline runs in anonymous block boxes (CSS2§9.2.1.1)
+     // +spec:display-property-p032 - boxes which blockify their contents can't directly contain inline-level content; inline runs wrapped in anonymous block container (CSS-DISPLAY-3 Appendix C)
++    // +spec:display-property-p035 - run-in sequence fixup should occur BEFORE this anonymous block/inline fixup (CSS-DISPLAY-3 §5); currently unimplemented
+     /// Handles children of a block-level element, creating anonymous block
+     /// wrappers for consecutive runs of inline-level children if necessary.
+     fn process_block_children(
+-- 
+2.39.5 (Apple Git-154)
+

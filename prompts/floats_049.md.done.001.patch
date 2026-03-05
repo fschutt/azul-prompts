@@ -1,0 +1,33 @@
+From b9badcbcd111807bfb50dcf20ad13ccdd76660a3 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:57:37 +0100
+Subject: [PATCH] spec(floats): annotate vertical-align suppression on flex
+ items (floats-p049)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:floats-p049 marker for vertical-align having no effect on flex
+items per Flexbox §3. Float/clear suppression was already annotated; this
+covers the remaining vertical-align clause from the same spec paragraph.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..0f7b4310 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -481,6 +481,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:floats-p016 - float and clear do not create floating or clearance of flex item (Flexbox §3)
+         // +spec:floats-p050 - float and clear have no effect on a flex item; do not create floating or clearance (Flexbox §3 clarification change-201603)
+         // they participate in their container's flex formatting context, not a BFC
++        // +spec:floats-p049 - vertical-align has no effect on a flex item (Flexbox §3); handled by Taffy, not BFC vertical-align logic
+         // +spec:height-calculation-p035 - Flexbox §1.1: flex layout dispatch; items get equal height, margin-top:auto absorbs free space (via Taffy)
+         FormattingContext::Flex | FormattingContext::Grid => {
+             layout_flex_grid(ctx, tree, text_cache, node_index, constraints)
+-- 
+2.39.5 (Apple Git-154)
+

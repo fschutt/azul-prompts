@@ -1,0 +1,91 @@
+From bdde3cf65392f7fb1270d59e1c9f84fdefa70c5b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:50:48 +0100
+Subject: [PATCH] =?UTF-8?q?spec(margin-collapsing):=20annotate=20=C2=A79.5?=
+ =?UTF-8?q?=20float=20positioning=20rules=20and=20collapsing=20margins=20i?=
+ =?UTF-8?q?nteraction=20(margin-collapsing-p003)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Annotated the implementation of CSS 2.2 §9.5 Rule 5: "When the float
+occurs between two collapsing margins, the float is positioned as if it
+had an otherwise empty anonymous block parent taking part in the flow."
+
+The existing code correctly handles this by:
+- Using main_pen + last_margin_bottom as float Y position (places float
+  at the pending margin edge)
+- Not advancing main_pen after float positioning (preserves the collapse
+  chain between surrounding in-flow siblings)
+
+Also annotated Rule 4 (outer top clamped to containing block top),
+clearance behavior, and the position_float function header.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..d4406dc5 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -330,6 +330,7 @@ impl FloatingContext {
+     // +spec:floats-p021 - §9.8.3: clear:right on sibling causes content to begin flowing below the float instead of alongside it
+     // +spec:floats-p014 - §9.5: content may be prohibited from flowing alongside a float by the 'clear' property
+     // +spec:floats-p012 - §9.5: clear:left causes element to be "pushed down" below the float; clearance added above its top margin
++    // +spec:margin-collapsing-p003 - §9.5: clear property causes "pushed down" below float; "clearance" added above top margin
+     // +spec:floats-p001 - §9.5: clear property prevents content from flowing next to a float ("pushed down" below float with clearance)
+     // +spec:floats-p005 - §9.5.2: clearance computation; C = max(C1, C2) where C1 places border edge below lowest float, C2 keeps hypothetical position; clearance can be negative (e.g. -1em)
+     // +spec:box-model-p014 - §9.5.2: clearance computation (including negative clearance case)
+@@ -749,6 +750,7 @@ fn resolve_explicit_dimension_height<T: ParsedFontTrait>(
+ // +spec:floats-p014 - §9.5: a float is a box shifted to the left or right on the current line
+ // +spec:floats-p001 - §9.5: float positioning (float:left positions at line-left, content flows to the right)
+ // +spec:floats-p003 - §9.5.1: implements position_float covering Rules 1-8 for float placement
++// +spec:margin-collapsing-p003 - §9.5.1: float positioning rules 1-8 (including Rule 5 collapsing margins interaction)
+ // +spec:floats-p002 - §9.5.1: float property (left/right/none), positioning rules
+ // +spec:block-formatting-context-p041 - §9.5: float positioning (float:left positions at line-left, content flows to the right)
+ // +spec:floats-p010 - §9.5: float shifted left/right until outer edge touches containing block edge or another float; if not enough room, shifted downward
+@@ -768,6 +770,7 @@ fn position_float(
+     wm: LayoutWritingMode,
+ ) -> LogicalRect {
+     // +spec:floats-p003 - Rule 4: "A floating box's outer top may not be higher than the top of its containing block"
++    // +spec:margin-collapsing-p003 - §9.5 Rule 4: float outer top clamped to containing block top (0.0)
+     // Start at the current main-axis position (Y in horizontal-tb), clamped to 0 (containing block top)
+     let mut main_start = current_main_offset.max(0.0);
+ 
+@@ -1164,6 +1167,9 @@ fn layout_bfc<T: ParsedFontTrait>(
+                 // +spec:height-calculation-p021 - §9.5.2 constraint #10: clear on floating elements modifies float positioning rules; top outer edge below earlier floats of cleared type
+                 let float_clear = get_clear_property(ctx.styled_dom, Some(node_id));
+                 // +spec:floats-p011 - §9.5.1: float positioning subject to the clear property
++                // +spec:margin-collapsing-p003 - §9.5 Rule 5: float Y uses main_pen + last_margin_bottom,
++                //   positioning the float at the pending margin edge (as if inside an anonymous
++                //   block parent that participates in margin collapsing with the previous sibling)
+                 let clear_offset = if float_clear != LayoutClear::None {
+                     float_context.clearance_offset(float_clear, main_pen + last_margin_bottom, writing_mode)
+                 } else {
+@@ -1179,6 +1185,11 @@ fn layout_bfc<T: ParsedFontTrait>(
+                 // include it in the Y position calculation for this float.
+                 // +spec:floats-p003 - Rule 6: outer top may not be higher than outer top of earlier blocks/floats (main_pen tracks this)
+                 // +spec:floats-p003 - Rule 5/6: float Y position tracks main_pen ensuring outer top not higher than earlier elements
++                // +spec:margin-collapsing-p003 - §9.5 Rule 5: float between two collapsing margins is positioned
++                //   as if it had an otherwise empty anonymous block parent taking part in the flow;
++                //   float_y = main_pen + last_margin_bottom places the float at the pending margin
++                //   position, while not advancing main_pen preserves the collapse chain between
++                //   surrounding in-flow siblings
+                 let float_y = clear_offset;
+ 
+                 debug_info!(
+@@ -1228,6 +1239,9 @@ fn layout_bfc<T: ParsedFontTrait>(
+                 // +spec:block-formatting-context-p035 - § 9.1: positioning scheme (float) - floats taken out of normal flow
+                 // +spec:floats-p010 - §9.5: non-positioned block boxes flow vertically as if float did not exist (float does not advance main_pen)
+                 // +spec:floats-p020 - §9.1: float positioning scheme takes box out of normal flow
++                // +spec:margin-collapsing-p003 - §9.5 Rule 5: not advancing main_pen means the
++                //   collapse chain between prev sibling's bottom margin and next sibling's top
++                //   margin is preserved (float acts as if in an empty anonymous block parent)
+                 // Floats are taken out of normal flow - DON'T advance main_pen
+                 // Continue to next child
+                 continue;
+-- 
+2.39.5 (Apple Git-154)
+

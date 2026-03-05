@@ -1,0 +1,73 @@
+From 0d698b6a52e1cdcb3500a2eaad321dcb2cd93d13 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:56:02 +0100
+Subject: [PATCH] spec(containing-block): annotate containing block resolution
+ (p020)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+CSS 2.2 §9.1.2: "many box positions and sizes are calculated with respect
+to the edges of a rectangular box called a containing block. In general,
+generated boxes act as containing blocks for descendant boxes."
+
+Annotated get_containing_block_for_node() which resolves the containing
+block as the parent's content-box (margin-box position + border + padding)
+for non-root nodes, and the viewport for root nodes (initial containing block).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs | 16 ++++++++--------
+ 1 file changed, 8 insertions(+), 8 deletions(-)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index 3a62bc6b..f2539373 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -542,6 +542,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+         calculate_intrinsic_sizes(&mut ctx, &mut new_tree, &recon_result.intrinsic_dirty)?;
+ 
+         for &root_idx in &recon_result.layout_roots {
++            // +spec:containing-block-p020 - resolve containing block for each layout root
+             let (cb_pos, cb_size) = get_containing_block_for_node(
+                 &new_tree,
+                 &new_dom,
+@@ -735,7 +736,9 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+     Ok(display_list)
+ }
+ 
+-// STUB: This helper is required by the main loop
++// +spec:containing-block-p020 - "many box positions and sizes are calculated with respect to
++// the edges of a rectangular box called a containing block" — this function resolves the
++// containing block (position + size) for a given node, using the parent's content-box.
+ fn get_containing_block_for_node(
+     tree: &LayoutTree,
+     styled_dom: &StyledDom,
+@@ -750,8 +753,8 @@ fn get_containing_block_for_node(
+                 .copied()
+                 .unwrap_or_default();
+             let size = parent_node.used_size.unwrap_or_default();
+-            // Position in calculated_positions is the margin-box position
+-            // To get content-box, add: border + padding (NOT margin, that's already in pos)
++            // +spec:containing-block-p020 - "generated boxes act as containing blocks for
++            // descendant boxes" — parent's content-box = margin-box pos + border + padding
+             let content_pos = LogicalPosition::new(
+                 pos.x + parent_node.box_props.border.left + parent_node.box_props.padding.left,
+                 pos.y + parent_node.box_props.border.top + parent_node.box_props.padding.top,
+@@ -775,11 +778,8 @@ fn get_containing_block_for_node(
+         }
+     }
+     
+-    // For ROOT nodes: the containing block is the viewport.
+-    // Do NOT subtract margin here - margins are handled in calculate_used_size().
+-    // The margin creates space between viewport edge and element's border-box,
+-    // but the available space for calculating width/height percentages
+-    // is still the full viewport size.
++    // +spec:containing-block-p020 - For ROOT nodes the containing block is the viewport
++    // (the initial containing block). Margins are handled in calculate_used_size().
+     (viewport.origin, viewport.size)
+ }
+ 
+-- 
+2.39.5 (Apple Git-154)
+

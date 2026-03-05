@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=5
+elapsed_secs=174
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:table-layout-p022` markers at all implementation sites for §17.2 (display type mappings, anonymous table object generation, table structure analysis). Fixed two missing rules from §17.2.1: children of `table-column` parents were not suppressed (should all be `display:none`), and non-`table-column` children of `table-column-group` were not filtered out. Both now have dedicated match arms in the tree builder's child processing dispatch.

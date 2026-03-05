@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=72
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:table-layout-p033` markers at three implementation sites: BFC establishment for table-cell/table-caption (flow-root inner display type) in `fc.rs:2821`, formatting context assignment in `layout_tree.rs:2393/2399`, and anonymous wrapper generation for misparented table elements in `layout_tree.rs:2112`. All three spec requirements are correctly implemented.

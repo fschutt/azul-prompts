@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=54
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Added a `+spec:display-property-p044` marker to `get_containing_block_for_node` in `mod.rs` for the "containing block" term. The other CSS-DISPLAY-4 terms referenced by CSS-FLEXBOX-1 ("anonymous block box", "block-level", "block-level box", "blockify", "block container", "display") were already annotated in `layout_tree.rs` at `AnonymousBoxType` (line 643), `is_block_level` (line 1620), `has_only_inline_children` (line 1697), and `get_display_type` (line 2196).

@@ -1,0 +1,31 @@
+From 742672995691e057534e03c0e428c8c60cbf6375 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:00:55 +0100
+Subject: [PATCH] =?UTF-8?q?spec(height-calculation):=20annotate=20=C2=A710?=
+ =?UTF-8?q?.6.5=20bottom-auto=20margin=20zeroing=20for=20abs-pos=20replace?=
+ =?UTF-8?q?d=20elements=20(height-calculation-p024)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..7a8b6ff1 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -309,7 +309,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 // +spec:height-calculation-p015 - §10.6.4: all three auto → set top to static, height from content per 10.6.7, solve for bottom
+                 // +spec:height-calculation-p016 - §10.6.4: all three of top/height/bottom auto - set top to static position, apply rule 3
+                 // +spec:height-calculation-p011 - §10.6.4: all three auto, top set to static, then height from content per 10.6.7, auto margins to 0, solve for bottom
+-                // +spec:height-calculation-p024 - §10.6.5: bottom is auto, so auto margin-top/margin-bottom are replaced with 0 (implicit: position uses static, margins unused)
++                // +spec:height-calculation-p024 - §10.6.5: bottom is auto, replace auto margin-top/margin-bottom with 0 (applies to both replaced and non-replaced abs-pos)
+                 // Rule 3 (top and bottom auto, height not auto) applies after setting top to static,
+                 // but height is also auto here so height is content-based (already resolved).
+                 // Set top to static position, auto margins to 0, solve for bottom.
+-- 
+2.39.5 (Apple Git-154)
+

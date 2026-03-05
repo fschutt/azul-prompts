@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=2
+elapsed_secs=110
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Fixed tab rendering to handle `tab-size: 0` (tabs not rendered) and enforce 0.5ch minimum tab advance per §4.1.2. Added trailing collapsible space removal at end of line in `break_one_line()`. Annotated leading whitespace collapse and preserved tab emission with `+spec:white-space-processing-p015` markers.

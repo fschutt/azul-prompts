@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=68
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added `+spec:positioning-p035` marker comments at the 5 key implementation sites where CSS-POSITION-3 terms (`position` property, `top`/`right`/`bottom`/`left` offsets, `relative` positioning, and `static position`) are defined and used in the positioning module. The spec paragraph is a cross-reference index from css-flexbox-1, and all referenced terms are correctly implemented.

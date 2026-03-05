@@ -1,0 +1,60 @@
+From 90ffbe480b9c7487db3c5648247e01d815821c87 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:07:42 +0100
+Subject: [PATCH] spec(inline-block): annotate CSS-DISPLAY-3 and CSS-INLINE-3
+ term definitions referenced by css-text-3 (inline-block-p019)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 3 +++
+ layout/src/solver3/layout_tree.rs | 2 ++
+ 2 files changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..dc9a21c4 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -254,6 +254,7 @@ impl FloatingContext {
+         self.floats.push(FloatBox { kind, rect, margin });
+     }
+ 
++    // +spec:inline-block-p019 - "line box" and "baseline" terms from CSS-INLINE-3 referenced by css-text-3
+     // +spec:floats-p045 - §9.4.2: line boxes generally span full containing block width (left edge to right edge), but floats may reduce available width
+     // +spec:floats-p041 - §9.5: line boxes to the right of a float are shortened due to float's presence, resume normal width after the float
+     // +spec:floats-p037 - §9.8.3: line boxes to the left of the float are shortened; remaining text flows into them
+@@ -451,10 +452,12 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:block-formatting-context-p017 - normal flow includes inline formatting of inline-level boxes
+         // +spec:block-formatting-context-p019 - IFC: boxes laid out horizontally from top of containing block
+         // +spec:box-model-p033 - §9.4.2: IFC established by block container with no block-level boxes; boxes laid out horizontally
++        // +spec:inline-block-p019 - "inline formatting context" term from CSS-DISPLAY-3 referenced by css-text-3
+         FormattingContext::Inline => layout_ifc(ctx, text_cache, tree, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
+         // +spec:block-formatting-context-p031 - atomic inline: inline-level box that establishes new formatting context, cannot split across lines
+         // +spec:block-formatting-context-p033 - atomic inline: inline-level box whose inner display type is not flow establishes new FC
++        // +spec:inline-block-p019 - "atomic inline" and "block container" terms from CSS-DISPLAY-3 referenced by css-text-3
+         // +spec:inline-block-p001 - inside of inline-block formatted as block box via BFC (CSS2§9.2.4)
+         // +spec:inline-block-p003 - inside of inline-block is formatted as a block box (CSS2§9.2.4)
+         // +spec:inline-block-p004 - inside of inline-block formatted as block box; element itself is atomic inline-level box (CSS2§9.2.2/9.2.4)
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..20309d31 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -953,6 +953,7 @@ impl LayoutTreeBuilder {
+     // +spec:block-formatting-context-p031 - block container generates anonymous block boxes to ensure only-inline or only-block constraint (CSS2§9.2.1.1)
+     // +spec:block-formatting-context-p033 - block container contains only inline-level or only block-level boxes (CSS-DISPLAY-3 glossary)
+     // +spec:inline-block-p005 - block container generates anonymous block boxes to ensure only-inline or only-block constraint (glossary: "possibly generating anonymous block boxes")
++    // +spec:inline-block-p019 - "block container" term from CSS-DISPLAY-3 referenced by css-text-3
+     // +spec:display-property-p004 - anonymous block boxes: block container with mixed inline/block content wraps inline runs in anonymous block boxes (CSS2§9.2.1.1)
+     // +spec:display-property-p018 - anonymous block boxes: inline content chunks around block-level elements get wrapped in anonymous block boxes (CSS2§9.2.1.1)
+     // +spec:display-property-p017 - if a block container has a block-level box inside it, force it to have only block-level boxes by wrapping inline runs in anonymous block boxes (CSS2§9.2.1.1)
+@@ -1658,6 +1659,7 @@ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+ // +spec:display-property-p031 - "inline-level box", "inline-level content", "inline box" terms defined in CSS-DISPLAY-3 index
+ // +spec:display-property-p034 - "inline", "inline box", "inline-level", "atomic inline", "atomic inline box" terms from CSS-DISPLAY-3 defined-here index
+ // +spec:display-property-p036 - "atomic inline", "atomic inline box", "inline-level" terms in CSS-DISPLAY-3 CR exit criteria index
++// +spec:inline-block-p019 - "atomic inline", "inline box", "block container", "display" terms from CSS-DISPLAY-3 referenced by css-text-3
+ // +spec:display-property-p043 - property index: inline-level box classification per display keyword values
+ // +spec:display-property-p033 - "atomic inline", "atomic inline box", "inline-level" terms from CSS-DISPLAY-3 CR exit criteria index
+ // +spec:display-property-p050 - glossary defines "inline-level box": boxes with outer display type "inline" (CSS-DISPLAY-3 property index / glossary)
+-- 
+2.39.5 (Apple Git-154)
+

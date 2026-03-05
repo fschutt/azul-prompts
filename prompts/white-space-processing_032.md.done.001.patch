@@ -1,0 +1,193 @@
+From 348c88aacf1355f785d1bef8e38222d6286b347d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:27:59 +0100
+Subject: [PATCH] =?UTF-8?q?spec(white-space-processing):=20implement=20?=
+ =?UTF-8?q?=C2=A74.1.3=20segment=20break=20transformation=20rules=20(white?=
+ =?UTF-8?q?-space-processing-p032)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Implement CSS Text Level 3 §4.1.3 segment break transformation:
+- When both characters adjacent to a segment break are East Asian (CJK),
+  the segment break and any intervening white space are removed entirely
+  instead of being converted to a space. This allows CJK content to break
+  lines within source without introducing unwanted spaces.
+- Added is_east_asian_wide() helper for detecting CJK/Hiragana/Katakana/Hangul
+- Added transform_segment_breaks() to apply the rules before whitespace collapsing
+- Annotated tab-size implementation in cache.rs (§4.2)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 124 ++++++++++++++++++++++++++++++++++++--
+ layout/src/text3/cache.rs |   7 ++-
+ 2 files changed, 123 insertions(+), 8 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..bd4ff5fb1 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -7107,6 +7107,115 @@ fn generate_list_marker_segments(
+ 
+ /// Splits text content into InlineContent items based on white-space CSS property.
+ ///
++// +spec:white-space-processing-p032 - §4.1.3 segment break transformation
++/// Returns true if the character is East Asian (CJK) for the purposes of
++/// segment break transformation rules (CSS Text Level 3, §4.1.3).
++///
++/// When both characters adjacent to a segment break are East Asian,
++/// the segment break (and any intervening white space) is removed
++/// instead of being converted to a space.
++fn is_east_asian_wide(c: char) -> bool {
++    let cp = c as u32;
++    // CJK Unified Ideographs
++    (0x4E00..=0x9FFF).contains(&cp)
++    // CJK Unified Ideographs Extension A
++    || (0x3400..=0x4DBF).contains(&cp)
++    // CJK Unified Ideographs Extension B
++    || (0x20000..=0x2A6DF).contains(&cp)
++    // CJK Compatibility Ideographs
++    || (0xF900..=0xFAFF).contains(&cp)
++    // Hiragana
++    || (0x3040..=0x309F).contains(&cp)
++    // Katakana
++    || (0x30A0..=0x30FF).contains(&cp)
++    // Katakana Phonetic Extensions
++    || (0x31F0..=0x31FF).contains(&cp)
++    // CJK Radicals Supplement
++    || (0x2E80..=0x2EFF).contains(&cp)
++    // Kangxi Radicals
++    || (0x2F00..=0x2FDF).contains(&cp)
++    // Ideographic Description Characters
++    || (0x2FF0..=0x2FFF).contains(&cp)
++    // CJK Symbols and Punctuation
++    || (0x3000..=0x303F).contains(&cp)
++    // Enclosed CJK Letters and Months
++    || (0x3200..=0x32FF).contains(&cp)
++    // CJK Compatibility
++    || (0x3300..=0x33FF).contains(&cp)
++    // Bopomofo
++    || (0x3100..=0x312F).contains(&cp)
++    // Hangul Syllables
++    || (0xAC00..=0xD7AF).contains(&cp)
++    // CJK fullwidth forms
++    || (0xFF01..=0xFF60).contains(&cp)
++    || (0xFFE0..=0xFFE6).contains(&cp)
++}
++
++// +spec:white-space-processing-p032 - §4.1.3 segment break transformation
++/// Transforms segment breaks (newlines) in text according to CSS Text Level 3 §4.1.3.
++///
++/// - If both characters immediately before and after the segment break (ignoring
++///   any intervening white space) are East Asian wide characters, the segment
++///   break and intervening white space are removed entirely.
++/// - Otherwise, the segment break is converted to a single space.
++fn transform_segment_breaks(text: &str) -> String {
++    let chars: Vec<char> = text.chars().collect();
++    let len = chars.len();
++    let mut result = String::with_capacity(text.len());
++    let mut i = 0;
++
++    while i < len {
++        let c = chars[i];
++        if c == '\n' || c == '\r' {
++            // Handle \r\n as a single segment break
++            let break_end = if c == '\r' && i + 1 < len && chars[i + 1] == '\n' {
++                i + 2
++            } else {
++                i + 1
++            };
++
++            // Find the last non-whitespace character before the segment break
++            let char_before = result.chars().rev().find(|ch| !ch.is_whitespace());
++
++            // Find the first non-whitespace character after the segment break
++            let mut after_idx = break_end;
++            while after_idx < len && (chars[after_idx] == ' ' || chars[after_idx] == '\t') {
++                after_idx += 1;
++            }
++            let char_after = if after_idx < len && chars[after_idx] != '\n' && chars[after_idx] != '\r' {
++                Some(chars[after_idx])
++            } else {
++                None
++            };
++
++            // §4.1.3: If both adjacent characters are East Asian, remove the
++            // segment break and any intervening white space entirely.
++            let both_east_asian = match (char_before, char_after) {
++                (Some(b), Some(a)) => is_east_asian_wide(b) && is_east_asian_wide(a),
++                _ => false,
++            };
++
++            if both_east_asian {
++                // Remove trailing whitespace from result that was before the break
++                while result.ends_with(' ') || result.ends_with('\t') {
++                    result.pop();
++                }
++                // Skip whitespace after the break
++                i = after_idx;
++            } else {
++                // Convert segment break to a single space
++                result.push(' ');
++                i = break_end;
++            }
++        } else {
++            result.push(c);
++            i += 1;
++        }
++    }
++
++    result
++}
++
+ /// For `white-space: pre`, `pre-wrap`, and `pre-line`, newlines (`\n`) are treated as
+ /// forced line breaks per CSS Text Level 3 specification:
+ /// https://www.w3.org/TR/css-text-3/#white-space-property
+@@ -7223,16 +7332,21 @@ pub fn split_text_for_whitespace(
+             // https://www.w3.org/TR/css-text-3/#white-space-phase-1
+             //
+             // For `white-space: normal` and `nowrap`:
+-            // 1. All newlines are converted to spaces
++            // 1. Segment breaks are transformed per §4.1.3
+             // 2. Any sequence of consecutive spaces/tabs is collapsed to a single space
+             // 3. Leading/trailing spaces at line boundaries are handled during line layout
+             //
+-            // Note: We perform basic collapsing here. Full inter-element collapsing 
++            // Note: We perform basic collapsing here. Full inter-element collapsing
+             // (removing spaces at start/end of lines) happens during line breaking.
+-            
+-            // Step 1: Replace all whitespace (including newlines, tabs) with spaces
++
++            // +spec:white-space-processing-p032 - §4.1.3 segment break transformation rules
++            // If both characters adjacent to a segment break are East Asian (CJK),
++            // the segment break and any intervening white space are removed entirely.
++            // Otherwise, the segment break is converted to a space.
++            let after_segment_breaks = transform_segment_breaks(text);
++
+             // Step 2: Collapse consecutive spaces to a single space
+-            let collapsed: String = text
++            let collapsed: String = after_segment_breaks
+                 .chars()
+                 .map(|c| if c.is_whitespace() { ' ' } else { c })
+                 .collect::<String>()
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 664036436..69c697795 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5436,9 +5436,10 @@ pub fn shape_visual_items<T: ParsedFontTrait>(
+                 shaped.extend(shaped_clusters.into_iter().map(ShapedItem::Cluster));
+             }
+             LogicalItem::Tab { source, style } => {
+-                // TODO: To get the space width accurately, we would need to shape
+-                // a space character with the current font.
+-                // For now, we approximate it as a fraction of the font size.
++                // +spec:white-space-processing-p032 - §4.2 tab-size: tab width is
++                // tab_size * advance width of U+0020 (space) including letter/word-spacing.
++                // TODO: shape actual space glyph for accurate advance width.
++                // For now, we approximate space width as a fraction of the font size.
+                 let space_advance = style.font_size_px * 0.33;
+                 let tab_width = style.tab_size * space_advance;
+                 shaped.push(ShapedItem::Tab {
+-- 
+2.39.5 (Apple Git-154)
+

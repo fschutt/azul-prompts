@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=2
+elapsed_secs=238
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Implemented the `word-break` CSS property (§5.2) with `Normal`, `BreakAll`, and `KeepAll` variants. Added CJK character detection, a `WordBreak`-aware break opportunity function, and threaded the property through `UnifiedConstraints` and `BreakCursor` so the greedy line breaker respects `word-break` when determining unbreakable units. The Knuth-Plass path is annotated but not yet fully wired (it currently uses normal break behavior).

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=58
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:white-space-processing-p041` markers at the white-space property to TextWrap mapping (line 3216) and the `split_text_for_whitespace` function (line 7108), which implement the collapsible white-space behavior referenced by the property index definitions in css-text-3.

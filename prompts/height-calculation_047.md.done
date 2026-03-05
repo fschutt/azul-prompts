@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=1
+elapsed_secs=154
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Implemented the full 10-case CSS 2.2 §10.4 constraint violation table for replaced elements with intrinsic ratios. Previously width/height min/max constraints were applied independently; now replaced elements (images) use coordinated resolution that preserves the aspect ratio while respecting all min/max constraints, matching the spec table exactly.

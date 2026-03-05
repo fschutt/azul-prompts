@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=82
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`, `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: The code correctly implements §10.1 containing block rules for inline-block: `get_containing_block_for_node` treats `FormattingContext::InlineBlock` as a block container (not `Inline`/`None`), so inline-block elements properly form containing blocks for their static/relative descendants using the content edge. Added `+spec:inline-block-p037` markers at the CB determination function, the block-container check, the initial CB fallback, and the inline-block→FormattingContext mapping.

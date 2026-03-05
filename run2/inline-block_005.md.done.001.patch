@@ -1,0 +1,56 @@
+From c130251b1194ee1ef34581d148f9f1e4676615ba Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:05:29 +0100
+Subject: [PATCH] spec(inline-block): annotate Appendix A glossary terms -
+ principal box, inline-level, inline box, atomic inline, block container
+ (inline-block-p005)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 2 ++
+ layout/src/solver3/layout_tree.rs | 2 ++
+ 2 files changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..2b2c0e1d 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -451,6 +451,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:block-formatting-context-p017 - normal flow includes inline formatting of inline-level boxes
+         // +spec:block-formatting-context-p019 - IFC: boxes laid out horizontally from top of containing block
+         // +spec:box-model-p033 - §9.4.2: IFC established by block container with no block-level boxes; boxes laid out horizontally
++        // +spec:inline-block-p005 - inline box: non-replaced inline-level box with inner display type flow; contents participate in same IFC (glossary)
+         FormattingContext::Inline => layout_ifc(ctx, text_cache, tree, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
+         // +spec:block-formatting-context-p031 - atomic inline: inline-level box that establishes new formatting context, cannot split across lines
+@@ -458,6 +459,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:inline-block-p001 - inside of inline-block formatted as block box via BFC (CSS2§9.2.4)
+         // +spec:inline-block-p003 - inside of inline-block is formatted as a block box (CSS2§9.2.4)
+         // +spec:inline-block-p004 - inside of inline-block formatted as block box; element itself is atomic inline-level box (CSS2§9.2.2/9.2.4)
++        // +spec:inline-block-p005 - atomic inline: inline-level box that is replaced or establishes new FC (e.g. inline-block), cannot split across lines (glossary)
+         // +spec:inline-block-p006 - atomic inline: inline-block establishes new formatting context and cannot split across lines (CSS-DISPLAY-3 glossary)
+         FormattingContext::InlineBlock => {
+             // CSS 2.2 § 9.4.1: "inline-blocks... establish new block formatting contexts"
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..8735e812 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -892,6 +892,7 @@ impl LayoutTreeBuilder {
+         let display_type = get_display_type(styled_dom, dom_id);
+ 
+         // +spec:display-property-p013 - display:list-item generates a principal block box and a marker box (CSS2§9.2.4)
++        // +spec:inline-block-p005 - additional boxes: some elements generate additional boxes besides the principal box (e.g. list-item marker box) (glossary)
+         // If this is a list-item, inject a ::marker pseudo-element as its first child
+         // Per CSS spec, the ::marker is generated as the first child of the list-item
+         if display_type == LayoutDisplay::ListItem {
+@@ -1664,6 +1665,7 @@ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+ // +spec:inline-block-p001 - inline-block is inline-level, formatted as atomic inline-level box (CSS2§9.2.4)
+ // +spec:inline-block-p003 - anonymous inline boxes inherit from block parent; inline-block is inline-level (CSS2§9.2.2.1/9.2.4)
+ // +spec:inline-block-p004 - inline-block is inline-level; atomic inline-level boxes participate in IFC as single opaque box (CSS2§9.2.2)
++// +spec:inline-block-p005 - inline-level: content that participates in inline layout (inline-level boxes and text sequences) (glossary)
+ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     // +spec:display-property-p015 - text nodes are anonymous inline boxes per CSS2§9.2.2.1
+     // +spec:inline-block-p004 - anonymous inline boxes: text directly in block container treated as anonymous inline element (CSS2§9.2.2.1)
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=5
+elapsed_secs=192
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/text3/glyphs.rs`
+- **DESCRIPTION**: Implemented CSS 2.2 §10.8.1 half-leading model in `get_item_vertical_metrics`. Previously, inline box height was based on raw font ascent/descent; now it correctly applies `L = line-height - AD` with half the leading added above and below, making the inline box height exactly equal to `line-height`. Also fixed the strut (empty inline box) case to distribute line-height proportionally instead of putting it all in ascent.

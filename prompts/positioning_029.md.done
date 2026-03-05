@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=54
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added `+spec:positioning-p029` markers at the three key implementation sites: the `PositionOffsets` struct (top/right/bottom/left properties), `get_position_type()` (position property lookup), and `adjust_relative_positions()` (relative positioning and static position concepts). The spec paragraph is a cross-reference index from css-grid-1, listing terms defined by CSS-POSITION-3 — all are already correctly implemented.

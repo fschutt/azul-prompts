@@ -1,0 +1,297 @@
+From 79f3244616305dfd0709bb2aa95d2d94ddc1ab86 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:59:22 +0100
+Subject: [PATCH] =?UTF-8?q?spec(containing-block):=20implement=20CSS=202.2?=
+ =?UTF-8?q?=20=C2=A710.3.7=20constraint=20equation=20for=20abs=20positione?=
+ =?UTF-8?q?d=20elements?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Adds solve_abs_horizontal_constraint() implementing the full constraint
+equation for absolutely positioned, non-replaced elements:
+  left + margin-left + border-left + padding-left + width + padding-right +
+  border-right + margin-right + right = containing block width
+
+Covers all cases: all-three-auto, none-auto (over-constrained with auto
+margin centering), and the six single/double-auto rules including
+shrink-to-fit width and direction-aware static position fallback.
+
++spec:containing-block-p029
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 236 ++++++++++++++++++++++++++++--
+ 1 file changed, 226 insertions(+), 10 deletions(-)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 29253ce1..06322ab4 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -27,6 +27,7 @@ use crate::{
+         getters::{
+             get_direction_property, get_writing_mode, get_position, MultiValue,
+             get_css_top, get_css_bottom, get_css_left, get_css_right,
++            get_css_margin_left, get_css_margin_right,
+         },
+         layout_tree::LayoutTree,
+         LayoutContext, LayoutError, Result,
+@@ -119,6 +120,171 @@ fn resolve_position_offsets(
+     offsets
+ }
+ 
++// +spec:containing-block-p029 - CSS 2.2 § 10.3.7 constraint equation for absolutely positioned non-replaced elements
++/// Resolves the horizontal sizing and positioning of an absolutely positioned,
++/// non-replaced element per CSS 2.2 § 10.3.7.
++///
++/// The constraint equation is:
++///   left + margin_left + border_left + padding_left + width + padding_right + border_right + margin_right + right = cb_width
++///
++/// Returns (final_x, final_width, used_margin_left, used_margin_right) where final_x is
++/// relative to the containing block's origin.
++fn solve_abs_horizontal_constraint(
++    styled_dom: &StyledDom,
++    dom_id: NodeId,
++    cb_width: f32,
++    // Whether left/right/width are auto (None) or resolved (Some)
++    left: Option<f32>,
++    right: Option<f32>,
++    width: Option<f32>,
++    margin_left_auto: bool,
++    margin_right_auto: bool,
++    margin_left_val: f32,
++    margin_right_val: f32,
++    border_left: f32,
++    border_right: f32,
++    padding_left: f32,
++    padding_right: f32,
++    static_position_x: f32,
++    cb_origin_x: f32,
++    intrinsic_width: f32,
++    direction_ltr: bool,
++) -> (f32, f32) {
++    let left_auto = left.is_none();
++    let right_auto = right.is_none();
++    let width_auto = width.is_none();
++
++    let left_val = left.unwrap_or(0.0);
++    let right_val = right.unwrap_or(0.0);
++    let width_val = width.unwrap_or(0.0);
++
++    // +spec:containing-block-p029 - if all three of left, width, right are auto
++    if left_auto && width_auto && right_auto {
++        // Set auto margins to 0
++        let ml = if margin_left_auto { 0.0 } else { margin_left_val };
++        let mr = if margin_right_auto { 0.0 } else { margin_right_val };
++
++        // Use static position for left (LTR) or right (RTL)
++        // Shrink-to-fit width
++        let stf_width = intrinsic_width;
++
++        if direction_ltr {
++            // Set left to static position, solve for right
++            let used_left = static_position_x - cb_origin_x;
++            let final_x = cb_origin_x + used_left;
++            return (final_x, stf_width);
++        } else {
++            // Set right to static position, solve for left
++            let used_right = cb_width - (static_position_x - cb_origin_x);
++            let used_left = cb_width - used_right - ml - border_left - padding_left
++                - stf_width - padding_right - border_right - mr;
++            let final_x = cb_origin_x + used_left;
++            return (final_x, stf_width);
++        }
++    }
++
++    // +spec:containing-block-p029 - none of left/width/right are auto (over-constrained case)
++    if !left_auto && !width_auto && !right_auto {
++        let mut ml = if margin_left_auto { 0.0 } else { margin_left_val };
++        let mut mr = if margin_right_auto { 0.0 } else { margin_right_val };
++
++        if margin_left_auto && margin_right_auto {
++            // Equal margins unless negative
++            let remaining = cb_width - left_val - border_left - padding_left
++                - width_val - padding_right - border_right - right_val;
++            if remaining >= 0.0 {
++                ml = remaining / 2.0;
++                mr = remaining / 2.0;
++            } else {
++                // Direction determines which margin gets 0
++                if direction_ltr {
++                    ml = 0.0;
++                    mr = remaining; // may be negative
++                } else {
++                    mr = 0.0;
++                    ml = remaining; // may be negative
++                }
++            }
++        } else if margin_left_auto {
++            ml = cb_width - left_val - border_left - padding_left
++                - width_val - padding_right - border_right - mr - right_val;
++        } else if margin_right_auto {
++            mr = cb_width - left_val - ml - border_left - padding_left
++                - width_val - padding_right - border_right - right_val;
++        } else {
++            // Over-constrained: ignore left (RTL) or right (LTR)
++            if direction_ltr {
++                // ignore right, solve for it
++                // right = cb_width - left - ml - border_left - padding_left - width - padding_right - border_right - mr
++                // position is determined by left
++            } else {
++                // ignore left, solve for it
++                // position determined by right
++                let used_left = cb_width - ml - border_left - padding_left
++                    - width_val - padding_right - border_right - mr - right_val;
++                return (cb_origin_x + used_left, width_val);
++            }
++        }
++
++        let final_x = cb_origin_x + left_val + ml;
++        return (final_x, width_val);
++    }
++
++    // +spec:containing-block-p029 - set auto margins to 0, apply one of six rules
++    let ml = if margin_left_auto { 0.0 } else { margin_left_val };
++    let mr = if margin_right_auto { 0.0 } else { margin_right_val };
++
++    // Rule 1: left and width are auto, right is not auto => shrink-to-fit, solve for left
++    if left_auto && width_auto && !right_auto {
++        let stf_width = intrinsic_width;
++        let used_left = cb_width - ml - border_left - padding_left
++            - stf_width - padding_right - border_right - mr - right_val;
++        return (cb_origin_x + used_left, stf_width);
++    }
++
++    // Rule 2: left and right are auto, width is not auto
++    if left_auto && right_auto && !width_auto {
++        if direction_ltr {
++            let used_left = static_position_x - cb_origin_x;
++            return (cb_origin_x + used_left, width_val);
++        } else {
++            // Set right to static position, solve for left
++            let used_right = cb_width - (static_position_x - cb_origin_x);
++            let used_left = cb_width - ml - border_left - padding_left
++                - width_val - padding_right - border_right - mr - used_right;
++            return (cb_origin_x + used_left, width_val);
++        }
++    }
++
++    // Rule 3: width and right are auto, left is not auto => shrink-to-fit, solve for right
++    if width_auto && right_auto && !left_auto {
++        let stf_width = intrinsic_width;
++        return (cb_origin_x + left_val + ml, stf_width);
++    }
++
++    // Rule 4: left is auto, width and right are not auto => solve for left
++    if left_auto && !width_auto && !right_auto {
++        let used_left = cb_width - ml - border_left - padding_left
++            - width_val - padding_right - border_right - mr - right_val;
++        return (cb_origin_x + used_left, width_val);
++    }
++
++    // Rule 5: width is auto, left and right are not auto => solve for width
++    if width_auto && !left_auto && !right_auto {
++        let used_width = cb_width - left_val - ml - border_left - padding_left
++            - padding_right - border_right - mr - right_val;
++        return (cb_origin_x + left_val + ml, used_width.max(0.0));
++    }
++
++    // Rule 6: right is auto, left and width are not auto => solve for right
++    if right_auto && !left_auto && !width_auto {
++        return (cb_origin_x + left_val + ml, width_val);
++    }
++
++    // Fallback (shouldn't reach here)
++    (cb_origin_x + left_val, width_val)
++}
++
+ /// After the main layout pass, this function iterates through the tree and correctly
+ /// calculates the final positions of out-of-flow elements (`absolute`, `fixed`).
+ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+@@ -163,7 +329,10 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 })
+             };
+ 
+-            // Determine containing block FIRST (before calculating size)
++            // +spec:containing-block-p029 - fixed positioned elements use viewport as containing block
++            // Note: spec says for *static position* calculation, fixed elements use initial
++            // containing block instead of viewport, but for the constraint equation itself
++            // the containing block is the viewport.
+             let containing_block_rect = if position_type == LayoutPosition::Fixed {
+                 viewport
+             } else {
+@@ -241,15 +410,62 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 final_pos.y = static_pos.y;
+             }
+ 
+-            // Horizontal Positioning
+-            if let Some(left) = offsets.left {
+-                final_pos.x = containing_block_rect.origin.x + left;
+-            } else if let Some(right) = offsets.right {
+-                final_pos.x = containing_block_rect.origin.x + containing_block_rect.size.width
+-                    - element_size.width
+-                    - right;
+-            } else {
+-                final_pos.x = static_pos.x;
++            // +spec:containing-block-p029 - Horizontal positioning via CSS 2.2 § 10.3.7 constraint equation
++            // Determine whether margins are auto
++            let node_state = &ctx.styled_dom.styled_nodes.as_container()[dom_id].styled_node_state;
++            let ml_multi = get_css_margin_left(ctx.styled_dom, dom_id, node_state);
++            let mr_multi = get_css_margin_right(ctx.styled_dom, dom_id, node_state);
++            let margin_left_auto = matches!(ml_multi, MultiValue::Auto);
++            let margin_right_auto = matches!(mr_multi, MultiValue::Auto);
++
++            // Get direction of the static-position containing block
++            use azul_css::props::style::StyleDirection;
++            let direction_ltr = {
++                // Find the element establishing the static-position containing block
++                let sp_cb_dom_id = tree.nodes[node_index].parent
++                    .and_then(|p| tree.get(p))
++                    .and_then(|n| n.dom_node_id)
++                    .unwrap_or(dom_id);
++                let sp_state = &ctx.styled_dom.styled_nodes.as_container()[sp_cb_dom_id].styled_node_state;
++                match get_direction_property(ctx.styled_dom, sp_cb_dom_id, sp_state) {
++                    MultiValue::Exact(StyleDirection::Rtl) => false,
++                    _ => true,
++                }
++            };
++
++            let node = &tree.nodes[node_index];
++            let intrinsic_width = node.intrinsic_sizes.unwrap_or_default().max_content_width;
++
++            let (solved_x, solved_width) = solve_abs_horizontal_constraint(
++                ctx.styled_dom,
++                dom_id,
++                containing_block_rect.size.width,
++                offsets.left,
++                offsets.right,
++                if element_size.width > 0.0 { Some(element_size.width) } else { None },
++                margin_left_auto,
++                margin_right_auto,
++                node.box_props.margin.left,
++                node.box_props.margin.right,
++                node.box_props.border.left,
++                node.box_props.border.right,
++                node.box_props.padding.left,
++                node.box_props.padding.right,
++                static_pos.x,
++                containing_block_rect.origin.x,
++                intrinsic_width,
++                direction_ltr,
++            );
++
++            final_pos.x = solved_x;
++
++            // Update element width if the constraint solver changed it
++            if (solved_width - element_size.width).abs() > 0.01 {
++                if let Some(node_mut) = tree.get_mut(node_index) {
++                    let mut new_size = node_mut.used_size.unwrap_or(element_size);
++                    new_size.width = solved_width;
++                    node_mut.used_size = Some(new_size);
++                }
+             }
+ 
+             calculated_positions.insert(node_index, final_pos);
+-- 
+2.39.5 (Apple Git-154)
+

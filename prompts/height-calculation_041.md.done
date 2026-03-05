@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=414
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`, `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:height-calculation-p041` markers at the `PositionedRectangle` struct (which represents the four box edges where margin edge = border edge when margin is 0) and at the height resolution dispatch site in `calculate_used_size_for_node` (where content height is determined based on width/height properties, text content, table type, etc.). The code correctly implements these definitional aspects of §8.1.

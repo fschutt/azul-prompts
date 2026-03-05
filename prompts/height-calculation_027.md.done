@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=56
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Verified that §10.6.5's requirement for absolutely positioned replaced elements with both `margin-top` and `margin-bottom` auto is correctly implemented at line 331 — remaining space is split equally between the two margins (including negative values). The code is shared with §10.6.4 (non-replaced) since both sections specify identical auto-margin resolution rules. Clarified the existing marker comment.

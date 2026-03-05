@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=60
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:margin-collapsing-p038` markers at `create_node_from_dom` (where the principal box is assigned its generating element's styles) and `create_anonymous_node` (where inherited properties flow through the box tree while non-inherited properties get initial values). The code correctly implements the spec paragraph's requirements.

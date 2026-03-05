@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=1
+elapsed_secs=222
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `blockify_flex_item_if_table_internal()` function and wired it into `process_flex_children()` so that flex items with table-internal display values (table-cell, table-row, table-row-group, table-column-group, table-caption, table) are blockified to `FormattingContext::Block` during tree construction, preventing anonymous table box generation per CSS Flexbox 1 §3.

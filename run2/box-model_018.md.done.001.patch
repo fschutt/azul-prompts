@@ -1,0 +1,53 @@
+From ede36b27270b8c04e65751b00f4f536955e74041 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:40:51 +0100
+Subject: [PATCH] spec(box-model): zero padding for non-cell internal table
+ elements (box-model-p018)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+§17.5 says "These boxes have content and borders and cells have padding
+as well. Internal table elements do not have margins." This means only
+table cells get padding among internal table elements. Rows, row groups,
+columns, and column groups should have their padding forced to zero.
+
+The margin zeroing was already implemented; this adds the corresponding
+padding zeroing for non-cell internal table display types.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..a3f9d3ee 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1948,6 +1948,23 @@ fn collect_box_props(
+         left: to_pixel_value(padding_left_mv),
+     };
+ 
++    // +spec:box-model-p018 - §17.5: "These boxes have content and borders and cells have padding as well."
++    // Non-cell internal table elements (rows, row groups, columns, column groups) do not have padding.
++    let unresolved_padding = match get_display_type(styled_dom, dom_id) {
++        LayoutDisplay::TableRow
++        | LayoutDisplay::TableRowGroup
++        | LayoutDisplay::TableHeaderGroup
++        | LayoutDisplay::TableFooterGroup
++        | LayoutDisplay::TableColumn
++        | LayoutDisplay::TableColumnGroup => UnresolvedEdge {
++            top: PixelValue::const_px(0),
++            right: PixelValue::const_px(0),
++            bottom: PixelValue::const_px(0),
++            left: PixelValue::const_px(0),
++        },
++        _ => unresolved_padding,
++    };
++
+     // Read border values
+     let border_top_mv = get_css_border_top_width(styled_dom, dom_id, &node_state);
+     let border_right_mv = get_css_border_right_width(styled_dom, dom_id, &node_state);
+-- 
+2.39.5 (Apple Git-154)
+

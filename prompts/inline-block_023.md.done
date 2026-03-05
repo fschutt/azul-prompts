@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=86
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:inline-block-p023` markers at 5 implementation sites covering the css-display-3 WD changes: blockification of inline-block to block (line 2259), computed display not being "as specified" (line 2201), independent FC establishment by flow-root/inline-block (line 2293), BFC/IFC interaction in block containers (line 2364), and inline-block FC dispatch in fc.rs (line 463). The existing code correctly implements all requirements from this paragraph.

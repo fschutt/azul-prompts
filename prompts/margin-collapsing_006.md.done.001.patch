@@ -1,0 +1,34 @@
+From 6b787dbf3111ea34c30adf13c2b5dc2aa28aed7c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:50:19 +0100
+Subject: [PATCH] spec(margin-collapsing): annotate CSS-SIZING-3
+ intrinsic/extrinsic sizing terminology references (margin-collapsing-p006)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..7a176646 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -71,6 +71,7 @@ use crate::{
+         UnifiedConstraints,
+     },
+     solver3::{
++        // +spec:margin-collapsing-p006 - CSS-SIZING-3 intrinsic/extrinsic sizing terminology used throughout
+         geometry::{BoxProps, EdgeSizes, IntrinsicSizes},
+         getters::{
+             get_css_height, get_css_width, get_direction_property,
+@@ -161,6 +162,7 @@ pub struct LayoutConstraints<'a> {
+     ///
+     /// This field is crucial for correct inline layout caching:
+     /// - `Definite(w)`: Normal layout with a specific available width
++    // +spec:margin-collapsing-p006 - CSS-SIZING-3 defines min-content/max-content sizing terms
+     /// - `MinContent`: Intrinsic minimum width measurement (maximum wrapping)
+     /// - `MaxContent`: Intrinsic maximum width measurement (no wrapping)
+     ///
+-- 
+2.39.5 (Apple Git-154)
+

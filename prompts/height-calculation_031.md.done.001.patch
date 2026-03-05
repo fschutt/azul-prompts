@@ -1,0 +1,76 @@
+From 26076be1b8bddbd6446d8cc56d59fac5fbf2e707 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:42:42 +0100
+Subject: [PATCH] =?UTF-8?q?spec(height-calculation):=20annotate=20=C2=A75.?=
+ =?UTF-8?q?2.1=20css-sizing-3=20cyclic=20percentage=20intrinsic=20contribu?=
+ =?UTF-8?q?tions=20(height-calculation-p031)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 19 ++++++++++++++++++-
+ 1 file changed, 18 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index f3d173c5..b354586b 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -167,6 +167,12 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             return Ok(IntrinsicSizes::default());
+         }
+ 
++        // +spec:height-calculation-p031 - §5.2.1 css-sizing-3: intrinsic contributions of
++        // percentage-sized boxes — children's percentage heights create cyclic dependencies
++        // when the parent's height depends on content. During this bottom-up intrinsic pass,
++        // no containing block height is passed down, so percentage heights implicitly behave
++        // as 'auto' (resolved later in calculate_used_size_for_node). This avoids the cycle
++        // described in the spec: percentage → parent height → content height → percentage.
+         // First, calculate children's intrinsic sizes
+         let mut child_intrinsics = BTreeMap::new();
+         let children = tree.children(node_index).to_vec();
+@@ -902,7 +908,8 @@ fn process_layout_children<T: ParsedFontTrait>(
+                         SizeMetric::Cm => px.number.get() * 96.0 / 2.54,
+                         SizeMetric::Mm => px.number.get() * 96.0 / 25.4,
+                         SizeMetric::Em | SizeMetric::Rem => px.number.get() * DEFAULT_FONT_SIZE,
+-                        // For percentages and viewport units, fall back to intrinsic
++                        // +spec:height-calculation-p031 - §5.2.1 css-sizing-3: percentage values
++                        // treated as auto during intrinsic size calculation (cyclic percentage)
+                         _ => intrinsic_sizes.max_content_width,
+                     }
+                 }
+@@ -923,6 +930,8 @@ fn process_layout_children<T: ParsedFontTrait>(
+                         SizeMetric::Cm => px.number.get() * 96.0 / 2.54,
+                         SizeMetric::Mm => px.number.get() * 96.0 / 25.4,
+                         SizeMetric::Em | SizeMetric::Rem => px.number.get() * DEFAULT_FONT_SIZE,
++                        // +spec:height-calculation-p031 - §5.2.1 css-sizing-3: percentage height
++                        // treated as auto during intrinsic size calculation (cyclic percentage)
+                         _ => intrinsic_sizes.max_content_height,
+                     }
+                 }
+@@ -1296,6 +1305,9 @@ pub fn calculate_used_size_for_node(
+                             // containing block is not specified explicitly (i.e., it depends on
+                             // content height), and this element is not absolutely positioned,
+                             // the used height is calculated as if 'auto' was specified."
++                            // +spec:height-calculation-p031 - §5.2.1 css-sizing-3: when CB height
++                            // is indefinite, percentage height behaves as auto. After min-height
++                            // clamps the CB, percentage resolves against the new definite height.
+                             intrinsic.max_content_height
+                         } else {
+                             // +spec:height-calculation-p004 - §10.5: percentage height resolved
+@@ -1590,6 +1602,11 @@ pub(crate) fn apply_height_constraints(
+         _ => None,
+     };
+ 
++    // +spec:height-calculation-p031 - §5.2.1 css-sizing-3: after cyclic percentages resolve
++    // as auto for intrinsic contributions, min-height may clamp the containing block to a
++    // larger value. The percentage then resolves against this new (post-clamped) height.
++    // Example: <aside height:200%> in <article min-height:auto> — percentage first behaves
++    // as auto (150px from content), min-height clamps article to 180px, then 200% of 180px = 360px.
+     // Apply constraints: max(min_height, min(tentative, max_height))
+     // If min > max, min wins per CSS spec
+     let mut result = tentative_height;
+-- 
+2.39.5 (Apple Git-154)
+

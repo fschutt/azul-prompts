@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=2
+elapsed_secs=286
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `css/src/props/layout/dimensions.rs`, `css/src/format_rust_code.rs`, `core/src/compact_cache_builder.rs`, `layout/src/solver3/sizing.rs`, `layout/src/solver3/fc.rs`, `layout/src/solver3/cache.rs`, `layout/src/solver3/taffy_bridge.rs`
+- **DESCRIPTION**: Implemented `fit-content(<length-percentage>)` as a new variant on `LayoutWidth`/`LayoutHeight` with parsing and the spec formula `min(max-content, max(min-content, arg))` in the sizing resolver. Annotated existing min-content/max-content keyword resolution, percentage sizing (§4.1), and intrinsic size calculation (§5.1) with `+spec:intrinsic-sizing-p012` markers across 7 implementation sites.

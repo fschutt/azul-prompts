@@ -1,0 +1,38 @@
+From 708e1707ad2fcb20fbc6b16479e47f5439e28656 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:42:00 +0100
+Subject: [PATCH] =?UTF-8?q?spec(box-model):=20annotate=20=C2=A710.6.3=20au?=
+ =?UTF-8?q?to=20margin/height=20rules=20for=20block-level=20non-replaced?=
+ =?UTF-8?q?=20elements=20(box-model-p025)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..0918ca7b 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1079,6 +1079,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+     let parent_margin_top = node.box_props.margin.main_start(writing_mode);
+     let parent_margin_bottom = node.box_props.margin.main_end(writing_mode);
+ 
++    // +spec:box-model-p025 - §10.6.3: auto height depends on "whether it has padding or borders" (blocker check)
+     // Check if parent (this BFC root) has border/padding that prevents parent-child collapse
+     let parent_has_top_blocker = has_margin_collapse_blocker(&node.box_props, writing_mode, true);
+     let parent_has_bottom_blocker =
+@@ -6846,6 +6847,7 @@ fn advance_pen_with_margin_collapse(
+ /// # Returns
+ ///
+ /// `true` if border or padding exists and prevents collapsing
++// +spec:box-model-p025 - §10.6.3: "whether it has padding or borders" determines auto height behavior
+ fn has_margin_collapse_blocker(
+     box_props: &crate::solver3::geometry::BoxProps,
+     writing_mode: LayoutWritingMode,
+-- 
+2.39.5 (Apple Git-154)
+

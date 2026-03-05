@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=48
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The clearance computation for `clear` property (§9.5.2) was already fully implemented across 5 sites in `fc.rs`. Expanded the marker comment on `clearance_offset` to document why the "simpler alternative" (C1-only) is used — the spec itself proves C2 < C1, making `C = max(C1,C2) = C1`.

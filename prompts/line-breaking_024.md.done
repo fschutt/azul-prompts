@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=78
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/knuth_plass.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The code correctly implements §5.6 by operating on pre-shaped clusters — text is shaped as whole words upstream, then split at break points without re-shaping, preserving Arabic/complex script joining forms. Added `+spec:line-breaking-p024` markers at `split_cluster_for_hyphenation`, `convert_items_to_nodes` (cluster collection), and `find_all_hyphenation_breaks`.

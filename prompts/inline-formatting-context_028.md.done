@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=134
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/text3/cache.rs`, `layout/src/solver3/getters.rs`
+- **DESCRIPTION**: Added `+spec:inline-formatting-context-p028` markers at all implementation sites for §10.8.1 (leading/half-leading, vertical-align property definition, all vertical-align keyword values, alignment box distinction for inline non-replaced vs other elements, and line-height resolution). The existing implementation correctly covers the spec paragraph's requirements.

@@ -1,0 +1,99 @@
+From 4af328dc951267fe2b8dd1a5e5c9b75256f64b33 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:36:29 +0100
+Subject: [PATCH] =?UTF-8?q?spec(box-model):=20annotate=20=C2=A717.6=20sepa?=
+ =?UTF-8?q?rated=20borders=20model=20(border-spacing,=20border-collapse,?=
+ =?UTF-8?q?=20empty-cells)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:box-model-p010 markers at all implementation sites for the
+separated borders model: border-collapse/border-spacing property getters,
+table size calculation with border-spacing, cell positioning with spacing,
+and empty-cells rendering check.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs      | 7 +++++++
+ layout/src/solver3/getters.rs | 2 ++
+ 2 files changed, 9 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 74b79038..c5f6c694 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2992,8 +2992,10 @@ struct TableLayoutContext {
+     use_fixed_layout: bool,
+     /// Computed height for each row
+     row_heights: Vec<f32>,
++    // +spec:box-model-p010 - §17.6: border-collapse selects separated vs collapsing border model
+     /// Border collapse mode
+     border_collapse: StyleBorderCollapse,
++    // +spec:box-model-p010 - §17.6.1: border-spacing distance between adjoining cell borders (separated model)
+     /// Border spacing (only used when border_collapse is Separate)
+     border_spacing: LayoutBorderSpacing,
+     /// CSS 2.2 Section 17.4: Index of table-caption child, if any
+@@ -3372,6 +3374,7 @@ fn get_table_layout_property<T: ParsedFontTrait>(
+         .unwrap_or(LayoutTableLayout::Auto)
+ }
+ 
++// +spec:box-model-p010 - §17.6: 'border-collapse' selects table border model (separate/collapse)
+ /// Get the border-collapse property for a table node
+ fn get_border_collapse_property<T: ParsedFontTrait>(
+     ctx: &LayoutContext<'_, T>,
+@@ -3397,6 +3400,7 @@ fn get_border_collapse_property<T: ParsedFontTrait>(
+         .unwrap_or(StyleBorderCollapse::Separate)
+ }
+ 
++// +spec:box-model-p010 - §17.6.1: border-spacing gives h/v distance between adjoining cell borders
+ /// Get the border-spacing property for a table node
+ fn get_border_spacing_property<T: ParsedFontTrait>(
+     ctx: &LayoutContext<'_, T>,
+@@ -3493,6 +3497,7 @@ fn is_visibility_collapsed<T: ParsedFontTrait>(
+     false
+ }
+ 
++// +spec:box-model-p010 - §17.6.1.1: empty-cells controls rendering in separated border model
+ /// CSS 2.2 Section 17.6.1.1 - Borders and Backgrounds around empty cells
+ ///
+ /// In the separated borders model, the 'empty-cells' property controls the rendering of
+@@ -3710,6 +3715,7 @@ pub fn layout_table_fc<T: ParsedFontTrait>(
+         table_ctx.row_heights
+     );
+ 
++    // +spec:box-model-p010 - §17.6.1: table width includes border-spacing (separated model)
+     // Add border-spacing to table size if border-collapse is separate
+     if table_ctx.border_collapse == StyleBorderCollapse::Separate {
+         use get_element_font_size;
+@@ -4765,6 +4771,7 @@ fn position_table_cells<T: ParsedFontTrait>(
+ 
+     let mut positions = BTreeMap::new();
+ 
++    // +spec:box-model-p010 - §17.6.1: cell positioning uses border-spacing in separated model
+     // Get border spacing values if border-collapse is separate
+     let (h_spacing, v_spacing) = if table_ctx.border_collapse == StyleBorderCollapse::Separate {
+         let styled_dom = ctx.styled_dom;
+diff --git a/layout/src/solver3/getters.rs b/layout/src/solver3/getters.rs
+index 8e664760..c7d8dc16 100644
+--- a/layout/src/solver3/getters.rs
++++ b/layout/src/solver3/getters.rs
+@@ -3631,6 +3631,7 @@ get_css_property!(
+     CssPropertyType::TableLayout
+ );
+ 
++// +spec:box-model-p010 - §17.6: border-collapse getter (separate vs collapse model)
+ get_css_property!(
+     get_border_collapse,
+     get_border_collapse,
+@@ -3827,6 +3828,7 @@ pub fn get_hyphenation_language(
+         .cloned()
+ }
+ 
++// +spec:box-model-p010 - §17.6.1: border-spacing getter (h/v distance between cell borders)
+ /// Get border-spacing property.
+ pub fn get_border_spacing(
+     styled_dom: &StyledDom,
+-- 
+2.39.5 (Apple Git-154)
+

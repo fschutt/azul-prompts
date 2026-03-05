@@ -1,0 +1,128 @@
+From 648dde450537dcdfa50626ba56c694e3debca6de Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:36:11 +0100
+Subject: [PATCH 177/205] =?UTF-8?q?spec(height-calculation):=20annotate=20?=
+ =?UTF-8?q?=C2=A710.6.4/=C2=A710.6.5/=C2=A710.6.6=20abs-pos=20vertical=20d?=
+ =?UTF-8?q?imension=20constraint=20and=20rules=20(height-calculation-p016)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 6 ++++++
+ layout/src/solver3/geometry.rs    | 2 ++
+ layout/src/solver3/positioning.rs | 4 ++++
+ layout/src/solver3/sizing.rs      | 2 ++
+ 4 files changed, 14 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 357bca0b9..96020b862 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -348,6 +348,7 @@ impl FloatingContext {
+     // +spec:floats-p008 - §9.5.2: clearance computation (C = max(C1,C2), uses simpler C1-only
+     //   alternative since spec proves C2 < C1); negative clearance supported (e.g. -1em)
+     // +spec:floats-p031 - §9.5.2: clear:both requires top border edge below bottom outer edge of all left-floating AND right-floating boxes from earlier in source
++    // +spec:height-calculation-p021 - §9.5.2: clearance_offset computes bottom outer edge of lowest float to be cleared; uses simpler alternative allowed by spec
+     /// Returns the main-axis offset needed to be clear of floats of the given type.
+     pub fn clearance_offset(
+         &self,
+@@ -1098,6 +1099,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         // +spec:block-formatting-context-p047 - §10.6.7: absolutely positioned children are ignored for auto height calculation
+         // +spec:block-formatting-context-p040 - §10.6.7: absolutely positioned children are ignored for auto height
+         // +spec:height-calculation-p014 - §10.6.3: only children in normal flow taken into account (floating boxes and absolutely positioned boxes ignored)
++        // +spec:height-calculation-p019 - §9.6: absolutely positioned box removed from normal flow entirely (no impact on later siblings)
+         let position_type = get_position_type(ctx.styled_dom, child_dom_id);
+         // +spec:containing-block-p023 - §9.3: absolutely positioned elements taken out of normal flow, skipped during block positioning
+         if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+@@ -1149,7 +1151,9 @@ fn layout_bfc<T: ParsedFontTrait>(
+                 //   top outer edge of float must be below bottom outer edge of earlier floats of cleared type
+                 // +spec:floats-p008 - §9.5.2 constraint #10: clear on floating elements requires top outer edge below bottom outer edge of all earlier floats of cleared type
+                 // +spec:height-calculation-p017 - §9.5.2 constraint #10: clear on floating elements adds extra constraint; top outer edge must be below bottom outer edge of earlier floats of cleared type
++                // +spec:height-calculation-p019 - §9.5.2 constraint #10: clear on floating elements; top outer edge of float must be below bottom outer edge of all earlier floats of cleared type
+                 // +spec:height-calculation-p020 - §9.5.2 constraint #10: clear on floating elements; top outer edge must be below bottom outer edge of all earlier floats of cleared type
++                // +spec:height-calculation-p021 - §9.5.2 constraint #10: clear on floating elements modifies float positioning rules; top outer edge below earlier floats of cleared type
+                 let float_clear = get_clear_property(ctx.styled_dom, Some(node_id));
+                 // +spec:floats-p011 - §9.5.1: float positioning subject to the clear property
+                 let clear_offset = if float_clear != LayoutClear::None {
+@@ -1384,6 +1388,8 @@ fn layout_bfc<T: ParsedFontTrait>(
+         // +spec:floats-p008 - §9.5.2: clearance introduction for block-level elements with clear property; clearance inhibits margin collapsing
+         // +spec:floats-p021 - §9.8.3: clear:right on sibling element prevents accepting position next to right floats; sibling content begins below float
+         // +spec:height-calculation-p017 - §9.5.2: clearance introduction for non-floating block-level elements; clearance inhibits margin collapsing; negative clearance example (clearance = 2em - 3em = -1em)
++        // +spec:height-calculation-p021 - §9.5.2: hypothetical position check; if not past relevant floats, introduce clearance (uses simpler C1-only alternative; clearance can be negative)
++        // +spec:height-calculation-p019 - §9.5.2: clearance inhibits margin collapsing; margins no longer collapse when clearance is introduced
+         // +spec:height-calculation-p020 - §9.5.2: clearance for non-floating blocks; uses C1 (flush with float bottom) since spec proves C2 < C1; clearance inhibits margin collapsing; negative clearance (e.g. 2em - 3em = -1em)
+         // CSS 2.2 § 9.5.2: Clearance inhibits margin collapsing
+         let clearance_applied = if child_clear != LayoutClear::None {
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 4f5299c84..c8170e266 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -132,6 +132,7 @@ impl UnresolvedMargin {
+     pub fn resolve(&self, ctx: &ResolutionContext) -> f32 {
+         match self {
+             UnresolvedMargin::Zero => 0.0,
++            // +spec:height-calculation-p015 - §10.6.6: if margin-top or margin-bottom are auto, their used value is 0
+             // +spec:block-formatting-context-p040 - §10.6.6: auto margin-top/margin-bottom used value is 0
+             // +spec:block-formatting-context-p045 - §10.6.2/10.6.3: auto margin-top/margin-bottom used value is 0
+             // +spec:block-formatting-context-p046 - §10.6.2/§10.6.3: auto vertical margins resolve to 0
+@@ -141,6 +142,7 @@ impl UnresolvedMargin {
+             // +spec:height-calculation-p012 - §10.6.3: if margin-top or margin-bottom are auto, their used value is 0
+             // +spec:height-calculation-p005 - §10.6.2: if margin-top or margin-bottom are auto, their used value is 0
+             // +spec:height-calculation-p006 - §10.6.2/§10.6.3: auto margin-top/margin-bottom used value is 0
++            // +spec:height-calculation-p016 - §10.6.6: if margin-top or margin-bottom are auto, their used value is 0 (inline-block, float, block with overflow!=visible)
+             // +spec:height-calculation-p003 - §10.6.6: if margin-top or margin-bottom are auto, their used value is 0
+             // +spec:height-calculation-p014 - §10.6.2/§10.6.3: if margin-top or margin-bottom are auto, their used value is 0
+             // +spec:height-calculation-p008 - §10.6: auto vertical margins resolve to 0 for most box categories (§10.6.2-§10.6.3, §10.6.6)
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 8d8ec377a..c45152462 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -126,8 +126,10 @@ fn resolve_position_offsets(
+ // establishes new containing block; fixed positioning uses viewport as containing block
+ // +spec:floats-p007 - §9.6: absolutely positioned box removed from normal flow entirely, establishes new CB for normal flow children and absolutely (but not fixed) positioned descendants
+ // +spec:height-calculation-p017 - §9.6: absolutely positioned box removed from normal flow, establishes new CB; contents do not flow around other boxes
++// +spec:height-calculation-p019 - §9.6: absolutely positioned box removed from normal flow entirely; establishes new CB for normal flow children and absolutely (but not fixed) positioned descendants
+ // +spec:floats-p007 - §9.6.1: fixed positioning is subcategory of absolute; CB established by the viewport
+ // +spec:height-calculation-p017 - §9.6.1: fixed positioning is subcategory of absolute; CB established by viewport; fixed boxes do not move when scrolled
++// +spec:height-calculation-p019 - §9.6.1: fixed positioning is subcategory of absolute positioning; CB established by viewport
+ // +spec:containing-block-p027 - §9.6: absolutely positioned box removed from normal flow, establishes new CB for normal flow children and absolutely (but not fixed) positioned descendants
+ // +spec:containing-block-p027 - §9.6.1: fixed positioning CB is established by the viewport
+ /// After the main layout pass, this function iterates through the tree and correctly
+@@ -369,6 +371,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 let solved_top = cb_height - m_top - border_box_height - m_bottom - bottom;
+                 final_pos.y = containing_block_rect.origin.y + solved_top + m_top;
+             } else if height_is_auto && !top_is_auto && !bottom_is_auto {
++                // +spec:height-calculation-p016 - §10.6.4 rule 5: height auto, top+bottom not auto - auto margins to 0, solve for height
+                 // +spec:height-calculation-p015 - §10.6.4 rule 5: height auto, top+bottom not auto → auto margins to 0, solve for height
+                 // +spec:containing-block-p026 - §10.6.4 rule 5: height auto, top+bottom not auto - auto margins to 0, solve for height
+                 // +spec:block-formatting-context-p050 - §10.6.4 rule 5: height auto, top and bottom not auto
+@@ -376,6 +379,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 let m_top = if margin_top_auto { 0.0 } else { margin_top };
+                 final_pos.y = containing_block_rect.origin.y + top + m_top;
+             } else if bottom_is_auto && !top_is_auto && !height_is_auto {
++                // +spec:height-calculation-p016 - §10.6.4 rule 6: bottom auto, top+height not auto - auto margins to 0, solve for bottom
+                 // +spec:height-calculation-p015 - §10.6.4 rule 6: bottom auto, top+height not auto → auto margins to 0, solve for bottom
+                 // +spec:containing-block-p026 - §10.6.4 rule 6: bottom auto, top+height not auto - auto margins to 0, solve for bottom
+                 // +spec:block-formatting-context-p050 - §10.6.4 rule 6: bottom auto, top and height not auto
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 9481aa8d6..6e8589f70 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1,3 +1,4 @@
++// +spec:height-calculation-p022 - non-normative: extracted paragraph is spec document stylesheet (css-display-3.html), not normative height/margin rules
+ //! solver3/sizing.rs
+ //!
+ //! Pass 2: Sizing calculations (intrinsic and used sizes)
+@@ -1247,6 +1248,7 @@ pub fn calculate_used_size_for_node(
+         // +spec:box-model-p004 - §10.6.2: auto height for replaced elements uses intrinsic height; §10.6.3: auto height for block non-replaced depends on content
+         // +spec:containing-block-p025 - §10.6.2/§10.6.3: auto height resolved from intrinsic height (replaced) or content (block non-replaced)
+         // +spec:height-calculation-p002 - §10.5: auto height depends on values of other properties
++        // +spec:height-calculation-p016 - §10.6.6: if height is auto, height depends on element's descendants per §10.6.7 (complicated cases: inline-block, float, block overflow!=visible)
+         // +spec:height-calculation-p015 - §10.6.6: if height is auto, height depends on element's descendants per §10.6.7
+         // +spec:height-calculation-p003 - §10.6.6: if height is auto, height depends on element's descendants per §10.6.7
+         // +spec:height-calculation-p012 - §10.6.3: if height is auto, height depends on block-level children and padding/borders
+-- 
+2.39.5 (Apple Git-154)
+

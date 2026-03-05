@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=2
+elapsed_secs=172
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Fixed three bugs in `needs_table_parent_wrapper()`: (1) row-group misparenting only checked `Table` but not `InlineTable` as valid parent, (2) `table-column-group` misparenting was completely missing, (3) `table-caption` misparenting was completely missing. Per CSS 2.2 §17.2.1, all three are misparented if their parent is neither `table` nor `inline-table`. Added `+spec:display-property-p016` markers at all implementation sites.

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=48
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The clearance computation (§9.5.2) was already correctly implemented using the simpler alternative (C1 only) that the spec explicitly allows. Added a clarifying comment explaining why C2 is redundant (spec proves C2 < C1 in Example 1), alongside the existing `+spec:floats-p009` markers at all 6 implementation sites (clearance_offset, constraint #10 for floats, clearance for non-floating blocks, margin collapsing inhibition for first-child and sibling cases, and get_clear_property).

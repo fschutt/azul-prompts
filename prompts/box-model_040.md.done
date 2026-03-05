@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=46
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:box-model-p040` marker at the flex/grid dispatch point in `fc.rs`. The implementation correctly preserves `Auto` margins when passing to Taffy (in `taffy_bridge.rs`), which handles free space distribution to auto margins before alignment properties — matching Flexbox §8.1's requirement that auto margins steal all free space left after flexing.

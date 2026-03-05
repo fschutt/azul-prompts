@@ -1,0 +1,26 @@
+From 21fce03537f0d450e694fd1f18f45a1fc9ecbabe Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:36:43 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate glossary terms for
+ BFC, in-flow/out-of-flow, document order (block-formatting-context-p026)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..4d4f53b5 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -475,6 +475,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:block-formatting-context-p027 - float/clear have no effect on grid items (handled by Taffy, not BFC float logic)
+         // +spec:display-property-p046 - float/clear have no effect on grid items; vertical-align has no effect on grid items (CSS Grid 5.1)
+         // +spec:block-formatting-context-p030 - grid container establishes independent formatting context (floats do not intrude)
++        // +spec:block-formatting-context-p026 - "some formatting contexts inhibit floating" (glossary note): flex/grid inhibit float
+         // +spec:block-formatting-context-p032 - flex items are flex-level boxes, not block-level;
+         // +spec:display-property-p042 - float and clear have no effect on a flex item (do not take it out-of-flow)
+         // +spec:floats-p049 - float and clear do not create floating or clearance of flex item, do not take it out-of-flow (Flexbox §3)
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=106
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/geometry.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:margin-collapsing-p002` markers at 5 implementation sites covering: margin property reading with negative values allowed (layout_tree.rs:1906), table display type exclusion (layout_tree.rs:1969), non-replaced inline vertical margin suppression (layout_tree.rs:1987), percentage resolution against containing block width (geometry.rs:137), and the core `collapse_margins()` function implementing §8.3.1 adjoining margin collapse (fc.rs:6790).

@@ -1,0 +1,179 @@
+From 1aa937611ad16168dc8817bc69e0f3ebd34e4aaf Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:18:48 +0100
+Subject: [PATCH] =?UTF-8?q?spec(table-layout):=20annotate=20=C2=A717.6=20s?=
+ =?UTF-8?q?eparated=20borders=20model,=20border-spacing,=20empty-cells=20(?=
+ =?UTF-8?q?table-layout-p034)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Add +spec:table-layout-p034 markers to all implementation sites for:
+  - border-collapse property (selects separated vs collapsing model)
+  - border-spacing property (h/v distance between adjoining cell borders)
+  - Table width calculation including border-spacing
+  - Cell positioning with border-spacing offsets
+  - is_cell_empty helper for empty-cells rendering
+- Add StyleEmptyCells import and get_empty_cells_property() getter in fc.rs
+- Add ExtractPropertyValue<StyleEmptyCells> impl and get_empty_cells macro getter in getters.rs
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs      | 34 ++++++++++++++++++++++++++++++++--
+ layout/src/solver3/getters.rs | 21 ++++++++++++++++++++-
+ 2 files changed, 52 insertions(+), 3 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..0fda1aed0 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -47,7 +47,7 @@ use azul_css::{
+             ColumnCount, LayoutBorderSpacing, LayoutClear, LayoutDisplay, LayoutFloat,
+             LayoutHeight, LayoutJustifyContent, LayoutOverflow, LayoutPosition, LayoutTableLayout,
+             LayoutTextJustify, LayoutWidth, LayoutWritingMode, ShapeInside, ShapeOutside,
+-            StyleBorderCollapse, StyleCaptionSide,
++            StyleBorderCollapse, StyleCaptionSide, StyleEmptyCells,
+         },
+         property::CssProperty,
+         style::{
+@@ -3417,10 +3417,12 @@ struct TableLayoutContext {
+     /// Computed height for each row
+     row_heights: Vec<f32>,
+     // +spec:box-model-p010 - §17.6: border-collapse selects separated vs collapsing border model
++    // +spec:table-layout-p034 - §17.6: border-collapse property selects table border model
+     /// Border collapse mode
+     border_collapse: StyleBorderCollapse,
+     // +spec:box-model-p010 - §17.6.1: border-spacing distance between adjoining cell borders (separated model)
+     // +spec:box-model-p012 - §17.6.1: border-spacing h/v lengths; negative values not allowed
++    // +spec:table-layout-p034 - §17.6.1: border-spacing specifies distance between adjoining cell borders
+     /// Border spacing (only used when border_collapse is Separate)
+     border_spacing: LayoutBorderSpacing,
+     // +spec:block-formatting-context-p012 - caption boxes contained in table wrapper (CSS 2.2 § 17.4)
+@@ -3801,6 +3803,7 @@ fn get_table_layout_property<T: ParsedFontTrait>(
+ }
+ 
+ // +spec:box-model-p010 - §17.6: 'border-collapse' selects table border model (separate/collapse)
++// +spec:table-layout-p034 - §17.6: border-collapse value 'separate' selects separated borders model
+ /// Get the border-collapse property for a table node
+ fn get_border_collapse_property<T: ParsedFontTrait>(
+     ctx: &LayoutContext<'_, T>,
+@@ -3827,7 +3830,9 @@ fn get_border_collapse_property<T: ParsedFontTrait>(
+ }
+ 
+ // +spec:box-model-p010 - §17.6.1: border-spacing gives h/v distance between adjoining cell borders
+-// +spec:box-model-p012 - §17.6.1: one length = both h and v; two lengths = first h, second v/// Get the border-spacing property for a table node
++// +spec:box-model-p012 - §17.6.1: one length = both h and v; two lengths = first h, second v
++// +spec:table-layout-p034 - §17.6.1: border-spacing applies to table/inline-table; inherited; lengths may not be negative
++/// Get the border-spacing property for a table node
+ fn get_border_spacing_property<T: ParsedFontTrait>(
+     ctx: &LayoutContext<'_, T>,
+     node: &LayoutNode,
+@@ -3867,6 +3872,28 @@ fn get_border_spacing_property<T: ParsedFontTrait>(
+     LayoutBorderSpacing::default() // Default: 0
+ }
+ 
++// +spec:table-layout-p034 - §17.6.1.1: empty-cells property (show|hide); initial: show; applies to table-cell; inherited
++/// Get the empty-cells property for a table cell node.
++/// Returns `StyleEmptyCells::Show` (the initial value) if unset.
++fn get_empty_cells_property<T: ParsedFontTrait>(
++    ctx: &LayoutContext<'_, T>,
++    node: &LayoutNode,
++) -> StyleEmptyCells {
++    let Some(dom_id) = node.dom_node_id else {
++        return StyleEmptyCells::Show;
++    };
++
++    let node_data = &ctx.styled_dom.node_data.as_container()[dom_id];
++    let node_state = StyledNodeState::default();
++
++    ctx.styled_dom
++        .css_property_cache
++        .ptr
++        .get_empty_cells(node_data, &dom_id, &node_state)
++        .and_then(|prop| prop.get_property().copied())
++        .unwrap_or(StyleEmptyCells::Show)
++}
++
+ /// CSS 2.2 Section 17.4 - Tables in the visual formatting model:
+ ///
+ /// "The caption box is a block box that retains its own content, padding,
+@@ -3924,6 +3951,7 @@ fn is_visibility_collapsed<T: ParsedFontTrait>(
+ }
+ 
+ // +spec:box-model-p010 - §17.6.1.1: empty-cells controls rendering in separated border model
++// +spec:table-layout-p034 - §17.6.1.1: empty-cells property controls rendering of borders/backgrounds around empty cells
+ /// CSS 2.2 Section 17.6.1.1 - Borders and Backgrounds around empty cells
+ ///
+ /// In the separated borders model, the 'empty-cells' property controls the rendering of
+@@ -4145,6 +4173,7 @@ pub fn layout_table_fc<T: ParsedFontTrait>(
+     // +spec:box-model-p010 - §17.6.1: table width includes border-spacing (separated model)
+     // +spec:box-model-p012 - §17.6.1: table width = left inner padding edge to right inner padding edge
+     // +spec:box-model-p013 - §17.6.1: table width includes border-spacing but excludes padding and border
++    // +spec:table-layout-p034 - §17.6.1: table width includes border-spacing; each cell has individual border in separated model
+     //   (includes border-spacing but excludes padding and border)
+     // Add border-spacing to table size if border-collapse is separate
+     if table_ctx.border_collapse == StyleBorderCollapse::Separate {
+@@ -5211,6 +5240,7 @@ fn position_table_cells<T: ParsedFontTrait>(
+     // +spec:box-model-p010 - §17.6.1: cell positioning uses border-spacing in separated model
+     // +spec:box-model-p013 - §17.6.1: edge cell distance from table border = table padding + border-spacing
+     // +spec:box-model-p012 - §17.6.1: distance from table border to edge cell = table padding + border-spacing
++    // +spec:table-layout-p034 - §17.6.1: distance between table border and edge cells = table padding + border-spacing
+     // Get border spacing values if border-collapse is separate
+     let (h_spacing, v_spacing) = if table_ctx.border_collapse == StyleBorderCollapse::Separate {
+         let styled_dom = ctx.styled_dom;
+diff --git a/layout/src/solver3/getters.rs b/layout/src/solver3/getters.rs
+index 647e58927..6c982c16c 100644
+--- a/layout/src/solver3/getters.rs
++++ b/layout/src/solver3/getters.rs
+@@ -3560,7 +3560,7 @@ pub fn is_node_contenteditable(styled_dom: &StyledDom, node_id: NodeId) -> bool
+ // =============================================================================
+ 
+ use azul_css::props::layout::text::LayoutTextJustify;
+-use azul_css::props::layout::table::{LayoutTableLayout, StyleBorderCollapse, StyleCaptionSide};
++use azul_css::props::layout::table::{LayoutTableLayout, StyleBorderCollapse, StyleCaptionSide, StyleEmptyCells};
+ use azul_css::props::style::text::StyleHyphens;
+ use azul_css::props::style::effects::StyleCursor;
+ 
+@@ -3609,6 +3609,16 @@ impl ExtractPropertyValue<StyleCaptionSide> for CssProperty {
+     }
+ }
+ 
++// +spec:table-layout-p034 - §17.6.1.1: empty-cells extract (show/hide for table-cell elements)
++impl ExtractPropertyValue<StyleEmptyCells> for CssProperty {
++    fn extract(&self) -> Option<StyleEmptyCells> {
++        match self {
++            Self::EmptyCells(CssPropertyValue::Exact(v)) => Some(*v),
++            _ => None,
++        }
++    }
++}
++
+ impl ExtractPropertyValue<StyleCursor> for CssProperty {
+     fn extract(&self) -> Option<StyleCursor> {
+         match self {
+@@ -3645,6 +3655,7 @@ get_css_property!(
+ 
+ // +spec:box-model-p010 - §17.6: border-collapse getter (separate vs collapse model)
+ // +spec:box-model-p013 - §17.6: border-collapse initial value is separate; applies to table/inline-table; inherited
++// +spec:table-layout-p034 - §17.6: border-collapse selects separated vs collapsing border model
+ get_css_property!(
+     get_border_collapse,
+     get_border_collapse,
+@@ -3660,6 +3671,14 @@ get_css_property!(
+     CssPropertyType::CaptionSide
+ );
+ 
++// +spec:table-layout-p034 - §17.6.1.1: empty-cells getter (show|hide; initial: show; inherited; applies to table-cell)
++get_css_property!(
++    get_empty_cells,
++    get_empty_cells,
++    StyleEmptyCells,
++    CssPropertyType::EmptyCells
++);
++
+ get_css_property!(
+     get_cursor_property,
+     get_cursor,
+-- 
+2.39.5 (Apple Git-154)
+

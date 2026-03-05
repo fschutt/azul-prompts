@@ -1,0 +1,165 @@
+From ae54c3b5452ba14eb82bc7dc8c2010e3668795b7 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:38:13 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-height):=20implement=20half-leading?=
+ =?UTF-8?q?=20model=20and=20annotate=20=C2=A710.7/=C2=A710.8=20(line-heigh?=
+ =?UTF-8?q?t-p001)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Fix get_item_vertical_metrics() for text clusters to apply the CSS 2.2
+§10.8.1 half-leading model: leading = line-height - content_height,
+split equally above (ascent) and below (descent) the content area.
+
+Previously, only raw font ascent/descent was used, ignoring line-height
+for line box height calculation. Now half-leading is added so that
+line-height properly expands (or shrinks) the effective inline box height.
+
+Annotated implementation sites:
+- §10.7: min/max height clamping in apply_height_constraints
+- §10.8: line box height calculation in calculate_line_metrics/position_one_line
+- §10.8: vertical-align positioning of inline-level boxes
+- §10.8: empty inline elements still influence line box calculations
+- §10.8: replaced/inline-block elements use margin box height
+- §10.8.1: half-leading model in get_item_vertical_metrics
+- §10.8.1: line-height resolution relative to font-size
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs     |  4 +++-
+ layout/src/solver3/sizing.rs |  1 +
+ layout/src/text3/cache.rs    | 29 +++++++++++++++++++++++------
+ layout/src/text3/glyphs.rs   |  2 +-
+ 4 files changed, 28 insertions(+), 8 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..41255a58 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3369,7 +3369,8 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             LayoutTextJustify::InterCharacter => text3::cache::JustifyContent::InterCharacter,
+             LayoutTextJustify::Distribute => text3::cache::JustifyContent::Distribute,
+         },
+-        line_height: line_height_value.inner.normalized() * font_size, /* Resolve line-height relative to font-size */
++        // +spec:line-height-p001 - §10.8.1: resolve line-height relative to font-size for half-leading calculation
++        line_height: line_height_value.inner.normalized() * font_size,
+         vertical_align, // CSS vertical-align property (defaults to Baseline)
+     }
+ }
+@@ -6383,6 +6384,7 @@ fn collect_inline_span_recursive<T: ParsedFontTrait>(
+ 
+     // +spec:box-model-p023 - §10.8: empty inline elements generate empty inline boxes that
+     // still have margins, padding, borders and a line height, influencing line box calculations
++    // +spec:line-height-p001 - §10.8: empty inline elements still have line height and influence line box calculations
+     if span_dom_children.is_empty() {
+         let node_state = ctx.styled_dom.styled_nodes.as_container()
+             .get(span_dom_id)
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..e355f4b5 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1584,6 +1584,7 @@ fn apply_width_constraints(
+ 
+ /// Apply min-height and max-height constraints to tentative height
+ /// Per CSS 2.2 § 10.7: min-height overrides max-height if min > max
++// +spec:line-height-p001 - §10.7: tentative height clamped by max-height then min-height; does not affect computed value (margin collapsing unaffected)
+ // +spec:height-calculation-p039 - §10.7: min-height/max-height constraint application
+ // +spec:block-formatting-context-p044 - §10.7 min/max height clamping algorithm
+ // +spec:height-calculation-p002 - §10.5: negative values for height are illegal (clamped to 0 via min_height default of 0)
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..cd529bd6 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5911,21 +5911,23 @@ fn get_item_vertical_align(item: &ShapedItem) -> Option<VerticalAlign> {
+ }
+ 
+ /// Gets the ascent (distance from baseline to top) and descent (distance from baseline to bottom)
+-/// for a single item.
++/// for a single item, incorporating half-leading from line-height.
+ // +spec:box-model-p026 - §10.6.1: inline non-replaced box uses only font ascent/descent for line box height, not vertical padding/border/margin
+ // +spec:box-model-p031 - §10.8.1: margins, borders, padding of non-replaced elements do not enter into line box calculation
+ // +spec:height-calculation-p030 - §10.8.1: margins, borders, padding of non-replaced inline elements do not enter line box height calculation; only font metrics (ascent/descent) are used for text clusters
++// +spec:line-height-p001 - §10.8.1: half-leading model: leading = line-height - (ascent + descent), split equally above and below content area
+ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+     // (ascent, descent)
+     match item {
+         ShapedItem::Cluster(c) => {
+             if c.glyphs.is_empty() {
+                 // For an empty text cluster, use the line height from its style as a fallback.
++                // +spec:line-height-p001 - §10.8: empty inline elements still have line-height
+                 return (c.style.line_height, 0.0);
+             }
+-            // CORRECTED: Iterate through ALL glyphs in the cluster to find the true max
+-            // ascent/descent.
+-            c.glyphs
++            // Iterate through ALL glyphs in the cluster to find the true max
++            // ascent/descent from font metrics (content area).
++            let (content_ascent, content_descent) = c.glyphs
+                 .iter()
+                 .fold((0.0f32, 0.0f32), |(max_asc, max_desc), glyph| {
+                     let metrics = &glyph.font_metrics;
+@@ -5938,8 +5940,21 @@ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+                     // distance.
+                     let item_desc = (-metrics.descent * scale).max(0.0);
+                     (max_asc.max(item_asc), max_desc.max(item_desc))
+-                })
++                });
++
++            // +spec:line-height-p001 - §10.8.1: apply half-leading model
++            // Per CSS 2.2 §10.8.1: leading = line-height - content_height
++            // Half-leading is added above ascent and below descent.
++            // If line-height < content area, half-leading is negative (backgrounds bleed).
++            let content_height = content_ascent + content_descent;
++            let line_height = c.style.line_height;
++            let half_leading = (line_height - content_height) / 2.0;
++            let effective_ascent = content_ascent + half_leading;
++            let effective_descent = content_descent + half_leading;
++
++            (effective_ascent, effective_descent)
+         }
++        // +spec:line-height-p001 - §10.8: for replaced/inline-block/inline-table, height is their margin box
+         ShapedItem::Object {
+             bounds,
+             baseline_offset,
+@@ -5968,6 +5983,7 @@ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+ /// This determines the "line box" used for vertical alignment.
+ // +spec:box-model-p026 - §10.6.1: only line-height (via font metrics) used for line box height, not vertical padding/border/margin of inline non-replaced boxes
+ // +spec:height-calculation-p030 - §10.8.1: line box height derived from item vertical metrics which exclude inline non-replaced margin/border/padding; if line-height < content height, backgrounds may bleed into adjoining line boxes
++// +spec:line-height-p001 - §10.8: line box height = distance between uppermost box top and lowermost box bottom (including strut)
+ fn calculate_line_metrics(items: &[ShapedItem]) -> (f32, f32) {
+     // (max_ascent, max_descent)
+     items
+@@ -6762,7 +6778,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+     let mut positioned = Vec::new();
+     let is_vertical = constraints.is_vertical();
+ 
+-    // The line box is calculated once for all items on the line, regardless of segment.
++    // +spec:line-height-p001 - §10.8: line box height calculated from uppermost top to lowermost bottom of all inline-level boxes
+     let (line_ascent, line_descent) = calculate_line_metrics(&line_items);
+     let line_box_height = line_ascent + line_descent;
+ 
+@@ -6900,6 +6916,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+         };
+ 
+         // +spec:block-formatting-context-p039 - vertical-align positioning per CSS 2.2 § 10.8.1
++        // +spec:line-height-p001 - §10.8: inline-level boxes aligned vertically per vertical-align property
+         // 4. Position the items belonging to this segment.
+         //
+         // Vertical alignment positioning (CSS vertical-align)
+diff --git a/layout/src/text3/glyphs.rs b/layout/src/text3/glyphs.rs
+index 0d7f595f..fac6181b 100644
+--- a/layout/src/text3/glyphs.rs
++++ b/layout/src/text3/glyphs.rs
+@@ -185,7 +185,7 @@ pub fn get_glyph_runs<T: ParsedFontTrait>(
+     let mut current_run: Option<GlyphRun<T>> = None;
+ 
+     for item in &layout.items {
+-        // We need the ascent of the item to find its baseline from its top-left position.
++        // +spec:line-height-p001 - §10.8.1: baseline position derived from item ascent (includes half-leading)
+         let (item_ascent, _) = get_item_vertical_metrics(&item.item);
+         let baseline_y = item.position.y + item_ascent;
+ 
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,114 @@
+From d626a09903c41ab4cc33b183f3069cee725fb244 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:20:04 +0100
+Subject: [PATCH] spec(intrinsic-sizing): annotate css-sizing-3 issues index
+ cross-references (intrinsic-sizing-p036)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:intrinsic-sizing-p036 markers at implementation sites for CSS sizing
+terms cross-referenced in the css-sizing-3 issues index:
+- IntrinsicSizes struct (§5.1 min-content/max-content definitions)
+- width: auto resolution (#valdef-width-auto, #automatic-size)
+- width: min-content / max-content keywords (#valdef-width-min-content, #valdef-width-max-content)
+- height: min-content / max-content keywords (#max-height in §5.1)
+- max-width: none default (#valdef-max-width-none)
+- min-width: 0 default (#automatic-minimum-size in §5.2.1)
+- IFC root min-content and max-content measurement passes (§5.1)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs |  3 +++
+ layout/src/solver3/sizing.rs   | 18 ++++++++++++++++++
+ 2 files changed, 21 insertions(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2b..d37fe581 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -356,6 +356,9 @@ pub type BoxProps = ResolvedBoxProps;
+ pub use azul_css::props::layout::{LayoutClear, LayoutFloat};
+ 
+ // +spec:box-model-p046 - css-sizing-3 references: intrinsic sizes (min-content, max-content) defined by css-sizing-3
++// +spec:intrinsic-sizing-p036 - css-sizing-3 issues index: §5.1 intrinsic sizes (min-content,
++// max-content) definition; #valdef-width-min-content, #valdef-width-max-content cross-referenced
++// throughout §3.2, §3.3, §5.1, §5.2.1
+ /// Represents the intrinsic sizing information for an element, calculated
+ /// without knowledge of the final containing block size.
+ #[derive(Debug, Clone, Copy, Default)]
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..1af077c5 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -447,6 +447,8 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+         // Get pre-loaded fonts from font manager
+         let loaded_fonts = self.ctx.font_manager.get_loaded_fonts();
+ 
++        // +spec:intrinsic-sizing-p036 - css-sizing-3 issues index: §5.1 intrinsic sizes (2);
++        // min-content size = size with all soft wrap opportunities taken (narrowest without overflow)
+         // Layout with "min-content" constraints (wrap at every opportunity)
+         let min_fragments = vec![LayoutFragment {
+             id: "min".to_string(),
+@@ -478,6 +480,8 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             }
+         };
+ 
++        // +spec:intrinsic-sizing-p036 - css-sizing-3 issues index: §5.1 intrinsic sizes;
++        // max-content size = size with no soft wrap opportunities taken (ideal single-line width)
+         // Layout with "max-content" constraints (infinite width, no wrapping)
+         let max_fragments = vec![LayoutFragment {
+             id: "max".to_string(),
+@@ -1159,6 +1163,9 @@ pub fn calculate_used_size_for_node(
+     // +spec:containing-block-p018 - §10.2: width property specifies content width; percentages refer to containing block width (padding box for abs-pos per §10.3 note)
+     // Step 1: Resolve the CSS `width` property into a concrete pixel value.
+     // Percentage values for `width` are resolved against the containing block's width.
++    // +spec:intrinsic-sizing-p036 - css-sizing-3 issues index: #valdef-width-auto referenced in
++    // §2.1 (auto box sizes), §3.2 (sizing values), §3.2.1 ("behaving as auto"), §5.1, §5.2, §5.2.1;
++    // #automatic-size referenced in §3.2, §3.2.1
+     let resolved_width = match css_width.unwrap_or_default() {
+         LayoutWidth::Auto => {
+             // +spec:box-model-p035 - §10.3.5: floating non-replaced elements with auto width use shrink-to-fit
+@@ -1260,7 +1267,11 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:intrinsic-sizing-p036 - css-sizing-3 issues index: #valdef-width-min-content
++        // referenced in §3.2, §3.3, §5.1, §5.2.1; resolves to the min-content inline size
+         LayoutWidth::MinContent => intrinsic.min_content_width,
++        // +spec:intrinsic-sizing-p036 - css-sizing-3 issues index: #valdef-width-max-content
++        // referenced in §3.2, §5.1; resolves to the max-content inline size
+         LayoutWidth::MaxContent => intrinsic.max_content_width,
+         LayoutWidth::Calc(_) => intrinsic.max_content_width, // TODO: resolve calc
+     };
+@@ -1371,6 +1382,8 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:intrinsic-sizing-p036 - css-sizing-3 issues index: #max-height referenced in §5.1;
++        // min-content/max-content height keywords resolve to intrinsic block sizes
+         LayoutHeight::MinContent => intrinsic.min_content_height,
+         LayoutHeight::MaxContent => intrinsic.max_content_height,
+         LayoutHeight::Calc(_) => intrinsic.max_content_height, // TODO: resolve calc
+@@ -1489,6 +1502,9 @@ fn apply_width_constraints(
+ 
+     use crate::solver3::getters::{get_css_max_width, get_css_min_width, MultiValue};
+ 
++    // +spec:intrinsic-sizing-p036 - css-sizing-3 issues index: #automatic-minimum-size
++    // referenced in §5.2.1; min-width initial value is 0 (the "automatic minimum size"
++    // for non-flex/grid items is 0; for flex/grid items it would be content-based per §5.2.1)
+     // Resolve min-width (default is 0)
+     let min_width = match get_css_min_width(styled_dom, id, node_state) {
+         MultiValue::Exact(mw) => {
+@@ -1523,6 +1539,8 @@ fn apply_width_constraints(
+         _ => 0.0,
+     };
+ 
++    // +spec:intrinsic-sizing-p036 - css-sizing-3 issues index: #valdef-max-width-none
++    // referenced in §3.2; max-width initial value is 'none' (no upper constraint)
+     // Resolve max-width (default is infinity/none)
+     let max_width = match get_css_max_width(styled_dom, id, node_state) {
+         MultiValue::Exact(mw) => {
+-- 
+2.39.5 (Apple Git-154)
+

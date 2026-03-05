@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=124
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:intrinsic-sizing-p035` marker comments at 4 implementation sites covering replaced element natural dimension fallback sizing (lines 240-243), and min-content/max-content keyword resolution for both width (line 1266) and height (line 1377). Updated terminology from "intrinsic dimensions" to "natural dimensions" per the spec's Issue 4961 rename.

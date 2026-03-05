@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=66
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:margin-collapsing-p034` markers at three implementation sites: the `AnonymousBoxType` enum definition (anonymous box = not associated with any element), `process_table_children()` (table cell generates anonymous table row wrapper), and `create_anonymous_node()` (anonymous boxes inherit through box tree parentage).

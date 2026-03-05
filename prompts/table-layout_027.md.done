@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=100
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`, `layout/src/solver3/taffy_bridge.rs`
+- **DESCRIPTION**: Added `+spec:table-layout-p027` markers at 5 implementation sites covering how table-related display values (table-caption, table-cell, table, table-row-group, table-row) are handled as flex items: blockification of layout-internal display values, table wrapper box creation, flex item processing of block-level children, float/clear suppression for flex items, and taffy bridge dispatch for table formatting contexts inside flex items.

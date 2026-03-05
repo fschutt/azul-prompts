@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=38
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:block-formatting-context-p049` marker to the `containing_block_size` field in `FcConstraints`, which holds the content-box size of the nearest block container ancestor per §10.1. The existing markers in `mod.rs` (lines 756, 840) and `positioning.rs` (lines 188, 552) already correctly annotate the containing block determination logic for static/relative, absolute, and fixed positioned elements.

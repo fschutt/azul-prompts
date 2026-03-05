@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=100
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added `+spec:line-height-p022` markers at the `VerticalAlign::Offset` enum variant and its match arm in the vertical alignment positioning logic. The existing implementation correctly raises (positive) or lowers (negative) the box by the offset value from the baseline, with 0 equivalent to baseline — matching the spec. Note: `StyleVerticalAlign` in the CSS layer currently lacks a percentage/length variant, so percentage values can't flow through from CSS parsing yet, but the layout-level handling is correct.

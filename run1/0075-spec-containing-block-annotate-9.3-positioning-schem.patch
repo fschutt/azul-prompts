@@ -1,0 +1,105 @@
+From 0bea1d455a5e5e4a7e21851c6dd772e02654a774 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:57:22 +0100
+Subject: [PATCH 075/205] =?UTF-8?q?spec(containing-block):=20annotate=20?=
+ =?UTF-8?q?=C2=A79.3=20positioning=20scheme=20implementation=20sites?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark code paths that implement CSS 2.2 §9.3 positioning schemes:
+- position:static skipped in adjust_relative_positions (top/right/bottom/left don't apply)
+- position:relative offsets applied AFTER normal flow layout
+- position:absolute/fixed elements skipped during BFC layout (out of flow)
+- position:fixed uses viewport as containing block
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 5 +++++
+ layout/src/solver3/mod.rs         | 1 +
+ layout/src/solver3/positioning.rs | 4 ++++
+ 3 files changed, 10 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 3fa0ed57f..1f606922e 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -293,6 +293,7 @@ impl FloatingContext {
+     // +spec:box-model-p015 - §9.5.2: clear property values (left/right/both/none) and clearance computation
+     // +spec:block-formatting-context-p041 - §9.5: clear property prevents content from flowing next to a float
+     // +spec:block-formatting-context-p003 - clear property: compute clearance offset
++    // +spec:containing-block-p027 - §9.5.2: clearance computation; clearance = distance_to_clear - margin-top (can be negative, e.g. -1em)
+     // to place top border edge below bottom outer edge of relevant floats.
+     // CSS 2.2 § 9.5.2: clear:left requires below left floats, clear:right below
+     // right floats, clear:both below all floats. Does not consider floats inside
+@@ -914,6 +915,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+             let child_dom_id = child_node.dom_node_id;
+ 
+             // +spec:block-formatting-context-p035 - § 9.1: positioning scheme (absolute) removes element from normal flow
++            // +spec:containing-block-p023 - §9.3: absolutely positioned boxes taken out of normal flow, have no impact on layout of later siblings
+             // +spec:block-formatting-context-p042 - § 9.3: out-of-flow elements (absolute/fixed) skipped during normal flow layout
+             // Skip absolutely/fixed positioned children — they're laid out separately
+             let position_type = get_position_type(ctx.styled_dom, child_dom_id);
+@@ -990,6 +992,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         // +spec:block-formatting-context-p047 - §10.6.7: absolutely positioned children are ignored for auto height calculation
+         // +spec:block-formatting-context-p040 - §10.6.7: absolutely positioned children are ignored for auto height
+         let position_type = get_position_type(ctx.styled_dom, child_dom_id);
++        // +spec:containing-block-p023 - §9.3: absolutely positioned elements taken out of normal flow, skipped during block positioning
+         if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+             continue;
+         }
+@@ -1026,6 +1029,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+                 // the top outer edge must be below the bottom outer edge of all earlier
+                 // floats of the cleared type (clear:left => below left floats, etc.)
+                 // +spec:box-model-p017 - §9.5.2: clear on floats adds constraint #10
++                // +spec:containing-block-p027 - §9.5.2 constraint #10: clear on floating elements requires top outer edge below earlier floats of cleared type
+                 let float_clear = get_clear_property(ctx.styled_dom, Some(node_id));
+                 let clear_offset = if float_clear != LayoutClear::None {
+                     float_context.clearance_offset(float_clear, main_pen + last_margin_bottom, writing_mode)
+@@ -2130,6 +2134,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+     // +spec:block-formatting-context-p047 - §10.6.7: block-level children auto height = top margin-edge of topmost to bottom margin-edge of bottommost child
+     // +spec:box-model-p004 - §10.6.3: auto height = top content edge to bottom edge of last in-flow child (floats/abspos ignored)
+     // +spec:box-model-p025 - §10.6.3: auto height depends on block-level children and padding/borders
++    // +spec:containing-block-p025 - §10.6.3: block non-replaced auto height = bottom edge of last in-flow child; only normal flow children count
+     let mut content_box_height = main_pen - total_escaped_top_margin;
+ 
+     // +spec:block-formatting-context-p040 - §10.6.7: BFC roots must expand height to include floating descendants
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index b1849f550..a075e31aa 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -688,6 +688,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+     // absolutely positioned descendants. If we adjust relative positions after
+     // positioning absolute elements, the absolute elements will be positioned
+     // relative to the wrong (pre-adjustment) position of their containing block.
++    // +spec:containing-block-p023 - §9.3: relative positioning applied AFTER normal flow layout, so following boxes are calculated as though B were not offset
+     // Pass the viewport to correctly resolve percentage offsets for the root element.
+     positioning::adjust_relative_positions(
+         &mut ctx,
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index bc70acade..f8e927378 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -122,6 +122,8 @@ fn resolve_position_offsets(
+ 
+ // +spec:box-model-p014 - §9.6/§9.6.1: absolute positioning removes box from normal flow,
+ // establishes new containing block; fixed positioning uses viewport as containing block
++// +spec:containing-block-p027 - §9.6: absolutely positioned box removed from normal flow, establishes new CB for normal flow children and absolutely (but not fixed) positioned descendants
++// +spec:containing-block-p027 - §9.6.1: fixed positioning CB is established by the viewport
+ /// After the main layout pass, this function iterates through the tree and correctly
+ /// calculates the final positions of out-of-flow elements (`absolute`, `fixed`).
+ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+@@ -177,8 +179,10 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             // +spec:block-formatting-context-p010 - §10.1: position:fixed CB established by viewport (continuous media)
+             // +spec:block-formatting-context-p049 - §10.1: position:fixed CB = viewport; position:absolute CB = padding edge of nearest positioned ancestor
+             // +spec:block-formatting-context-p050 - §10.6.4: for fixed positioned elements, static position CB is initial CB (viewport)
++            // +spec:containing-block-p026 - §10.6.4: for fixed positioned elements, static position CB is initial CB instead of viewport
+             // +spec:containing-block-p013 - §9.6.1: fixed positioning CB is established by the viewport
+             // +spec:containing-block-p023 - §9.3: position:fixed is fixed with respect to viewport (does not move when scrolled)
++            // +spec:containing-block-p027 - §9.6.1: for fixed positioned box, CB is established by the viewport
+             let containing_block_rect = if position_type == LayoutPosition::Fixed {
+                 viewport
+             } else {
+-- 
+2.39.5 (Apple Git-154)
+

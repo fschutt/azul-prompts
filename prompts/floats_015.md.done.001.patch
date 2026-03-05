@@ -1,0 +1,42 @@
+From 54056ed0296212bd3b4e15bd555675ce1050a96c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:23:46 +0100
+Subject: [PATCH] spec(floats): annotate flex container float/clear bypass
+ (floats-p015)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+CSS Flexbox §3: float and clear do not create floating or clearance
+of flex items. This is correctly handled by architecture — flex
+containers route through layout_flex_grid (Taffy) instead of
+layout_bfc, so float/clear processing is never reached for flex items.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 74b79038..7fb844ef 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -378,6 +378,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         }
+         FormattingContext::Table => layout_table_fc(ctx, tree, text_cache, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
++        // +spec:floats-p015 - Flex containers bypass BFC layout, so float/clear on flex items have no effect
+         FormattingContext::Flex | FormattingContext::Grid => {
+             layout_flex_grid(ctx, tree, text_cache, node_index, constraints)
+         }
+@@ -937,6 +938,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+             continue;
+         }
+ 
++        // +spec:floats-p015 - Float positioning only applies in BFC, not in flex/grid contexts
+         // Check if this child is a float - if so, position it at current main_pen
+         let is_float = if let Some(node_id) = child_dom_id {
+             let float_type = get_float_property(ctx.styled_dom, Some(node_id));
+-- 
+2.39.5 (Apple Git-154)
+

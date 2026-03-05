@@ -1,0 +1,65 @@
+From d1427a9a113a3a07916c888f8ee3827ae0371865 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:06:16 +0100
+Subject: [PATCH] spec(display-property): annotate block container and
+ anonymous box generation
+
+Add +spec:display-property-p012 markers at all implementation sites for the
+glossary paragraph covering block containers, anonymous block box generation,
+IFC/BFC establishment, and block-level box identification.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index c2de5502..e3424033 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -914,6 +914,8 @@ impl LayoutTreeBuilder {
+         Ok(node_idx)
+     }
+ 
++    // +spec:display-property-p012 - block container contains only block-level or only inline-level
++    // boxes; generates anonymous block boxes for mixed content (CSS2§9.2.1.1)
+     /// Handles children of a block-level element, creating anonymous block
+     /// wrappers for consecutive runs of inline-level children if necessary.
+     fn process_block_children(
+@@ -1431,6 +1433,7 @@ impl LayoutTreeBuilder {
+     }
+ }
+ 
++// +spec:display-property-p012 - block-level box identification (display: block generates block-level box)
+ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     matches!(
+         get_display_type(styled_dom, node_id),
+@@ -1470,6 +1473,7 @@ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     )
+ }
+ 
++// +spec:display-property-p012 - block container with only inline-level content establishes IFC
+ /// Checks if a block container has only inline-level children.
+ /// According to CSS 2.2 Section 9.4.2: "An inline formatting context is established
+ /// by a block container box that contains no block-level boxes."
+@@ -1911,6 +1915,8 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+     get_display_property(styled_dom, Some(node_id)).unwrap_or(LayoutDisplay::Inline)
+ }
+ 
++// +spec:display-property-p012 - block container establishes new BFC if parent FC is not BFC,
++// or if overflow/position/float conditions apply
+ /// **Corrected:** Checks for all conditions that create a new Block Formatting Context.
+ /// A BFC contains floats and prevents margin collapse.
+ fn establishes_new_block_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+@@ -1976,6 +1982,8 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         // CSS 2.2 Section 9.4.2: "An inline formatting context is established by a
+         // block container box that contains no block-level boxes."
+         // Check if this block container has only inline-level children.
++        // +spec:display-property-p012 - block container establishes IFC if only inline children,
++        // otherwise participates in/establishes BFC
+         LayoutDisplay::Block | LayoutDisplay::FlowRoot | LayoutDisplay::ListItem => {
+             if has_only_inline_children(styled_dom, node_id) {
+                 // This block container should establish an IFC for its inline children
+-- 
+2.39.5 (Apple Git-154)
+

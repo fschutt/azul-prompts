@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=40
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/positioning.rs` (already had markers)
+- **DESCRIPTION**: The §10.6.4 constraint equation (`top + margin-top + border-top-width + padding-top + height + padding-bottom + border-bottom-width + margin-bottom + bottom = CB height`) is correctly implemented in `positioning.rs` with all 6 dispatch rules for auto values. Added a `+spec:box-model-p022` marker in `sizing.rs` where `border_box_height` is computed (border-top-width + padding-top + height + padding-bottom + border-bottom-width).

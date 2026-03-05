@@ -1,0 +1,103 @@
+From 63ff88b187bdc04189b4a39bc4141dc8893b3590 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:12:33 +0100
+Subject: [PATCH] spec(table-layout): fix inline-table and header/footer group
+ children processing (table-layout-p018)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+§17.2 CSS table model: all display values that assign table formatting rules.
+
+Bugs fixed:
+- display:inline-table was falling through to default arm instead of calling
+  process_table_children (inline-table defines a table just like table)
+- display:table-header-group and display:table-footer-group were falling through
+  to default arm instead of calling process_table_row_group_children (they group
+  rows just like table-row-group)
+
+Annotations added at:
+- LayoutDisplay enum table variants (display.rs)
+- creates_table_context() method
+- display-to-FormattingContext mapping (layout_tree.rs)
+- analyze_table_structure() in fc.rs
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/layout/display.rs   |  2 ++
+ layout/src/solver3/fc.rs          |  1 +
+ layout/src/solver3/layout_tree.rs | 10 ++++++++--
+ 3 files changed, 11 insertions(+), 2 deletions(-)
+
+diff --git a/css/src/props/layout/display.rs b/css/src/props/layout/display.rs
+index 909a424f6..6cde65932 100644
+--- a/css/src/props/layout/display.rs
++++ b/css/src/props/layout/display.rs
+@@ -21,6 +21,7 @@ pub enum LayoutDisplay {
+     Flex,
+     InlineFlex,
+ 
++    // +spec:table-layout-p018 - §17.2 display values assign table formatting rules to elements
+     // Table layout
+     Table,
+     InlineTable,
+@@ -63,6 +64,7 @@ impl LayoutDisplay {
+         matches!(self, LayoutDisplay::Flex | LayoutDisplay::InlineFlex)
+     }
+ 
++    // +spec:table-layout-p018 - §17.2 table/inline-table both establish table formatting context
+     pub fn creates_table_context(&self) -> bool {
+         matches!(self, LayoutDisplay::Table | LayoutDisplay::InlineTable)
+     }
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..6976f7edb 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -4302,6 +4302,7 @@ pub fn layout_table_fc<T: ParsedFontTrait>(
+     Ok(output)
+ }
+ 
++// +spec:table-layout-p018 - §17.2 table model: row-primary structure with optional caption, rows, row groups, columns, column groups, and cells
+ /// Analyze the table structure to identify rows, cells, and columns
+ fn analyze_table_structure<T: ParsedFontTrait>(
+     tree: &LayoutTree,
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668e..e0bcae6c2 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -912,10 +912,14 @@ impl LayoutTreeBuilder {
+             | LayoutDisplay::ListItem => {
+                 self.process_block_children(styled_dom, dom_id, node_idx, debug_messages)?
+             }
+-            LayoutDisplay::Table => {
++            // +spec:table-layout-p018 - §17.2 table/inline-table both define table formatting context
++            LayoutDisplay::Table | LayoutDisplay::InlineTable => {
+                 self.process_table_children(styled_dom, dom_id, node_idx, debug_messages)?
+             }
+-            LayoutDisplay::TableRowGroup => {
++            // +spec:table-layout-p018 - §17.2 table-row-group/table-header-group/table-footer-group all group rows
++            LayoutDisplay::TableRowGroup
++            | LayoutDisplay::TableHeaderGroup
++            | LayoutDisplay::TableFooterGroup => {
+                 self.process_table_row_group_children(styled_dom, dom_id, node_idx, debug_messages)?
+             }
+             LayoutDisplay::TableRow => {
+@@ -2385,6 +2389,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         // NOTE: currently we do not split into wrapper + table box; the table
+         // element acts as both, with FormattingContext::Table implying BFC via
+         // establishes_new_bfc() in fc.rs.
++        // +spec:table-layout-p018 - §17.2 table model: display values map to table formatting contexts
+         LayoutDisplay::Table | LayoutDisplay::InlineTable => FormattingContext::Table,
+         LayoutDisplay::TableRowGroup
+         | LayoutDisplay::TableHeaderGroup
+@@ -2395,6 +2400,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         // +spec:inline-block-p002 - display:none creates no box at all; descendants do not generate boxes either (CSS2§9.2.4)
+         LayoutDisplay::None => FormattingContext::None,
+         LayoutDisplay::Flex | LayoutDisplay::InlineFlex => FormattingContext::Flex,
++        // +spec:table-layout-p018 - §17.2 table-column-group/table-caption display values
+         LayoutDisplay::TableColumnGroup => FormattingContext::TableColumnGroup,
+         LayoutDisplay::TableCaption => FormattingContext::TableCaption,
+         // +spec:block-formatting-context-p027 - inline-grid floated/abs-positioned computes to grid (both map to same FC)
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,91 @@
+From bfbb61b2330b210e72d0fedb774368cd0961484c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:08:24 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-block):=20annotate=20=C2=A75.1-5.2?=
+ =?UTF-8?q?=20grid=20container=20sizing=20and=20inline-grid=20as=20atomic?=
+ =?UTF-8?q?=20inline-level=20box=20(inline-block-p018)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Explicitly add InlineGrid and InlineFlex to inline-level auto width
+  sizing branch (was falling through to catch-all with same result,
+  now explicit per CSS Grid 5.2: "sized as an atomic inline-level box")
+- Add ::first-line/::first-letter non-applicability note for grid
+  containers (CSS Grid 5.1)
+- Add markers at blockification (inline-grid → grid), formatting
+  context dispatch, and auto block size (max-content) sites
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs |  3 +++
+ layout/src/solver3/sizing.rs      | 10 ++++++++--
+ 2 files changed, 11 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..d50c2718 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2186,6 +2186,7 @@ fn needs_table_parent_wrapper(
+ // +spec:display-property-p034 - "display", "display type", "blockify", "blockification", "flow", "flow-root", "flex", "grid", "contents", "hidden" terms from CSS-DISPLAY-3 defined-here index
+ // +spec:display-property-p042 - inline-level display on flex children computing to block-level was REVERTED (no blockification of flex children by parent context)
+ // +spec:display-property-p042 - ::first-line and ::first-letter pseudo-elements do not apply to flex containers (not block containers)
++// +spec:inline-block-p018 - ::first-line and ::first-letter pseudo-elements do not apply to grid containers; grid containers do not contribute first formatted line/letter to ancestors (CSS Grid 5.1)
+ // +spec:display-property-p048 - clarified: inline-level→block-level conversion for flex children was reverted; ::first-line/::first-letter don't apply to flex containers (CSS-FLEXBOX-1 changes-2014)
+ // +spec:display-property-p048 - clarified: stretch checks computed value of cross-size property being auto, not percentage-that-behaves-as-auto (CSS-FLEXBOX-1 changes-2014)
+ // +spec:display-property-p048 - clarified: overflow property applies to flex containers (CSS-FLEXBOX-1 changes-2014)
+@@ -2247,6 +2248,7 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+                     // +spec:display-property-p008 - inline-grid blockifies to grid
+                     // +spec:display-property-p047 - inline-grid floated/abs-positioned computes to grid (CSS Grid 5.1 table amendment)
+                     // +spec:display-property-p046 - inline-grid floated/abs-positioned computes to grid (CSS Grid 5.1)
++                    // +spec:inline-block-p018 - inline-grid floated/abs-positioned computes to grid (CSS Grid 5.1 §9.7 table amendment)
+                     LayoutDisplay::InlineGrid => LayoutDisplay::Grid,
+                     // +spec:display-property-p008 - inline-flex blockifies to flex
+                     LayoutDisplay::InlineFlex => LayoutDisplay::Flex,
+@@ -2399,6 +2401,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         LayoutDisplay::TableCaption => FormattingContext::TableCaption,
+         // +spec:block-formatting-context-p027 - inline-grid floated/abs-positioned computes to grid (both map to same FC)
+         // +spec:display-property-p046 - grid container establishes grid FC; sized per formatting context rules (CSS Grid 5.2)
++        // +spec:inline-block-p018 - grid container sized per formatting context rules (BFC: as block box; IFC: as atomic inline-level box) (CSS Grid 5.2)
+         LayoutDisplay::Grid | LayoutDisplay::InlineGrid => FormattingContext::Grid,
+ 
+         // These less common display types default to block behavior
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..2fe644d9 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1199,6 +1199,7 @@ pub fn calculate_used_size_for_node(
+                     //
+                     // Note: Flex/Grid CONTAINERS behave like blocks for sizing purposes.
+                     // +spec:display-property-p047 - grid container auto inline size calculated as for non-replaced block boxes (CSS Grid 5.2)
++                    // +spec:inline-block-p018 - grid container in BFC: auto inline size as for non-replaced block boxes (CSS Grid 5.2)
+                     // Flex/Grid ITEMS have different sizing, but that's handled by Taffy
+                     // during the formatting context layout, not here.
+                     let available_width = containing_block_size.width
+@@ -1212,9 +1213,13 @@ pub fn calculate_used_size_for_node(
+                     available_width.max(0.0)
+                 }
+                 // +spec:inline-block-p001 - inline-block uses shrink-to-fit width as atomic inline-level box (CSS2§9.2.4)
+-                LayoutDisplay::Inline | LayoutDisplay::InlineBlock => {
++                // +spec:inline-block-p018 - inline-grid in IFC sized as atomic inline-level box (like inline-block) per CSS Grid 5.2
++                LayoutDisplay::Inline | LayoutDisplay::InlineBlock
++                | LayoutDisplay::InlineGrid | LayoutDisplay::InlineFlex => {
+                     // For inline-level elements, 'auto' width is the shrink-to-fit width,
+-                    // which is the max-content width
++                    // which is the max-content width.
++                    // CSS Grid 5.2: inline-grid in IFC is "sized as an atomic inline-level
++                    // box (such as an inline-block)".
+                     intrinsic.max_content_width
+                 }
+                 // Table and other display types use intrinsic sizing
+@@ -1298,6 +1303,7 @@ pub fn calculate_used_size_for_node(
+         // +spec:height-calculation-p006 - §10.6.2: auto height for replaced elements uses intrinsic height; §10.6.3: auto height for block non-replaced uses content height
+         // +spec:height-calculation-p014 - §10.6.3: block-level non-replaced auto height depends on children (bottom edge of last in-flow child)
+         // +spec:height-calculation-p023 - §10.6: auto height dispatch; height depends on box type (§10.6.2 replaced, §10.6.3 block non-replaced, §10.6.6 complicated cases)
++        // +spec:inline-block-p018 - grid container auto block size is its max-content size (CSS Grid 5.2)
+         LayoutHeight::Auto => {
+             // For 'auto' height, we initially use the intrinsic content height.
+             // For block containers, this will be updated later in the layout process
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,38 @@
+From 699daea4e4bdb6e0aa811a20899802bb4f5b82a3 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:49:32 +0100
+Subject: [PATCH] =?UTF-8?q?spec(margin-collapsing):=20annotate=20=C2=A73.3?=
+ =?UTF-8?q?=20box-sizing=20used=20values=20refer=20to=20border=20box=20(ma?=
+ =?UTF-8?q?rgin-collapsing-p004)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..b42b224d 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1414,6 +1414,7 @@ pub fn calculate_used_size_for_node(
+     );
+ 
+     // +spec:height-calculation-p013 - §8.1: width/height define content edge; padding/border/margin are optional surrounding areas
++    // +spec:margin-collapsing-p004 - css-sizing-3 §3.3: used values (as exposed through getComputedStyle()) refer to the border box
+     // Step 4: Convert to border-box dimensions, respecting box-sizing property
+     // CSS box-sizing:
+     // - content-box (default): width/height set content size, border+padding are added
+@@ -1425,6 +1426,7 @@ pub fn calculate_used_size_for_node(
+         }
+     };
+ 
++    // +spec:margin-collapsing-p004 - css-sizing-3 §3.3: border-box used values include padding+border in width/height
+     let (border_box_width, border_box_height) = match box_sizing {
+         azul_css::props::layout::LayoutBoxSizing::BorderBox => {
+             // border-box: The width/height values already include border and padding
+-- 
+2.39.5 (Apple Git-154)
+

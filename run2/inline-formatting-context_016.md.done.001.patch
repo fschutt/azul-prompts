@@ -1,0 +1,54 @@
+From 44c8283e1bc7c7ab0a015697bf8fe6f38316a61c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:00:42 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A79.4.2=20line=20box=20width/height=20behavior=20(inline-fo?=
+ =?UTF-8?q?rmatting-context-p016)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..b80d86c5 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -254,6 +254,7 @@ impl FloatingContext {
+         self.floats.push(FloatBox { kind, rect, margin });
+     }
+ 
++    // +spec:inline-formatting-context-p016 - §9.4.2: line box left edge touches left edge of containing block, right edge touches right edge; floats may reduce available width
+     // +spec:floats-p045 - §9.4.2: line boxes generally span full containing block width (left edge to right edge), but floats may reduce available width
+     // +spec:floats-p041 - §9.5: line boxes to the right of a float are shortened due to float's presence, resume normal width after the float
+     // +spec:floats-p037 - §9.8.3: line boxes to the left of the float are shortened; remaining text flows into them
+@@ -275,6 +276,7 @@ impl FloatingContext {
+         bfc_cross_size: f32,
+         wm: LayoutWritingMode,
+     ) -> (f32, f32) {
++        // +spec:inline-formatting-context-p016 - §9.4.2: in general, left edge of line box touches left edge of containing block and right edge touches right edge
+         // +spec:floats-p045 - §9.4.2: default line box edges touch left/right edges of containing block
+         let mut available_cross_start = 0.0_f32;
+         let mut available_cross_end = bfc_cross_size;
+@@ -288,6 +290,7 @@ impl FloatingContext {
+             let float_main_end = float_main_start + float.rect.size.main(wm)
+                 + float.margin.main_start(wm) + float.margin.main_end(wm);
+ 
++            // +spec:inline-formatting-context-p016 - §9.4.2: floating boxes may come between containing block edge and line box edge, so line boxes may vary in width
+             // +spec:floats-p041 - §9.5: overlap check ensures line boxes resume normal width after the float (no overlap = full containing block width)
+             // +spec:floats-p045 - §9.4.2: floating boxes may come between containing block edge and line box edge, varying line box width
+             // +spec:block-formatting-context-p016 - float overlap check uses float margin box bounds
+@@ -3099,6 +3102,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         .and_then(|s| s.get_property().copied())
+         .unwrap_or_default();
+ 
++    // +spec:inline-formatting-context-p016 - §9.4.2: line boxes in same IFC generally vary in height (e.g., tall image vs only text)
+     // +spec:height-calculation-p039 - §10.8: line height calculation (line-height and vertical-align properties)
+     // Get font-size for resolving line-height
+     // Use helper function which checks dependency chain first
+-- 
+2.39.5 (Apple Git-154)
+

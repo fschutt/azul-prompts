@@ -1,0 +1,63 @@
+From 7212ce13ac7b3845f4baef849190222d3275309e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:19:51 +0100
+Subject: [PATCH] =?UTF-8?q?spec(table-layout):=20annotate=20css-display-3?=
+ =?UTF-8?q?=20=C2=A72.4=20table=20display=20type=20definitions=20(table-la?=
+ =?UTF-8?q?yout-p047)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/layout_tree.rs | 5 +++++
+ 2 files changed, 6 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..fb5ae76c8 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -468,6 +468,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+             layout_bfc(ctx, tree, text_cache, node_index, constraints, &mut temp_float_cache)
+         }
+         // +spec:block-formatting-context-p012 - table box establishes a table formatting context (CSS 2.2 § 17.4)
++        // +spec:table-layout-p047 - css-display-3 § 2.4: table display type dispatches to table formatting context
+         FormattingContext::Table => layout_table_fc(ctx, tree, text_cache, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
+         // +spec:block-formatting-context-p018 - grid items are grid-level boxes, not block-level;
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668e..929b21df5 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2386,15 +2386,19 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         // element acts as both, with FormattingContext::Table implying BFC via
+         // establishes_new_bfc() in fc.rs.
+         LayoutDisplay::Table | LayoutDisplay::InlineTable => FormattingContext::Table,
++        // +spec:table-layout-p047 - css-display-3 § 2.4: table-row-group, table-header-group, table-footer-group display types
+         LayoutDisplay::TableRowGroup
+         | LayoutDisplay::TableHeaderGroup
+         | LayoutDisplay::TableFooterGroup => FormattingContext::TableRowGroup,
++        // +spec:table-layout-p047 - css-display-3 § 2.4: table-row display type
+         LayoutDisplay::TableRow => FormattingContext::TableRow,
++        // +spec:table-layout-p047 - css-display-3 § 2.4: table-cell display type (mapped via TableCell FC)
+         LayoutDisplay::TableCell => FormattingContext::TableCell,
+         // +spec:display-property-p013 - display:none causes element to generate no boxes; element and content removed from formatting structure entirely
+         // +spec:inline-block-p002 - display:none creates no box at all; descendants do not generate boxes either (CSS2§9.2.4)
+         LayoutDisplay::None => FormattingContext::None,
+         LayoutDisplay::Flex | LayoutDisplay::InlineFlex => FormattingContext::Flex,
++        // +spec:table-layout-p047 - css-display-3 § 2.4: table-column-group display type
+         LayoutDisplay::TableColumnGroup => FormattingContext::TableColumnGroup,
+         LayoutDisplay::TableCaption => FormattingContext::TableCaption,
+         // +spec:block-formatting-context-p027 - inline-grid floated/abs-positioned computes to grid (both map to same FC)
+@@ -2410,6 +2414,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         // reparented into following non-BFC block (or wrapped in anon block if no such
+         // block follows). Unimplemented: falls back to block FC.
+         // +spec:display-property-p035 - run-in sequence not followed by block generates anonymous block box around run-in + inline content
++        // +spec:table-layout-p047 - css-display-3 § 2.4: table-column display type (falls back to block FC)
+         LayoutDisplay::TableColumn | LayoutDisplay::RunIn | LayoutDisplay::Marker => {
+             FormattingContext::Block {
+                 establishes_new_context: true,
+-- 
+2.39.5 (Apple Git-154)
+

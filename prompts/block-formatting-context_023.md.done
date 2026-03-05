@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=78
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added two additional `+spec:block-formatting-context-p023` markers — one at the out-of-flow/in-flow skip site (line 1029) and one at the replaced element check function (line 2878) — complementing three existing markers at FC dispatch, BFC layout, and `establishes_new_bfc`. The spec paragraph is a cross-reference index from CSS Grid listing terms defined elsewhere; all key terms are now annotated at their implementation sites.

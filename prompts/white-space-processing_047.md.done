@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=7
+elapsed_secs=118
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/cache.rs`
+- **DESCRIPTION**: The code used Rust's `char::is_whitespace()` (which matches all Unicode whitespace including U+00A0 non-breaking space) instead of only CSS "document white space characters" (U+0020 space, U+0009 tab, segment breaks). Added `is_css_document_whitespace()` helper and replaced all white-space-processing uses of `is_whitespace()` with the correct character set per CSS Text 3 §4.1.

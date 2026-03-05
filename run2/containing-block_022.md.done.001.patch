@@ -1,0 +1,39 @@
+From 674867b7f2891dbe40f07a5d9aef193eca4b4e2b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:44:53 +0100
+Subject: [PATCH] =?UTF-8?q?spec(containing-block):=20annotate=20=C2=A79.8.?=
+ =?UTF-8?q?4=20absolute=20positioning=20examples=20-=20CB=20resolution,=20?=
+ =?UTF-8?q?top:auto=20static=20position,=20change=20bars=20pattern=20(cont?=
+ =?UTF-8?q?aining-block-p022)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..eba1cbdc 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -304,6 +304,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             // +spec:box-model-p007 - CSS Flexbox: auto margins treated as zero when computing abspos static position
+             // +spec:containing-block-p025 - §10.6.4: static position for top = distance from CB top to hypothetical box's top margin edge
+             // +spec:floats-p044 - §9.8.4: top:auto positions element at current line (static position), as in change bars example
++            // +spec:containing-block-p022 - §9.8.4: top:auto positions abs-pos element at current line (static position); change bars example uses this with left:-1em to float hyphens beside text
+             // +spec:height-calculation-p014 - §10.6.4: static position for top = distance from CB top edge to top margin edge of hypothetical box in normal flow
+             if top_is_auto && height_is_auto && bottom_is_auto {
+                 // +spec:height-calculation-p015 - §10.6.4: all three auto → set top to static, height from content per 10.6.7, solve for bottom
+@@ -479,6 +480,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+         let initial_pos = *current_pos;
+ 
+         // +spec:containing-block-p023 - §9.3: position:relative offsets box from normal flow position; following boxes calculated as if B were not offset
++        // +spec:containing-block-p022 - §9.8.4: relative positioning offsets paragraph from its normal flow position (e.g. left:10px with margin-right:10px anticipating the offset)
+         // top/bottom/left/right offsets are applied relative to the static position.
+         let mut delta_x = 0.0;
+         let mut delta_y = 0.0;
+-- 
+2.39.5 (Apple Git-154)
+

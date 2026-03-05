@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=66
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:margin-collapsing-p048` marker at the `layout_flex_grid` function documenting that flex-direction (row|row-reverse|column|column-reverse) and the order property are mapped to Taffy via `taffy_bridge.rs`, which handles all flex ordering and orientation per CSS Flexbox §5/§5.1.

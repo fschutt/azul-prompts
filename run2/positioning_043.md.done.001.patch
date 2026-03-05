@@ -1,0 +1,50 @@
+From be8af404cd5deeff54b68e5fa5931b0afea5a1bc Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:06:14 +0100
+Subject: [PATCH] =?UTF-8?q?spec(positioning):=20annotate=20css-grid-1=20?=
+ =?UTF-8?q?=C2=A78.5=20auto-placement=20and=20=C2=A79.1=20abspos=20grid=20?=
+ =?UTF-8?q?container=20CB=20(positioning-p043)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Grid auto-placement algorithm (§8.5) is delegated to Taffy via layout_flex_grid.
+Grid container as containing block for abspos elements (§9.1) is noted as not yet
+implemented - currently uses full padding box rather than the specific grid area
+determined by grid-placement properties.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/positioning.rs | 3 +++
+ 2 files changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..f9885b6a 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -507,6 +507,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+ // intrinsic size clamping by min/max main size)
+ // +spec:box-model-p043 - Flexbox §4.1: abspos flex children excluded from flex layout;
+ // main-axis static-position = where margin edges would be if sole flex item (auto margins = 0)
++// +spec:positioning-p043 - css-grid-1 §8.5: grid auto-placement algorithm (definite column, automatic positions) delegated to Taffy
+ /// Lays out a Flex or Grid formatting context using the Taffy layout engine.
+ ///
+ /// # CSS Spec References
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..d38f4c17 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -564,6 +564,9 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+ // +spec:containing-block-p030 - §10.1 example: positioning an element makes its CB the nearest positioned ancestor (e.g., positioning "em1" makes its CB "div1")
+ // +spec:containing-block-p041 - css-sizing-3 §2: the size of the containing block of an absolutely positioned element is always definite with respect to that element
+ // +spec:floats-p022 - §9.8.4: CB for absolutely positioned box = nearest positioned ancestor; if none, initial CB
++// +spec:positioning-p043 - css-grid-1 §9.1: if abspos element's CB is a grid container, CB = grid area from grid-placement properties;
++// offset properties (top/right/bottom/left) then refer to that grid area. Currently NOT implemented:
++// grid containers use the full padding box as CB rather than the specific grid area. Grid auto-placement (§8.5) is handled by Taffy.
+ fn find_absolute_containing_block_rect(
+     tree: &LayoutTree,
+     node_index: usize,
+-- 
+2.39.5 (Apple Git-154)
+

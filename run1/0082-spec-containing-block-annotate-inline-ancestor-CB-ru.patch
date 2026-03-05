@@ -1,0 +1,36 @@
+From ac6d5b8972406c84cfc6aac77a31e4d7ec77ab8d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:59:35 +0100
+Subject: [PATCH 082/205] spec(containing-block): annotate inline ancestor CB
+ rule (p038)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark the code path in find_absolute_containing_block_rect where inline
+ancestor containing blocks should be computed. Per CSS 2.2 §10.1, when
+the positioned ancestor is an inline element, the CB is the bounding box
+of the padding boxes of the first and last inline boxes. If the inline
+is split across multiple lines, the CB is undefined. Currently treated
+same as block ancestors (existing TODO).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 26c15ff49..02f9e0291 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -534,6 +534,7 @@ fn find_absolute_containing_block_rect(
+             // padding boxes of first and last inline boxes (undefined if split across lines in
+             // CSS 2.2). TODO: inline ancestor CB is not yet implemented; we currently treat
+             // inline ancestors the same as block ancestors (using padding edge).
++            // +spec:containing-block-p038 - §10.1: if ancestor is inline, CB = bounding box of padding boxes of first and last inline boxes; undefined if split across multiple lines in CSS 2.2 (TODO: not yet implemented, treating inline ancestors same as block ancestors)
+             // +spec:containing-block-p017 - §9.8.4: for inline box split across lines, first inline box's top/left edges serve as 'top'/'left' offset references (TODO: not yet implemented)
+ 
+             // +spec:containing-block-p018 - §10.1: abs-pos CB based on block container uses padding box for percentage width resolution
+-- 
+2.39.5 (Apple Git-154)
+

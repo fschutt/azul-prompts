@@ -1,0 +1,47 @@
+From 264d7568b8446d53306211df4bce01b69b2054cf Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 07:56:45 +0100
+Subject: [PATCH] spec(inline-block): annotate block container simultaneous
+ BFC+IFC establishment (inline-block-p046)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/layout_tree.rs | 2 ++
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..3e165f6a 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -451,6 +451,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:block-formatting-context-p017 - normal flow includes inline formatting of inline-level boxes
+         // +spec:block-formatting-context-p019 - IFC: boxes laid out horizontally from top of containing block
+         // +spec:box-model-p033 - §9.4.2: IFC established by block container with no block-level boxes; boxes laid out horizontally
++        // +spec:inline-block-p046 - block container can establish IFC (simultaneously with BFC when mixed content uses anonymous wrappers)
+         FormattingContext::Inline => layout_ifc(ctx, text_cache, tree, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
+         // +spec:block-formatting-context-p031 - atomic inline: inline-level box that establishes new formatting context, cannot split across lines
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..08a18108 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1003,6 +1003,7 @@ impl LayoutTreeBuilder {
+ 
+         // +spec:block-formatting-context-p033 - block container with only inline-level content
+         // +spec:display-property-p011 - block container with only inline-level content establishes new IFC; root inline box wraps all inline content
++        // +spec:inline-block-p046 - block container with only inline children establishes IFC (one half of simultaneous BFC+IFC)
+         if !has_block_child {
+             // All children are inline, no anonymous boxes needed.
+             if let Some(msgs) = debug_messages.as_mut() {
+@@ -1019,6 +1020,7 @@ impl LayoutTreeBuilder {
+ 
+         // +spec:block-formatting-context-p033 - mixed content: generate anonymous block boxes around inline runs
+         // +spec:display-property-p011 - block container generates anonymous block boxes to ensure only-inline or only-block constraint
++        // +spec:inline-block-p046 - mixed content: anonymous block wrappers let block container establish BFC and IFC simultaneously
+         // Mixed block and inline content requires anonymous wrappers.
+         let mut inline_run = Vec::new();
+ 
+-- 
+2.39.5 (Apple Git-154)
+

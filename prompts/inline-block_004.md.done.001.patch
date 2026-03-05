@@ -1,0 +1,33 @@
+From 64d07fa34bba9b8b3da05268cff9ac251a2716ff Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:04:41 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-block):=20annotate=20=C2=A79.2.2=20?=
+ =?UTF-8?q?inline=20box=20vs=20atomic=20inline-level=20box=20and=20anonymo?=
+ =?UTF-8?q?us=20inline=20boxes=20(inline-block-p004)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add missing +spec:inline-block-p004 marker at whitespace-collapsing code
+in process_block_children (layout_tree.rs) for §9.2.2.1 coverage.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..56322367 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1028,6 +1028,7 @@ impl LayoutTreeBuilder {
+                 // +spec:display-property-p004 - whitespace-only inline runs between block-level boxes do not generate anonymous block boxes
+                 // +spec:display-property-p013 - anonymous inline boxes: whitespace content that would be collapsed does not generate anonymous inline boxes (CSS2§9.2.2.1)
+                 // +spec:inline-block-p003 - whitespace content collapsed per white-space does not generate anonymous inline boxes (CSS2§9.2.2.1)
++                // +spec:inline-block-p004 - whitespace content collapsed per white-space does not generate anonymous inline boxes (CSS2§9.2.2.1)
+                 // CSS 2.1 §9.2.2.1: "White space content that would subsequently be collapsed
+                 // away according to the 'white-space' property does not generate any anonymous
+                 // inline boxes."
+-- 
+2.39.5 (Apple Git-154)
+

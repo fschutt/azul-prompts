@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=126
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED` (with minor fix: explicitly listing `InlineGrid`/`InlineFlex` in auto width branch)
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:inline-block-p018` markers at all implementation sites for CSS Grid 5.1-5.2: blockification of inline-grid, grid container sizing in BFC (block-like) and IFC (atomic inline-level box), auto block size = max-content, and `::first-line`/`::first-letter` non-applicability. Also explicitly added `InlineGrid` and `InlineFlex` to the inline-level auto width sizing branch (previously fell through to catch-all with identical result).

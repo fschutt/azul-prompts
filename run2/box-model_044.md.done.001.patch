@@ -1,0 +1,55 @@
+From b60d2eaa15d5b21d00c34dbf5826539f6e8fdbb6 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:43:22 +0100
+Subject: [PATCH] =?UTF-8?q?spec(box-model):=20annotate=20=C2=A78.3=20align?=
+ =?UTF-8?q?-items/align-self=20baseline=20and=20stretch=20alignment=20(box?=
+ =?UTF-8?q?-model-p044)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/taffy_bridge.rs | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/layout/src/solver3/taffy_bridge.rs b/layout/src/solver3/taffy_bridge.rs
+index 64a71234..c4881f7e 100644
+--- a/layout/src/solver3/taffy_bridge.rs
++++ b/layout/src/solver3/taffy_bridge.rs
+@@ -239,10 +239,12 @@ pub fn layout_flex_wrap_to_taffy(val: LayoutFlexWrapValue) -> taffy::FlexWrap {
+ 
+ pub fn layout_align_items_to_taffy(val: LayoutAlignItemsValue) -> taffy::AlignItems {
+     match val.get_property_or_default().unwrap_or_default() {
++        // +spec:box-model-p044 - §8.3 stretch: cross size of item's margin box stretched to match the flex line size
+         LayoutAlignItems::Stretch => taffy::AlignItems::Stretch,
+         LayoutAlignItems::Center => taffy::AlignItems::Center, // +spec:box-model-p041 - margin box centered in cross axis
+         LayoutAlignItems::Start => taffy::AlignItems::FlexStart,
+         LayoutAlignItems::End => taffy::AlignItems::FlexEnd,
++        // +spec:box-model-p044 - §8.3 baseline: items aligned so baselines match; largest baseline-to-cross-start-margin-edge distance placed flush against cross-start edge
+         LayoutAlignItems::Baseline => taffy::AlignItems::Baseline, // +spec:box-model-p041 - baseline alignment with cross-start margin edge
+     }
+ }
+@@ -253,7 +255,9 @@ pub fn layout_align_self_to_taffy(val: LayoutAlignSelfValue) -> Option<taffy::Al
+         LayoutAlignSelf::Start => Some(taffy::AlignSelf::FlexStart),
+         LayoutAlignSelf::End => Some(taffy::AlignSelf::FlexEnd),
+         LayoutAlignSelf::Center => Some(taffy::AlignSelf::Center),
++        // +spec:box-model-p044 - §8.3 baseline: if item lacks baseline in necessary axis, one is synthesized from border box
+         LayoutAlignSelf::Baseline => Some(taffy::AlignSelf::Baseline),
++        // +spec:box-model-p044 - §8.3 stretch: margin box cross size stretched to match line (only if cross size is auto and no auto cross margins)
+         LayoutAlignSelf::Stretch => Some(taffy::AlignSelf::Stretch),
+     }
+ }
+@@ -1131,6 +1135,9 @@ impl<'a, 'b, T: ParsedFontTrait> TaffyBridge<'a, 'b, T> {
+         style
+     }
+ 
++    // +spec:box-model-p044 - §8.3 stretch condition: cross size computes to auto AND neither cross-axis margin is auto
++    // (auto margin check handled by Taffy internally — auto margins absorb free space before stretch)
++    // +spec:box-model-p044 - §8.3 stretch: used value = length to make margin box cross size match line size
+     /// Determines if cross-axis intrinsic size should be suppressed for stretching.
+     ///
+     /// Per CSS Flexbox spec, align-items: stretch makes items fill the cross-axis
+-- 
+2.39.5 (Apple Git-154)
+

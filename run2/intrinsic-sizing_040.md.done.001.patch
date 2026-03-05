@@ -1,0 +1,97 @@
+From 81db612643d63493737e54dc3975bceec8d84bee Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:21:04 +0100
+Subject: [PATCH] spec(intrinsic-sizing): annotate css-sizing-3 index terms
+ (min-content, max-content, intrinsic size, natural dimensions)
+ (intrinsic-sizing-p040)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs |  4 ++++
+ layout/src/solver3/sizing.rs   | 12 ++++++++++++
+ 2 files changed, 16 insertions(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2b..e0e03376 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -356,12 +356,16 @@ pub type BoxProps = ResolvedBoxProps;
+ pub use azul_css::props::layout::{LayoutClear, LayoutFloat};
+ 
+ // +spec:box-model-p046 - css-sizing-3 references: intrinsic sizes (min-content, max-content) defined by css-sizing-3
++// +spec:intrinsic-sizing-p040 - css-sizing-3 index: "min-content" (§4.1), "max-content" (§4.2),
++// "intrinsic size" (§5.1) — this struct holds per-node intrinsic sizing results
+ /// Represents the intrinsic sizing information for an element, calculated
+ /// without knowledge of the final containing block size.
+ #[derive(Debug, Clone, Copy, Default)]
+ pub struct IntrinsicSizes {
++    // +spec:intrinsic-sizing-p040 - css-sizing-3 "min-content" inline/block size (§4.1)
+     /// The narrowest possible width, e.g., the width of the longest word.
+     pub min_content_width: f32,
++    // +spec:intrinsic-sizing-p040 - css-sizing-3 "max-content" inline/block size (§4.2)
+     /// The preferred width if infinite horizontal space is available.
+     pub max_content_width: f32,
+     /// The width specified by CSS properties, if any.
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..554d8df1 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -114,6 +114,8 @@ pub fn resolve_percentage_with_box_model(
+     (containing_block_dimension * percentage).max(0.0)
+ }
+ 
++// +spec:intrinsic-sizing-p040 - css-sizing-3 index: "intrinsic size" term defined in §5.1;
++// this bottom-up pass computes min-content and max-content sizes for all nodes
+ /// Phase 2a: Calculate intrinsic sizes (bottom-up pass)
+ pub fn calculate_intrinsic_sizes<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+@@ -233,6 +235,8 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             // +spec:containing-block-p049 - css-sizing-3 index: "initial containing block" term defined by css-display-3, used for replaced element fallback
+             // +spec:height-calculation-p006 - §10.6.2: replaced elements use intrinsic height; intrinsic ratio fallback; 2:1 ratio fallback
+             // +spec:height-calculation-p014 - §10.6.2: height auto + width auto + intrinsic height → use intrinsic height; height auto + intrinsic ratio → (used width)/ratio; fallback 2:1 ≤150px
++            // +spec:intrinsic-sizing-p040 - css-sizing-3 index references css-images-3 "natural dimensions"
++            // and "natural aspect ratio" for replaced elements (§5.1, §2.3)
+             // Images are replaced elements - get intrinsic size from the ImageRef
+             if let NodeType::Image(image_ref) = node_data.get_node_type() {
+                 let size = image_ref.get_size();
+@@ -447,6 +451,8 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+         // Get pre-loaded fonts from font manager
+         let loaded_fonts = self.ctx.font_manager.get_loaded_fonts();
+ 
++        // +spec:intrinsic-sizing-p040 - css-sizing-3 "min-content" (§4.1): layout with min-content
++        // constraint to find the narrowest width without overflow (longest unbreakable unit)
+         // Layout with "min-content" constraints (wrap at every opportunity)
+         let min_fragments = vec![LayoutFragment {
+             id: "min".to_string(),
+@@ -478,6 +484,8 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             }
+         };
+ 
++        // +spec:intrinsic-sizing-p040 - css-sizing-3 "max-content" (§4.2): layout with max-content
++        // constraint (infinite width) to find the natural width without wrapping
+         // Layout with "max-content" constraints (infinite width, no wrapping)
+         let max_fragments = vec![LayoutFragment {
+             id: "max".to_string(),
+@@ -1260,7 +1268,9 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:intrinsic-sizing-p040 - css-sizing-3 §3.2: "min-content" keyword resolves to min-content inline size
+         LayoutWidth::MinContent => intrinsic.min_content_width,
++        // +spec:intrinsic-sizing-p040 - css-sizing-3 §3.2: "max-content" keyword resolves to max-content inline size
+         LayoutWidth::MaxContent => intrinsic.max_content_width,
+         LayoutWidth::Calc(_) => intrinsic.max_content_width, // TODO: resolve calc
+     };
+@@ -1371,7 +1381,9 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:intrinsic-sizing-p040 - css-sizing-3 §3.2: "min-content" keyword resolves to min-content block size
+         LayoutHeight::MinContent => intrinsic.min_content_height,
++        // +spec:intrinsic-sizing-p040 - css-sizing-3 §3.2: "max-content" keyword resolves to max-content block size
+         LayoutHeight::MaxContent => intrinsic.max_content_height,
+         LayoutHeight::Calc(_) => intrinsic.max_content_height, // TODO: resolve calc
+     };
+-- 
+2.39.5 (Apple Git-154)
+

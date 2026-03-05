@@ -1,0 +1,30 @@
+From 70326138d7ae5526b0ecc87974e688b43fca0e63 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:40:56 +0100
+Subject: [PATCH] =?UTF-8?q?spec(box-model):=20annotate=20=C2=A710.6.4=20co?=
+ =?UTF-8?q?nstraint=20equation=20for=20absolutely=20positioned=20non-repla?=
+ =?UTF-8?q?ced=20elements=20(box-model-p022)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..05044cc3 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1443,6 +1443,7 @@ pub fn calculate_used_size_for_node(
+                 + _box_props.border.left
+                 + _box_props.border.right;
+             // +spec:height-calculation-p034 - §8.1: content-box height adds padding and border areas outside content
++            // +spec:box-model-p022 - §10.6.4: border_box_height = border-top-width + padding-top + height + padding-bottom + border-bottom-width
+             let border_box_height = constrained_height
+                 + _box_props.padding.top
+                 + _box_props.padding.bottom
+-- 
+2.39.5 (Apple Git-154)
+

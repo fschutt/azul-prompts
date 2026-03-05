@@ -1,0 +1,58 @@
+From a525fb2260d50c3654a74d98a0019b20aed1cc95 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:39:17 +0100
+Subject: [PATCH] spec(width-calculation): fix inline-block auto width to use
+ shrink-to-fit formula (width-calculation-p024)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+CSS 2.2 §10.3.9: For inline-block, non-replaced elements in normal flow,
+if 'width' is 'auto', the used value is the shrink-to-fit width as for
+floating elements.
+
+Before: inline-block auto width just used max_content_width (preferred width)
+After: uses shrink-to-fit = min(max(preferred_minimum, available), preferred)
+
+This matches the float formula already at line 1182 and ensures inline-block
+elements don't overflow their containing block when content is narrower than
+the available space.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 18 +++++++++++++++---
+ 1 file changed, 15 insertions(+), 3 deletions(-)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6fd..3733a262e 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1212,10 +1212,22 @@ pub fn calculate_used_size_for_node(
+                     available_width.max(0.0)
+                 }
+                 // +spec:inline-block-p001 - inline-block uses shrink-to-fit width as atomic inline-level box (CSS2§9.2.4)
++                // +spec:width-calculation-p024 - §10.3.9: inline-block non-replaced auto width uses shrink-to-fit width as for floats
+                 LayoutDisplay::Inline | LayoutDisplay::InlineBlock => {
+-                    // For inline-level elements, 'auto' width is the shrink-to-fit width,
+-                    // which is the max-content width
+-                    intrinsic.max_content_width
++                    // CSS 2.2 §10.3.9: If 'width' is 'auto', the used value is the
++                    // shrink-to-fit width as for floating elements.
++                    // shrink-to-fit = min(max(preferred minimum width, available width), preferred width)
++                    let available_width = (containing_block_size.width
++                        - _box_props.margin.left
++                        - _box_props.margin.right
++                        - _box_props.border.left
++                        - _box_props.border.right
++                        - _box_props.padding.left
++                        - _box_props.padding.right)
++                        .max(0.0);
++                    let preferred_minimum = intrinsic.min_content_width;
++                    let preferred = intrinsic.max_content_width;
++                    preferred_minimum.max(available_width).min(preferred).max(0.0)
+                 }
+                 // Table and other display types use intrinsic sizing
+                 _ => intrinsic.max_content_width,
+-- 
+2.39.5 (Apple Git-154)
+

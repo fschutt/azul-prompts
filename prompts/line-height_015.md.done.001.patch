@@ -1,0 +1,67 @@
+From fc25282a92e001642274ea8e1116861f22e99c3e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:41:36 +0100
+Subject: [PATCH] spec(line-height): implement strut in line box height
+ calculation (line-height-p015)
+
+The spec says: "The line box height is the distance between the uppermost
+box top and the lowermost box bottom. (This includes the strut.)"
+
+Previously, calculate_line_metrics computed line box height from only the
+content items' ascent/descent, without including the strut. The strut
+(an imaginary zero-width inline box with the parent's font/line-height)
+was only partially enforced in perform_fragment_layout for line spacing,
+but not in position_one_line where vertical alignment is calculated.
+
+Now position_one_line incorporates the strut by ensuring line_ascent and
+line_descent are each at least half the parent's line-height. This means
+the line_box_height used for vertical-align calculations (top, bottom,
+text-top, text-bottom) correctly includes the strut contribution.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 14 +++++++++++++-
+ 1 file changed, 13 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..9924b18f 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5915,6 +5915,7 @@ fn get_item_vertical_align(item: &ShapedItem) -> Option<VerticalAlign> {
+ // +spec:box-model-p026 - §10.6.1: inline non-replaced box uses only font ascent/descent for line box height, not vertical padding/border/margin
+ // +spec:box-model-p031 - §10.8.1: margins, borders, padding of non-replaced elements do not enter into line box calculation
+ // +spec:height-calculation-p030 - §10.8.1: margins, borders, padding of non-replaced inline elements do not enter line box height calculation; only font metrics (ascent/descent) are used for text clusters
++// +spec:line-height-p015 - §10.8: per-item vertical metrics contribute to uppermost/lowermost box edges of line box
+ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+     // (ascent, descent)
+     match item {
+@@ -5968,6 +5969,7 @@ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+ /// This determines the "line box" used for vertical alignment.
+ // +spec:box-model-p026 - §10.6.1: only line-height (via font metrics) used for line box height, not vertical padding/border/margin of inline non-replaced boxes
+ // +spec:height-calculation-p030 - §10.8.1: line box height derived from item vertical metrics which exclude inline non-replaced margin/border/padding; if line-height < content height, backgrounds may bleed into adjoining line boxes
++// +spec:line-height-p015 - §10.8: computes uppermost box top and lowermost box bottom across all inline boxes on the line
+ fn calculate_line_metrics(items: &[ShapedItem]) -> (f32, f32) {
+     // (max_ascent, max_descent)
+     items
+@@ -6763,7 +6765,17 @@ pub fn position_one_line<T: ParsedFontTrait>(
+     let is_vertical = constraints.is_vertical();
+ 
+     // The line box is calculated once for all items on the line, regardless of segment.
+-    let (line_ascent, line_descent) = calculate_line_metrics(&line_items);
++    let (content_ascent, content_descent) = calculate_line_metrics(&line_items);
++
++    // +spec:line-height-p015 - line box height includes the strut: an imaginary zero-width
++    // inline box with the block container's font and line-height. The strut's half-leading
++    // is distributed equally above and below the content area, ensuring the line box height
++    // is at least constraints.line_height (the parent element's computed line-height).
++    let strut_height = constraints.line_height;
++    let strut_half = strut_height / 2.0;
++    let line_ascent = content_ascent.max(strut_half);
++    let line_descent = content_descent.max(strut_half);
++    // +spec:line-height-p015 - line box height = distance from uppermost box top to lowermost box bottom
+     let line_box_height = line_ascent + line_descent;
+ 
+     // The baseline for the entire line is determined by its tallest item.
+-- 
+2.39.5 (Apple Git-154)
+

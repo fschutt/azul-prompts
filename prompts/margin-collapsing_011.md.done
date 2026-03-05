@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=76
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:margin-collapsing-p011` marker at `layout_flex_grid()` where Taffy handles the `order` property for visual-only reordering. This layout engine only handles visual rendering, so the spec requirement that `order` doesn't affect non-visual media or tab navigation is inherently satisfied.

@@ -1,0 +1,46 @@
+From 643c93af5aeefda811be6e98f573e2ec22b00e92 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:17:59 +0100
+Subject: [PATCH] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.8.3=20float?=
+ =?UTF-8?q?=20pulled=20out=20of=20flow,=20line=20boxes=20shortened,=20text?=
+ =?UTF-8?q?=20reflows=20(floats-p037)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 874e3f36..69262cc2 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -251,6 +251,7 @@ impl FloatingContext {
+         self.floats.push(FloatBox { kind, rect, margin });
+     }
+ 
++    // +spec:floats-p037 - §9.8.3: line boxes to the left of the float are shortened; remaining text flows into them
+     // +spec:floats-p001 - §9.5: line boxes next to a float are shortened due to float's presence, resume normal width after the float
+     // +spec:block-formatting-context-p041 - §9.5: line boxes next to a float are shortened due to float's presence
+     // +spec:floats-p004 - line boxes next to a float are shortened; resume normal width after the float
+@@ -701,6 +702,7 @@ fn resolve_explicit_dimension_height<T: ParsedFontTrait>(
+         .unwrap_or((None, false))
+ }
+ 
++// +spec:floats-p037 - §9.8.3: inner box pulled out of flow and floated to right margin; width assigned explicitly; line boxes shortened and remaining text flows into them
+ // +spec:floats-p018 - §9.1: float positioning scheme — float box shifted left/right within containing block
+ // +spec:floats-p014 - §9.5: a float is a box shifted to the left or right on the current line
+ // +spec:floats-p001 - §9.5: float positioning (float:left positions at line-left, content flows to the right)
+@@ -1149,6 +1151,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+                     main_pen
+                 );
+ 
++                // +spec:floats-p037 - §9.8.3: float is pulled out of normal flow (does not advance block pen)
+                 // +spec:floats-p018 - §9.1: floats are a distinct positioning scheme; floated boxes are out of normal flow
+                 // +spec:floats-p001 - §9.5: floats taken out of normal flow, don't advance block positioning pen
+                 // +spec:block-formatting-context-p035 - § 9.1: positioning scheme (float) - floats taken out of normal flow
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,42 @@
+From 4877a7a314784dce9e81124bb997b1dfdddaa57f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:03:20 +0100
+Subject: [PATCH] spec(positioning): annotate css-grid-1 index terms (position,
+ relative, static position, top/right/bottom/left) (positioning-p029)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..e28a0e72 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -34,6 +34,7 @@ use crate::{
+     },
+ };
+ 
++// +spec:positioning-p029 - css-grid-1 index: top, right, bottom, left offset properties defined by CSS-POSITION-3
+ #[derive(Debug, Default)]
+ struct PositionOffsets {
+     top: Option<f32>,
+@@ -42,6 +43,7 @@ struct PositionOffsets {
+     left: Option<f32>,
+ }
+ 
++// +spec:positioning-p029 - css-grid-1 index: position property (static, relative, absolute, fixed) defined by CSS-POSITION-3
+ /// Looks up the `position` property using the compact-cache-aware getter.
+ pub fn get_position_type(styled_dom: &StyledDom, dom_id: Option<NodeId>) -> LayoutPosition {
+     let Some(id) = dom_id else {
+@@ -423,6 +425,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+     Ok(())
+ }
+ 
++// +spec:positioning-p029 - css-grid-1 index: relative positioning and static position concepts defined by CSS-POSITION-3
+ /// Final pass to shift relatively positioned elements from their static flow position.
+ ///
+ /// This function now correctly resolves percentage-based offsets for `top`, `left`, etc.
+-- 
+2.39.5 (Apple Git-154)
+

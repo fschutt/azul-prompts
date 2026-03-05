@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=140
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`, `layout/src/solver3/sizing.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added `+spec:intrinsic-sizing-p003` marker comments at all implementation sites for CSS Sizing 3 terms referenced by css-grid-1's `index-defined-elsewhere` section: `IntrinsicSizes` struct (min-content/max-content/preferred size fields), `AvailableSpace` enum (definite, min-content constraint, max-content constraint), `inner_size`/outer size on `PositionedRectangle`/`BoxProps`, width/height keyword resolution for `MinContent`/`MaxContent`, and `Auto` width resolution (automatic size).

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=144
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Annotated Phase I collapsing/transformation implementation sites. The tab→space conversion and consecutive space collapsing for `normal`/`nowrap`/`pre-line` are correctly implemented in `fc.rs:split_text_for_whitespace`. For `pre`/`pre-wrap`/`break-spaces`, spaces are correctly preserved as non-collapsible. Documented two missing behaviors: `break-spaces` should allow soft wrap after every space/tab, and `pre-wrap` should only allow soft wrap at the end of a space sequence (not at each individual space).

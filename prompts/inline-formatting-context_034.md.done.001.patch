@@ -1,0 +1,83 @@
+From 003061528b4bcadf0a327aad456aabc2d5de0433 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:05:23 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A79.2.1=20block=20container=20/=20anonymous=20block=20box?=
+ =?UTF-8?q?=20generation=20(inline-formatting-context-p034)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 2 ++
+ layout/src/solver3/layout_tree.rs | 5 +++++
+ 2 files changed, 7 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..a5c1a676 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -451,6 +451,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:block-formatting-context-p017 - normal flow includes inline formatting of inline-level boxes
+         // +spec:block-formatting-context-p019 - IFC: boxes laid out horizontally from top of containing block
+         // +spec:box-model-p033 - §9.4.2: IFC established by block container with no block-level boxes; boxes laid out horizontally
++        // +spec:inline-formatting-context-p034 - §9.2.1: block container with no block-level children establishes IFC and contains only inline-level boxes
+         FormattingContext::Inline => layout_ifc(ctx, text_cache, tree, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
+         // +spec:block-formatting-context-p031 - atomic inline: inline-level box that establishes new formatting context, cannot split across lines
+@@ -459,6 +460,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:inline-block-p003 - inside of inline-block is formatted as a block box (CSS2§9.2.4)
+         // +spec:inline-block-p004 - inside of inline-block formatted as block box; element itself is atomic inline-level box (CSS2§9.2.2/9.2.4)
+         // +spec:inline-block-p006 - atomic inline: inline-block establishes new formatting context and cannot split across lines (CSS-DISPLAY-3 glossary)
++        // +spec:inline-formatting-context-p034 - §9.2.1: non-replaced inline-blocks are block containers but not block-level (not all block containers are block-level)
+         FormattingContext::InlineBlock => {
+             // CSS 2.2 § 9.4.1: "inline-blocks... establish new block formatting contexts"
+             // InlineBlock ALWAYS establishes a BFC for its contents.
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..b9bca24a 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -957,6 +957,7 @@ impl LayoutTreeBuilder {
+     // +spec:display-property-p018 - anonymous block boxes: inline content chunks around block-level elements get wrapped in anonymous block boxes (CSS2§9.2.1.1)
+     // +spec:display-property-p017 - if a block container has a block-level box inside it, force it to have only block-level boxes by wrapping inline runs in anonymous block boxes (CSS2§9.2.1.1)
+     // +spec:display-property-p032 - boxes which blockify their contents can't directly contain inline-level content; inline runs wrapped in anonymous block container (CSS-DISPLAY-3 Appendix C)
++    // +spec:inline-formatting-context-p034 - §9.2.1.1: anonymous block boxes wrap inline runs when block container has mixed inline/block content
+     /// Handles children of a block-level element, creating anonymous block
+     /// wrappers for consecutive runs of inline-level children if necessary.
+     fn process_block_children(
+@@ -1003,6 +1004,7 @@ impl LayoutTreeBuilder {
+ 
+         // +spec:block-formatting-context-p033 - block container with only inline-level content
+         // +spec:display-property-p011 - block container with only inline-level content establishes new IFC; root inline box wraps all inline content
++        // +spec:inline-formatting-context-p034 - §9.2.1: block container with no block-level boxes establishes IFC containing only inline-level boxes
+         if !has_block_child {
+             // All children are inline, no anonymous boxes needed.
+             if let Some(msgs) = debug_messages.as_mut() {
+@@ -1019,6 +1021,7 @@ impl LayoutTreeBuilder {
+ 
+         // +spec:block-formatting-context-p033 - mixed content: generate anonymous block boxes around inline runs
+         // +spec:display-property-p011 - block container generates anonymous block boxes to ensure only-inline or only-block constraint
++        // +spec:inline-formatting-context-p034 - §9.2.1.1: force block container to have only block-level boxes by wrapping inline runs
+         // Mixed block and inline content requires anonymous wrappers.
+         let mut inline_run = Vec::new();
+ 
+@@ -1688,6 +1691,7 @@ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+ /// by a block container box that contains no block-level boxes."
+ // +spec:block-formatting-context-p031 - block container: contains only inline-level boxes (IFC) or only block-level boxes (BFC)
+ // +spec:display-property-p011 - block container contains only inline-level boxes (IFC) or only block-level boxes (BFC)
++// +spec:inline-formatting-context-p034 - §9.2.1: block container either contains only block-level boxes or only inline-level boxes
+ // +spec:inline-block-p005 - block container: contains only inline-level boxes (IFC) or only block-level boxes (BFC), possibly generating anonymous block boxes (glossary)
+ // +spec:display-property-p024 - "block container", "in-flow", "flow layout" terms defined by [CSS-DISPLAY-4]
+ // +spec:display-property-p031 - "in flow", "in-flow", "flow", "flow layout", "flow-root" terms defined in CSS-DISPLAY-3 index
+@@ -2357,6 +2361,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         // block container box that contains no block-level boxes."
+         // Check if this block container has only inline-level children.
+         // +spec:display-property-p011 - block box = block-level + block container; establishes IFC if only inline children, else BFC
++        // +spec:inline-formatting-context-p034 - §9.2.1: block-level elements (display:block,list-item) generate block-level principal box; block container establishes IFC or contains only block-level boxes
+         LayoutDisplay::Block | LayoutDisplay::FlowRoot | LayoutDisplay::ListItem => {
+             if has_only_inline_children(styled_dom, node_id) {
+                 // +spec:display-property-p011 - block container with only inline content establishes new IFC
+-- 
+2.39.5 (Apple Git-154)
+

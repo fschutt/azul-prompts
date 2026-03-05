@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=7
+elapsed_secs=200
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Added `OverflowWrap` enum (Normal/Anywhere/BreakWord) and `overflow_wrap` field to `UnifiedConstraints`. Updated `break_one_line` to break unbreakable sequences at cluster boundaries for `anywhere`/`break-word`, and implemented the spec distinction where `anywhere` soft wrap opportunities are considered for min-content intrinsic sizes but `break-word` opportunities are not.

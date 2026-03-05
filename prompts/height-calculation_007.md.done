@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=34
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The implementation at line 371-383 correctly handles §10.6.4 rule 4: when `top` is auto but `height` and `bottom` are not, auto margins are set to 0 and `top` is solved from the constraint equation. Added spec quote as inline comment for traceability.

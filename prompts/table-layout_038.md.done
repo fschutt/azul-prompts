@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=4
+elapsed_secs=291
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Implemented §17.6.1.1 `empty-cells:hide` zero-height row behavior — added `get_empty_cells_property()` getter, `hidden_empty_rows` tracking in `TableLayoutContext`, and adjusted table height calculation + row positioning to apply vertical border-spacing on only one side for rows where all cells have `empty-cells:hide` and no visible content. Added `+spec:table-layout-p038` markers at all 8 implementation sites covering border-spacing, table width definition, edge cell distance, and empty-cells handling.

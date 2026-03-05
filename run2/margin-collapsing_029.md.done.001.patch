@@ -1,0 +1,38 @@
+From 79f205bbb17d8fb6da72795a631d17e004baeda0 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 12:53:45 +0100
+Subject: [PATCH] =?UTF-8?q?spec(margin-collapsing):=20annotate=20=C2=A77.3?=
+ =?UTF-8?q?=20shaping=20across=20element=20boundaries=20(margin-collapsing?=
+ =?UTF-8?q?-p029)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Text is shaped per-element (per StyledRun), not across inline element
+boundaries. The spec states UAs are not required to pass context through
+multiple inline boundaries for complex script shaping. The current
+implementation already complies by collecting text runs per-element in
+collect_inline_span_recursive and shaping each run independently in text3.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..f5557439 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -6443,6 +6443,9 @@ fn collect_inline_span_recursive<T: ParsedFontTrait>(
+         let node_data = &ctx.styled_dom.node_data.as_container()[child_dom_id];
+ 
+         // CASE 1: Text node - collect with span's style
++        // +spec:margin-collapsing-p029 - §7.3 shaping across element boundaries: text is shaped
++        // per-element (per StyledRun), not across inline element boundaries; the UA is not
++        // required to pass context through multiple inline boundaries for shaping
+         // Use split_text_for_whitespace to correctly handle white-space: pre-wrap with \n
+         if let NodeType::Text(ref text_content) = node_data.get_node_type() {
+             debug_info!(
+-- 
+2.39.5 (Apple Git-154)
+

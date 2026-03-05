@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=50
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:margin-collapsing-p018` marker at the grid/flex container layout path (line ~637) where `vertical_margins_are_collapsible: Line::FALSE` prevents margins from collapsing through grid container boundaries — the margin-collapsing implication of grid tracks being declared/sized explicitly or implicitly.

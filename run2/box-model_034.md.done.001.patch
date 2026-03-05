@@ -1,0 +1,83 @@
+From fd93ec02d3740a2b5d9986a173c4b3179853b47a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:42:59 +0100
+Subject: [PATCH] spec(box-model): implement table wrapper for display:table
+ flex items (box-model-p034)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+When a flex container has a child with display:table or display:inline-table,
+wrap it in a TableWrapper anonymous box so the wrapper becomes the flex item.
+This matches CSS Flexbox §4: align-self applies to the wrapper, flex longhands
+apply to the inner table box, and caption contents contribute to the wrapper's
+min/max-content sizes.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 35 +++++++++++++++++++++++++------
+ 1 file changed, 29 insertions(+), 6 deletions(-)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..40467678 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -929,9 +929,8 @@ impl LayoutTreeBuilder {
+             // formatting context layout and don't require anonymous box generation at this stage.
+             // +spec:display-property-p035 - RunIn falls through here; run-in sequence fixup (wrapping
+             // in anonymous block or merging into following block) is not yet implemented (CSS-DISPLAY-3 §5)
+-            // +spec:box-model-p034 - TODO: for flex/grid containers, children with display:table
+-            // should generate a table wrapper box that becomes the flex item; caption contents
+-            // contribute to wrapper's min/max-content sizes; flex longhands apply to inner table box
++            // +spec:box-model-p034 - for flex containers, display:table children are wrapped in
++            // TableWrapper anonymous box in process_flex_children(); grid containers not yet handled
+             _ => {
+                 // +spec:display-property-p007 - display:none generates zero boxes (CSS2§9.1)
+                 // Filter out display: none children - they don't participate in layout
+@@ -1165,7 +1164,20 @@ impl LayoutTreeBuilder {
+         if !has_inline_content {
+             // All children are block-level, each becomes a flex item directly
+             for child_id in children {
+-                self.process_node(styled_dom, child_id, Some(parent_idx), debug_messages)?;
++                // +spec:box-model-p034 - for flex items with display:table, the table wrapper
++                // box becomes the flex item; align-self applies to the wrapper, flex longhands
++                // apply to the inner table box, caption contents contribute to wrapper min/max-content
++                let child_display = get_display_type(styled_dom, child_id);
++                if matches!(child_display, LayoutDisplay::Table | LayoutDisplay::InlineTable) {
++                    let wrapper_idx = self.create_anonymous_node(
++                        parent_idx,
++                        AnonymousBoxType::TableWrapper,
++                        FormattingContext::Block { establishes_new_context: true },
++                    );
++                    self.process_node(styled_dom, child_id, Some(wrapper_idx), debug_messages)?;
++                } else {
++                    self.process_node(styled_dom, child_id, Some(parent_idx), debug_messages)?;
++                }
+             }
+             return Ok(());
+         }
+@@ -1207,8 +1219,19 @@ impl LayoutTreeBuilder {
+                     }
+                     inline_run.clear();
+                 }
+-                // Block-level child becomes a flex item directly
+-                self.process_node(styled_dom, child_id, Some(parent_idx), debug_messages)?;
++                // +spec:box-model-p034 - for flex items with display:table, wrap in TableWrapper
++                let child_display = get_display_type(styled_dom, child_id);
++                if matches!(child_display, LayoutDisplay::Table | LayoutDisplay::InlineTable) {
++                    let wrapper_idx = self.create_anonymous_node(
++                        parent_idx,
++                        AnonymousBoxType::TableWrapper,
++                        FormattingContext::Block { establishes_new_context: true },
++                    );
++                    self.process_node(styled_dom, child_id, Some(wrapper_idx), debug_messages)?;
++                } else {
++                    // Block-level child becomes a flex item directly
++                    self.process_node(styled_dom, child_id, Some(parent_idx), debug_messages)?;
++                }
+             }
+         }
+ 
+-- 
+2.39.5 (Apple Git-154)
+

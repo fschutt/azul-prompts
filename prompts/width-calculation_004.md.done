@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=114
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:width-calculation-p004` markers at all implementation sites for §10.3.1 (inline non-replaced width doesn't apply), §10.3.2 (inline replaced intrinsic width resolution and 300px fallback), §10.3.3 (block-level non-replaced constraint equation for auto width and auto margin centering), and the §10.3 note about tentative width being subject to min/max recalculation. The existing code correctly implements these spec requirements.

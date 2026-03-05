@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=64
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Annotated the flex layout dispatch point (`layout_flex_grid`) with `+spec:margin-collapsing-p023` noting that CSS Flexbox §10.1 flex fragmentation (rerunning flex layout when a flex item causes a forced break, ignoring forced breaks within flex items) is not implemented — flex layout is delegated to Taffy without fragmentation support.

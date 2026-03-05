@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=48
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added `+spec:floats-p023` marker at the relative positioning adjustment site (`adjust_relative_positions`), confirming that relative positioning offsets are applied after layout so subsequent content is unaffected — matching §9.8.2's requirement. The float positioning (`position_float`), line box shortening (`available_line_box_space`), and clear property handling were already correctly annotated in `fc.rs`.

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=52
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:floats-p018` marker at `generate_layout_tree()` (line 832) to complement the three existing markers in `fc.rs`. The spec paragraph covers §9.1's introduction stating layout is governed by box dimensions/type and positioning scheme — all correctly implemented via formatting context dispatch, float positioning, and float-out-of-flow handling.

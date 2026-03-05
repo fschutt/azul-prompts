@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=58
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The text-indent property is correctly implemented — resolved in fc.rs and applied to the first line's first segment in cache.rs, additive with `start_x` which already accounts for float exclusions. Updated marker comments to clarify the no-floats behavior described in the spec paragraph.

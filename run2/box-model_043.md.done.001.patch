@@ -1,0 +1,30 @@
+From 65e6827a9198e7abc507b97cc313997ed1160bc5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:42:41 +0100
+Subject: [PATCH] =?UTF-8?q?spec(box-model):=20annotate=20=C2=A74.1=20abspo?=
+ =?UTF-8?q?s=20flex=20child=20auto=20margins=20treated=20as=20zero=20(box-?=
+ =?UTF-8?q?model-p043)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2b..567e580a 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -148,6 +148,7 @@ impl UnresolvedMargin {
+             // +spec:block-formatting-context-p046 - §10.6.2/§10.6.3: auto vertical margins resolve to 0
+             // +spec:box-model-p004 - §10.6.2/§10.6.3: auto margin-top/margin-bottom used value is 0
+             // +spec:box-model-p008 - CSS Flexbox: auto margins treated as zero for abspos flex child static position
++            // +spec:box-model-p043 - Flexbox §4.1: auto margins on abspos flex child treated as zero for static-position calculation
+             // +spec:box-model-p025 - §10.6.3: if margin-top or margin-bottom are auto, their used value is 0
+             // +spec:height-calculation-p012 - §10.6.3: if margin-top or margin-bottom are auto, their used value is 0
+             // +spec:height-calculation-p005 - §10.6.2: if margin-top or margin-bottom are auto, their used value is 0
+-- 
+2.39.5 (Apple Git-154)
+

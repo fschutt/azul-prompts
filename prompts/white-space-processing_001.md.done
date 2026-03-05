@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=88
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added `+spec:white-space-processing-p001` markers at 5 implementation sites: the white-space→TextWrap mapping (wrapping behavior), and the `split_text_for_whitespace()` function's three branches for `pre/pre-wrap/break-spaces` (preserve whitespace), `pre-line` (collapse but honor newlines), and `normal/nowrap` (collapse to single character), plus the Phase II trimming code in cache.rs. The implementation correctly handles all six `white-space` values per the spec.

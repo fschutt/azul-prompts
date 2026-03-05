@@ -1,0 +1,45 @@
+From c83b60fa0a93112e948de73bc2e655a21143efaa Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:17:08 +0100
+Subject: [PATCH 155/205] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.5=20?=
+ =?UTF-8?q?float=20shift-to-edge=20and=20line=20box=20top=20alignment=20(f?=
+ =?UTF-8?q?loats-p036)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 3 ++-
+ layout/src/solver3/layout_tree.rs | 1 +
+ 2 files changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 9c1dd1725..0105152e7 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -811,7 +811,8 @@ fn position_float(
+         } else {
+             // +spec:block-formatting-context-p043 - no overlapping floats; clamp to containing block edges
+             // +spec:floats-p030 - §9.5.1: clamp float to containing block edges (fallback when no overlapping floats)
+-            // +spec:floats-p040 - §9.5.1: float placed as far left/right as possible; allowed to overflow at opposite edge            if float_type == LayoutFloat::Left {
++            // +spec:floats-p040 - §9.5.1: float placed as far left/right as possible; allowed to overflow at opposite edge
++            if float_type == LayoutFloat::Left {
+                 break avail_start.max(0.0) + margin.cross_start(wm);
+             } else {
+                 break (avail_end.min(bfc_cross_size) - total_cross).max(0.0) + margin.cross_start(wm);
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 92551bf80..79e9a573f 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2204,6 +2204,7 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+             let position = get_position(styled_dom, node_id, node_state);
+ 
+             if \!float.is_none() || position.is_absolute_or_fixed() {
++                // +spec:floats-p039 - §9.7: when position is absolute/fixed, float computes to none and display is set per blockification table
+                 return match specified {
+                     // +spec:display-property-p008 - inline-grid blockifies to grid
+                     // +spec:display-property-p047 - inline-grid floated/abs-positioned computes to grid (CSS Grid 5.1 table amendment)
+-- 
+2.39.5 (Apple Git-154)
+

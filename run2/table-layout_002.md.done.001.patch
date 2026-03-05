@@ -1,0 +1,119 @@
+From 96e89d98ef3552733737e135559c6c477145a07e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:08:18 +0100
+Subject: [PATCH] =?UTF-8?q?spec(table-layout):=20fix=20misparenting=20rule?=
+ =?UTF-8?q?s=20and=20annotate=20=C2=A717.2.1/=C2=A717.3/=C2=A717.4=20(tabl?=
+ =?UTF-8?q?e-layout-p002)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Fix needs_table_parent_wrapper to handle all misparenting cases from §17.2.1:
+- table-row: add InlineTable as valid parent (was missing)
+- table-column: add missing check (misparented if not in column-group/table/inline-table)
+- table-column-group/table-caption: add missing checks (misparented if not in table/inline-table)
+- row-group: add InlineTable as valid parent (was missing, only checked Table)
+
+Also annotate existing implementations of §17.3 (column properties in border
+conflict resolution) and §17.4 (table wrapper box, block/inline-level table).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          |  3 +++
+ layout/src/solver3/layout_tree.rs | 21 ++++++++++++++++++---
+ 2 files changed, 21 insertions(+), 3 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..128eb68e 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3451,6 +3451,8 @@ impl TableLayoutContext {
+     }
+ }
+ 
++// +spec:table-layout-p002 - §17.3: border properties on columns apply only when border-collapse:collapse
++// +spec:table-layout-p002 - §17.3: conflict resolution algorithm selects border styles at every cell edge
+ /// Source of a border in the border conflict resolution algorithm
+ #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+ pub enum BorderSource {
+@@ -4372,6 +4374,7 @@ fn analyze_table_structure<T: ParsedFontTrait>(
+ ///
+ /// - CSS 2.2 Section 17.2: Column groups contain columns
+ /// - CSS 2.2 Section 17.6: Columns can have visibility:collapse
++// +spec:table-layout-p002 - §17.3: column visibility:collapse hides cells and diminishes table width
+ fn analyze_table_colgroup<T: ParsedFontTrait>(
+     tree: &LayoutTree,
+     colgroup_index: usize,
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..eaa4049d 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -652,6 +652,7 @@ pub enum AnonymousBoxType {
+     ListItemMarker,
+     // +spec:box-model-p007 - CSS Flexbox §3: for flex items with display:table, the table wrapper box becomes the flex item
+     // +spec:box-model-p034 - table wrapper box becomes the flex item; align-self applies to wrapper
++    // +spec:table-layout-p002 - §17.4: table generates table wrapper box containing table box + caption boxes
+     /// Anonymous table wrapper
+     TableWrapper,
+     /// Anonymous table row group (tbody)
+@@ -2127,6 +2128,7 @@ fn needs_table_parent_wrapper(
+ ) -> Option<AnonymousBoxType> {
+     let child_display = get_display_type(styled_dom, node_id);
+ 
++    // +spec:table-layout-p002 - §17.2.1: table-cell not in table-row gets anonymous table-row wrapper
+     // CSS 2.2 Section 17.2.1, Stage 3:
+     // If we have a table-cell but parent is not a table-row, need anonymous row
+     if child_display == LayoutDisplay::TableCell {
+@@ -2141,10 +2143,11 @@ fn needs_table_parent_wrapper(
+             _ => Some(AnonymousBoxType::TableRow),
+         }
+     }
+-    // If we have a table-row but parent is not a table/row-group, need anonymous table
++    // +spec:table-layout-p002 - §17.2.1: table-row misparented if parent is not row-group/table/inline-table
+     else if matches!(child_display, LayoutDisplay::TableRow) {
+         match parent_display {
+             LayoutDisplay::Table
++            | LayoutDisplay::InlineTable
+             | LayoutDisplay::TableRowGroup
+             | LayoutDisplay::TableHeaderGroup
+             | LayoutDisplay::TableFooterGroup => {
+@@ -2153,15 +2156,26 @@ fn needs_table_parent_wrapper(
+             _ => Some(AnonymousBoxType::TableWrapper),
+         }
+     }
+-    // If we have a row-group but parent is not a table, need anonymous table
++    // +spec:table-layout-p002 - §17.2.1: table-column misparented if parent is not column-group/table/inline-table
++    else if matches!(child_display, LayoutDisplay::TableColumn) {
++        match parent_display {
++            LayoutDisplay::TableColumnGroup
++            | LayoutDisplay::Table
++            | LayoutDisplay::InlineTable => None,
++            _ => Some(AnonymousBoxType::TableWrapper),
++        }
++    }
++    // +spec:table-layout-p002 - §17.2.1: row-group/column-group/caption misparented if parent is not table/inline-table
+     else if matches!(
+         child_display,
+         LayoutDisplay::TableRowGroup
+             | LayoutDisplay::TableHeaderGroup
+             | LayoutDisplay::TableFooterGroup
++            | LayoutDisplay::TableColumnGroup
++            | LayoutDisplay::TableCaption
+     ) {
+         match parent_display {
+-            LayoutDisplay::Table => None,
++            LayoutDisplay::Table | LayoutDisplay::InlineTable => None,
+             _ => Some(AnonymousBoxType::TableWrapper),
+         }
+     } else {
+@@ -2382,6 +2396,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         // establishes BFC; table box establishes table formatting context (CSS 2.2 § 17.4)
+         // +spec:block-formatting-context-p015 - table wrapper box establishes BFC,
+         // table box establishes table formatting context (CSS 2.2 § 17.4)
++        // +spec:table-layout-p002 - §17.4: table behaves as block-level (table) or inline-level (inline-table)
+         // NOTE: currently we do not split into wrapper + table box; the table
+         // element acts as both, with FormattingContext::Table implying BFC via
+         // establishes_new_bfc() in fc.rs.
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=148
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Annotated the implementation of CSS 2.2 §9.5 float positioning rules, specifically Rule 5 ("float between two collapsing margins positioned as if in an anonymous block parent"). The existing code correctly handles this: `main_pen + last_margin_bottom` places the float at the pending margin edge, and not advancing `main_pen` preserves the collapse chain between surrounding in-flow siblings. Added `+spec:margin-collapsing-p003` markers at 6 sites covering Rule 4, Rule 5, clearance, and the position_float function.

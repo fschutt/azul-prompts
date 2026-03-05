@@ -1,0 +1,30 @@
+From 57467d0ede59fce0eb9f0ae8ad5aeb8cfb213373 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:00:37 +0100
+Subject: [PATCH] =?UTF-8?q?spec(height-calculation):=20annotate=20=C2=A79.?=
+ =?UTF-8?q?5.2=20clearance=20computation=20in=20clearance=5Foffset=20(heig?=
+ =?UTF-8?q?ht-calculation-p020)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..b12800cc 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -352,6 +352,7 @@ impl FloatingContext {
+     //   alternative since spec proves C2 < C1); negative clearance supported (e.g. -1em)
+     // +spec:floats-p031 - §9.5.2: clear:both requires top border edge below bottom outer edge of all left-floating AND right-floating boxes from earlier in source
+     // +spec:height-calculation-p021 - §9.5.2: clearance_offset computes bottom outer edge of lowest float to be cleared; uses simpler alternative allowed by spec
++    // +spec:height-calculation-p020 - §9.5.2: clearance computation uses C1 (flush with float bottom); spec proves C2 < C1 so C = max(C1,C2) = C1; negative clearance values are implicit (position-based)
+     /// Returns the main-axis offset needed to be clear of floats of the given type.
+     pub fn clearance_offset(
+         &self,
+-- 
+2.39.5 (Apple Git-154)
+

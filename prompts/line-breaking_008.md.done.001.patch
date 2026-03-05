@@ -1,0 +1,246 @@
+From 81e241cac9eebb7598539ca69a25a07bfc49e99e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:27:02 +0100
+Subject: [PATCH] spec(line-breaking): implement word-break property (normal,
+ break-all, keep-all) (line-breaking-p008)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add WordBreak enum with Normal, BreakAll, KeepAll variants per CSS Text §5.2.
+Wire into UnifiedConstraints and break_one_line:
+- BreakAll: each cluster is its own breakable unit (letters treated as ID),
+  hyphenation is disabled per spec
+- KeepAll: only break at explicit spaces/punctuation, suppress inter-letter breaks
+- Normal: existing word-boundary breaking behavior
+
+Annotate knuth_plass.rs convert_items_to_nodes with TODO for KP integration.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs       | 109 +++++++++++++++++++++++++-------
+ layout/src/text3/knuth_plass.rs |   3 +
+ 2 files changed, 88 insertions(+), 24 deletions(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..db96aab5 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -723,6 +723,8 @@ pub struct UnifiedConstraints {
+     pub columns: u32,
+     pub column_gap: f32,
+     pub hanging_punctuation: bool,
++    // +spec:line-breaking-p008 - word-break property on UnifiedConstraints
++    pub word_break: WordBreak,
+ }
+ 
+ impl Default for UnifiedConstraints {
+@@ -759,6 +761,7 @@ impl Default for UnifiedConstraints {
+             initial_letter: None,
+             line_clamp: None,
+             text_wrap: TextWrap::default(),
++            word_break: WordBreak::default(),
+         }
+     }
+ }
+@@ -787,6 +790,7 @@ impl Hash for UnifiedConstraints {
+         self.columns.hash(state);
+         (self.column_gap.round() as usize).hash(state);
+         self.hanging_punctuation.hash(state);
++        self.word_break.hash(state);
+     }
+ }
+ 
+@@ -815,6 +819,7 @@ impl PartialEq for UnifiedConstraints {
+             && self.columns == other.columns
+             && round_eq(self.column_gap, other.column_gap)
+             && self.hanging_punctuation == other.hanging_punctuation
++            && self.word_break == other.word_break
+     }
+ }
+ 
+@@ -2407,6 +2412,22 @@ pub enum TextAlign {
+     JustifyAll, // Justify including last line
+ }
+ 
++// +spec:line-breaking-p008 - §5.2 word-break property: normal, break-all, keep-all
++#[derive(Debug, Clone, Copy, PartialEq, Default, Hash, Eq, PartialOrd, Ord)]
++pub enum WordBreak {
++    /// Words break according to their customary rules.
++    /// Korean allows breaks between Hangul/Hanja; Ethiopic does not break within words.
++    #[default]
++    Normal,
++    /// In addition to normal soft wrap opportunities, allow breaks between any
++    /// typographic letter units (AL, NU, SA classes treated as ID for line-breaking).
++    /// Hyphenation is not applied when break-all is active.
++    BreakAll,
++    /// Suppress implicit soft wrap opportunities between typographic letter units
++    /// (NU, AL, AI, ID classes). Only break at explicit spaces/punctuation.
++    KeepAll,
++}
++
+ // Vertical text orientation for individual characters
+ #[derive(Debug, Clone, Copy, PartialEq, Default, Eq, PartialOrd, Ord, Hash)]
+ pub enum TextOrientation {
+@@ -6254,7 +6275,7 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+             // "When an inline box exceeds the logical width of a line box, it is split
+             // into several fragments, which are partitioned across multiple line boxes."
+             let (mut line_items, was_hyphenated) =
+-                break_one_line(cursor, &line_constraints, false, hyphenator.as_ref(), fonts);
++                break_one_line(cursor, &line_constraints, false, hyphenator.as_ref(), fonts, fragment_constraints.word_break);
+             // +spec:box-model-p032 - §9.4.2: empty line boxes (no text, no in-flow content)
+             // are treated as not existing — skip them entirely
+             if line_items.is_empty() {
+@@ -6379,12 +6400,14 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+ /// - \u274c line-break property (auto, loose, normal, strict, anywhere)
+ /// - \u274c overflow-wrap: anywhere vs break-word distinction
+ /// - \u274c white-space: break-spaces handling
++// +spec:line-breaking-p008 - break_one_line uses word_break to control break opportunities
+ pub fn break_one_line<T: ParsedFontTrait>(
+     cursor: &mut BreakCursor,
+     line_constraints: &LineConstraints,
+     is_vertical: bool,
+     hyphenator: Option<&Standard>,
+     fonts: &LoadedFonts<T>,
++    word_break: WordBreak,
+ ) -> (Vec<ShapedItem>, bool) {
+     let mut line_items = Vec::new();
+     let mut current_width = 0.0;
+@@ -6397,7 +6420,7 @@ pub fn break_one_line<T: ParsedFontTrait>(
+     // is collapsed away. Skip leading whitespace at line start.
+     // https://www.w3.org/TR/css-text-3/#white-space-phase-2
+     while !cursor.is_done() {
+-        let next_unit = cursor.peek_next_unit();
++        let next_unit = cursor.peek_next_unit_with_word_break(word_break);
+         if next_unit.is_empty() {
+             break;
+         }
+@@ -6412,7 +6435,7 @@ pub fn break_one_line<T: ParsedFontTrait>(
+ 
+     loop {
+         // 1. Identify the next unbreakable unit (word) or break opportunity.
+-        let next_unit = cursor.peek_next_unit();
++        let next_unit = cursor.peek_next_unit_with_word_break(word_break);
+         if next_unit.is_empty() {
+             break; // End of content
+         }
+@@ -6436,23 +6459,27 @@ pub fn break_one_line<T: ParsedFontTrait>(
+             current_width += unit_width;
+             cursor.consume(next_unit.len());
+         } else {
++            // +spec:line-breaking-p008 - break-all: "Hyphenation is not applied"
+             // 3. The unit overflows. Can we hyphenate it?
+-            if let Some(hyphenator) = hyphenator {
+-                // We only try to hyphenate if the unit is a word (not a space).
+-                if !is_break_opportunity(next_unit.last().unwrap()) {
+-                    if let Some(hyphenation_result) = try_hyphenate_word_cluster(
+-                        &next_unit,
+-                        available_width,
+-                        is_vertical,
+-                        hyphenator,
+-                        fonts,
+-                    ) {
+-                        line_items.extend(hyphenation_result.line_part);
+-                        // Consume the original full word from the cursor.
+-                        cursor.consume(next_unit.len());
+-                        // Put the remainder back for the next line.
+-                        cursor.partial_remainder = hyphenation_result.remainder_part;
+-                        return (line_items, true);
++            // Note: word-break: break-all disables hyphenation per spec.
++            if word_break != WordBreak::BreakAll {
++                if let Some(hyphenator) = hyphenator {
++                    // We only try to hyphenate if the unit is a word (not a space).
++                    if !is_break_opportunity(next_unit.last().unwrap()) {
++                        if let Some(hyphenation_result) = try_hyphenate_word_cluster(
++                            &next_unit,
++                            available_width,
++                            is_vertical,
++                            hyphenator,
++                            fonts,
++                        ) {
++                            line_items.extend(hyphenation_result.line_part);
++                            // Consume the original full word from the cursor.
++                            cursor.consume(next_unit.len());
++                            // Put the remainder back for the next line.
++                            cursor.partial_remainder = hyphenation_result.remainder_part;
++                            return (line_items, true);
++                        }
+                     }
+                 }
+             }
+@@ -7801,6 +7828,15 @@ impl<'a> BreakCursor<'a> {
+     /// This is typically a word (a series of non-space clusters) followed by a
+     /// space, or just a single space if that's next.
+     pub fn peek_next_unit(&self) -> Vec<ShapedItem> {
++        self.peek_next_unit_with_word_break(WordBreak::Normal)
++    }
++
++    // +spec:line-breaking-p008 - §5.2 word-break property affects unit boundaries
++    /// Like `peek_next_unit` but respects the `word-break` CSS property.
++    /// - `Normal`: default behavior (break at word boundaries)
++    /// - `BreakAll`: each cluster is its own unit (break between any letters)
++    /// - `KeepAll`: suppress breaks between letter-like characters (CJK included)
++    pub fn peek_next_unit_with_word_break(&self, word_break: WordBreak) -> Vec<ShapedItem> {
+         let mut unit = Vec::new();
+         let mut source_items = self.partial_remainder.clone();
+         source_items.extend_from_slice(&self.items[self.next_item_index..]);
+@@ -7815,12 +7851,37 @@ impl<'a> BreakCursor<'a> {
+             return unit;
+         }
+ 
+-        // Otherwise, collect all items until the next break opportunity.
+-        for item in source_items {
+-            if is_break_opportunity(&item) {
+-                break;
++        match word_break {
++            // +spec:line-breaking-p008 - break-all: each cluster is a separate unit
++            WordBreak::BreakAll => {
++                // With break-all, every single cluster is its own breakable unit.
++                // This treats all typographic letter units as ID (ideographic),
++                // allowing breaks between any two adjacent characters.
++                unit.push(source_items[0].clone());
++            }
++            // +spec:line-breaking-p008 - keep-all: suppress breaks between letter-like chars
++            WordBreak::KeepAll => {
++                // With keep-all, suppress implicit soft wrap opportunities between
++                // typographic letter units (NU, AL, AI, ID classes). Only break at
++                // explicit spaces/punctuation. This means we gather everything that
++                // isn't a word separator or explicit break.
++                for item in source_items {
++                    if is_word_separator(&item) || matches!(item, ShapedItem::Break { .. }) {
++                        break;
++                    }
++                    unit.push(item.clone());
++                }
++            }
++            // +spec:line-breaking-p008 - normal: default word-boundary breaking
++            WordBreak::Normal => {
++                // Default: collect all items until the next break opportunity.
++                for item in source_items {
++                    if is_break_opportunity(&item) {
++                        break;
++                    }
++                    unit.push(item.clone());
++                }
+             }
+-            unit.push(item.clone());
+         }
+         unit
+     }
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..29259d94 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -94,6 +94,9 @@ pub(crate) fn kp_layout<T: ParsedFontTrait>(
+ }
+ 
+ /// Converts a slice of ShapedItems into the Box/Glue/Penalty model.
++// +spec:line-breaking-p008 - word-break affects which items get Penalty nodes (break opportunities)
++// TODO: accept WordBreak parameter; for BreakAll insert Penalty between every cluster,
++// for KeepAll suppress inter-cluster Penalties, for Normal keep current behavior.
+ fn convert_items_to_nodes<T: ParsedFontTrait>(
+     items: &[ShapedItem],
+     hyphenator: Option<&Standard>,
+-- 
+2.39.5 (Apple Git-154)
+

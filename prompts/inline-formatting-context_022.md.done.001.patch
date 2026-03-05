@@ -1,0 +1,80 @@
+From 8b22a7f1d1f9b61f3afd1deb4de3df169280ac75 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:02:45 +0100
+Subject: [PATCH] spec(inline-formatting-context): annotate glossary
+ definitions for inline box, atomic inline, and block container
+ (inline-formatting-context-p022)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 5 +++++
+ layout/src/solver3/layout_tree.rs | 2 ++
+ 2 files changed, 7 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..ca13b67d 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -451,6 +451,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:block-formatting-context-p017 - normal flow includes inline formatting of inline-level boxes
+         // +spec:block-formatting-context-p019 - IFC: boxes laid out horizontally from top of containing block
+         // +spec:box-model-p033 - §9.4.2: IFC established by block container with no block-level boxes; boxes laid out horizontally
++        // +spec:inline-formatting-context-p022 - block container with only inline-level content establishes new IFC (CSS-DISPLAY-3 glossary)
+         FormattingContext::Inline => layout_ifc(ctx, text_cache, tree, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
+         // +spec:block-formatting-context-p031 - atomic inline: inline-level box that establishes new formatting context, cannot split across lines
+@@ -459,6 +460,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:inline-block-p003 - inside of inline-block is formatted as a block box (CSS2§9.2.4)
+         // +spec:inline-block-p004 - inside of inline-block formatted as block box; element itself is atomic inline-level box (CSS2§9.2.2/9.2.4)
+         // +spec:inline-block-p006 - atomic inline: inline-block establishes new formatting context and cannot split across lines (CSS-DISPLAY-3 glossary)
++        // +spec:inline-formatting-context-p022 - atomic inline: inline-level box that is replaced or establishes new FC, cannot split across lines
+         FormattingContext::InlineBlock => {
+             // CSS 2.2 § 9.4.1: "inline-blocks... establish new block formatting contexts"
+             // InlineBlock ALWAYS establishes a BFC for its contents.
+@@ -5514,6 +5516,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+         ifc_root_index
+     );
+ 
++    // +spec:inline-formatting-context-p022 - root inline box wraps all inline content of block container establishing IFC (CSS-DISPLAY-3 glossary)
+     // Generate a unique IFC ID for this inline formatting context
+     let ifc_id = IfcId::unique();
+ 
+@@ -5638,6 +5641,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+ 
+             if display != LayoutDisplay::Inline {
+                 // +spec:inline-block-p004 - atomic inline-level boxes (inline-block, replaced inline-level) participate in IFC as single opaque box (CSS2§9.2.2)
++                // +spec:inline-formatting-context-p022 - atomic inline: inline-level box whose inner display type is not flow establishes new FC, cannot split across lines
+                 // This is an atomic inline-level box (e.g., inline-block, image).
+                 // We must determine its size and baseline before passing it to text3.
+ 
+@@ -6316,6 +6320,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+             child_map.insert(image_content_index, child_index);
+         } else {
+             // +spec:block-formatting-context-p031 - inline box: non-replaced inline-level box with inner display type flow, contents participate in same IFC
++            // +spec:inline-formatting-context-p022 - inline box: non-replaced inline-level box with inner display type flow, contents participate in same IFC as the inline box itself
+             // This is a regular inline box (display: inline) - e.g., <span>, <em>, <strong>
+             //
+             // According to CSS Inline-3 spec §2, inline boxes are "transparent" wrappers
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..db3cb777 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -953,6 +953,7 @@ impl LayoutTreeBuilder {
+     // +spec:block-formatting-context-p031 - block container generates anonymous block boxes to ensure only-inline or only-block constraint (CSS2§9.2.1.1)
+     // +spec:block-formatting-context-p033 - block container contains only inline-level or only block-level boxes (CSS-DISPLAY-3 glossary)
+     // +spec:inline-block-p005 - block container generates anonymous block boxes to ensure only-inline or only-block constraint (glossary: "possibly generating anonymous block boxes")
++    // +spec:inline-formatting-context-p022 - block container contains only inline-level or only block-level boxes, generating anonymous block boxes for mixed content
+     // +spec:display-property-p004 - anonymous block boxes: block container with mixed inline/block content wraps inline runs in anonymous block boxes (CSS2§9.2.1.1)
+     // +spec:display-property-p018 - anonymous block boxes: inline content chunks around block-level elements get wrapped in anonymous block boxes (CSS2§9.2.1.1)
+     // +spec:display-property-p017 - if a block container has a block-level box inside it, force it to have only block-level boxes by wrapping inline runs in anonymous block boxes (CSS2§9.2.1.1)
+@@ -1003,6 +1004,7 @@ impl LayoutTreeBuilder {
+ 
+         // +spec:block-formatting-context-p033 - block container with only inline-level content
+         // +spec:display-property-p011 - block container with only inline-level content establishes new IFC; root inline box wraps all inline content
++        // +spec:inline-formatting-context-p022 - block container with only inline-level content establishes new IFC (CSS-DISPLAY-3 glossary)
+         if !has_block_child {
+             // All children are inline, no anonymous boxes needed.
+             if let Some(msgs) = debug_messages.as_mut() {
+-- 
+2.39.5 (Apple Git-154)
+

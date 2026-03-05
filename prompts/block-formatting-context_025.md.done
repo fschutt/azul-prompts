@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=70
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added `+spec:block-formatting-context-p025` markers for CSS-POSITION-3 terms (position, relative, static, static position, top/right/bottom/left) in `positioning.rs` and CSS-OVERFLOW-3 terms (overflow, scroll container, scrollable overflow, visible) in `fc.rs`. Existing markers at fc.rs:419 and fc.rs:862 already covered the CSS-DISPLAY-4 terms (block formatting context, block layout, containing block, in-flow/out-of-flow, block-level/inline-level).

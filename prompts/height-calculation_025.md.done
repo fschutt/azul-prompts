@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=68
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:height-calculation-p025` marker comments at three additional implementation sites in `fc.rs` where explicit CSS height values (e.g. `p { height: 100px }`) are resolved and applied as content height. The primary implementation in `sizing.rs:1307` already had the marker; `fc.rs` had matching code paths for inline-block and float contexts that also handle explicit height values.

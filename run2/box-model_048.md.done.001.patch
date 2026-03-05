@@ -1,0 +1,54 @@
+From 0655de43989eca6d13486f03497a69209ed33dac Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:53:51 +0100
+Subject: [PATCH] spec(box-model): annotate p048 box model example
+ (margin/padding/border nesting)
+
+The spec paragraph p048 is an illustrative example showing how per-element
+margin, padding, and border values interact for nested UL/LI elements.
+Added +spec:box-model-p048 markers at the key implementation sites:
+- UnresolvedBoxProps (per-side storage of margin/padding/border)
+- ResolvedBoxProps (resolved pixel values for box nesting)
+- collect_box_props (CSS property reading per-side)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs    | 2 ++
+ layout/src/solver3/layout_tree.rs | 1 +
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index c98651ce..7730611d 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -210,6 +210,7 @@ impl ResolutionParams {
+ // UNRESOLVED BOX PROPS (new design)
+ // ============================================================================
+ 
++// +spec:box-model-p048 - §8.1 example: each element stores its own margin/padding/border per-side (UL/LI nesting)
+ /// Box properties with unresolved CSS values.
+ ///
+ /// This stores the raw CSS values as parsed, deferring resolution until
+@@ -247,6 +248,7 @@ pub struct MarginAuto {
+     pub bottom: bool,
+ }
+ 
++// +spec:box-model-p048 - §8.1 example: resolved per-element margin/padding/border for correct parent-child box nesting
+ /// A fully resolved representation of a node's box model properties.
+ ///
+ /// All values are in pixels. This is the result of resolving `UnresolvedBoxProps`
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index c2de5502..12bdc8ef 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1679,6 +1679,7 @@ fn collect_box_props(
+     // This is fine for initial resolution - will be re-resolved during layout
+     let context = create_resolution_context(styled_dom, dom_id, None, viewport_size);
+ 
++    // +spec:box-model-p048 - §8.1 example: read per-side margin/padding/border from CSS (e.g. margin: 12px 12px 12px 12px)
+     // Read margin values from styled_dom
+     let margin_top_mv = get_css_margin_top(styled_dom, dom_id, &node_state);
+     let margin_right_mv = get_css_margin_right(styled_dom, dom_id, &node_state);
+-- 
+2.39.5 (Apple Git-154)
+

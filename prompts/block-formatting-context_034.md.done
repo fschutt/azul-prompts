@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=154
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/taffy_bridge.rs`
+- **DESCRIPTION**: The spec paragraph's requirements (grid items establish independent FC, participate in grid FC not BFC, display blockification, float ignored) are correctly implemented. Grid layout dispatches through Taffy which handles blockification (via `layout_display_to_taffy` mapping all non-grid/flex/none to Block) and ignores floats. Added `+spec:block-formatting-context-p034` markers at the three key implementation sites.

@@ -1,0 +1,31 @@
+From d8cf380fd4d8b1cd2282af8b4b167e7637a427f3 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:01:40 +0100
+Subject: [PATCH] =?UTF-8?q?spec(height-calculation):=20annotate=20=C2=A710?=
+ =?UTF-8?q?.5=20percentage=20height=20resolution=20entry=20point=20(height?=
+ =?UTF-8?q?-calculation-p033)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ layout/src/solver3/sizing.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..7cfed358 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1114,6 +1114,9 @@ fn calculate_node_intrinsic_sizes_stub<T: ParsedFontTrait>(
+ /// 4. A final `LogicalSize` is constructed from these logical dimensions.
+ // +spec:height-calculation-p039 - §10: main entry point for visual formatting model details (§10.2 width, §10.3 width/margin calc, §10.4 min/max-width, §10.5 height, §10.6 height/margin calc, §10.7 min/max-height)
+ // +spec:containing-block-p040 - §10.5: percentage height resolved against CB height; if CB height not explicit and not abs-pos, treat as auto
++// +spec:height-calculation-p033 - §10.5: percentage height spec entry point — percentage resolved against CB height,
++// auto fallback when CB height is content-dependent and element is not abs-pos,
++// root percentage relative to initial CB, abs-pos percentage against padding box (CSS2.2 change from CSS1)
+ // +spec:height-calculation-p049 - §10.1: element sizes calculated relative to containing block; CB depends on position property (static/relative→content edge of nearest block container, absolute→nearest positioned ancestor, fixed→viewport)
+ pub fn calculate_used_size_for_node(
+     styled_dom: &StyledDom,
+-- 
+2.39.5 (Apple Git-154)
+

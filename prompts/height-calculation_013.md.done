@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=52
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: Added marker comment for the §8.1 spec rule that each box has four edges (content, padding, border, margin) and that if an area has zero width, its edge coincides with the adjacent edge. The existing implementation in `PositionedRectangle`, `EdgeSizes`, `ResolvedBoxProps::inner_size()`, and `sizing.rs` correctly models the CSS box model as described in this paragraph — all were already annotated from prior passes.

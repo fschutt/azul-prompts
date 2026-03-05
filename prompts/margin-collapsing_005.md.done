@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=36
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:margin-collapsing-p005` marker at the flex/grid dispatch site (line 483) where float and clear are already correctly ignored for flex items — layout is delegated to Taffy via `layout_flex_grid`, bypassing all BFC float/clearance logic.

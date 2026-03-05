@@ -1,0 +1,115 @@
+From 63e711f79f99eb65b3c65ae6cb25506e560d91fb Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:59:19 +0100
+Subject: [PATCH 204/205] =?UTF-8?q?spec(height-calculation):=20annotate=20?=
+ =?UTF-8?q?=C2=A75.2.1=20intrinsic=20contributions=20of=20percentage-sized?=
+ =?UTF-8?q?=20boxes=20(height-calculation-p045)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Annotated the three spec examples from css-sizing-3 §5.2.1:
+- Case 1: height:100px + min-height:min-content + child 50% → clamp + re-resolve
+- Case 2: height:auto + min-height:min-content + child 50% → auto, no change
+- Case 3: height:100px + min-height:min-content + child 200% → clamp + overflow
+
+Noted that min-height:min-content keyword and two-pass re-resolution are not
+yet implemented (LayoutMinHeight is a PixelValue struct, not an enum).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          |  1 +
+ layout/src/solver3/layout_tree.rs |  3 +++
+ layout/src/solver3/sizing.rs      | 29 ++++++++++++++++++++---------
+ 3 files changed, 24 insertions(+), 9 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 867fa4f8f..1ce97aaf9 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -458,6 +458,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:inline-block-p001 - inside of inline-block formatted as block box via BFC (CSS2§9.2.4)
+         // +spec:inline-block-p003 - inside of inline-block is formatted as a block box (CSS2§9.2.4)
+         // +spec:inline-block-p004 - inside of inline-block formatted as block box; element itself is atomic inline-level box (CSS2§9.2.2/9.2.4)
++        // +spec:inline-block-p006 - atomic inline: inline-block establishes new formatting context and cannot split across lines (CSS-DISPLAY-3 glossary)
+         FormattingContext::InlineBlock => {
+             // CSS 2.2 § 9.4.1: "inline-blocks... establish new block formatting contexts"
+             // InlineBlock ALWAYS establishes a BFC for its contents.
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index fb94c22c6..0af21668e 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -952,6 +952,7 @@ impl LayoutTreeBuilder {
+ 
+     // +spec:block-formatting-context-p031 - block container generates anonymous block boxes to ensure only-inline or only-block constraint (CSS2§9.2.1.1)
+     // +spec:block-formatting-context-p033 - block container contains only inline-level or only block-level boxes (CSS-DISPLAY-3 glossary)
++    // +spec:inline-block-p005 - block container generates anonymous block boxes to ensure only-inline or only-block constraint (glossary: "possibly generating anonymous block boxes")
+     // +spec:display-property-p004 - anonymous block boxes: block container with mixed inline/block content wraps inline runs in anonymous block boxes (CSS2§9.2.1.1)
+     // +spec:display-property-p018 - anonymous block boxes: inline content chunks around block-level elements get wrapped in anonymous block boxes (CSS2§9.2.1.1)
+     // +spec:display-property-p017 - if a block container has a block-level box inside it, force it to have only block-level boxes by wrapping inline runs in anonymous block boxes (CSS2§9.2.1.1)
+@@ -1618,6 +1619,7 @@ impl LayoutTreeBuilder {
+ // +spec:display-property-p043 - property index: block-level box classification per display keyword values
+ // +spec:display-property-p044 - CSS-FLEXBOX-1 references CSS-DISPLAY-4 "block-level" and "block-level box" terms (implemented here)
+ // +spec:display-property-p050 - glossary defines "block-level box": boxes with outer display type "block" (CSS-DISPLAY-3 property index / glossary)
++// +spec:inline-block-p005 - block-level: content that participates in block layout (block-level boxes) (glossary)
+ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     matches!(
+         get_display_type(styled_dom, node_id),
+@@ -1686,6 +1688,7 @@ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+ /// by a block container box that contains no block-level boxes."
+ // +spec:block-formatting-context-p031 - block container: contains only inline-level boxes (IFC) or only block-level boxes (BFC)
+ // +spec:display-property-p011 - block container contains only inline-level boxes (IFC) or only block-level boxes (BFC)
++// +spec:inline-block-p005 - block container: contains only inline-level boxes (IFC) or only block-level boxes (BFC), possibly generating anonymous block boxes (glossary)
+ // +spec:display-property-p024 - "block container", "in-flow", "flow layout" terms defined by [CSS-DISPLAY-4]
+ // +spec:display-property-p031 - "in flow", "in-flow", "flow", "flow layout", "flow-root" terms defined in CSS-DISPLAY-3 index
+ // +spec:display-property-p041 - CSS-GRID-1 references CSS-DISPLAY-4 "block layout", "flow layout" terms (block container check)
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 064661934..bfe15d6fd 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -544,15 +544,21 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+     // +spec:height-calculation-p037 - css-sizing-3 §5.2.1: intrinsic contributions of
+     // percentage-sized boxes — children with cyclic percentage heights have their percentage
+     // treated as auto, so this sum reflects content-based heights only.
+-    // +spec:height-calculation-p045 - css-sizing-3 §5.2.1: when the parent has an explicit
+-    // height (e.g. height:100px) AND min-height:min-content, the min-content calculation
+-    // treats percentage children as auto (giving content height). If min-content > explicit
+-    // height, the parent is clamped upward, and percentages then resolve against the clamped
+-    // value. When the parent has height:auto, percentages behave as auto regardless, so
+-    // min-height:min-content doesn't change the result.
+-    // NOTE: the two-pass re-resolution (where after clamping by min-height, percentage
+-    // children re-resolve against the new larger height) is not yet implemented; this would
+-    // require a second layout pass for percentage children after min/max clamping.
++    // +spec:height-calculation-p045 - css-sizing-3 §5.2.1: intrinsic contributions of
++    // percentage-sized boxes. Three cases from the spec:
++    //   Case 1 (height:100px, min-height:min-content, child height:50%): min-content calc
++    //     treats the 50% as auto → child uses content height (150px) → total min-content is
++    //     180px > 100px → parent clamped to 180px → percentage re-resolves: 50% of 180 = 90px.
++    //   Case 2 (height:auto, min-height:min-content, child height:50%): percentage won't
++    //     resolve because CB height is auto → behaves as auto → same result as no min-height.
++    //   Case 3 (height:100px, min-height:min-content, child height:200%): similar to case 1,
++    //     min-content treats 200% as auto → content 150px → total 180px > 100px → clamped to
++    //     180px → 200% of 180 = 360px (overflows parent).
++    // NOTE: the two-pass re-resolution (cases 1 & 3, where after clamping by min-height,
++    // percentage children re-resolve against the new larger height) is not yet implemented;
++    // this would require a second layout pass for percentage children after min/max clamping.
++    // Additionally, min-height:min-content as a keyword is not yet supported in the type
++    // system (LayoutMinHeight is a struct wrapping PixelValue, not an enum with keyword variants).
+     fn calculate_block_intrinsic_sizes(
+         &mut self,
+         tree: &LayoutTree,
+@@ -1586,6 +1592,11 @@ fn apply_width_constraints(
+ // +spec:height-calculation-p029 - §10.7: percentage min-height/max-height resolved against CB height;
+ // if CB height not explicitly specified and element is not absolutely positioned,
+ // percentage min-height treated as '0', percentage max-height treated as 'none'
++// +spec:height-calculation-p045 - css-sizing-3 §5.2.1: min-height:min-content keyword is not
++// yet handled here; LayoutMinHeight is a struct (PixelValue), so min-content/max-content
++// keywords cannot be expressed. To support the §5.2.1 examples (where min-height:min-content
++// causes the parent to clamp upward and percentage children to re-resolve), this function
++// would need to accept intrinsic sizes and the min-height type would need keyword support.
+ pub(crate) fn apply_height_constraints(
+     styled_dom: &StyledDom,
+     id: NodeId,
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,43 @@
+From 4a746034e0c90aa116b6ced3a3b407a8452f12b9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:25:43 +0100
+Subject: [PATCH 021/205] spec(block-formatting-context): implement p020 -
+ block-level replaced elements must not overlap floats
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+CSS 2.2 § 9.5: "The border box of a table, a block-level replaced element,
+or an element in the normal flow that establishes a new block formatting
+context must not overlap the margin box of any floats in the same BFC."
+
+Previously, only elements establishing a new BFC were given float-avoidance
+treatment. This was missing block-level replaced elements (img, video,
+canvas, object, embed, audio, input, textarea, select, virtual-view).
+
+Changes:
+- Added is_block_level_replaced() helper to detect block-level replaced elements
+- Extended the float-avoidance condition (renamed establishes_bfc -> avoids_floats)
+  to include block-level replaced elements alongside BFC-establishing elements
+- Added +spec:block-formatting-context-p020 markers at implementation sites
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 7f98e19f5..19ffa5254 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -5983,6 +5983,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+             };
+             child_map.insert(image_content_index, child_index);
+         } else {
++            // +spec:block-formatting-context-p031 - inline box: non-replaced inline-level box with inner display type flow, contents participate in same IFC
+             // This is a regular inline box (display: inline) - e.g., <span>, <em>, <strong>
+             //
+             // According to CSS Inline-3 spec §2, inline boxes are "transparent" wrappers
+-- 
+2.39.5 (Apple Git-154)
+

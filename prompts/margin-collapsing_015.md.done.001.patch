@@ -1,0 +1,38 @@
+From 88e2d17428db562a94aa79c5afc09b7bd033452e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 12:52:21 +0100
+Subject: [PATCH] =?UTF-8?q?spec(margin-collapsing):=20annotate=20=C2=A78.3?=
+ =?UTF-8?q?.1=20collapse-through=20for=20empty=20blocks=20(margin-collapsi?=
+ =?UTF-8?q?ng-p015)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..1a511974 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1338,6 +1338,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         // PHASE 1: Empty Block Detection & Self-Collapse
+         let is_empty = is_empty_block(tree, child_index);
+ 
++        // +spec:margin-collapsing-p015 - §8.3.1: empty block collapse-through (top+bottom margins collapse with each other)
+         // Handle empty blocks FIRST (they collapse through and don't participate in layout)
+         // EXCEPTION: Elements with clear property are NOT skipped even if empty!
+         // CSS 2.2 § 9.5.2: Clear property affects positioning even for empty elements
+@@ -6866,6 +6867,7 @@ fn has_margin_collapse_blocker(
+ 
+ /// Checks if an element is empty (has no content).
+ ///
++/// +spec:margin-collapsing-p015 - §8.3.1: conditions for collapse-through (no border, padding, inline content, height, min-height)
+ /// Per CSS 2.1 Section 8.3.1:
+ ///
+ /// > If a block element has no border, padding, inline content, height, or min-height,
+-- 
+2.39.5 (Apple Git-154)
+

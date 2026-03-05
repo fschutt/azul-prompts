@@ -1,0 +1,41 @@
+From df4952c137a4ca9bca7149205c55de46c957fe16 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:30:36 +0100
+Subject: [PATCH] spec(white-space-processing): annotate preserved white space
+ definition (white-space-processing-p043)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark the code paths in split_text_for_whitespace() that determine which
+white space is "preserved" (Pre/PreWrap/BreakSpaces keep it) vs collapsed
+(Normal/Nowrap remove it), per CSS Text 3 §3 definition.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..47d28a448 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -7151,6 +7151,7 @@ pub fn split_text_for_whitespace(
+     // For `pre`, `pre-wrap`, `pre-line`, and `break-spaces`, newlines must be preserved as forced breaks
+     // CSS Text Level 3: "Newlines in the source will be honored as forced line breaks."
+     match white_space {
++        // +spec:white-space-processing-p043 - white space not removed/collapsed is "preserved white space"
+         StyleWhiteSpace::Pre | StyleWhiteSpace::PreWrap | StyleWhiteSpace::BreakSpaces => {
+             // Pre, pre-wrap, break-spaces: preserve whitespace and honor newlines
+             // Split by newlines and insert LineBreak between parts
+@@ -7218,6 +7219,7 @@ pub fn split_text_for_whitespace(
+                 }
+             }
+         }
++        // +spec:white-space-processing-p043 - white space removed/collapsed here is NOT "preserved white space"
+         StyleWhiteSpace::Normal | StyleWhiteSpace::Nowrap => {
+             // CSS Text Level 3, Section 4.1.1 - Phase I: Collapsing and Transformation
+             // https://www.w3.org/TR/css-text-3/#white-space-phase-1
+-- 
+2.39.5 (Apple Git-154)
+

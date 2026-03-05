@@ -1,0 +1,34 @@
+From eaba098fb07b971167eb5d75c3ab6c655743145b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:45:00 +0100
+Subject: [PATCH] spec(line-height): annotate vertical-align cross-reference
+ from CSS-INLINE-3 in glyphs.rs (line-height-p032)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/glyphs.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/text3/glyphs.rs b/layout/src/text3/glyphs.rs
+index 0d7f595f..8a3c21f6 100644
+--- a/layout/src/text3/glyphs.rs
++++ b/layout/src/text3/glyphs.rs
+@@ -11,6 +11,7 @@ use azul_core::{
+ use azul_css::props::basic::ColorU;
+ use azul_css::props::style::StyleBackgroundContent;
+ 
++// +spec:line-height-p032 - vertical-align term from CSS-INLINE-3 used here via vertical metrics for baseline positioning
+ use crate::text3::cache::{
+     get_item_vertical_metrics, InlineBorderInfo, LoadedFonts, ParsedFontTrait, Point,
+     PositionedItem, ShapedGlyph, ShapedItem, UnifiedLayout,
+@@ -77,6 +78,7 @@ pub fn get_glyph_runs_simple(layout: &UnifiedLayout) -> Vec<SimpleGlyphRun> {
+     let mut current_run: Option<SimpleGlyphRun> = None;
+ 
+     for item in &layout.items {
++        // +spec:line-height-p032 - baseline derived from ascent (vertical-align baseline alignment)
+         let (item_ascent, _) = get_item_vertical_metrics(&item.item);
+         let baseline_y = item.position.y + item_ascent;
+ 
+-- 
+2.39.5 (Apple Git-154)
+

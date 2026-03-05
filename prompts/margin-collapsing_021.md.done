@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=84
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:margin-collapsing-p021` markers at three implementation sites: (1) fresh `FloatingContext` per BFC ensuring float effects don't escape and outside floats don't intrude, (2) BFC root height expansion to fully contain its floats, (3) BFC-establishing children avoiding overlap with parent's floats (isolation boundary).

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=94
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:display-property-p047` markers for: (1) `::first-line`/`::first-letter` not applying to grid containers, (2) grid containers not contributing first formatted line to ancestors, (3) `inline-grid` in IFC sized as atomic inline-level box (made explicit in match arm instead of wildcard fallthrough), (4) grid container auto block size = max-content size, (5) overflow property applies to grid containers. Existing markers for inline-grid→grid blockification and grid auto inline size as block box were already present.

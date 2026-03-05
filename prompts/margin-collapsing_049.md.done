@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=44
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:margin-collapsing-p049` markers at the two implementation sites where float/clear are suppressed for flex items — the formatting context dispatch in `fc.rs:483` and the flex children processing in `layout_tree.rs:1137`. The behavior (float and clear have no effect on flex items, though float can still influence display's computed value) is already correctly implemented.

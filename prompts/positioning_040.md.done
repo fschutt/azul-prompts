@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=104
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/layout/position.rs`, `layout/src/solver3/positioning.rs`, `layout/src/solver3/getters.rs`
+- **DESCRIPTION**: Added `+spec:positioning-p040` marker comments at all implementation sites for the CSS-POSITION-3 terms referenced in the cross-reference index: `position` property enum, `get_position_type()` getter, `PositionOffsets` struct (top/right/bottom/left), `adjust_relative_positions()` for relative positioning, `find_absolute_containing_block_rect()` for static position concept, and the inset property getters.

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=76
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added `+spec:positioning-p032` marker comments at 5 implementation sites where CSS-POSITION-3 terms are used: the `PositionOffsets` struct (top/right/bottom/left), `get_position_type` (position property), `adjust_relative_positions` (relative positioning), static position usage, and the `!= Static` check in `find_absolute_containing_block_rect`.

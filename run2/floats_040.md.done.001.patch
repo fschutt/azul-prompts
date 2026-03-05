@@ -1,0 +1,38 @@
+From 840ce72207a2cc6e5de9f4f31299b0028d04dddf Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:56:56 +0100
+Subject: [PATCH] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.5.1=20left?=
+ =?UTF-8?q?=20float=20right-edge=20containment=20constraint=20(floats-p040?=
+ =?UTF-8?q?)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..e9820928 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -276,6 +276,7 @@ impl FloatingContext {
+         wm: LayoutWritingMode,
+     ) -> (f32, f32) {
+         // +spec:floats-p045 - §9.4.2: default line box edges touch left/right edges of containing block
++        // +spec:floats-p040 - §9.5.1: avail_end initialized to bfc_cross_size ensures left float's right outer edge cannot exceed containing block right edge (analogous: avail_start=0 for right floats)
+         let mut available_cross_start = 0.0_f32;
+         let mut available_cross_end = bfc_cross_size;
+ 
+@@ -794,6 +795,7 @@ fn position_float(
+ 
+         // +spec:floats-p032 - §9.5.1: right outer edge of left float may not exceed left outer edge of adjacent right float (if not enough space, move down)
+         // +spec:floats-p036 - §9.5: outer edge touches containing block edge (avail_start/avail_end) or outer edge of another float (space narrowed by existing floats)
++        // +spec:floats-p040 - §9.5.1: this check enforces that a left float's right outer edge stays within containing block right edge (avail_end <= bfc_cross_size); if float doesn't fit, we move down rather than overflow
+         if available_width >= total_cross {
+             // Found space that fits
+             if float_type == LayoutFloat::Left {
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=82
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:height-calculation-p044` marker at `calculate_used_size_for_node()` in sizing.rs, noting that §8.1 specifies content width/height depend on several factors (display type, width/height properties, replaced status). Existing markers in geometry.rs already covered the box model structure (four edges, four boxes, EdgeSizes top/right/bottom/left, ResolvedBoxProps, inner_size computation).

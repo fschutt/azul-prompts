@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=5
+elapsed_secs=272
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added margin zeroing for internal table elements (rows, row groups, cells, columns, column groups) in `collect_box_props` per CSS 2.2 §17.5 which states "Internal table elements do not have margins." Also annotated the existing caption-side top/bottom positioning implementation in `fc.rs` with `+spec:box-model-p019` marker.

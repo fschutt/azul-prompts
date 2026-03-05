@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=218
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:floats-p037` markers at three implementation sites: (1) `available_line_box_space()` which shortens line boxes next to floats, (2) `position_float()` which pulls the float out of flow and positions it at the margin, and (3) the BFC layout loop where floats don't advance `main_pen` (out of normal flow). All three behaviors described in §9.8.3 — float pulled out of flow, line boxes shortened, remaining text reflows — are correctly implemented.

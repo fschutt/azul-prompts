@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=86
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Annotated three sites where the `line-break` property's interaction with `white-space: break-spaces` needs implementation. Per spec §5.3, `line-break` with `break-spaces` allows breaking before the first space of a sequence (which `break-spaces` alone does not). Both `line-break` and `break-spaces` line-breaking behaviors are currently listed as unimplemented.

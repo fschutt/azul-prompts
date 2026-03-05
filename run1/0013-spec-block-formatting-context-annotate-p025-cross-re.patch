@@ -1,0 +1,40 @@
+From 28d948ba4ce8f942924a34e42dc9132ef84beafd Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:21:40 +0100
+Subject: [PATCH 013/205] spec(block-formatting-context): annotate p025
+ cross-reference terms
+
+Add +spec:block-formatting-context-p025 markers at the formatting context
+dispatcher and layout_bfc function, which are the implementation sites for
+the CSS-DISPLAY-4 referenced terms (block formatting context, inline
+formatting context, block layout, containing block, in-flow, out-of-flow,
+block-level, inline-level, display, flow layout).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 82c3fa38b..41392e9c5 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -355,6 +355,7 @@ pub struct LayoutResult {
+ /// - CSS 2.2 § 9.4: Formatting contexts
+ /// - CSS Flexbox § 3: Flex formatting contexts
+ /// - CSS Grid § 5: Grid formatting contexts
++// +spec:block-formatting-context-p025 - dispatches based on CSS-DISPLAY-4 terms: block formatting context, inline formatting context, display, flow layout
+ pub fn layout_formatting_context<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     tree: &mut LayoutTree,
+@@ -721,6 +722,7 @@ fn position_float(
+ 
+ // +spec:block-formatting-context-p023 - "block formatting context" and "block layout" terms referenced here
+ /// Lays out a Block Formatting Context (BFC).
++// +spec:block-formatting-context-p025 - implements block formatting context, block layout, containing block, in-flow/out-of-flow, block-level/inline-level per CSS-DISPLAY-4
+ ///
+ /// This is the corrected, architecturally-sound implementation. It solves the
+ /// "chicken-and-egg" problem by performing its own two-pass layout:
+-- 
+2.39.5 (Apple Git-154)
+

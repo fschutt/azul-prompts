@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=5
+elapsed_secs=96
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `InlineFlex` and `InlineGrid` to the explicit inline-level match arm for auto width resolution (previously they fell through to the catch-all `_` arm). Per CSS Grid §5.2, inline-level grid/flex containers must be sized as atomic inline-level boxes (like inline-block). Also annotated the auto block size path (max-content height) and block-level grid container sizing path with `+spec:inline-block-p020` markers.

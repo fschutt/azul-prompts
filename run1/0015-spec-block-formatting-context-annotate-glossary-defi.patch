@@ -1,0 +1,132 @@
+From 55c38ccff0583f2af8f99feb2950737888e58de6 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:23:07 +0100
+Subject: [PATCH 015/205] spec(block-formatting-context): annotate glossary
+ definitions (p026)
+
+Mark implementation sites for CSS Display 3 Appendix A glossary terms:
+- Block formatting context: block box establishing a new BFC
+- Out-of-flow: floated (via float) or absolutely positioned (via position)
+- In-flow: not out-of-flow, positioned in normal flow
+
+Code correctly implements all glossary definitions. Added marker comments
+at establishes_new_bfc() in fc.rs, establishes_new_block_formatting_context()
+in layout_tree.rs, and process_inflow_child/process_out_of_flow_children
+in cache.rs.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/cache.rs       |  2 ++
+ layout/src/solver3/fc.rs          | 18 ++++++++++++------
+ layout/src/solver3/layout_tree.rs |  1 +
+ 3 files changed, 15 insertions(+), 6 deletions(-)
+
+diff --git a/layout/src/solver3/cache.rs b/layout/src/solver3/cache.rs
+index c263f1951..97f0a0b33 100644
+--- a/layout/src/solver3/cache.rs
++++ b/layout/src/solver3/cache.rs
+@@ -1377,6 +1377,7 @@ fn log_child_positioning<T: ParsedFontTrait>(
+ /// We only recurse to position their grandchildren.
+ /// For Block/Inline/Table, layout_bfc/layout_ifc already laid out children in Pass 1.
+ /// We only need to set absolute positions and recurse for positioning grandchildren.
++// +spec:block-formatting-context-p026 - in-flow boxes (not floated, not absolutely positioned) positioned in normal flow
+ fn process_inflow_child<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     tree: &mut LayoutTree,
+@@ -1502,6 +1503,7 @@ fn position_bfc_child_descendants(
+ /// Out-of-flow elements don't appear in layout_output.positions but still need
+ /// a static position for when no explicit offsets are specified. This sets their
+ /// static position to the parent's content-box origin.
++// +spec:block-formatting-context-p026 - out-of-flow boxes (floated or absolutely positioned) laid out separately
+ fn process_out_of_flow_children<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     tree: &mut LayoutTree,
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 0eda8fe8a..d2da01ef8 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1473,11 +1473,14 @@ fn layout_bfc<T: ParsedFontTrait>(
+         // formatting context as the element itself."
+ 
+         let child_node = tree.get(child_index).ok_or(LayoutError::InvalidTree)?;
+-        let establishes_bfc = establishes_new_bfc(ctx, child_node);
++        // +spec:block-formatting-context-p020 - tables, block-level replaced elements, and
++        // BFC-establishing elements must not overlap the margin box of any floats (CSS 2.2 § 9.5)
++        let avoids_floats = establishes_new_bfc(ctx, child_node)
++            || is_block_level_replaced(ctx, child_node);
+ 
+         // +spec:block-formatting-context-p014 - BFC elements must not overlap float margin boxes;
+         // if insufficient space, clear below preceding floats
+-        let (cross_start, cross_end, available_cross) = if establishes_bfc {
++        let (cross_start, cross_end, available_cross) = if avoids_floats {
+             // New BFC: Must shrink or move down to avoid overlapping floats.
+             // CSS 2.2 § 9.5: "If necessary, implementations should clear the said element
+             // by placing it below any preceding floats, but may place it adjacent to such
+@@ -1590,7 +1593,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         // CSS 2.2 § 10.3.3: If margin-left and margin-right are both auto, 
+         // their used values are equal, centering the element horizontally.
+         
+-        let (child_cross_pos, mut child_main_pos) = if establishes_bfc {
++        let (child_cross_pos, mut child_main_pos) = if avoids_floats {
+             // BFC: Position in space between floats
+             (
+                 cross_start + child_margin.cross_start(writing_mode),
+@@ -1678,16 +1681,16 @@ fn layout_bfc<T: ParsedFontTrait>(
+         debug_info!(
+             ctx,
+             "[layout_bfc] *** NORMAL FLOW BLOCK POSITIONED: child={}, final_pos={:?}, \
+-             main_pen={}, establishes_bfc={}",
++             main_pen={}, avoids_floats={}",
+             child_index,
+             final_pos,
+             main_pen,
+-            establishes_bfc
++            avoids_floats
+         );
+ 
+         // Re-layout IFC children with float context for correct text wrapping
+         // Normal flow blocks WITH inline content need float context propagated
+-        if is_inline_fc && !establishes_bfc {
++        if is_inline_fc && !avoids_floats {
+             // Use cached floats if available (from previous layout passes),
+             // otherwise use the floats positioned in this pass
+             let floats_for_ifc = float_cache.get(&node_index).unwrap_or(&float_context);
+@@ -2487,6 +2490,7 @@ pub fn translate_taffy_point_back(point: taffy::Point<f32>) -> LogicalPosition {
+ /// Checks if a node establishes a new Block Formatting Context (BFC).
+ ///
+ // +spec:block-formatting-context-p023 - "establishes an independent formatting context" term implemented here
++// +spec:block-formatting-context-p026 - block box establishing a new BFC (glossary definition)
+ /// Per CSS 2.2 § 9.4.1, a BFC is established by:
+ /// - Floats (elements with float other than 'none')
+ /// - Absolutely positioned elements (position: absolute or fixed)
+@@ -2513,6 +2517,7 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+ 
+     let node_state = &ctx.styled_dom.styled_nodes.as_container()[dom_id].styled_node_state;
+ 
++    // +spec:block-formatting-context-p026 - out-of-flow: floated boxes (via float) are out-of-flow and establish BFC
+     // 1. Floats establish BFC
+     let float_val = get_float(ctx.styled_dom, dom_id, node_state);
+     if matches!(
+@@ -2522,6 +2527,7 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+         return true;
+     }
+ 
++    // +spec:block-formatting-context-p026 - out-of-flow: absolutely positioned boxes (via position) are out-of-flow and establish BFC
+     // 2. Absolutely positioned elements establish BFC
+     let position = crate::solver3::positioning::get_position_type(ctx.styled_dom, Some(dom_id));
+     if matches!(position, LayoutPosition::Absolute | LayoutPosition::Fixed) {
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index db80b1d6c..42208710d 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1913,6 +1913,7 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+ 
+ /// **Corrected:** Checks for all conditions that create a new Block Formatting Context.
+ /// A BFC contains floats and prevents margin collapse.
++// +spec:block-formatting-context-p026 - block box establishing a new BFC; out-of-flow (float/position) checks below
+ fn establishes_new_block_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     let display = get_display_type(styled_dom, node_id);
+     if matches!(
+-- 
+2.39.5 (Apple Git-154)
+

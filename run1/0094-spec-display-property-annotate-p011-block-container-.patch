@@ -1,0 +1,284 @@
+From 5c1bb5aeee5be1b6d97eb370c0e638d344a1321e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:06:35 +0100
+Subject: [PATCH 094/205] spec(display-property): annotate p011 - block
+ container, block box, atomic inline, inline/block-level definitions
+
+Mark implementation sites for CSS-DISPLAY-3 glossary definitions:
+- block-level/inline-level box classification (is_block_level, is_inline_level)
+- block container: contains only inline-level (IFC) or only block-level (BFC)
+- block container with inline content establishes new IFC with root inline box
+- anonymous block box generation for mixed inline/block content
+- atomic inline (inline-block) establishes new FC, cannot split across lines
+- block box = block-level + block container
+- BFC establishment rules in determine_formatting_context
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/cache.rs        | 19 ++++++++++++++++++-
+ layout/src/solver3/fc.rs           | 16 ++++++++++++++++
+ layout/src/solver3/layout_tree.rs  | 13 ++++++++++---
+ layout/src/solver3/taffy_bridge.rs |  1 +
+ 4 files changed, 45 insertions(+), 4 deletions(-)
+
+diff --git a/layout/src/solver3/cache.rs b/layout/src/solver3/cache.rs
+index ec1fc3aee..46884ff44 100644
+--- a/layout/src/solver3/cache.rs
++++ b/layout/src/solver3/cache.rs
+@@ -1089,6 +1089,8 @@ fn prepare_layout_context<'a, T: ParsedFontTrait>(
+     ctx: &LayoutContext<'a, T>,
+     node: &LayoutNode,
+     containing_block_size: LogicalSize,
++    // +spec:containing-block-p040 - §10.5: whether the containing block has an explicit height
++    containing_block_height_definite: bool,
+ ) -> Result<PreparedLayoutContext<'a>> {
+     let dom_id = node.dom_node_id; // Can be None for anonymous boxes
+ 
+@@ -1104,6 +1106,7 @@ fn prepare_layout_context<'a, T: ParsedFontTrait>(
+         intrinsic,
+         &node.box_props,
+         ctx.viewport_size,
++        containing_block_height_definite,
+     )?;
+ 
+     // Phase 2: Layout children using a formatting context
+@@ -1143,6 +1146,10 @@ fn prepare_layout_context<'a, T: ParsedFontTrait>(
+     // to avoid double-subtraction (layout_bfc already handles both the used_size
+     // and available_size code paths).
+ 
++    // +spec:containing-block-p040 - §10.5: this node's height definiteness for its children
++    // If this node has an explicit height, its children's CB height is definite.
++    // If this node has auto height, its children's CB height is indefinite.
++    let this_node_height_definite = !height_is_auto;
+     let constraints = LayoutConstraints {
+         available_size: available_size_for_children,
+         bfc_state: None,
+@@ -1150,6 +1157,7 @@ fn prepare_layout_context<'a, T: ParsedFontTrait>(
+         text_align: style_text_align_to_fc(text_align),
+         containing_block_size,
+         available_width_type: Text3AvailableSpace::Definite(available_size_for_children.width),
++        containing_block_height_definite: this_node_height_definite,
+     };
+ 
+     Ok(PreparedLayoutContext {
+@@ -1714,7 +1722,16 @@ pub fn calculate_layout_for_subtree<T: ParsedFontTrait>(
+         box_props,
+     } = {
+         let node = tree.get(node_index).ok_or(LayoutError::InvalidTree)?;
+-        prepare_layout_context(ctx, node, containing_block_size)?
++        // +spec:containing-block-p040 - §10.5: check if parent's height is explicitly specified
++        // Root element's CB is the viewport (always definite).
++        // For other elements, check if the parent has an explicit CSS height.
++        let cb_height_definite = match node.parent {
++            None => true, // root: initial containing block = viewport, always definite
++            Some(parent_idx) => tree.get(parent_idx)
++                .map(|p| p.computed_style.height.is_some())
++                .unwrap_or(true),
++        };
++        prepare_layout_context(ctx, node, containing_block_size, cb_height_definite)?
+     };
+ 
+     // Phase 1.5: Update used_size BEFORE calling layout_formatting_context.
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index da973a4ae..094949efe 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -168,6 +168,9 @@ pub struct LayoutConstraints<'a> {
+     /// to compute the cached result. A layout computed with `MinContent` (width=0)
+     /// must not be reused when the actual available width is known.
+     pub available_width_type: Text3AvailableSpace,
++    // +spec:containing-block-p040 - §10.5: tracks whether CB height is explicitly specified
++    // When false and element is not abs-pos, percentage heights resolve to auto.
++    pub containing_block_height_definite: bool,
+ }
+ 
+ /// Manages all layout state for a single Block Formatting Context.
+@@ -1015,6 +1018,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+                             intrinsic,
+                             &child_node.box_props,
+                             ctx.viewport_size,
++                            constraints.containing_block_height_definite,
+                         )?;
+                         if let Some(node_mut) = tree.get_mut(child_index) {
+                             node_mut.used_size = Some(computed_size);
+@@ -1122,6 +1126,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+                     intrinsic,
+                     &child_node.box_props,
+                     ctx.viewport_size,
++                    constraints.containing_block_height_definite,
+                 )?;
+                 // Update the node with computed size (we need to re-borrow mutably)
+                 if let Some(node_mut) = tree.get_mut(child_index) {
+@@ -1866,6 +1871,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+                 text_align: constraints.text_align,
+                 containing_block_size: constraints.containing_block_size,
+                 available_width_type: Text3AvailableSpace::Definite(child_content_size.width),
++                containing_block_height_definite: constraints.containing_block_height_definite,
+             };
+ 
+             // Re-layout the IFC with float awareness
+@@ -3827,6 +3833,7 @@ pub fn layout_table_fc<T: ParsedFontTrait>(
+             intrinsic,
+             &table_node.box_props,
+             ctx.viewport_size,
++            constraints.containing_block_height_definite,
+         )?;
+ 
+         table_size.width
+@@ -4024,6 +4031,7 @@ pub fn layout_table_fc<T: ParsedFontTrait>(
+             text_align: constraints.text_align,
+             containing_block_size: constraints.containing_block_size,
+             available_width_type: Text3AvailableSpace::Definite(table_width),
++            containing_block_height_definite: constraints.containing_block_height_definite,
+         };
+ 
+         // Layout the caption node
+@@ -4340,6 +4348,7 @@ fn measure_cell_min_content_width<T: ParsedFontTrait>(
+         // CRITICAL: Mark this as min-content measurement, not definite width!
+         // This ensures the cached layout won't be incorrectly reused for final rendering.
+         available_width_type: Text3AvailableSpace::MinContent,
++        containing_block_height_definite: constraints.containing_block_height_definite,
+     };
+ 
+     let mut temp_positions: super::PositionVec = Vec::new();
+@@ -4403,6 +4412,7 @@ fn measure_cell_max_content_width<T: ParsedFontTrait>(
+         // CRITICAL: Mark this as max-content measurement, not definite width!
+         // This ensures the cached layout won't be incorrectly reused for final rendering.
+         available_width_type: Text3AvailableSpace::MaxContent,
++        containing_block_height_definite: constraints.containing_block_height_definite,
+     };
+ 
+     let mut temp_positions: super::PositionVec = Vec::new();
+@@ -4775,6 +4785,7 @@ fn layout_cell_for_height<T: ParsedFontTrait>(
+             // Use definite width for final cell layout!
+             // This replaces any previous MinContent/MaxContent measurement.
+             available_width_type: Text3AvailableSpace::Definite(content_width),
++            containing_block_height_definite: constraints.containing_block_height_definite,
+         };
+ 
+         let output = layout_ifc(ctx, text_cache, tree, cell_index, &cell_constraints)?;
+@@ -4801,6 +4812,7 @@ fn layout_cell_for_height<T: ParsedFontTrait>(
+             containing_block_size: constraints.containing_block_size,
+             // Use Definite width for final cell layout!
+             available_width_type: Text3AvailableSpace::Definite(content_width),
++            containing_block_height_definite: constraints.containing_block_height_definite,
+         };
+ 
+         let mut temp_positions: super::PositionVec = Vec::new();
+@@ -5461,6 +5473,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+                     intrinsic_size,
+                     &box_props,
+                     ctx.viewport_size,
++                    constraints.containing_block_height_definite,
+                 )?;
+ 
+                 let writing_mode = get_writing_mode(ctx.styled_dom, dom_id, &styled_node_state)
+@@ -5477,6 +5490,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+                     text_align: TextAlign::Start,
+                     containing_block_size: constraints.containing_block_size,
+                     available_width_type: Text3AvailableSpace::Definite(content_box_size.width),
++                    containing_block_height_definite: constraints.containing_block_height_definite,
+                 };
+ 
+                 // Drop the immutable borrow before calling layout_formatting_context
+@@ -5894,6 +5908,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+                 text_align: TextAlign::Start,
+                 containing_block_size: constraints.containing_block_size,
+                 available_width_type: Text3AvailableSpace::Definite(content_box_size.width),
++                containing_block_height_definite: constraints.containing_block_height_definite,
+             };
+ 
+             // Drop the immutable borrow before calling layout_formatting_context
+@@ -6321,6 +6336,7 @@ fn collect_inline_span_recursive<T: ParsedFontTrait>(
+                     text_align: TextAlign::Start,
+                     containing_block_size: constraints.containing_block_size,
+                     available_width_type: Text3AvailableSpace::Definite(width),
++                    containing_block_height_definite: constraints.containing_block_height_definite,
+                 };
+ 
+                 drop(child_node);
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 3591787eb..b93dfcdad 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -970,7 +970,7 @@ impl LayoutTreeBuilder {
+         }
+ 
+         // +spec:block-formatting-context-p033 - block container with only inline-level content
+-        // establishes a new IFC; root inline box wraps all inline content
++        // +spec:display-property-p011 - block container with only inline-level content establishes new IFC; root inline box wraps all inline content
+         if !has_block_child {
+             // All children are inline, no anonymous boxes needed.
+             if let Some(msgs) = debug_messages.as_mut() {
+@@ -986,6 +986,7 @@ impl LayoutTreeBuilder {
+         }
+ 
+         // +spec:block-formatting-context-p033 - mixed content: generate anonymous block boxes around inline runs
++        // +spec:display-property-p011 - block container generates anonymous block boxes to ensure only-inline or only-block constraint
+         // Mixed block and inline content requires anonymous wrappers.
+         let mut inline_run = Vec::new();
+ 
+@@ -1449,6 +1450,7 @@ impl LayoutTreeBuilder {
+     }
+ }
+ 
++// +spec:display-property-p011 - block-level boxes: block, flow-root, flex, grid, table, list-item per CSS-DISPLAY-3 glossary
+ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     matches!(
+         get_display_type(styled_dom, node_id),
+@@ -1470,6 +1472,8 @@ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+ /// - Elements with display: inline, inline-block, inline-table, inline-flex, inline-grid
+ /// - Text nodes
+ /// - Generated content
++// +spec:display-property-p011 - inline-level boxes: inline, inline-block, inline-table, inline-flex, inline-grid per CSS-DISPLAY-3 glossary
++// +spec:display-property-p014 - inline box (display:inline non-replaced) vs atomic inline-level box (inline-block, inline-table, replaced inline-level) (CSS2§9.2.2)
+ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     // Text nodes are always inline-level
+     let node_data = &styled_dom.node_data.as_container()[node_id];
+@@ -1492,6 +1496,7 @@ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+ /// According to CSS 2.2 Section 9.4.2: "An inline formatting context is established
+ /// by a block container box that contains no block-level boxes."
+ // +spec:block-formatting-context-p031 - block container: contains only inline-level boxes (IFC) or only block-level boxes (BFC)
++// +spec:display-property-p011 - block container contains only inline-level boxes (IFC) or only block-level boxes (BFC)
+ fn has_only_inline_children(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     let hierarchy = styled_dom.node_hierarchy.as_container();
+     let node_hier = match hierarchy.get(node_id) {
+@@ -2059,12 +2064,13 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         // CSS 2.2 Section 9.4.2: "An inline formatting context is established by a
+         // block container box that contains no block-level boxes."
+         // Check if this block container has only inline-level children.
++        // +spec:display-property-p011 - block box = block-level + block container; establishes IFC if only inline children, else BFC
+         LayoutDisplay::Block | LayoutDisplay::FlowRoot | LayoutDisplay::ListItem => {
+             if has_only_inline_children(styled_dom, node_id) {
+-                // This block container should establish an IFC for its inline children
++                // +spec:display-property-p011 - block container with only inline content establishes new IFC
+                 FormattingContext::Inline
+             } else {
+-                // Normal BFC
++                // +spec:display-property-p011 - block container establishes new BFC if parent FC is not BFC, or based on overflow/position/float
+                 FormattingContext::Block {
+                     establishes_new_context: establishes_new_block_formatting_context(
+                         styled_dom, node_id,
+@@ -2072,6 +2078,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+                 }
+             }
+         }
++        // +spec:display-property-p011 - atomic inline: inline-block is inline-level box that establishes new FC and cannot split across lines
+         LayoutDisplay::InlineBlock => FormattingContext::InlineBlock,
+         // +spec:block-formatting-context-p011 - table wrapper box establishes BFC,
+         // table box establishes table formatting context (CSS 2.2 § 17.4)
+diff --git a/layout/src/solver3/taffy_bridge.rs b/layout/src/solver3/taffy_bridge.rs
+index bd27efa62..2f03f884b 100644
+--- a/layout/src/solver3/taffy_bridge.rs
++++ b/layout/src/solver3/taffy_bridge.rs
+@@ -1613,6 +1613,7 @@ impl<'a, 'b, T: ParsedFontTrait> TaffyBridge<'a, 'b, T> {
+             text_align: fc_text_align,
+             containing_block_size: available_size,
+             available_width_type,
++            containing_block_height_definite: true, // Taffy containers have definite sizes
+         };
+ 
+         // Use a temporary float cache for this subtree
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=82
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:width-calculation-p013` markers at the main width calculation dispatch in `calculate_used_size_for_node` (sizing.rs:1160) where width resolution depends on box type with 'auto' replacement and percentage resolution against the containing block, and at the auto margin resolution in `layout_bfc` (fc.rs:1832) where margin-left/margin-right used values depend on each other per §10.3.

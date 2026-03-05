@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=80
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:margin-collapsing-p043` marker to the `collapse_margins` function (line 6789). The spec paragraph is actually a CSS Grid clarification (fit-content, minimum contribution, collapsed track gutters) from `css-grid-1.html` — the grid-specific aspects are handled by Taffy, not the layout solver directly.

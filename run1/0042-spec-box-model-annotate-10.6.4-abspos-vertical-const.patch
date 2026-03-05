@@ -1,0 +1,46 @@
+From fdd027f3c862f001506dcd8e06b4de2d74e37650 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:44:24 +0100
+Subject: [PATCH 042/205] =?UTF-8?q?spec(box-model):=20annotate=20=C2=A710.?=
+ =?UTF-8?q?6.4=20abspos=20vertical=20constraint=20equation?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:box-model-p022 markers at the implementation of the CSS 2.2
+§10.6.4 constraint equation for absolutely positioned, non-replaced
+elements: top + margin-top + border-top-width + padding-top + height +
+padding-bottom + border-bottom-width + margin-bottom + bottom = CB height.
+
+The code correctly maps this to: top + margin_top + border_box_height +
+margin_bottom + bottom = cb_height, where border_box_height already
+includes border + padding + content height.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 6383b0758..162e9bba4 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -241,6 +241,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             let mut final_pos = LogicalPosition::zero();
+ 
+             // +spec:block-formatting-context-p050 - §10.6.4: vertical constraint for absolutely positioned, non-replaced elements
++            // +spec:box-model-p022 - §10.6.4 constraint: top + margin-top + border-top-width + padding-top + height + padding-bottom + border-bottom-width + margin-bottom + bottom = CB height
+             // Constraint: top + margin_top + border_box_height + margin_bottom + bottom = CB_height
+             // where border_box_height = element_size.height (already includes border + padding + content height)
+             let node_for_margin = &tree.nodes[node_index];
+@@ -249,6 +250,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             let margin_top_auto = node_for_margin.box_props.margin_auto.top;
+             let margin_bottom_auto = node_for_margin.box_props.margin_auto.bottom;
+             let cb_height = containing_block_rect.size.height;
++            // +spec:box-model-p022 - border_box_height = border-top-width + padding-top + height + padding-bottom + border-bottom-width
+             let border_box_height = element_size.height;
+ 
+             // Check if CSS height property is auto
+-- 
+2.39.5 (Apple Git-154)
+

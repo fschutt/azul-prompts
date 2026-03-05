@@ -1,0 +1,50 @@
+From 6c258d6c4e6775d367cc1f94e265731069382ace Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:46:10 +0100
+Subject: [PATCH] spec(line-height): annotate baseline term references from
+ [CSS-INLINE-3] (line-height-p038)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/glyphs.rs | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/layout/src/text3/glyphs.rs b/layout/src/text3/glyphs.rs
+index 0d7f595f..d1ece573 100644
+--- a/layout/src/text3/glyphs.rs
++++ b/layout/src/text3/glyphs.rs
+@@ -77,6 +77,7 @@ pub fn get_glyph_runs_simple(layout: &UnifiedLayout) -> Vec<SimpleGlyphRun> {
+     let mut current_run: Option<SimpleGlyphRun> = None;
+ 
+     for item in &layout.items {
++        // +spec:line-height-p038 - baseline defined by [CSS-INLINE-3]
+         let (item_ascent, _) = get_item_vertical_metrics(&item.item);
+         let baseline_y = item.position.y + item_ascent;
+ 
+@@ -185,6 +186,7 @@ pub fn get_glyph_runs<T: ParsedFontTrait>(
+     let mut current_run: Option<GlyphRun<T>> = None;
+ 
+     for item in &layout.items {
++        // +spec:line-height-p038 - baseline defined by [CSS-INLINE-3]
+         // We need the ascent of the item to find its baseline from its top-left position.
+         let (item_ascent, _) = get_item_vertical_metrics(&item.item);
+         let baseline_y = item.position.y + item_ascent;
+@@ -371,6 +373,7 @@ pub fn get_glyph_runs_pdf<T: ParsedFontTrait>(
+             continue;
+         }
+ 
++        // +spec:line-height-p038 - baseline defined by [CSS-INLINE-3]
+         // Calculate the baseline position for this cluster
+         let (item_ascent, _) = get_item_vertical_metrics(&positioned_item.item);
+         let baseline_y = positioned_item.position.y + item_ascent;
+@@ -524,6 +527,7 @@ pub fn get_glyph_positions(layout: &UnifiedLayout) -> Vec<PositionedGlyph> {
+     let mut final_glyphs = Vec::new();
+ 
+     for item in &layout.items {
++        // +spec:line-height-p038 - baseline defined by [CSS-INLINE-3]
+         // We need the ascent of the item to find its baseline from its top-left position.
+         let (item_ascent, _) = get_item_vertical_metrics(&item.item);
+         let baseline_y = item.position.y + item_ascent;
+-- 
+2.39.5 (Apple Git-154)
+

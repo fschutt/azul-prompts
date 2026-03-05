@@ -1,0 +1,30 @@
+From f369bdda23611600a364c10b2a9575b204bf575b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:01:53 +0100
+Subject: [PATCH] spec(positioning): annotate non-normative css-display-3
+ stylesheet paragraph (positioning-p025)
+
+The extracted paragraph is the CSS stylesheet used to render the W3C spec
+document itself (e.g. .dfn-panel { position: absolute; }), not normative
+spec text about CSS positioning behavior. Marked as non-normative.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..976f49b1 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -120,6 +120,7 @@ fn resolve_position_offsets(
+     offsets
+ }
+ 
++// +spec:positioning-p025 - css-display-3 stylesheet: non-normative (spec document styling only, no layout engine requirements)
+ // +spec:floats-p022 - §9.8.4: absolute positioning positions box w.r.t. its containing block (nearest positioned ancestor or initial CB)
+ // +spec:floats-p024 - §9.8.4: absolute positioning: CB established by nearest positioned ancestor or initial CB; position:relative makes box serve as CB
+ // +spec:box-model-p014 - §9.6/§9.6.1: absolute positioning removes box from normal flow,
+-- 
+2.39.5 (Apple Git-154)
+

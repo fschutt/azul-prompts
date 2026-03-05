@@ -1,0 +1,57 @@
+From 99eb569c570858086814c81436ab30baee28f61e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:46:36 +0100
+Subject: [PATCH 194/205] =?UTF-8?q?spec(height-calculation):=20annotate=20?=
+ =?UTF-8?q?=C2=A710=20TOC=20structure=20mapping=20to=20implementation=20si?=
+ =?UTF-8?q?tes=20(p039)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs       | 1 +
+ layout/src/solver3/geometry.rs | 1 +
+ layout/src/solver3/sizing.rs   | 2 ++
+ 3 files changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 06bd17ef2..452dbb535 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3094,6 +3094,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         .and_then(|s| s.get_property().copied())
+         .unwrap_or_default();
+ 
++    // +spec:height-calculation-p039 - §10.8: line height calculation (line-height and vertical-align properties)
+     // Get font-size for resolving line-height
+     // Use helper function which checks dependency chain first
+     let font_size = get_element_font_size(styled_dom, id, node_state);
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 501d6b2eb..32ead8640 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -178,6 +178,7 @@ impl<T> UnresolvedEdge<T> {
+ }
+ 
+ impl UnresolvedEdge<UnresolvedMargin> {
++    // +spec:height-calculation-p042 - §8.3: all four margin edges resolved via PropertyContext::Margin (% always uses CB width)
+     /// Resolve all margin edges to pixel values.
+     pub fn resolve(&self, ctx: &ResolutionContext) -> EdgeSizes {
+         EdgeSizes {
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 9cf9cbf41..1fb5114ff 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1249,6 +1249,8 @@ pub fn calculate_used_size_for_node(
+ 
+     // +spec:height-calculation-p039 - §10.5/§10.6: resolve CSS height property and calculate heights/margins
+     // +spec:block-formatting-context-p045 - §10.6: resolve CSS height property to used value
++    // +spec:height-calculation-p043 - §10.5: height property specifies content height; values are <length>|<percentage>|auto|inherit;
++    // does not apply to non-replaced inline elements, table columns, and column groups
+     // +spec:height-calculation-p002 - §10.5: height property specifies content height of boxes
+     // +spec:height-calculation-p005 - §10.6: height/margin calculation dispatches by box type (inline/block/float/abspos/inline-block x replaced/non-replaced)
+     // +spec:height-calculation-p041 - §8.1: content height depends on width/height properties, text/box content, table type, etc.
+-- 
+2.39.5 (Apple Git-154)
+

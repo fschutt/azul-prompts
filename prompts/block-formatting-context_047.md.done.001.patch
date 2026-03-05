@@ -1,0 +1,52 @@
+From 9cae5668bf1c1535b3129968a9e5cdc0ca9a2c05 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:38:51 +0100
+Subject: [PATCH] =?UTF-8?q?spec(block-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A710.6.6-=C2=A710.6.7=20auto=20heights=20for=20BFC=20roots?=
+ =?UTF-8?q?=20and=20inline-block=20margin=20box=20(block-formatting-contex?=
+ =?UTF-8?q?t-p047)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs       | 2 ++
+ layout/src/solver3/geometry.rs | 1 +
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..d0481b8b 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -5743,6 +5743,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+ 
+                 // +spec:box-model-p033 - §9.4.2: horizontal margins respected between inline-level boxes
+                 // Get margins for inline-block positioning in the inline flow
++                // +spec:block-formatting-context-p047 - §10.6.6: for inline-block elements, the margin box is used when calculating the height of the line box
+                 // The margin-box size is used so text3 positions inline-blocks with proper spacing
+                 let margin = &box_props.margin;
+                 let margin_box_width = final_size.width + margin.left + margin.right;
+@@ -6201,6 +6202,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+             );
+ 
+             // Get margins for inline-block positioning
++            // +spec:block-formatting-context-p047 - §10.6.6: for inline-block elements, the margin box is used when calculating the height of the line box
+             // For inline-blocks, we need to include margins in the shape size
+             // so that text3 positions them correctly with spacing
+             let margin = &box_props.margin;
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2b..d198274e 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -157,6 +157,7 @@ impl UnresolvedMargin {
+             // +spec:height-calculation-p014 - §10.6.2/§10.6.3: if margin-top or margin-bottom are auto, their used value is 0
+             // +spec:height-calculation-p008 - §10.6: auto vertical margins resolve to 0 for most box categories (§10.6.2-§10.6.3, §10.6.6)
+             // +spec:height-calculation-p023 - §10.6: auto margin-top/margin-bottom used value is 0 for non-absolutely-positioned elements
++            // +spec:block-formatting-context-p047 - §10.6.6: if margin-top or margin-bottom are auto, their used value is 0 (inline-block, float, overflow!=visible block)
+             UnresolvedMargin::Auto => 0.0, // Auto is handled separately in layout
+             UnresolvedMargin::Length(pv) => pv.resolve_with_context(ctx, PropertyContext::Margin),
+         }
+-- 
+2.39.5 (Apple Git-154)
+

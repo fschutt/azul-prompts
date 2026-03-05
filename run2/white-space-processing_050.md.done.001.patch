@@ -1,0 +1,53 @@
+From 53f84583254da575fcedfb5b0a4ccd9cf0db175b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:32:11 +0100
+Subject: [PATCH] spec(white-space-processing): annotate anonymous flex item
+ white-space suppression (white-space-processing-p050)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+CSS-FLEXBOX-1 §4 / changes-2014-clarify: an anonymous flex item that contains
+only white space characters is not rendered, as if it were display:none.
+
+The implementation already correctly checks all nodes in an inline run via
+is_whitespace_only_text() and skips creating the anonymous flex item when all
+content is whitespace. Added spec marker comments at the three implementation
+sites: mid-run check, trailing-run check, and the helper function itself.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668e..0ec336d87 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1184,6 +1184,7 @@ impl LayoutTreeBuilder {
+             } else {
+                 // End current inline run, wrap in anonymous flex item if non-whitespace
+                 if !inline_run.is_empty() {
++                    // +spec:white-space-processing-p050 - anonymous flex item containing only white space is not rendered (display:none)
+                     let all_whitespace = inline_run
+                         .iter()
+                         .all(|id| is_whitespace_only_text(styled_dom, *id));
+@@ -1214,6 +1215,7 @@ impl LayoutTreeBuilder {
+ 
+         // Handle trailing inline run
+         if !inline_run.is_empty() {
++            // +spec:white-space-processing-p050 - trailing anonymous flex item containing only white space is not rendered (display:none)
+             let all_whitespace = inline_run
+                 .iter()
+                 .all(|id| is_whitespace_only_text(styled_dom, *id));
+@@ -2071,6 +2073,7 @@ fn collect_box_props(
+ ///
+ /// Checks if a DOM node is whitespace-only text (for table anonymous box generation).
+ /// Returns true if the node is a text node containing only whitespace characters.
++// +spec:white-space-processing-p050 - checks if node is whitespace-only text for anonymous flex item suppression
+ fn is_whitespace_only_text(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     let binding = styled_dom.node_data.as_container();
+     let node_data = binding.get(node_id);
+-- 
+2.39.5 (Apple Git-154)
+

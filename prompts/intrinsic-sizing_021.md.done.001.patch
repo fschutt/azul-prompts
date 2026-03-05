@@ -1,0 +1,103 @@
+From 00b7082022106395e7ddaf28400544ac1c3d6f4b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:15:27 +0100
+Subject: [PATCH] =?UTF-8?q?spec(intrinsic-sizing):=20annotate=20=C2=A72.1?=
+ =?UTF-8?q?=20auto=20box=20sizes=20=E2=80=94=20min-content,=20max-content,?=
+ =?UTF-8?q?=20fit-content,=20intrinsic=20size=20definitions=20(intrinsic-s?=
+ =?UTF-8?q?izing-p021)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 7 +++++++
+ layout/src/solver3/sizing.rs   | 9 +++++++++
+ 2 files changed, 16 insertions(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2b..f540f5bb 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -358,16 +358,23 @@ pub use azul_css::props::layout::{LayoutClear, LayoutFloat};
+ // +spec:box-model-p046 - css-sizing-3 references: intrinsic sizes (min-content, max-content) defined by css-sizing-3
+ /// Represents the intrinsic sizing information for an element, calculated
+ /// without knowledge of the final containing block size.
++// +spec:intrinsic-sizing-p021 - §2.1: intrinsic size is a min-content or max-content size
+ #[derive(Debug, Clone, Copy, Default)]
+ pub struct IntrinsicSizes {
++    // +spec:intrinsic-sizing-p021 - §2.1: min-content inline size — inline size fitting around
++    // contents if all soft wrap opportunities are taken (CSS2.1 "preferred minimum width")
+     /// The narrowest possible width, e.g., the width of the longest word.
+     pub min_content_width: f32,
++    // +spec:intrinsic-sizing-p021 - §2.1: max-content inline size — inline size with no wrapping
+     /// The preferred width if infinite horizontal space is available.
+     pub max_content_width: f32,
+     /// The width specified by CSS properties, if any.
+     pub preferred_width: Option<f32>,
++    // +spec:intrinsic-sizing-p021 - §2.1: min-content block size — for block containers, tables,
++    // and inline boxes this equals the max-content block size
+     /// The height of the element at its `min_content_width`.
+     pub min_content_height: f32,
++    // +spec:intrinsic-sizing-p021 - §2.1: max-content block size — block size of content after layout
+     /// The height of the element at its `max_content_width`.
+     pub max_content_height: f32,
+     /// The height specified by CSS properties, if any.
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..e43a06f5 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -447,6 +447,8 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+         // Get pre-loaded fonts from font manager
+         let loaded_fonts = self.ctx.font_manager.get_loaded_fonts();
+ 
++        // +spec:intrinsic-sizing-p021 - §2.1: min-content inline size — wrap at every soft wrap
++        // opportunity to find the smallest size avoiding overflow
+         // Layout with "min-content" constraints (wrap at every opportunity)
+         let min_fragments = vec![LayoutFragment {
+             id: "min".to_string(),
+@@ -478,6 +480,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             }
+         };
+ 
++        // +spec:intrinsic-sizing-p021 - §2.1: max-content inline size — no wrapping, infinite width
+         // Layout with "max-content" constraints (infinite width, no wrapping)
+         let max_fragments = vec![LayoutFragment {
+             id: "max".to_string(),
+@@ -603,6 +606,8 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             }
+         }
+ 
++        // +spec:intrinsic-sizing-p021 - §2.1: min-content block size for block containers
++        // equals max-content block size (both are total_main_size in horizontal-tb)
+         let (min_width, max_width, min_height, max_height) = match writing_mode {
+             LayoutWritingMode::HorizontalTb => (
+                 max_child_min_cross,
+@@ -1176,6 +1181,8 @@ pub fn calculate_used_size_for_node(
+                     - _box_props.padding.left
+                     - _box_props.padding.right)
+                     .max(0.0);
++                // +spec:intrinsic-sizing-p021 - §2.1: fit-content size = clamp(min-content, stretch-fit, max-content)
++                // when available space is definite. This is the CSS2.1 "shrink-to-fit" formula:
+                 // shrink-to-fit = min(max(preferred_minimum, available), preferred)
+                 let preferred_minimum = intrinsic.min_content_width;
+                 let preferred = intrinsic.max_content_width;
+@@ -1260,6 +1267,7 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:intrinsic-sizing-p021 - §2.1: min-content/max-content are intrinsic sizes
+         LayoutWidth::MinContent => intrinsic.min_content_width,
+         LayoutWidth::MaxContent => intrinsic.max_content_width,
+         LayoutWidth::Calc(_) => intrinsic.max_content_width, // TODO: resolve calc
+@@ -1371,6 +1379,7 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:intrinsic-sizing-p021 - §2.1: min-content/max-content are intrinsic sizes
+         LayoutHeight::MinContent => intrinsic.min_content_height,
+         LayoutHeight::MaxContent => intrinsic.max_content_height,
+         LayoutHeight::Calc(_) => intrinsic.max_content_height, // TODO: resolve calc
+-- 
+2.39.5 (Apple Git-154)
+

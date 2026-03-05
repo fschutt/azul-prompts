@@ -1,0 +1,61 @@
+From 519731f46102a3e3dfa8f5ef1e685eba70ef7c6b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:49:10 +0100
+Subject: [PATCH 050/205] spec(box-model): annotate flexbox auto margin
+ handling (p038)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark implementation sites for CSS Flexbox §8.1 auto margins: auto margins
+on flex items absorb free space before alignment properties take effect,
+and overflowing boxes ignore their auto margins.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs     | 1 +
+ layout/src/solver3/taffy_bridge.rs | 4 ++++
+ 2 files changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index f35223d00..f9d77de27 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -103,6 +103,7 @@ pub enum UnresolvedMargin {
+     #[default]
+     Zero,
+     /// margin: auto (for centering, CSS 2.2 § 10.3.3)
++    // +spec:box-model-p038 - CSS Flexbox §8.1: auto margins on flex items absorb free space; overflowing boxes ignore auto margins
+     Auto,
+     /// A length value (px, %, em, vh, etc.)
+     Length(PixelValue),
+diff --git a/layout/src/solver3/taffy_bridge.rs b/layout/src/solver3/taffy_bridge.rs
+index f913ab975..cb36863e4 100644
+--- a/layout/src/solver3/taffy_bridge.rs
++++ b/layout/src/solver3/taffy_bridge.rs
+@@ -463,11 +463,14 @@ fn multi_value_to_lpa(mv: MultiValue<PixelValue>) -> taffy::LengthPercentageAuto
+     }
+ }
+ 
++// +spec:box-model-p036 - Flexbox §8.1: auto margins preserved so Taffy distributes positive free space to them prior to justify-content/align-self; overflowing boxes ignore auto margins
++// +spec:box-model-p038 - CSS Flexbox §8.1: auto margins absorb free space before alignment; if free space goes to auto margins, alignment properties have no effect
+ // Helper function to convert MultiValue<PixelValue> to LengthPercentageAuto for margins
+ // CSS spec: margin initial value is 0, but `auto` has special centering meaning in flexbox
+ fn multi_value_to_lpa_margin(mv: MultiValue<PixelValue>) -> taffy::LengthPercentageAuto {
+     match mv {
+         MultiValue::Auto => {
++            // +spec:box-model-p038 - preserve auto so Taffy distributes free space to auto margins (overflowing boxes ignore auto margins, overflow in end direction)
+             taffy::LengthPercentageAuto::auto() // Preserve auto for flexbox centering
+         }
+         MultiValue::Initial | MultiValue::Inherit => {
+@@ -709,6 +712,7 @@ impl<'a, 'b, T: ParsedFontTrait> TaffyBridge<'a, 'b, T> {
+         let margin_top_css = get_css_margin_top(styled_dom, id, node_state);
+         let margin_bottom_css = get_css_margin_bottom(styled_dom, id, node_state);
+ 
++        // +spec:box-model-p036 - Flexbox §8.1: pass auto margins to Taffy so free space is distributed to them before justify-content/align-self
+         taffy_style.margin = taffy::Rect {
+             left: multi_value_to_lpa_margin(margin_left_css),
+             right: multi_value_to_lpa_margin(margin_right_css),
+-- 
+2.39.5 (Apple Git-154)
+

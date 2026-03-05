@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=80
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:line-height-p029` marker at the flex/grid dispatch site (line ~483) confirming that `vertical-align` has no effect on flex items. The implementation is correct — flex layout is delegated to Taffy which uses `align-items`/`align-self` rather than CSS `vertical-align`.

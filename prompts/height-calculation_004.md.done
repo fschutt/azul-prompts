@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=108
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Added two missing `+spec:height-calculation-p004` marker comments: one in `sizing.rs` noting that the height property does not apply to non-replaced inline elements (§10.5/§10.6.1), and one in `mod.rs` at the initial containing block fallback noting that root element percentage heights resolve against the viewport. The existing implementation already correctly handles all §10.5 requirements (percentage height resolution, CB height definiteness check, abs-pos always-definite rule, negative value clamping, min/max recomputation).

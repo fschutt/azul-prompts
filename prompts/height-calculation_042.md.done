@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=94
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:height-calculation-p042` markers at the two code sites handling §8.3 margin rules: (1) internal table elements have margins zeroed out, and (2) vertical margins zeroed for non-replaced inline elements. The core percentage-resolution logic (margin % always uses CB width) was already correctly annotated with p042 in `geometry.rs` and `pixel.rs`.

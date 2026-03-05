@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=64
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/cache.rs`, `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:containing-block-p041` markers for the "indefinite size" concept on `MinContent`/`MaxContent` variants in `cache.rs`, and for the "percentage resolved against definite sizes" concept on `containing_block_height_definite` in `sizing.rs`. Existing markers already covered inner size (content-box), outer size (margin-box), definite size, initial CB definiteness, and abspos CB definiteness.

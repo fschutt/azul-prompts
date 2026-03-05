@@ -1,0 +1,52 @@
+From c5ab718816193c3c0120fe2e8129a30de401bedb Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:07:26 +0100
+Subject: [PATCH] spec(inline-formatting-context): annotate IFC establishment
+ and root inline box (inline-formatting-context-p047)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 4 +++-
+ layout/src/solver3/layout_tree.rs | 1 +
+ 2 files changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..c03ecbdb 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -451,6 +451,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:block-formatting-context-p017 - normal flow includes inline formatting of inline-level boxes
+         // +spec:block-formatting-context-p019 - IFC: boxes laid out horizontally from top of containing block
+         // +spec:box-model-p033 - §9.4.2: IFC established by block container with no block-level boxes; boxes laid out horizontally
++        // +spec:inline-formatting-context-p047 - block container with only inline-level content establishes new IFC and dispatches to layout_ifc
+         FormattingContext::Inline => layout_ifc(ctx, text_cache, tree, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
+         // +spec:block-formatting-context-p031 - atomic inline: inline-level box that establishes new formatting context, cannot split across lines
+@@ -5514,10 +5515,11 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+         ifc_root_index
+     );
+ 
++    // +spec:inline-formatting-context-p047 - generate root inline box (IFC ID) that wraps all inline content of this block container
+     // Generate a unique IFC ID for this inline formatting context
+     let ifc_id = IfcId::unique();
+ 
+-    // Store IFC ID on the IFC root node
++    // Store IFC ID on the IFC root node (this node acts as the root inline box)
+     if let Some(ifc_root_node) = tree.get_mut(ifc_root_index) {
+         ifc_root_node.ifc_id = Some(ifc_id);
+     }
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..4f03482d 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1003,6 +1003,7 @@ impl LayoutTreeBuilder {
+ 
+         // +spec:block-formatting-context-p033 - block container with only inline-level content
+         // +spec:display-property-p011 - block container with only inline-level content establishes new IFC; root inline box wraps all inline content
++        // +spec:inline-formatting-context-p047 - block container with only inline-level content establishes new IFC; root inline box wraps all inline content (css-display-3 glossary)
+         if !has_block_child {
+             // All children are inline, no anonymous boxes needed.
+             if let Some(msgs) = debug_messages.as_mut() {
+-- 
+2.39.5 (Apple Git-154)
+

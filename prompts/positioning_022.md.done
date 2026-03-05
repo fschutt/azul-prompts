@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=158
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/positioning.rs`, `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:positioning-p022` markers at all implementation sites covering §10.6.3 (normal flow children only for auto height, floats/abspos ignored, relpos without offset), §10.6.4 (vertical constraint equation, six-rule dispatch, static position definition, fixed-position CB = initial CB), and §10.6.5 (abspos replaced elements use intrinsic height). The existing implementation correctly handles all requirements in this spec paragraph.

@@ -1,0 +1,43 @@
+From 585c0cbf26bb4d7df036bc1b20191dacde927700 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:45:56 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20annotate=20css-flexb?=
+ =?UTF-8?q?ox-1=20=C2=A79.9.3=20flex=20item=20max-content=20contribution?=
+ =?UTF-8?q?=20in=20shrink-to-fit=20(width-calculation-p044)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6fd..b98fff46a 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1053,6 +1053,11 @@ fn calculate_node_intrinsic_sizes_stub<T: ParsedFontTrait>(
+     // Determine stacking direction from the node's formatting context.
+     // "horizontal" means children are laid out side-by-side (inline, flex-row).
+     // "vertical" means children stack top-to-bottom (block, flex-column).
++    // +spec:width-calculation-p044 - css-flexbox-1 §9.9.3: flex item max-content contribution
++    // is the larger of its outer max-content size and specified size (if definite).
++    // This prevents empty flex items in shrink-to-fit containers from collapsing to zero.
++    // NOTE: The actual flex algorithm (flex base size ignoring min/max, hypothetical main size
++    // clamping, content-box floor at zero) is handled by Taffy internally.
+     let is_horizontal = match &_node.formatting_context {
+         FormattingContext::Flex => {
+             // Flex containers: check if the main axis is horizontal.
+@@ -1168,6 +1173,8 @@ pub fn calculate_used_size_for_node(
+             if float_prop != LayoutFloat::None {
+                 // +spec:box-model-p035 - available width = CB width - margins - borders - padding
+                 // +spec:box-model-p047 - §9.2 line-sizing example: floated auto-sized flex container available width = CB width minus container's margin, border, padding in horizontal dimension
++                // +spec:width-calculation-p044 - css-flexbox-1: floated flex containers use shrink-to-fit;
++                // intrinsic.max_content_width should reflect flex item contributions per §9.9.3
+                 let available_width = (containing_block_size.width
+                     - _box_props.margin.left
+                     - _box_props.margin.right
+-- 
+2.39.5 (Apple Git-154)
+

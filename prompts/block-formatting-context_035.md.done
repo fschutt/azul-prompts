@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=238
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Added 7 `+spec:block-formatting-context-p035` marker comments at implementation sites for CSS 2.2 § 9.1's four governing factors: box dimensions/type (formatting context dispatch, box generation), positioning scheme (absolute skip, float out-of-flow, normal flow block layout), and external information (viewport size).

@@ -1,0 +1,100 @@
+From f4e51a91afd9f818ae51379bd3148dd35ce91bdc Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 12:57:56 +0100
+Subject: [PATCH] =?UTF-8?q?spec(positioning):=20annotate=20=C2=A79=20visua?=
+ =?UTF-8?q?l=20formatting=20model=20overview=20(positioning-p001)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Annotated key implementation sites for CSS 2.2 Chapter 9 table of contents:
+- §9.3.1 position property: get_position_type(), get_position getter
+- §9.3.2 box offsets (top/right/bottom/left): resolve_position_offsets()
+- §9.4 normal flow (BFC/IFC): layout_formatting_context() dispatch
+- §9.4.3 relative positioning: adjust_relative_positions()
+- §9.6/§9.6.1 absolute/fixed positioning: position_out_of_flow_elements()
+- §9.3 positioning scheme orchestration in mod.rs layout_document()
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/getters.rs     | 1 +
+ layout/src/solver3/mod.rs         | 1 +
+ layout/src/solver3/positioning.rs | 4 ++++
+ 4 files changed, 7 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..d6f3ee75 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -417,6 +417,7 @@ pub struct LayoutResult {
+ /// - CSS Flexbox § 3: Flex formatting contexts
+ /// - CSS Grid § 5: Grid formatting contexts
+ // +spec:block-formatting-context-p025 - dispatches based on CSS-DISPLAY-4 terms: block formatting context, inline formatting context, display, flow layout
++// +spec:positioning-p001 - §9.4: normal flow dispatch (BFC §9.4.1, IFC §9.4.2) and §9.5 floats handled within BFC
+ // +spec:block-formatting-context-p024 - references CSS-DISPLAY-4 terms: block formatting context, block layout, block-level, containing block, in-flow, out-of-flow
+ // +spec:display-property-p028 - CSS-FLEXBOX-1 references CSS-DISPLAY-4 "formatting context", "flow layout", "in-flow", "establishes an independent formatting context" terms
+ pub fn layout_formatting_context<T: ParsedFontTrait>(
+diff --git a/layout/src/solver3/getters.rs b/layout/src/solver3/getters.rs
+index 647e5892..4cf10b66 100644
+--- a/layout/src/solver3/getters.rs
++++ b/layout/src/solver3/getters.rs
+@@ -927,6 +927,7 @@ get_css_property!(
+     compact = get_overflow_y
+ );
+ 
++// +spec:positioning-p001 - §9.3.1: 'position' property getter (static | relative | absolute | fixed)
+ get_css_property!(
+     get_position,
+     get_position,
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index e3bc9e34..d23ba1b7 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -683,6 +683,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+ 
+     // +spec:floats-p019 - §9.1: layout governed by positioning scheme (normal flow, float, absolute positioning)
+     // +spec:block-formatting-context-p017 - normal flow includes relative positioning of block-level and inline-level boxes
++    // +spec:positioning-p001 - §9.3: three positioning schemes dispatched here: normal flow (step 2), relative (step 3), absolute/fixed (step 3.5)
+     // +spec:containing-block-p022 - §9.8.4: relative positioning applied first so relatively positioned boxes serve as CB for absolutely positioned descendants
+     // --- Step 3: Adjust Relatively Positioned Elements ---
+     // This must be done BEFORE positioning out-of-flow elements, because
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..e6c00d7e 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -42,6 +42,7 @@ struct PositionOffsets {
+     left: Option<f32>,
+ }
+ 
++// +spec:positioning-p001 - §9.3.1: choosing a positioning scheme via the 'position' property (static, relative, absolute, fixed)
+ /// Looks up the `position` property using the compact-cache-aware getter.
+ pub fn get_position_type(styled_dom: &StyledDom, dom_id: Option<NodeId>) -> LayoutPosition {
+     let Some(id) = dom_id else {
+@@ -57,6 +58,7 @@ fn get_position_property(styled_dom: &StyledDom, node_id: NodeId) -> LayoutPosit
+     get_position(styled_dom, node_id, node_state).unwrap_or(LayoutPosition::Static)
+ }
+ 
++// +spec:positioning-p001 - §9.3.2: box offsets 'top', 'right', 'bottom', 'left' resolved relative to containing block
+ /// **NEW API:** Correctly reads and resolves `top`, `right`, `bottom`, `left` properties,
+ /// including percentages relative to the containing block's size, and em/rem units.
+ /// Uses the modern resolve_with_context() API.
+@@ -132,6 +134,7 @@ fn resolve_position_offsets(
+ // +spec:height-calculation-p019 - §9.6.1: fixed positioning is subcategory of absolute positioning; CB established by viewport
+ // +spec:containing-block-p027 - §9.6: absolutely positioned box removed from normal flow, establishes new CB for normal flow children and absolutely (but not fixed) positioned descendants
+ // +spec:containing-block-p027 - §9.6.1: fixed positioning CB is established by the viewport
++// +spec:positioning-p001 - §9.6/§9.6.1: absolute and fixed positioning (out-of-flow elements)
+ /// After the main layout pass, this function iterates through the tree and correctly
+ /// calculates the final positions of out-of-flow elements (`absolute`, `fixed`).
+ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+@@ -423,6 +426,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+     Ok(())
+ }
+ 
++// +spec:positioning-p001 - §9.4.3: relative positioning shifts box from normal flow position
+ /// Final pass to shift relatively positioned elements from their static flow position.
+ ///
+ /// This function now correctly resolves percentage-based offsets for `top`, `left`, etc.
+-- 
+2.39.5 (Apple Git-154)
+

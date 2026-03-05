@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=5
+elapsed_secs=206
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `css/src/props/layout/dimensions.rs`, `layout/src/solver3/sizing.rs`, `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: Added `FitContent` variant to `LayoutWidth` and `LayoutHeight` enums (CSS-SIZING-4 `fit-content` keyword was missing), implemented its resolution as `min(max-content, max(min-content, available-space))`, and annotated all implementation sites for CSS-SIZING-3 defined terms (intrinsic sizes, min/max-content constraints, automatic size, definite/indefinite, box-sizing) with `+spec:intrinsic-sizing-p009` markers.

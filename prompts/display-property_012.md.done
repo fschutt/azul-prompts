@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=54
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:display-property-p012` markers at 5 implementation sites: `process_block_children` (anonymous block box generation for mixed content), `has_only_inline_children` (IFC establishment check), `determine_formatting_context` (block container IFC vs BFC decision), `establishes_new_block_formatting_context` (BFC root conditions), and `is_block_level` (block-level box identification). The existing code correctly implements all requirements from this glossary paragraph.

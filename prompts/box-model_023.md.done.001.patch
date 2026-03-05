@@ -1,0 +1,70 @@
+From cb062865d0185673c72c11a53bccf7a7ce5772ff Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:41:42 +0100
+Subject: [PATCH] spec(box-model): fix empty inline elements to include
+ horizontal margins/padding/border in width (box-model-p023)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+§10.8: Empty inline elements generate empty inline boxes that still have
+margins, padding, borders and a line height influencing calculations.
+Previously the shape width was always 0.0, ignoring horizontal margin,
+padding, and border. Now these are computed and included in the shape width.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 27 +++++++++++++++++++++++----
+ 1 file changed, 23 insertions(+), 4 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..372ce66c 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -6411,20 +6411,39 @@ fn collect_inline_span_recursive<T: ParsedFontTrait>(
+         let border_bottom = crate::solver3::getters::get_css_border_bottom_width(ctx.styled_dom, span_dom_id, &node_state)
+             .exact().map(|pv| pv.to_pixels_internal(0.0, font_size)).unwrap_or(0.0);
+ 
++        // +spec:box-model-p023 - §10.8: empty inline elements still have horizontal
++        // margins, padding, borders that influence inline layout width
++        let padding_left = crate::solver3::getters::get_css_padding_left(ctx.styled_dom, span_dom_id, &node_state)
++            .exact().map(|pv| pv.to_pixels_internal(0.0, font_size)).unwrap_or(0.0);
++        let padding_right = crate::solver3::getters::get_css_padding_right(ctx.styled_dom, span_dom_id, &node_state)
++            .exact().map(|pv| pv.to_pixels_internal(0.0, font_size)).unwrap_or(0.0);
++        let border_left = crate::solver3::getters::get_css_border_left_width(ctx.styled_dom, span_dom_id, &node_state)
++            .exact().map(|pv| pv.to_pixels_internal(0.0, font_size)).unwrap_or(0.0);
++        let border_right = crate::solver3::getters::get_css_border_right_width(ctx.styled_dom, span_dom_id, &node_state)
++            .exact().map(|pv| pv.to_pixels_internal(0.0, font_size)).unwrap_or(0.0);
++        let margin_left = crate::solver3::getters::get_css_margin_left(ctx.styled_dom, span_dom_id, &node_state)
++            .exact().map(|pv| pv.to_pixels_internal(0.0, font_size)).unwrap_or(0.0);
++        let margin_right = crate::solver3::getters::get_css_margin_right(ctx.styled_dom, span_dom_id, &node_state)
++            .exact().map(|pv| pv.to_pixels_internal(0.0, font_size)).unwrap_or(0.0);
++
+         let total_height = line_height + padding_top + padding_bottom + border_top + border_bottom;
++        let total_width = margin_left + padding_left + border_left
++            + border_right + padding_right + margin_right;
+ 
+         debug_info!(
+             ctx,
+             "[collect_inline_span_recursive] Empty inline element {:?}: \
+-             emitting zero-width shape with height={} (line_height={}, padding={}/{}, border={}/{})",
+-            span_dom_id, total_height, line_height,
+-            padding_top, padding_bottom, border_top, border_bottom
++             emitting shape with width={}, height={} (line_height={}, padding={}/{}/{}/{}, border={}/{}/{}/{}, margin={}/{})",
++            span_dom_id, total_width, total_height, line_height,
++            padding_top, padding_bottom, padding_left, padding_right,
++            border_top, border_bottom, border_left, border_right,
++            margin_left, margin_right
+         );
+ 
+         content.push(InlineContent::Shape(InlineShape {
+             shape_def: ShapeDefinition::Rectangle {
+                 size: crate::text3::cache::Size {
+-                    width: 0.0,
++                    width: total_width,
+                     height: total_height,
+                 },
+                 corner_radius: None,
+-- 
+2.39.5 (Apple Git-154)
+

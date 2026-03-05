@@ -1,0 +1,44 @@
+From 3ef5987474b8b32b39ee8766977247b24f86eb32 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 12:51:54 +0100
+Subject: [PATCH] =?UTF-8?q?spec(margin-collapsing):=20annotate=20=C2=A72.2?=
+ =?UTF-8?q?=20grid=20items=20placed=20in=20grid=20areas,=20not=20in=20norm?=
+ =?UTF-8?q?al=20flow=20(margin-collapsing-p019)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Grid items are organized into predefined grid areas (CSS Grid §2.2),
+participating in grid formatting context rather than normal block flow.
+Grid containers establish independent formatting contexts where margins
+do not collapse (vertical_margins_are_collapsible: Line::FALSE).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..af561edc 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -472,6 +472,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+             .map(BfcLayoutResult::from_output),
+         // +spec:block-formatting-context-p018 - grid items are grid-level boxes, not block-level;
+         // they participate in their container's grid formatting context, not a BFC
++        // +spec:margin-collapsing-p019 - grid items placed in predefined grid areas (CSS Grid §2.2), not in normal flow
+         // +spec:block-formatting-context-p027 - float/clear have no effect on grid items (handled by Taffy, not BFC float logic)
+         // +spec:display-property-p046 - float/clear have no effect on grid items; vertical-align has no effect on grid items (CSS Grid 5.1)
+         // +spec:block-formatting-context-p030 - grid container establishes independent formatting context (floats do not intrude)
+@@ -633,6 +634,8 @@ fn layout_flex_grid<T: ParsedFontTrait>(
+         // +spec:block-formatting-context-p032 - flex items establish an independent formatting
+         // context for their contents (CSS Flexbox § 4)
+         // context for their contents (not a block formatting context)
++        // +spec:margin-collapsing-p019 - grid items are placed in grid areas (CSS Grid §2.2);
++        // grid containers establish independent formatting context, margins do not collapse
+         // Flex and Grid containers establish a new BFC, preventing margin collapse.
+         vertical_margins_are_collapsible: Line::FALSE,
+     };
+-- 
+2.39.5 (Apple Git-154)
+

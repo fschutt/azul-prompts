@@ -1,0 +1,45 @@
+From 90f8127f8df97e854d7c807ab5f52d9f9f1c1434 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:58:51 +0100
+Subject: [PATCH] spec(containing-block): annotate abspos containing block =
+ padding edges
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark the find_absolute_containing_block_rect function with
++spec:containing-block-p034 markers. The code correctly computes the
+padding box (padding edges) as the containing block for absolutely
+positioned elements, which applies uniformly to grid and block
+containers per CSS Grid 1 §9.1.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 29253ce1..50dae830 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -371,6 +371,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+ /// Helper to find the containing block for an absolutely positioned element.
+ /// CSS 2.1 Section 10.1: The containing block for absolutely positioned elements
+ /// is the padding box of the nearest positioned ancestor.
++// +spec:containing-block-p034 - abspos containing block defaults to padding edges (grid and block containers alike)
+ fn find_absolute_containing_block_rect(
+     tree: &LayoutTree,
+     node_index: usize,
+@@ -392,8 +393,8 @@ fn find_absolute_containing_block_rect(
+             // used_size is the border-box size
+             let border_box_size = parent_node.used_size.unwrap_or_default();
+ 
++            // +spec:containing-block-p034 - containing block = padding box (padding edges)
+             // Calculate padding-box origin (margin-box + border)
+-            // CSS 2.1 § 10.1: containing block is the padding box
+             let padding_box_pos = LogicalPosition::new(
+                 margin_box_pos.x + parent_node.box_props.border.left,
+                 margin_box_pos.y + parent_node.box_props.border.top,
+-- 
+2.39.5 (Apple Git-154)
+

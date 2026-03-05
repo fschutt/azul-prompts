@@ -1,0 +1,75 @@
+From 7868c3f70f9356dbd6f82360d5e7b4af1245cb49 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:01:05 +0100
+Subject: [PATCH] =?UTF-8?q?spec(positioning):=20annotate=20css-grid-1=20?=
+ =?UTF-8?q?=C2=A78.5=20auto-placement=20and=20=C2=A79.1=20abspos=20grid=20?=
+ =?UTF-8?q?item=20positioning=20(positioning-p013)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Grid auto-placement algorithm and absolute positioning within grid containers
+are delegated to Taffy via compute_grid_layout. Grid-placement properties
+(grid-column, grid-row) determine the containing block (grid area) for
+absolutely positioned children of grid containers. The CSS 2.1 fallback in
+find_absolute_containing_block_rect only applies to non-grid containing blocks.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs  | 3 +++
+ layout/src/solver3/taffy_bridge.rs | 4 ++++
+ 2 files changed, 7 insertions(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..884d1cee 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -545,6 +545,9 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+ /// Helper to find the containing block for an absolutely positioned element.
+ /// CSS 2.1 Section 10.1: The containing block for absolutely positioned elements
+ /// is the padding box of the nearest positioned ancestor.
++// +spec:positioning-p013 - css-grid-1 §9.1: when CB is a grid container, CB corresponds to grid area
++// determined by grid-placement properties; this case is handled by Taffy internally during
++// compute_grid_layout, so this CSS 2.1 fallback only applies to non-grid containing blocks
+ // +spec:box-model-p011 - §10.1: absolute CB = padding edge of nearest positioned ancestor; if none, initial CB
+ // +spec:box-model-p009 - §10.1: absolute CB = padding edge of nearest ancestor with position absolute/relative/fixed; fallback to initial CB
+ // +spec:block-formatting-context-p009 - §10.1: absolute CB = padding edge of nearest ancestor with position absolute/relative/fixed; fallback to initial CB
+diff --git a/layout/src/solver3/taffy_bridge.rs b/layout/src/solver3/taffy_bridge.rs
+index 64a71234..2a708315 100644
+--- a/layout/src/solver3/taffy_bridge.rs
++++ b/layout/src/solver3/taffy_bridge.rs
+@@ -169,6 +169,7 @@ pub fn layout_display_to_taffy(val: LayoutDisplayValue) -> taffy::Display {
+ pub fn layout_position_to_taffy(val: LayoutPositionValue) -> taffy::Position {
+     match val.get_property_or_default().unwrap_or_default() {
+         // +spec:box-model-p043 - abspos flex child does not participate in flex layout (Flexbox §4.1)
++        // +spec:positioning-p013 - css-grid-1 §9.1: abspos grid child positioned relative to grid area determined by grid-placement properties
+         LayoutPosition::Absolute => taffy::Position::Absolute,
+         LayoutPosition::Fixed => taffy::Position::Absolute, // Taffy kennt kein Fixed
+         LayoutPosition::Relative => taffy::Position::Relative,
+@@ -211,6 +212,7 @@ fn grid_line_to_taffy(
+ }
+ 
+ /// Convert an azul `GridPlacement` (grid-column / grid-row) to a Taffy `Line<GridPlacement>`.
++// +spec:positioning-p013 - css-grid-1 §9.1: grid-placement properties determine the containing block (grid area) for abspos grid children
+ fn grid_placement_to_taffy(
+     placement: &azul_css::props::layout::grid::GridPlacement,
+ ) -> taffy::Line<taffy::style::GridPlacement<String>> {
+@@ -874,6 +876,7 @@ impl<'a, 'b, T: ParsedFontTrait> TaffyBridge<'a, 'b, T> {
+             .map(|v| grid_auto_flow_to_taffy(v))
+             .unwrap_or_default();
+ 
++        // +spec:positioning-p013 - css-grid-1 §9.1: grid-column/grid-row placement determines CB for abspos children of grid containers
+         // Grid item placement (grid-column, grid-row)
+         if let Some(grid_col) = cache
+             .get_property(node_data, &id, node_state, &CssPropertyType::GridColumn)
+@@ -1280,6 +1283,7 @@ pub fn layout_taffy_subtree<T: ParsedFontTrait>(
+ 
+     let output = match node.formatting_context {
+         FormattingContext::Flex => compute_flexbox_layout(&mut bridge, node_idx.into(), inputs),
++        // +spec:positioning-p013 - css-grid-1 §8.5/§9: grid auto-placement algorithm and abspos grid item positioning delegated to Taffy
+         FormattingContext::Grid => compute_grid_layout(&mut bridge, node_idx.into(), inputs),
+         _ => LayoutOutput::HIDDEN,
+     };
+-- 
+2.39.5 (Apple Git-154)
+

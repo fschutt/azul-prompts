@@ -1,0 +1,56 @@
+From 4370012ce3ac242d35883c0d59cfa07f86e73ee5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:37:15 +0100
+Subject: [PATCH 182/205] =?UTF-8?q?spec(height-calculation):=20annotate=20?=
+ =?UTF-8?q?=C2=A710.6.5=20abs-pos=20replaced=20auto=20margin=20rule=20(hei?=
+ =?UTF-8?q?ght-calculation-p024)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 3 +++
+ layout/src/solver3/sizing.rs      | 1 -
+ 2 files changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 3530f61a2..721e5d652 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -351,6 +351,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 // +spec:height-calculation-p015 - §10.6.4 rule 2: top+bottom auto, height not auto → set top to static, solve for bottom
+                 // +spec:containing-block-p026 - §10.6.4 rule 2: top+bottom auto, height not auto - set top to static position, solve for bottom
+                 // +spec:block-formatting-context-p050 - §10.6.4 rule 2: top and bottom auto, height not auto
++                // +spec:height-calculation-p024 - §10.6.5: bottom is auto, so auto margin-top/margin-bottom are replaced with 0 (implicit in static position)
+                 final_pos.y = static_pos.y;
+             } else if height_is_auto && bottom_is_auto && !top_is_auto {
+                 // +spec:height-calculation-p015 - §10.6.4 rule 3: height+bottom auto, top not auto → height from content per 10.6.7, auto margins to 0, solve for bottom
+@@ -358,6 +359,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 // +spec:containing-block-p026 - §10.6.4 rule 3: height+bottom auto, top not auto - height from content, auto margins to 0, solve for bottom
+                 // +spec:block-formatting-context-p050 - §10.6.4 rule 3: height and bottom auto, top not auto
+                 let top = top_val.unwrap();
++                // +spec:height-calculation-p024 - §10.6.5: bottom is auto, so auto margin-top is replaced with 0
+                 let m_top = if margin_top_auto { 0.0 } else { margin_top };
+                 final_pos.y = containing_block_rect.origin.y + top + m_top;
+             } else if top_is_auto && !height_is_auto && !bottom_is_auto {
+@@ -384,6 +386,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 // +spec:height-calculation-p015 - §10.6.4 rule 6: bottom auto, top+height not auto → auto margins to 0, solve for bottom
+                 // +spec:containing-block-p026 - §10.6.4 rule 6: bottom auto, top+height not auto - auto margins to 0, solve for bottom
+                 // +spec:block-formatting-context-p050 - §10.6.4 rule 6: bottom auto, top and height not auto
++                // +spec:height-calculation-p024 - §10.6.5: bottom is auto, so auto margin-top/margin-bottom are replaced with 0
+                 // Auto margins to 0, solve for bottom (position from top)
+                 let top = top_val.unwrap();
+                 let m_top = if margin_top_auto { 0.0 } else { margin_top };
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index cb7ce02f7..f3d173c54 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1,4 +1,3 @@
+-// +spec:height-calculation-p022 - non-normative: extracted paragraph is spec document stylesheet (css-display-3.html), not normative height/margin rules
+ //! solver3/sizing.rs
+ //!
+ //! Pass 2: Sizing calculations (intrinsic and used sizes)
+-- 
+2.39.5 (Apple Git-154)
+

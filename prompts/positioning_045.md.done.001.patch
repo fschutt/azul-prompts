@@ -1,0 +1,75 @@
+From 77c6598ef1dd15f027c356f2083d5038fc0a0d0f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:06:11 +0100
+Subject: [PATCH] =?UTF-8?q?spec(positioning):=20annotate=20=C2=A79.8.4=20a?=
+ =?UTF-8?q?bsolute=20positioning=20and=20containing=20block=20resolution?=
+ =?UTF-8?q?=20(positioning-p045)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs         | 1 +
+ layout/src/solver3/positioning.rs | 5 +++++
+ 2 files changed, 6 insertions(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index e3bc9e34..332578c1 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -683,6 +683,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+ 
+     // +spec:floats-p019 - §9.1: layout governed by positioning scheme (normal flow, float, absolute positioning)
+     // +spec:block-formatting-context-p017 - normal flow includes relative positioning of block-level and inline-level boxes
++    // +spec:positioning-p045 - §9.8.4: relative positioning applied first so relatively positioned boxes serve as CB for absolutely positioned descendants
+     // +spec:containing-block-p022 - §9.8.4: relative positioning applied first so relatively positioned boxes serve as CB for absolutely positioned descendants
+     // --- Step 3: Adjust Relatively Positioned Elements ---
+     // This must be done BEFORE positioning out-of-flow elements, because
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..29d2890a 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -120,6 +120,7 @@ fn resolve_position_offsets(
+     offsets
+ }
+ 
++// +spec:positioning-p045 - §9.8.4: absolute positioning positions box w.r.t. its containing block (nearest positioned ancestor or initial CB)
+ // +spec:floats-p022 - §9.8.4: absolute positioning positions box w.r.t. its containing block (nearest positioned ancestor or initial CB)
+ // +spec:floats-p024 - §9.8.4: absolute positioning: CB established by nearest positioned ancestor or initial CB; position:relative makes box serve as CB
+ // +spec:box-model-p014 - §9.6/§9.6.1: absolute positioning removes box from normal flow,
+@@ -402,6 +403,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 final_pos.y = static_pos.y;
+             }
+ 
++            // +spec:positioning-p045 - §9.8.4: top side of outer box is 'top' below top of CB, left side is 'left' from left side of CB
+             // +spec:floats-p022 - §9.8.4: top side of outer box is 'top' below top of CB, left side is 'left' from left side of CB
+             // +spec:floats-p044 - §9.8.4: left offset positions abs element relative to CB left edge (e.g. left:-1em for change bars)
+             // +spec:containing-block-p012 - §9.8.4: top/left offsets position box relative to its containing block
+@@ -439,6 +441,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+         let node = &tree.nodes[node_index];
+         let position_type = get_position_type(ctx.styled_dom, node.dom_node_id);
+ 
++        // +spec:positioning-p045 - §9.8.4: position:relative on outer means its box may serve as CB for positioned descendants
+         // +spec:floats-p022 - §9.8.4: relative positioning shifts box from normal flow position (used with absolute for change bars example)
+         // +spec:floats-p044 - §9.8.4: relative positioning offsets paragraph from left edge of CB (e.g. left:10px shifts it right, reserving margin)
+         // +spec:containing-block-p023 - §9.3: position:static is normal flow, top/right/bottom/left do not apply (skipped here)
+@@ -580,6 +583,7 @@ fn find_absolute_containing_block_rect(
+         // +spec:floats-p044 - §9.8.4: CB for abs-pos change bars is established by the relatively positioned P (in its final position after offset)
+         // +spec:containing-block-p030 - §10.1 example: nearest positioned ancestor becomes CB for positioned descendant
+         if get_position_type(styled_dom, parent_node.dom_node_id) != LayoutPosition::Static {
++            // +spec:positioning-p045 - §9.8.4: CB for positioned box = nearest positioned ancestor (walks up tree until non-static position found)
+             // +spec:floats-p022 - §9.8.4: setting position:relative means the box may serve as CB for positioned descendants
+             // +spec:floats-p021 - §9.8.4: setting position:relative means the box may serve as CB for positioned descendants; if not positioned, CB is initial CB
+             // +spec:containing-block-p017 - §9.8.4: position:relative makes a box serve as CB for positioned descendants
+@@ -625,6 +629,7 @@ fn find_absolute_containing_block_rect(
+         current_parent_idx = parent_node.parent;
+     }
+ 
++    // +spec:positioning-p045 - §9.8.4: if we do not position the outer box, the CB for inner becomes the initial containing block
+     // +spec:floats-p022 - §9.8.4: if we do not position the outer box, the CB for inner becomes the initial containing block
+     // +spec:floats-p021 - §9.8.4: if outer box is not positioned, CB for inner becomes the initial containing block
+     // +spec:containing-block-p018 - §10.1: no positioned ancestor means abs-pos CB = initial containing block
+-- 
+2.39.5 (Apple Git-154)
+

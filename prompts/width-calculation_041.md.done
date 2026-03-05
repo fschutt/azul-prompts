@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=232
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:width-calculation-p041` markers at three sites: the flex container intrinsic size fallthrough in `calculate_node_intrinsic_sizes` (sizing.rs:427), the flex intrinsic stub function (sizing.rs:1057), and the `layout_flex_grid` dispatch in fc.rs (line 505). The spec paragraph covers Flexbox §9.9.3 substantive changes (flex item max-content contribution = max(outer max-content, specified size), post-flexing definiteness, and percentage resolution), all of which are handled by Taffy internally.

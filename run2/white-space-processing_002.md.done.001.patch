@@ -1,0 +1,72 @@
+From b1c8825d547635e4aef530b794bfa580061962fb Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:21:51 +0100
+Subject: [PATCH] =?UTF-8?q?spec(white-space-processing):=20annotate=20?=
+ =?UTF-8?q?=C2=A74.1.2=20Phase=20II=20trimming=20and=20implement=20trailin?=
+ =?UTF-8?q?g=20whitespace=20removal=20(white-space-processing-p002)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Added trailing collapsible whitespace removal in break_one_line():
+  per §4.1.2, "a sequence of collapsible spaces at the end of a line
+  is removed". Previously only leading whitespace was stripped.
+- Added +spec:white-space-processing-p002 markers at:
+  - Leading whitespace removal (cache.rs break_one_line)
+  - Trailing whitespace removal (cache.rs break_one_line, new code)
+  - Tab rendering with tab-size property (cache.rs shape_items)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 20 ++++++++++++++++----
+ 1 file changed, 16 insertions(+), 4 deletions(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 664036436..616311ccd 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5435,10 +5435,11 @@ pub fn shape_visual_items<T: ParsedFontTrait>(
+ 
+                 shaped.extend(shaped_clusters.into_iter().map(ShapedItem::Cluster));
+             }
++            // +spec:white-space-processing-p002 - §4.1.2 Phase II: preserved tabs rendered with tab-size property
+             LogicalItem::Tab { source, style } => {
+-                // TODO: To get the space width accurately, we would need to shape
+-                // a space character with the current font.
+-                // For now, we approximate it as a fraction of the font size.
++                // TODO: Proper tab stop alignment should compute position relative to
++                // the nearest block container's content edge and snap to multiples of
++                // tab-size. Currently uses fixed width approximation.
+                 let space_advance = style.font_size_px * 0.33;
+                 let tab_width = style.tab_size * space_advance;
+                 shaped.push(ShapedItem::Tab {
+@@ -6393,7 +6394,8 @@ pub fn break_one_line<T: ParsedFontTrait>(
+         return (Vec::new(), false);
+     }
+ 
+-    // CSS Text Module Level 3 § 4.1.1: At the beginning of a line, white space
++    // +spec:white-space-processing-p002 - §4.1.2 Phase II: collapsible spaces at the beginning of a line are removed
++    // CSS Text Module Level 3 § 4.1.2: At the beginning of a line, white space
+     // is collapsed away. Skip leading whitespace at line start.
+     // https://www.w3.org/TR/css-text-3/#white-space-phase-2
+     while !cursor.is_done() {
+@@ -6468,6 +6470,16 @@ pub fn break_one_line<T: ParsedFontTrait>(
+         }
+     }
+ 
++    // +spec:white-space-processing-p002 - §4.1.2 Phase II: collapsible spaces at the end of a line are removed,
++    // as well as any trailing U+1680 OGHAM SPACE MARK whose white-space is normal/nowrap/pre-line
++    while let Some(last) = line_items.last() {
++        if is_word_separator(last) {
++            line_items.pop();
++        } else {
++            break;
++        }
++    }
++
+     (line_items, false)
+ }
+ 
+-- 
+2.39.5 (Apple Git-154)
+

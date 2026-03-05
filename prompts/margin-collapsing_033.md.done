@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=54
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The spec paragraph is a note clarifying that `clear` only applies to block-level elements in CSS 2.2. The implementation already correctly restricts `get_clear_property` calls to BFC (block-level) layout contexts only — it is never called during IFC (inline) layout. Added `+spec:margin-collapsing-p033` markers at the function definition and at the BFC call site.

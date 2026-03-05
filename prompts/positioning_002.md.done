@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=66
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`, `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Added `+spec:positioning-p002` markers at three implementation sites covering CSS 2.2 §9.1's two key statements: elements generate boxes according to the box model (layout_tree.rs `process_node`), and layout is governed by box dimensions/type and positioning scheme (fc.rs `layout_formatting_context` dispatch, mod.rs positioning pass).

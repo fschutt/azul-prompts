@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=144
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Paragraph p022 is a false positive — it's the spec document's own CSS stylesheet from `css-display-3.html`, not normative height/margin rules. The keyword matches (`height`, `margin-top`, `margin-bottom`) come from CSS property declarations in the stylesheet. Added a marker comment noting this is non-normative.

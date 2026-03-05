@@ -1,0 +1,28 @@
+From 21c19426cfb52a96a5ed9eb8d6d362bfcb132014 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:36:46 +0100
+Subject: [PATCH] spec(height-calculation): annotate p022 as non-normative spec
+ document stylesheet
+
+The extracted paragraph height-calculation-p022 is the spec document's own
+CSS stylesheet (from css-display-3.html), not normative height/margin rules.
+Keyword matches (height, margin-top, margin-bottom) are from CSS property
+declarations in the stylesheet, not spec requirements.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 406621bf..8f47d3fb 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1,3 +1,4 @@
++// +spec:height-calculation-p022 - non-normative: extracted paragraph is spec document stylesheet (css-display-3.html), not normative height/margin rules
+ //! solver3/sizing.rs
+ //!
+ //! Pass 2: Sizing calculations (intrinsic and used sizes)
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=52
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:floats-p011` marker to `get_float_property()` (line 6691), which resolves the `float` CSS property that determines whether a box is floated left. The existing 4 markers at lines 306, 801, 1119, and 1166 already correctly cover the core spec requirements: block box generation, left positioning, content flowing on the right side, and clear property interaction.

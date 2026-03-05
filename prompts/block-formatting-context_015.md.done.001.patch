@@ -1,0 +1,42 @@
+From c25e682dfb8c4fac6a6dc2d111a3bcb28acda885 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:35:58 +0100
+Subject: [PATCH] =?UTF-8?q?spec(block-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A717.4=20table=20wrapper=20BFC,=20width,=20and=20baseline?=
+ =?UTF-8?q?=20requirements=20(block-formatting-context-p015)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..55d0dbd5 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -4127,7 +4127,8 @@ pub fn layout_table_fc<T: ParsedFontTrait>(
+     let mut cell_positions =
+         position_table_cells(&mut table_ctx, tree, ctx, node_index, constraints)?;
+ 
+-    // Calculate final table size including border-spacing
++    // +spec:block-formatting-context-p015 - width of table wrapper box = border-edge width of
++    // table box (CSS 2.2 § 17.4); since wrapper and table are merged, this is the final table width
+     let mut table_width: f32 = table_ctx
+         .columns
+         .iter()
+@@ -4295,7 +4296,8 @@ pub fn layout_table_fc<T: ParsedFontTrait>(
+         },
+         // Cell positions calculated in position_table_cells
+         positions: cell_positions,
+-        // Tables don't have a baseline
++        // +spec:block-formatting-context-p015 - table box (not wrapper) used for baseline vertical
++        // alignment of inline-table (CSS 2.2 § 17.4); baseline not yet implemented for tables
+         baseline: None,
+     };
+ 
+-- 
+2.39.5 (Apple Git-154)
+

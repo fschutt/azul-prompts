@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=68
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/cache.rs`, `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added `+spec:height-calculation-p039` markers at two additional call sites that dispatch to the §10 visual formatting model sizing logic — the main layout cache entry point (`cache.rs:1102`) and the absolute positioning sizing path (`positioning.rs:231`). Existing markers in `sizing.rs` and `fc.rs` already covered the function definitions and key subsections.

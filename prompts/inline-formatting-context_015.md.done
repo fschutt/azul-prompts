@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=4
+elapsed_secs=100
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Fixed `can_justify_after()` which incorrectly returned `true` for Object items (inline-blocks/inline-tables), allowing justification spacing to be added after them. Per CSS 2.2 §9.4.2, `text-align: justify` may only stretch spaces and words in inline boxes, not in inline-table and inline-block boxes. Added `+spec:inline-formatting-context-p015` markers at the text-align mapping in `fc.rs`, the alignment offset calculation, the justification spacing calculation, and the `can_justify_after` function.

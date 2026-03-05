@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=70
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/taffy_bridge.rs`
+- **DESCRIPTION**: The content size suggestion (§4.5 min-size-auto) — min-content size in main axis clamped by definite min/max cross sizes through aspect ratio — is delegated to Taffy via `min_size: auto()` in `taffy_bridge.rs`. Added `+spec:margin-collapsing-p035` markers at the flex layout dispatch in `fc.rs` and the min-size mapping in `taffy_bridge.rs`.

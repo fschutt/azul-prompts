@@ -1,0 +1,26 @@
+From a8d42433ab5e70700e4adf2f7df76d3f3b49d387 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:51:37 +0100
+Subject: [PATCH] spec(margin-collapsing): annotate grid-auto-flow dense
+ keyword mapping for auto-placement backtracking (margin-collapsing-p016)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/taffy_bridge.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/taffy_bridge.rs b/layout/src/solver3/taffy_bridge.rs
+index 64a71234..32ec147a 100644
+--- a/layout/src/solver3/taffy_bridge.rs
++++ b/layout/src/solver3/taffy_bridge.rs
+@@ -177,6 +177,7 @@ pub fn layout_position_to_taffy(val: LayoutPositionValue) -> taffy::Position {
+     }
+ }
+ 
++// +spec:margin-collapsing-p016 - dense keyword in grid-auto-flow triggers backtracking in auto-placement (delegated to Taffy)
+ pub fn grid_auto_flow_to_taffy(val: LayoutGridAutoFlowValue) -> taffy::GridAutoFlow {
+     match val.get_property_or_default().unwrap_or_default() {
+         LayoutGridAutoFlow::Row => taffy::GridAutoFlow::Row,
+-- 
+2.39.5 (Apple Git-154)
+

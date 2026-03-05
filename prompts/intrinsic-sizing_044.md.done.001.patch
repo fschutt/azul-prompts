@@ -1,0 +1,116 @@
+From 0877ea2d10d6d768a01b57faab451f67e5ddc724 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:21:58 +0100
+Subject: [PATCH] spec(intrinsic-sizing): fix flex container intrinsic size
+ computation (intrinsic-sizing-p044)
+
+The spec defines flex container intrinsic sizes as:
+- max-content main size = sum of items' max-content contributions
+- min-content main size (single-line) = sum of items' min-content contributions
+- min-content main size (multi-line) = largest item's min-content contribution
+- auto margins on flex items treated as 0
+
+Bug fixed: calculate_node_intrinsic_sizes_stub was using max(max_content_width)
+for min_content_width in horizontal flex. Now correctly tracks min-content
+contributions separately and sums them for single-line flex (nowrap default).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 50 +++++++++++++++++++++++++++++++-----
+ 1 file changed, 44 insertions(+), 6 deletions(-)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..410e6ce7 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -424,6 +424,8 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             FormattingContext::Table => {
+                 self.calculate_table_intrinsic_sizes(tree, node_index, child_intrinsics)
+             }
++            // +spec:intrinsic-sizing-p044 - flex/grid containers: intrinsic sizes delegated to Taffy;
++            // this block-style fallback is used for initial tree sizing only
+             _ => self.calculate_block_intrinsic_sizes(tree, node_index, child_intrinsics),
+         }
+     }
+@@ -1053,6 +1055,12 @@ fn calculate_node_intrinsic_sizes_stub<T: ParsedFontTrait>(
+     // Determine stacking direction from the node's formatting context.
+     // "horizontal" means children are laid out side-by-side (inline, flex-row).
+     // "vertical" means children stack top-to-bottom (block, flex-column).
++    // +spec:intrinsic-sizing-p044 - flex container intrinsic main size:
++    // max-content = sum of items' max-content contributions;
++    // min-content (single-line) = sum of items' min-content contributions;
++    // min-content (multi-line) = largest of items' min-content contributions.
++    // Auto margins on flex items treated as 0 for this computation.
++    // NOTE: flex-direction not yet queried; assumes row (horizontal main axis).
+     let is_horizontal = match &_node.formatting_context {
+         FormattingContext::Flex => {
+             // Flex containers: check if the main axis is horizontal.
+@@ -1070,29 +1078,59 @@ fn calculate_node_intrinsic_sizes_stub<T: ParsedFontTrait>(
+     let mut max_height: f32 = 0.0;
+     let mut total_width: f32 = 0.0;
+     let mut total_height: f32 = 0.0;
++    // +spec:intrinsic-sizing-p044 - track min-content contributions separately
++    // (items' min-content sizes, not max-content sizes)
++    let mut max_min_width: f32 = 0.0;
++    let mut max_min_height: f32 = 0.0;
++    let mut total_min_width: f32 = 0.0;
++    let mut total_min_height: f32 = 0.0;
+ 
+     for intrinsic in child_intrinsics.values() {
+         max_width = max_width.max(intrinsic.max_content_width);
+         max_height = max_height.max(intrinsic.max_content_height);
+         total_width += intrinsic.max_content_width;
+         total_height += intrinsic.max_content_height;
++        max_min_width = max_min_width.max(intrinsic.min_content_width);
++        max_min_height = max_min_height.max(intrinsic.min_content_height);
++        total_min_width += intrinsic.min_content_width;
++        total_min_height += intrinsic.min_content_height;
+     }
+ 
++    let is_flex = matches!(&_node.formatting_context, FormattingContext::Flex);
++
+     if is_horizontal {
+-        // Horizontal stacking: width is sum of children, height is tallest child
++        // +spec:intrinsic-sizing-p044 - flex-row intrinsic main size (width):
++        // max-content width = sum of items' max-content width contributions
++        // min-content width (single-line/nowrap) = sum of items' min-content width contributions
++        // min-content width (multi-line/wrap) = largest item's min-content width contribution
++        // NOTE: flex-wrap not yet queried; defaults to nowrap (single-line), so use sum.
++        // For non-flex horizontal (inline), min-content = largest item (can break between items).
++        let min_w = if is_flex {
++            total_min_width  // single-line flex: sum of min-content contributions
++        } else {
++            max_min_width    // inline: largest min-content item
++        };
+         IntrinsicSizes {
+-            min_content_width: max_width,   // narrowest word across all children
+-            min_content_height: max_height,
++            min_content_width: min_w,
++            min_content_height: max_min_height,
+             max_content_width: total_width,  // all children side-by-side
+             max_content_height: max_height,
+             preferred_width: None,
+             preferred_height: None,
+         }
+     } else {
+-        // Vertical stacking (Block): width is widest child, height is sum of children
++        // Vertical stacking (Block / flex-column): width is widest child, height is sum
++        // +spec:intrinsic-sizing-p044 - flex-column intrinsic main size (height):
++        // max-content height = sum of items' max-content height contributions
++        // min-content height (single-line) = sum of items' min-content height contributions
++        let min_h = if is_flex {
++            total_min_height  // single-line flex-column: sum of min-content contributions
++        } else {
++            max_min_height    // block: tallest single child as min
++        };
+         IntrinsicSizes {
+-            min_content_width: max_width,
+-            min_content_height: max_height,  // tallest single child as min
++            min_content_width: max_min_width,
++            min_content_height: min_h,
+             max_content_width: max_width,    // widest child determines width
+             max_content_height: total_height, // all children stacked
+             preferred_width: None,
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,70 @@
+From 7a53db6a4de6c840a95441c7d71b52f928f20628 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:47:37 +0100
+Subject: [PATCH] spec(box-model): annotate abspos flex child static-position
+ rectangle (p030)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark implementation sites for CSS Flexbox §4.1 abspos-items: the
+static-position rectangle of an absolutely-positioned flex child uses
+content edges for cross-axis, margin edges for main-axis, with auto
+margins treated as zero. Taffy handles the actual flexbox calculation;
+process_out_of_flow_children provides fallback static positions at
+content-box origin.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/cache.rs        | 1 +
+ layout/src/solver3/geometry.rs     | 1 +
+ layout/src/solver3/taffy_bridge.rs | 2 ++
+ 3 files changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/cache.rs b/layout/src/solver3/cache.rs
+index c263f195..1742f557 100644
+--- a/layout/src/solver3/cache.rs
++++ b/layout/src/solver3/cache.rs
+@@ -1535,6 +1535,7 @@ fn process_out_of_flow_children<T: ParsedFontTrait>(
+             continue;
+         }
+ 
++        // +spec:box-model-p030 - cross-axis edges of abspos flex child static-position = content edges of flex container
+         // Set static position to parent's content-box origin
+         super::pos_set(calculated_positions, child_index, self_content_box_pos);
+ 
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index c98651ce..360978e0 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -115,6 +115,7 @@ impl UnresolvedMargin {
+     pub fn resolve(&self, ctx: &ResolutionContext) -> f32 {
+         match self {
+             UnresolvedMargin::Zero => 0.0,
++            // +spec:box-model-p030 - auto margins treated as zero for abspos flex child static-position
+             UnresolvedMargin::Auto => 0.0, // Auto is handled separately in layout
+             UnresolvedMargin::Length(pv) => pv.resolve_with_context(ctx, PropertyContext::Margin),
+         }
+diff --git a/layout/src/solver3/taffy_bridge.rs b/layout/src/solver3/taffy_bridge.rs
+index f913ab97..90281ad9 100644
+--- a/layout/src/solver3/taffy_bridge.rs
++++ b/layout/src/solver3/taffy_bridge.rs
+@@ -1382,6 +1382,7 @@ impl<'a, 'b, T: ParsedFontTrait> LayoutPartialTree for TaffyBridge<'a, 'b, T> {
+                 ));
+             }
+ 
++            // +spec:box-model-p030 - convert Taffy border-box positions to content-box-relative (content edges)
+             // Subtract parent's border and padding offset to convert
+             // from border-box-relative to content-box-relative position
+             pos.x -= parent_border_left + parent_padding_left;
+@@ -1991,6 +1992,7 @@ fn from_logical_size(val: azul_core::geom::LogicalSize) -> Size<AvailableSpace>
+     }
+ }
+ 
++// +spec:box-model-p030 - abspos flex children mapped to Taffy Position::Absolute for static-position rectangle calculation
+ fn from_layout_position(val: LayoutPosition) -> Position {
+     match val {
+         LayoutPosition::Static => Position::Relative, // Taffy treats Static as Relative
+-- 
+2.39.5 (Apple Git-154)
+

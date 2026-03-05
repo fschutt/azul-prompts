@@ -1,0 +1,108 @@
+From 5018fa221eabd7ef333bf984d13eaf3d5bde88e2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:15:54 +0100
+Subject: [PATCH] spec(table-layout): blockify table-internal display values on
+ flex items (table-layout-p026)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+CSS Flexbox 1 §3: "If such a box is a flex item, it is blockified first,
+and so anonymous box creation will not happen. For example, two contiguous
+flex items with display: table-cell will become two separate display: block
+flex items, instead of being wrapped into a single anonymous table."
+
+Previously, flex children with display:table-cell, table-row, table-row-group,
+table-column-group, table-caption, or table retained their table-internal
+FormattingContext. Now process_flex_children() calls
+blockify_flex_item_if_table_internal() to convert them to Block FC.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          |  2 ++
+ layout/src/solver3/layout_tree.rs | 35 +++++++++++++++++++++++++++++--
+ 2 files changed, 35 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..33a1b8f82 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -482,6 +482,8 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:floats-p050 - float and clear have no effect on a flex item; do not create floating or clearance (Flexbox §3 clarification change-201603)
+         // they participate in their container's flex formatting context, not a BFC
+         // +spec:height-calculation-p035 - Flexbox §1.1: flex layout dispatch; items get equal height, margin-top:auto absorbs free space (via Taffy)
++        // +spec:table-layout-p026 - flex items with table-internal display are blockified during tree construction
++        // (blockify_flex_item_if_table_internal in layout_tree.rs), so they arrive here as Block, not TableCell etc.
+         FormattingContext::Flex | FormattingContext::Grid => {
+             layout_flex_grid(ctx, tree, text_cache, node_index, constraints)
+         }
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668e..dee2e6ed9 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -932,6 +932,8 @@ impl LayoutTreeBuilder {
+             // +spec:box-model-p034 - TODO: for flex/grid containers, children with display:table
+             // should generate a table wrapper box that becomes the flex item; caption contents
+             // contribute to wrapper's min/max-content sizes; flex longhands apply to inner table box
++            // +spec:table-layout-p026 - table-internal display values on flex items are blockified
++            // in process_flex_children via blockify_flex_item_if_table_internal()
+             _ => {
+                 // +spec:display-property-p007 - display:none generates zero boxes (CSS2§9.1)
+                 // Filter out display: none children - they don't participate in layout
+@@ -1165,7 +1167,11 @@ impl LayoutTreeBuilder {
+         if !has_inline_content {
+             // All children are block-level, each becomes a flex item directly
+             for child_id in children {
+-                self.process_node(styled_dom, child_id, Some(parent_idx), debug_messages)?;
++                let child_idx = self.process_node(styled_dom, child_id, Some(parent_idx), debug_messages)?;
++                // +spec:table-layout-p026 - CSS Flexbox §3: flex items with table-internal display
++                // are blockified first, so anonymous table box creation does not happen
++                // (e.g. two display:table-cell flex items become two display:block flex items)
++                blockify_flex_item_if_table_internal(&mut self.nodes, child_idx);
+             }
+             return Ok(());
+         }
+@@ -1208,7 +1214,9 @@ impl LayoutTreeBuilder {
+                     inline_run.clear();
+                 }
+                 // Block-level child becomes a flex item directly
+-                self.process_node(styled_dom, child_id, Some(parent_idx), debug_messages)?;
++                let child_idx = self.process_node(styled_dom, child_id, Some(parent_idx), debug_messages)?;
++                // +spec:table-layout-p026 - CSS Flexbox §3: blockify table-internal flex items
++                blockify_flex_item_if_table_internal(&mut self.nodes, child_idx);
+             }
+         }
+ 
+@@ -1603,6 +1611,29 @@ impl LayoutTreeBuilder {
+     }
+ }
+ 
++// +spec:table-layout-p026 - CSS Flexbox §3: flex items with table-internal display values
++// (table-cell, table-row, table-row-group, table-header-group, table-footer-group,
++// table-column, table-column-group, table-caption) are blockified to display:block
++// before anonymous table box generation can occur. Two consecutive display:table-cell
++// flex items become two separate display:block flex items.
++fn blockify_flex_item_if_table_internal(nodes: &mut Vec<LayoutNode>, node_idx: usize) {
++    if let Some(node) = nodes.get_mut(node_idx) {
++        match node.formatting_context {
++            FormattingContext::TableCell
++            | FormattingContext::TableRow
++            | FormattingContext::TableRowGroup
++            | FormattingContext::TableColumnGroup
++            | FormattingContext::TableCaption
++            | FormattingContext::Table => {
++                node.formatting_context = FormattingContext::Block {
++                    establishes_new_context: true,
++                };
++            }
++            _ => {}
++        }
++    }
++}
++
+ // +spec:display-property-p011 - block-level boxes: block, flow-root, flex, grid, table, list-item per CSS-DISPLAY-3 glossary
+ // +spec:display-property-p021 - "block-level" and "block-level box" terms defined by CSS-DISPLAY-3
+ // +spec:display-property-p022 - CSS-DISPLAY-4 defines "block-level": generates block-level principal box
+-- 
+2.39.5 (Apple Git-154)
+

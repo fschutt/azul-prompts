@@ -1,0 +1,130 @@
+From 1f8483515f5e0cf4bfaa8e597de42e5c0c46b8dd Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:16:57 +0100
+Subject: [PATCH] =?UTF-8?q?spec(intrinsic-sizing):=20fix=20outer-size=20co?=
+ =?UTF-8?q?ntributions=20and=20annotate=20=C2=A72.2/=C2=A72.3/=C2=A73.1=20?=
+ =?UTF-8?q?(intrinsic-sizing-p024)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Fix: intrinsic size contributions now use the outer size (margin-box) of
+each child box, per css-sizing-3 §2.2. Previously, calculate_block_intrinsic_sizes
+used only the content-box intrinsic sizes of children, missing their margin,
+border, and padding. Similarly, the inline-block IFC path included padding and
+border but omitted margin.
+
+Auto margins are already resolved to zero by UnresolvedMargin::resolve(), which
+satisfies the spec requirement "for this purpose auto margins are treated as zero."
+
+Annotate min-content/max-content sizing values in calculate_used_size_for_node
+and the IntrinsicSizes struct definition.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs |  2 ++
+ layout/src/solver3/sizing.rs   | 48 +++++++++++++++++++++++++---------
+ 2 files changed, 38 insertions(+), 12 deletions(-)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2b..6d12dffa 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -356,6 +356,8 @@ pub type BoxProps = ResolvedBoxProps;
+ pub use azul_css::props::layout::{LayoutClear, LayoutFloat};
+ 
+ // +spec:box-model-p046 - css-sizing-3 references: intrinsic sizes (min-content, max-content) defined by css-sizing-3
++// +spec:intrinsic-sizing-p024 - css-sizing-3 §2.2/§2.3: min-content contribution, max-content contribution,
++// min-content constraint, max-content constraint definitions
+ /// Represents the intrinsic sizing information for an element, calculated
+ /// without knowledge of the final containing block size.
+ #[derive(Debug, Clone, Copy, Default)]
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..11b4432d 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -400,14 +400,15 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+                     // InlineBlock with inline children - measure as IFC root
+                     let mut intrinsic = self.calculate_ifc_root_intrinsic_sizes(tree, node_index)?;
+                     
+-                    // FIX: Add padding and border to the intrinsic size.
+-                    // The measurement above only accounts for the text content.
+-                    // Since this node is an InlineBlock, it is a box that includes its own chrome.
+-                    // We use the resolved box_props (resolved during tree generation).
+-                    let h_extras = node.box_props.padding.left + node.box_props.padding.right 
++                    // +spec:intrinsic-sizing-p024 - css-sizing-3 §2.2: intrinsic size contributions
++                    // are based on the outer size of the box. Add margin, padding, and border
++                    // to the content intrinsic size. Auto margins are treated as zero.
++                    let h_extras = node.box_props.margin.left + node.box_props.margin.right
++                                 + node.box_props.padding.left + node.box_props.padding.right
+                                  + node.box_props.border.left + node.box_props.border.right;
+                     // +spec:height-calculation-p034 - §8.1: padding and border areas surround content area vertically
+-                    let v_extras = node.box_props.padding.top + node.box_props.padding.bottom
++                    let v_extras = node.box_props.margin.top + node.box_props.margin.bottom
++                                 + node.box_props.padding.top + node.box_props.padding.bottom
+                                  + node.box_props.border.top + node.box_props.border.bottom;
+                     
+                     intrinsic.min_content_width += h_extras;
+@@ -584,16 +585,37 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+ 
+         for &child_index in tree.children(node_index) {
+             if let Some(child_intrinsic) = child_intrinsics.get(&child_index) {
++                // +spec:intrinsic-sizing-p024 - css-sizing-3 §2.2: intrinsic size contributions
++                // are based on the outer size of the box (margin-box). Add the child's margin,
++                // border, and padding to its intrinsic content size. Auto margins are treated
++                // as zero for this purpose.
++                let child_node = tree.get(child_index);
++                let (cross_extras, main_extras) = if let Some(cn) = child_node {
++                    let bp = &cn.box_props;
++                    let h = bp.margin.left + bp.margin.right
++                          + bp.border.left + bp.border.right
++                          + bp.padding.left + bp.padding.right;
++                    let v = bp.margin.top + bp.margin.bottom
++                          + bp.border.top + bp.border.bottom
++                          + bp.padding.top + bp.padding.bottom;
++                    match writing_mode {
++                        LayoutWritingMode::HorizontalTb => (h, v),
++                        _ => (v, h),
++                    }
++                } else {
++                    (0.0, 0.0)
++                };
++
+                 let (child_min_cross, child_max_cross, child_main_size) = match writing_mode {
+                     LayoutWritingMode::HorizontalTb => (
+-                        child_intrinsic.min_content_width,
+-                        child_intrinsic.max_content_width,
+-                        child_intrinsic.max_content_height,
++                        child_intrinsic.min_content_width + cross_extras,
++                        child_intrinsic.max_content_width + cross_extras,
++                        child_intrinsic.max_content_height + main_extras,
+                     ),
+                     _ => (
+-                        child_intrinsic.min_content_height,
+-                        child_intrinsic.max_content_height,
+-                        child_intrinsic.max_content_width,
++                        child_intrinsic.min_content_height + cross_extras,
++                        child_intrinsic.max_content_height + cross_extras,
++                        child_intrinsic.max_content_width + main_extras,
+                     ),
+                 };
+ 
+@@ -1260,6 +1282,7 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:intrinsic-sizing-p024 - css-sizing-3 §3.1: min-content and max-content sizing values
+         LayoutWidth::MinContent => intrinsic.min_content_width,
+         LayoutWidth::MaxContent => intrinsic.max_content_width,
+         LayoutWidth::Calc(_) => intrinsic.max_content_width, // TODO: resolve calc
+@@ -1371,6 +1394,7 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:intrinsic-sizing-p024 - css-sizing-3 §3.1: min-content and max-content sizing values
+         LayoutHeight::MinContent => intrinsic.min_content_height,
+         LayoutHeight::MaxContent => intrinsic.max_content_height,
+         LayoutHeight::Calc(_) => intrinsic.max_content_height, // TODO: resolve calc
+-- 
+2.39.5 (Apple Git-154)
+

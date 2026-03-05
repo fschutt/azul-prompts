@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=90
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`, `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:intrinsic-sizing-p038` markers at the `IntrinsicSizes` struct definition (geometry.rs), the intrinsic size calculation entry point, the percentage-sized box handling in the recursive intrinsic pass, and the min-content/max-content width/height resolution arms (sizing.rs). The code correctly implements the indexed terms from css-sizing-3.

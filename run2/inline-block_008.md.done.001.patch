@@ -1,0 +1,73 @@
+From 81f0a0abeb1ee16b2060c09c6375b7bc217fa98a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:05:56 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-block):=20annotate=20=C2=A79.2.1.1?=
+ =?UTF-8?q?=20anonymous=20block=20percentage=20resolution,=20=C2=A79.2.2?=
+ =?UTF-8?q?=20inline-level/atomic=20inline,=20=C2=A79.2.2.1=20anonymous=20?=
+ =?UTF-8?q?inline=20boxes=20(inline-block-p008)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/layout_tree.rs | 3 +++
+ layout/src/solver3/mod.rs         | 1 +
+ 3 files changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..a2a8fce6 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -5638,6 +5638,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+ 
+             if display != LayoutDisplay::Inline {
+                 // +spec:inline-block-p004 - atomic inline-level boxes (inline-block, replaced inline-level) participate in IFC as single opaque box (CSS2§9.2.2)
++                // +spec:inline-block-p008 - atomic inline-level boxes (inline-block, inline-table, replaced) participate in IFC as single opaque box (CSS2§9.2.2)
+                 // This is an atomic inline-level box (e.g., inline-block, image).
+                 // We must determine its size and baseline before passing it to text3.
+ 
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..a25565fb 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -904,6 +904,7 @@ impl LayoutTreeBuilder {
+         // +spec:inline-block-p003 - display:inline-block causes element to generate principal inline-level block container (CSS2§9.2.4)
+         // +spec:inline-block-p004 - display:inline-block generates principal inline-level block container (CSS2§9.2.4)
+         // +spec:inline-block-p005 - principal box generation: element generates principal box containing descendant boxes and generated content (glossary)
++        // +spec:inline-block-p008 - inline-level elements: inline, inline-table, inline-block generate inline-level boxes (CSS2§9.2.2)
+         match display_type {
+         // +spec:display-property-p043 - property index: principal box generation dispatched by display keyword
+             LayoutDisplay::Block
+@@ -1028,6 +1029,7 @@ impl LayoutTreeBuilder {
+                 // +spec:display-property-p004 - whitespace-only inline runs between block-level boxes do not generate anonymous block boxes
+                 // +spec:display-property-p013 - anonymous inline boxes: whitespace content that would be collapsed does not generate anonymous inline boxes (CSS2§9.2.2.1)
+                 // +spec:inline-block-p003 - whitespace content collapsed per white-space does not generate anonymous inline boxes (CSS2§9.2.2.1)
++                // +spec:inline-block-p008 - whitespace content collapsed per white-space does not generate anonymous inline boxes (CSS2§9.2.2.1)
+                 // CSS 2.1 §9.2.2.1: "White space content that would subsequently be collapsed
+                 // away according to the 'white-space' property does not generate any anonymous
+                 // inline boxes."
+@@ -1399,6 +1401,7 @@ impl LayoutTreeBuilder {
+     // +spec:display-property-p004 - anonymous box properties: inherited from enclosing non-anonymous box; non-inherited properties get initial value (CSS2§9.2.1.1)
+     // +spec:display-property-p018 - anonymous box properties: inherited from enclosing non-anonymous box; non-inherited have initial value (CSS2§9.2.1.1)
+     // +spec:display-property-p017 - properties of anonymous boxes inherited from enclosing non-anonymous box; non-inherited properties (e.g. margins) have initial value (CSS2§9.2.1.1)
++    // +spec:inline-block-p008 - anonymous inline boxes inherit inheritable properties from block parent; non-inherited properties have initial value (CSS2§9.2.2.1)
+         // CSS 2.2 Section 17.2.1: Anonymous boxes inherit properties from their
+         // enclosing non-anonymous box
+         let parent_fc = self.nodes.get(parent).map(|n| n.formatting_context.clone());
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index e3bc9e34..b378a08d 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -778,6 +778,7 @@ fn get_containing_block_for_node(
+     // values; the closest non-anonymous ancestor box is used instead (CSS2§9.2.1.1)
+     // +spec:display-property-p017 - anonymous block boxes ignored when resolving percentage values; closest non-anonymous ancestor box used instead (CSS2§9.2.1.1)
+     // +spec:display-property-p018 - anonymous block boxes ignored for percentage resolution; closest non-anonymous ancestor used (CSS2§9.2.1.1)
++    // +spec:inline-block-p008 - anonymous block boxes ignored for percentage resolution; closest non-anonymous ancestor used (CSS2§9.2.1.1)
+     let mut ancestor_idx = tree.get(node_idx).and_then(|n| n.parent);
+     while let Some(idx) = ancestor_idx {
+         if let Some(ancestor_node) = tree.get(idx) {
+-- 
+2.39.5 (Apple Git-154)
+

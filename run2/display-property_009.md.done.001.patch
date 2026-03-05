@@ -1,0 +1,75 @@
+From e217c8c2d916bd370f620ad3c767d7a9af2582a2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:05:20 +0100
+Subject: [PATCH] spec(display-property): annotate block container and atomic
+ inline implementation sites for p009
+
+Mark code implementing CSS Display glossary definitions:
+- Block container anonymous box generation (process_block_children)
+- Block container IFC establishment (has_only_inline_children)
+- Block container BFC establishment rules (establishes_new_block_formatting_context)
+- Block container FC determination (determine_formatting_context)
+- Atomic inline handling (InlineBlock formatting context)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index c2de5502..d7a9fa91 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -914,6 +914,9 @@ impl LayoutTreeBuilder {
+         Ok(node_idx)
+     }
+ 
++    // +spec:display-property-p009 - block container anonymous box generation:
++    // "contains only block-level boxes participating in a BFC (possibly generating
++    // anonymous block boxes to ensure this constraint, as defined in CSS2§9.2.1.1)"
+     /// Handles children of a block-level element, creating anonymous block
+     /// wrappers for consecutive runs of inline-level children if necessary.
+     fn process_block_children(
+@@ -1470,6 +1473,9 @@ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     )
+ }
+ 
++// +spec:display-property-p009 - block container with only inline-level content:
++// "A block container that contains only inline-level content establishes a new
++// inline formatting context."
+ /// Checks if a block container has only inline-level children.
+ /// According to CSS 2.2 Section 9.4.2: "An inline formatting context is established
+ /// by a block container box that contains no block-level boxes."
+@@ -1911,6 +1917,10 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+     get_display_property(styled_dom, Some(node_id)).unwrap_or(LayoutDisplay::Inline)
+ }
+ 
++// +spec:display-property-p009 - block container BFC establishment:
++// "A block container establishes a new block formatting context if its parent
++// formatting context is not a block formatting context; otherwise [...] it either
++// establishes a new BFC or continues the one in which it participates"
+ /// **Corrected:** Checks for all conditions that create a new Block Formatting Context.
+ /// A BFC contains floats and prevents margin collapse.
+ fn establishes_new_block_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+@@ -1976,6 +1986,9 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         // CSS 2.2 Section 9.4.2: "An inline formatting context is established by a
+         // block container box that contains no block-level boxes."
+         // Check if this block container has only inline-level children.
++        // +spec:display-property-p009 - block container FC determination:
++        // "A block container either contains only inline-level boxes participating
++        // in an IFC, or contains only block-level boxes participating in a BFC"
+         LayoutDisplay::Block | LayoutDisplay::FlowRoot | LayoutDisplay::ListItem => {
+             if has_only_inline_children(styled_dom, node_id) {
+                 // This block container should establish an IFC for its inline children
+@@ -1989,6 +2002,8 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+                 }
+             }
+         }
++        // +spec:display-property-p009 - atomic inline: inline-level box that
++        // establishes a new formatting context (e.g. inline-block)
+         LayoutDisplay::InlineBlock => FormattingContext::InlineBlock,
+         LayoutDisplay::Table | LayoutDisplay::InlineTable => FormattingContext::Table,
+         LayoutDisplay::TableRowGroup
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,77 @@
+From 10a8d1f58b77ca3a19fc96158a422cf8c1cb9925 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:49:42 +0100
+Subject: [PATCH] spec(display-property): annotate CSS-FLEXBOX-1
+ terms-defined-by-reference index (display-property-p024)
+
+Added +spec:display-property-p024 markers for terms referenced by CSS-FLEXBOX-1
+from CSS-BOX-4 (content edge, margin edge), CSS-POSITION-3 (position, bottom,
+left, right), CSS-OVERFLOW-3 (overflow, scroll container, visible), and
+CSS-INLINE-3 (vertical-align) at their implementation sites in geometry.rs
+and getters.rs.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 2 ++
+ layout/src/solver3/getters.rs  | 4 ++++
+ 2 files changed, 6 insertions(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2b..c8f60f66 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -19,6 +19,7 @@ pub enum BoxSizing {
+     BorderBox,
+ }
+ 
++// +spec:display-property-p024 - "margin edge" term defined by [CSS-BOX-4] (referenced by CSS-FLEXBOX-1)
+ // +spec:box-model-p002 - §8.1: margin edge (outer edge) surrounds the box margin; defines the margin box
+ // +spec:box-model-p003 - margin box (outer bounds) with margin, border, padding edges stored separately
+ // +spec:containing-block-p041 - css-sizing-3 §2: outer size = margin-box size of a box
+@@ -319,6 +320,7 @@ pub struct ResolvedBoxProps {
+ }
+ 
+ impl ResolvedBoxProps {
++    // +spec:display-property-p024 - "content edge" term defined by [CSS-BOX-4] (referenced by CSS-FLEXBOX-1)
+     // +spec:box-model-p009 - §10.1: content edge used for containing block of relative/static elements
+     // +spec:box-model-p002 - §8.1: content edge defined by width/height; padding edge = content edge if padding is 0
+     // +spec:box-model-p003 - content edge = border-box minus padding and border; if padding/border is 0, edges coincide
+diff --git a/layout/src/solver3/getters.rs b/layout/src/solver3/getters.rs
+index 647e5892..f3954edf 100644
+--- a/layout/src/solver3/getters.rs
++++ b/layout/src/solver3/getters.rs
+@@ -213,6 +213,7 @@ impl<T> MultiValue<T> {
+     }
+ }
+ 
++// +spec:display-property-p024 - "overflow", "scroll container", "visible" terms defined by [CSS-OVERFLOW-3] (referenced by CSS-FLEXBOX-1)
+ // Implement helper methods for LayoutOverflow specifically
+ impl MultiValue<LayoutOverflow> {
+     /// Returns true if this overflow value causes content to be clipped.
+@@ -263,6 +264,7 @@ impl MultiValue<LayoutOverflow> {
+     }
+ }
+ 
++// +spec:display-property-p024 - "position", "relative", "static" terms defined by [CSS-POSITION-3] (referenced by CSS-FLEXBOX-1)
+ // Implement helper methods for LayoutPosition
+ impl MultiValue<LayoutPosition> {
+     pub fn is_absolute_or_fixed(&self) -> bool {
+@@ -927,6 +929,7 @@ get_css_property!(
+     compact = get_overflow_y
+ );
+ 
++// +spec:display-property-p024 - "position", "bottom", "left", "right" terms defined by [CSS-POSITION-3] (referenced by CSS-FLEXBOX-1)
+ get_css_property!(
+     get_position,
+     get_position,
+@@ -1007,6 +1010,7 @@ get_css_property!(
+     compact = get_direction
+ );
+ 
++// +spec:display-property-p024 - "vertical-align" term defined by [CSS-INLINE-3] (referenced by CSS-FLEXBOX-1)
+ get_css_property!(
+     get_vertical_align_property,
+     get_vertical_align,
+-- 
+2.39.5 (Apple Git-154)
+

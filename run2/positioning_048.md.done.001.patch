@@ -1,0 +1,65 @@
+From b40e0c34a2b6dd8b7f6a321af72f5c98556408ce Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:07:24 +0100
+Subject: [PATCH] =?UTF-8?q?spec(positioning):=20annotate=20=C2=A710.6.7=20?=
+ =?UTF-8?q?auto=20heights=20for=20BFC=20and=20=C2=A710.7=20min/max=20heigh?=
+ =?UTF-8?q?t=20constraints=20(positioning-p048)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs     | 4 ++++
+ layout/src/solver3/sizing.rs | 1 +
+ 2 files changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..c0d7077f 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1106,6 +1106,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         // +spec:floats-p039 - §9.7: if position is absolute or fixed, computed value of float is none (enforced by skipping float processing for abs/fixed elements)
+         // +spec:block-formatting-context-p047 - §10.6.7: absolutely positioned children are ignored for auto height calculation
+         // +spec:block-formatting-context-p040 - §10.6.7: absolutely positioned children are ignored for auto height
++        // +spec:positioning-p048 - §10.6.7: absolutely positioned children are ignored for auto height calculation
+         // +spec:height-calculation-p014 - §10.6.3: only children in normal flow taken into account (floating boxes and absolutely positioned boxes ignored)
+         // +spec:height-calculation-p019 - §9.6: absolutely positioned box removed from normal flow entirely (no impact on later siblings)
+         let position_type = get_position_type(ctx.styled_dom, child_dom_id);
+@@ -2321,11 +2322,13 @@ fn layout_bfc<T: ParsedFontTrait>(
+     // +spec:height-calculation-p012 - §10.6.3: auto height for block-level non-replaced depends on block-level children and padding/borders
+     // +spec:containing-block-p025 - §10.6.3: block non-replaced auto height = bottom edge of last in-flow child; only normal flow children count
+     // +spec:height-calculation-p014 - §10.6.3: auto height = distance from top content edge to bottom edge of last in-flow child; only normal flow children (floats/abspos ignored, relpos without offset)
++    // +spec:positioning-p048 - §10.6.7: auto height uses margin edges of block children; relpos considered without offset; abspos ignored
+     let mut content_box_height = main_pen - total_escaped_top_margin;
+     // +spec:floats-p001 - §9.5/§10.6.7: BFC roots expand to enclose floating descendants
+     // +spec:block-formatting-context-p040 - §10.6.7: BFC roots must expand height to include floating descendants
+     // +spec:block-formatting-context-p047 - §10.6.7: BFC roots must expand to enclose floating descendants
+     // +spec:box-model-p028 - §10.6.7: auto height increased to include floating descendants whose bottom margin edge exceeds bottom content edge; only floats in this BFC count (not floats inside abspos or nested BFCs)
++    // +spec:positioning-p048 - §10.6.7: auto height increased to include floating descendants; only floats in this BFC (not inside abspos or other floats)
+     // "if the element has any floating descendants whose bottom margin edge is below
+     // the element's bottom content edge, then the height is increased to include those
+     // edges. Only floats that participate in this block formatting context are taken
+@@ -2668,6 +2671,7 @@ fn layout_ifc<T: ParsedFontTrait>(
+         // Extract the overall size and baseline for the IFC root.
+         // +spec:height-calculation-p008 - §10.6: auto height for inline-level children (§10.6.7) uses line box extents
+         // +spec:block-formatting-context-p047 - §10.6.7: inline-level children auto height = top of topmost line box to bottom of bottommost line box
++        // +spec:positioning-p048 - §10.6.7: inline-level children auto height = topmost line box to bottommost line box
+         output.overflow_size = LogicalSize::new(frag_bounds.width, frag_bounds.height);
+         output.baseline = main_frag.last_baseline();
+         node.baseline = output.baseline;
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..9c67aaf9 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1588,6 +1588,7 @@ fn apply_width_constraints(
+ // +spec:block-formatting-context-p044 - §10.7 min/max height clamping algorithm
+ // +spec:height-calculation-p002 - §10.5: negative values for height are illegal (clamped to 0 via min_height default of 0)
+ // +spec:height-calculation-p003 - §10.7: min-height/max-height constrain box heights; percentage resolved against CB height; min-height initial=0, max-height initial=none
++// +spec:positioning-p048 - §10.7: min-height/max-height constrain heights; percentage resolved against CB; if CB height not explicit and not abs-pos, % min-height=0, % max-height=none
+ // +spec:height-calculation-p006 - §10.6: tentative used height recalculated per min-height/max-height (see "Minimum and maximum heights" section)
+ // +spec:height-calculation-p029 - §10.7: percentage min-height/max-height resolved against CB height;
+ // if CB height not explicitly specified and element is not absolutely positioned,
+-- 
+2.39.5 (Apple Git-154)
+

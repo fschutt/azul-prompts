@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=40
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/taffy_bridge.rs`
+- **DESCRIPTION**: The `dense` keyword in `grid-auto-flow` triggers backtracking in CSS Grid auto-placement. This behavior is correctly delegated to Taffy via `RowDense`/`ColumnDense` variants in `grid_auto_flow_to_taffy()`. Added spec marker comment.

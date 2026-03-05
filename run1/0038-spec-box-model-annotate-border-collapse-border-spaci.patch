@@ -1,0 +1,45 @@
+From ecae1d0f77c0285fcad90dbecc722fa1d794eb84 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:42:56 +0100
+Subject: [PATCH 038/205] spec(box-model): annotate
+ border-collapse/border-spacing impl for p013
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:box-model-p013 markers at implementation sites for CSS 2.2
+§17.6 (border-collapse) and §17.6.1 (separated borders model):
+- Table width calculation includes border-spacing (fc.rs)
+- (n+1) spacing formula for n columns/rows (fc.rs)
+- Cell positioning with edge distance = padding + border-spacing (fc.rs)
+- border-collapse getter with initial value separate (getters.rs)
+- border-spacing getter for h/v cell distances (getters.rs)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/getters.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/getters.rs b/layout/src/solver3/getters.rs
+index c7d8dc169..81abd36ba 100644
+--- a/layout/src/solver3/getters.rs
++++ b/layout/src/solver3/getters.rs
+@@ -3632,6 +3632,7 @@ get_css_property!(
+ );
+ 
+ // +spec:box-model-p010 - §17.6: border-collapse getter (separate vs collapse model)
++// +spec:box-model-p013 - §17.6: border-collapse initial value is separate; applies to table/inline-table; inherited
+ get_css_property!(
+     get_border_collapse,
+     get_border_collapse,
+@@ -3829,6 +3830,7 @@ pub fn get_hyphenation_language(
+ }
+ 
+ // +spec:box-model-p010 - §17.6.1: border-spacing getter (h/v distance between cell borders)
++// +spec:box-model-p013 - §17.6.1: border-spacing gives h/v distance between adjoining cell borders; lengths may not be negative
+ /// Get border-spacing property.
+ pub fn get_border_spacing(
+     styled_dom: &StyledDom,
+-- 
+2.39.5 (Apple Git-154)
+

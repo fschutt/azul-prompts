@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=5
+elapsed_secs=272
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/solver3/display_list.rs`, `layout/src/solver3/getters.rs`
+- **DESCRIPTION**: Added `is_first_fragment`, `is_last_fragment`, and `is_rtl` fields to `InlineBorderInfo` and updated `left_inset()`/`right_inset()` plus border painting to render inline box margins/borders/padding in visual order per CSS 2.2 §8.6 — in RTL, the first fragment gets the right edge and the last fragment gets the left edge, opposite to LTR.

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=76
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Added `+spec:line-breaking-p027` markers at 5 implementation sites in the Knuth-Plass algorithm: soft wrap opportunities at word separators (§5.3/§5.5), hyphenation break discovery (§5.4), forced line breaks (§5.3), text-justify expansion (§6.4), and text-align resolution (§6.1-§6.3).

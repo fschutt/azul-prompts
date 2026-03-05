@@ -1,0 +1,74 @@
+From d94dd6a6eb8fcadca8b4e9776a6a76512051feb0 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:46:20 +0100
+Subject: [PATCH 193/205] =?UTF-8?q?spec(height-calculation):=20annotate=20?=
+ =?UTF-8?q?=C2=A78.1=20box=20dimensions=20four-edge=20model=20(height-calc?=
+ =?UTF-8?q?ulation-p044)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/basic/pixel.rs   | 1 +
+ layout/src/solver3/geometry.rs | 2 ++
+ layout/src/solver3/sizing.rs   | 4 ++++
+ 3 files changed, 7 insertions(+)
+
+diff --git a/css/src/props/basic/pixel.rs b/css/src/props/basic/pixel.rs
+index 7b228cec7..41edd6f5c 100644
+--- a/css/src/props/basic/pixel.rs
++++ b/css/src/props/basic/pixel.rs
+@@ -252,6 +252,7 @@ pub enum PropertyContext {
+     /// Resolving for the font-size property itself (em refers to parent)
+     FontSize,
+     /// Resolving for margin properties (% refers to containing block width)
++    // +spec:height-calculation-p042 - §8.3: margin percentages refer to width of containing block
+     Margin,
+     /// Resolving for padding properties (% refers to containing block width)
+     Padding,
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 7a4a2bf64..501d6b2eb 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -297,6 +297,7 @@ pub struct MarginAuto {
+ // +spec:box-model-p048 - §8.1 example: resolved per-element margin/padding/border for correct parent-child box nesting
+ // +spec:box-model-p049 - css-sizing-3 index: "border" from css-backgrounds-3; "border box", "content box", "margin", "padding" from css-box-4
+ // +spec:height-calculation-p013 - §8.1: perimeter of each of the four areas (content, padding, border, margin) is an "edge"
++// +spec:height-calculation-p044 - §8.1: resolved margin/padding/border define the four concentric box areas
+ /// A fully resolved representation of a node's box model properties.
+ ///
+ /// All values are in pixels. This is the result of resolving `UnresolvedBoxProps`
+@@ -321,6 +322,7 @@ impl ResolvedBoxProps {
+     // +spec:box-model-p045 - §9.2 line-length: content-box size = border-box minus padding minus border (used to determine definite content-box size for flex available space)
+     // +spec:containing-block-p041 - css-sizing-3 §2: inner size = content-box size of a box
+     // +spec:height-calculation-p013 - §8.1: content edge (inner edge) surrounds the rectangle given by width and height
++    // +spec:height-calculation-p044 - §8.1: content edge surrounds rectangle given by width and height; padding edge = content edge if padding is 0
+     /// Calculates the inner content-box size from an outer border-box size,
+     /// correctly accounting for the specified writing mode.
+     pub fn inner_size(&self, outer_size: LogicalSize, wm: LayoutWritingMode) -> LogicalSize {
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 0e0b67ce9..9cf9cbf41 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1435,6 +1435,9 @@ pub fn calculate_used_size_for_node(
+ /// Apply min-width and max-width constraints to tentative width
+ /// Per CSS 2.2 § 10.4: min-width overrides max-width if min > max
+ // +spec:height-calculation-p039 - §10.4: min-width/max-width constraint application
++// +spec:height-calculation-p043 - §10.4: simple min/max clamping for non-replaced elements;
++// TODO: the §10.4 constraint violation table for replaced elements with intrinsic ratios
++// (10 cases coordinating width+height while preserving aspect ratio) is not yet implemented
+ fn apply_width_constraints(
+     styled_dom: &StyledDom,
+     id: NodeId,
+@@ -1535,6 +1538,7 @@ fn apply_width_constraints(
+ 
+ /// Apply min-height and max-height constraints to tentative height
+ /// Per CSS 2.2 § 10.7: min-height overrides max-height if min > max
++// +spec:height-calculation-p039 - §10.7: min-height/max-height constraint application
+ // +spec:block-formatting-context-p044 - §10.7 min/max height clamping algorithm
+ // +spec:height-calculation-p002 - §10.5: negative values for height are illegal (clamped to 0 via min_height default of 0)
+ // +spec:height-calculation-p003 - §10.7: min-height/max-height constrain box heights; percentage resolved against CB height; min-height initial=0, max-height initial=none
+-- 
+2.39.5 (Apple Git-154)
+

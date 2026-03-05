@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=58
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The spec rule that a left float's left outer edge may not exceed the containing block's left edge (and analogously for right floats) is correctly implemented. The `available_line_box_space` function initializes `avail_start=0.0` and `avail_end=bfc_cross_size`, which inherently clamps floats within the containing block. Added a `+spec:floats-p030` marker at this initialization point to complement the existing markers at the float placement sites (lines 805, 815, 838).

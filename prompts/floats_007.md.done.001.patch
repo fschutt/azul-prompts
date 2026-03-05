@@ -1,0 +1,30 @@
+From 90ece69daa2d4b408fea22721f6a449696cdcf27 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:52:54 +0100
+Subject: [PATCH] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.5.2=20cleara?=
+ =?UTF-8?q?nce=20computation=20with=20negative=20clearance=20example=20(fl?=
+ =?UTF-8?q?oats-p007)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..1b973575 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -362,6 +362,7 @@ impl FloatingContext {
+         let mut max_end_offset = 0.0_f32;
+ 
+         // +spec:floats-p031 - §9.5.2: clear:both checks both left-floating and right-floating boxes
++        // +spec:floats-p007 - §9.5.2: clearance + margin-top = distance to clear; negative clearance possible (spec example: clearance = 2em - 3em = -1em)
+         let check_left = clear == LayoutClear::Left || clear == LayoutClear::Both;
+         let check_right = clear == LayoutClear::Right || clear == LayoutClear::Both;
+ 
+-- 
+2.39.5 (Apple Git-154)
+

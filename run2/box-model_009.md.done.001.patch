@@ -1,0 +1,30 @@
+From 3c8763ecf186452d383a4448eeec95b157507a8a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:39:28 +0100
+Subject: [PATCH] =?UTF-8?q?spec(box-model):=20annotate=20=C2=A710.1=20dire?=
+ =?UTF-8?q?ction=20property=20of=20initial=20containing=20block=20(box-mod?=
+ =?UTF-8?q?el-p009)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index e3bc9e34..075e42f9 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -849,6 +849,7 @@ fn get_containing_block_for_node(
+     // +spec:containing-block-p050 - css-display-3 property index: "initial containing block" referenced in §2.8 (root element's principal box)
+     // +spec:height-calculation-p033 - §10.5: percentage height on root element is relative to initial containing block (viewport)
+     // +spec:height-calculation-p049 - §10.1: initial containing block has dimensions of viewport, anchored at canvas origin; used for root element or when no block container ancestor found
++    // +spec:box-model-p009 - §10.1: direction property of initial containing block is same as for root element (inherited via normal cascade)
+     // Do NOT subtract margin here - margins are handled in calculate_used_size().
+     // The margin creates space between viewport edge and element's border-box,
+     // but the available space for calculating width/height percentages
+-- 
+2.39.5 (Apple Git-154)
+

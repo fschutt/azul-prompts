@@ -1,0 +1,83 @@
+From 6028217efdab82205012bc937f33e4bd957fc5a6 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:30:10 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-breaking):=20annotate=20=C2=A75=20lin?=
+ =?UTF-8?q?e=20break=20terminology=20-=20forced=20vs=20soft=20wrap=20break?=
+ =?UTF-8?q?s=20(line-breaking-p026)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs       | 10 ++++++----
+ layout/src/text3/knuth_plass.rs |  2 ++
+ 2 files changed, 8 insertions(+), 4 deletions(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..1d38a7ca 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -2338,10 +2338,11 @@ pub struct InlineBreak {
+     pub content_index: usize,
+ }
+ 
++// +spec:line-breaking-p026 - line break types: forced (explicit controls, block start/end) vs soft wrap (content wrapping)
+ #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+ pub enum BreakType {
+-    Soft,   // Preferred break (like <wbr>)
+-    Hard,   // Forced break (like <br>)
++    Soft,   // Soft wrap break: UA creates unforced line breaks to fit content within the measure
++    Hard,   // Forced line break: explicit line-breaking controls (preserved newline, <br>)
+     Page,   // Page break
+     Column, // Column break
+ }
+@@ -4945,7 +4946,7 @@ pub fn create_logical_items(
+                     }
+                 }
+             }
+-            // Handle explicit line breaks (from white-space: pre or <br>)
++            // +spec:line-breaking-p026 - forced line break: explicit line-breaking controls (preserved newline or <br>)
+             InlineContent::LineBreak(break_info) => {
+                 if let Some(msgs) = debug_messages {
+                     msgs.push(LayoutDebugMessage::info(format!(
+@@ -6417,7 +6418,7 @@ pub fn break_one_line<T: ParsedFontTrait>(
+             break; // End of content
+         }
+ 
+-        // Handle hard breaks immediately.
++        // +spec:line-breaking-p026 - forced line break: preserved newline or block boundary ends the line immediately
+         if let Some(ShapedItem::Break { .. }) = next_unit.first() {
+             line_items.push(next_unit[0].clone());
+             cursor.consume(1);
+@@ -6436,6 +6437,7 @@ pub fn break_one_line<T: ParsedFontTrait>(
+             current_width += unit_width;
+             cursor.consume(next_unit.len());
+         } else {
++            // +spec:line-breaking-p026 - soft wrap break: content wrapping (UA creates unforced line break to fit content within the measure)
+             // 3. The unit overflows. Can we hyphenate it?
+             if let Some(hyphenator) = hyphenator {
+                 // We only try to hyphenate if the unit is a word (not a space).
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..7c9ae479 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -105,6 +105,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+ 
+     while let Some(item) = item_iter.next() {
+         match item {
++            // +spec:line-breaking-p026 - soft wrap opportunity: word separator creates a potential soft wrap break point
+             item if is_word_separator(item) => {
+                 let width = get_item_measure(item, is_vertical);
+                 nodes.push(LayoutNode::Glue {
+@@ -204,6 +205,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     shrink: bounds.width * 0.33,
+                 });
+             }
++            // +spec:line-breaking-p026 - forced line break: explicit line-breaking controls map to mandatory penalty
+             ShapedItem::Break { .. } => {
+                 nodes.push(LayoutNode::Penalty {
+                     item: None,
+-- 
+2.39.5 (Apple Git-154)
+

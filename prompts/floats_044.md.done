@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=56
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/positioning.rs` (already had markers)
+- **DESCRIPTION**: The §9.8.4 change bars example was already correctly implemented across four sites in `positioning.rs` (static position for `top:auto`, left offset relative to CB, relative positioning offsets, and CB established by positioned ancestor). Added one additional marker in `fc.rs` at the site where abs-pos elements are skipped during normal flow layout, matching the spec's "taken out of the flow" language.

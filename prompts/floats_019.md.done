@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=68
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added two additional `+spec:floats-p019` marker comments covering the remaining §9.1 requirements: "relationships between elements in the document tree" (parent-child traversal in BFC layout) and "external information (intrinsic dimensions)" (intrinsic size calculation). The existing 8 markers already covered box dimensions/type, positioning scheme dispatch, viewport size, and box generation.

@@ -1,0 +1,119 @@
+From ce174a15a5c4e04ac255fb79f15214970729678d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:48:42 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-height):=20annotate=20=C2=A717.5.3=20?=
+ =?UTF-8?q?table=20cell=20vertical-align=20algorithm=20(line-height-p048)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Annotate the table cell vertical alignment code in fc.rs with +spec:line-height-p048
+markers. Key changes:
+
+- Fix default vertical-align for table cells from Top to Baseline (per CSS spec)
+- Fix baseline alignment approximation: changed from Middle (0.5) to Top (0.0),
+  since baseline-aligned cells are positioned first per the spec algorithm
+- Annotate calculate_row_heights with spec reference
+- Annotate table baseline (currently None, spec says it comes from row baselines)
+
+The spec describes a 4-step algorithm: (1) position baseline-aligned cells first
+to establish row baseline, (2) position top-aligned cells, (3) expand row for
+bottom/middle cells if needed, (4) position remaining cells with extra padding.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 31 +++++++++++++++++++++++--------
+ 1 file changed, 23 insertions(+), 8 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..4388077a 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -4295,7 +4295,9 @@ pub fn layout_table_fc<T: ParsedFontTrait>(
+         },
+         // Cell positions calculated in position_table_cells
+         positions: cell_positions,
+-        // Tables don't have a baseline
++        // +spec:line-height-p048 - §17.5.3: row baseline is determined by baseline-aligned cells;
++        // if no cell is baseline-aligned, row baseline = bottom content edge of lowest cell.
++        // TODO: compute and expose table baseline from first row's baseline
+         baseline: None,
+     };
+ 
+@@ -5052,6 +5054,8 @@ fn layout_cell_for_height<T: ParsedFontTrait>(
+ }
+ 
+ /// Calculate row heights based on cell content after column widths are determined
++// +spec:line-height-p048 - §17.5.3 row height calculation: row height is the maximum
++// of all cell heights in that row; cells spanning multiple rows distribute extra height
+ fn calculate_row_heights<T: ParsedFontTrait>(
+     table_ctx: &mut TableLayoutContext,
+     tree: &mut LayoutTree,
+@@ -5364,21 +5368,27 @@ fn position_table_cells<T: ParsedFontTrait>(
+             table_ctx.row_heights
+         );
+ 
++        // +spec:line-height-p048 - §17.5.3 vertical-align on table cells: position cells
++        // within rows based on their vertical-align property. The spec defines a multi-step
++        // algorithm: (1) baseline-aligned cells first, (2) top-aligned cells, (3) expand
++        // row if needed for bottom/middle cells, (4) position remaining cells with extra padding.
+         // Apply vertical-align to cell content if it has inline layout
+         if let Some(ref cached_layout) = cell_node.inline_layout_result {
+             let inline_result = &cached_layout.layout;
+             use StyleVerticalAlign;
+ 
++            // +spec:line-height-p048 - get vertical-align property for table cell
+             // Get vertical-align property from styled_dom
+             let vertical_align = if let Some(dom_id) = cell_node.dom_node_id {
+                 let node_state = StyledNodeState::default();
+ 
+                 match get_vertical_align_property(ctx.styled_dom, dom_id, &node_state) {
+                     MultiValue::Exact(v) => v,
+-                    _ => StyleVerticalAlign::Top,
++                    _ => StyleVerticalAlign::Baseline,
+                 }
+             } else {
+-                StyleVerticalAlign::Top
++                // +spec:line-height-p048 - default vertical-align for table cells is baseline
++                StyleVerticalAlign::Baseline
+             };
+ 
+             // Calculate content height from inline layout bounds
+@@ -5386,6 +5396,7 @@ fn position_table_cells<T: ParsedFontTrait>(
+             let content_height = content_bounds.height;
+ 
+             // Get padding and border to calculate content-box height
++            // +spec:line-height-p048 - cells smaller than the row receive extra top or bottom padding
+             // height is border-box, but vertical alignment should be within content-box
+             let padding = &cell_node.box_props.padding;
+             let border = &cell_node.box_props.border;
+@@ -5395,17 +5406,21 @@ fn position_table_cells<T: ParsedFontTrait>(
+                 - border.main_start(writing_mode)
+                 - border.main_end(writing_mode);
+ 
+-            // Calculate vertical offset based on alignment within content-box
++            // +spec:line-height-p048 - §17.5.3 alignment factors: top=0, middle=0.5, bottom=1.0
++            // Baseline alignment is approximated as top (baseline-aligned cells are positioned
++            // first per spec, and their baselines establish the row baseline; since we don't yet
++            // track per-row baselines across cells, we approximate baseline as top-aligned)
+             let align_factor = match vertical_align {
+                 StyleVerticalAlign::Top => 0.0,
+                 StyleVerticalAlign::Middle => 0.5,
+                 StyleVerticalAlign::Bottom => 1.0,
+-                // For inline text alignments within table cells, default to middle
+-                StyleVerticalAlign::Baseline
+-                | StyleVerticalAlign::Sub
++                // +spec:line-height-p048 - baseline alignment: spec says baseline-aligned cells
++                // are positioned first, establishing the row baseline. Approximated as top for now.
++                StyleVerticalAlign::Baseline => 0.0,
++                StyleVerticalAlign::Sub
+                 | StyleVerticalAlign::Superscript
+                 | StyleVerticalAlign::TextTop
+-                | StyleVerticalAlign::TextBottom => 0.5,
++                | StyleVerticalAlign::TextBottom => 0.0,
+             };
+             let y_offset = (content_box_height - content_height) * align_factor;
+ 
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=1
+elapsed_secs=86
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Fixed a bug where collapsed columns/rows (visibility:collapse) were correctly set to 0px width/height but the border-spacing gutters on either side were not collapsing. Added conditional checks to skip gutter spacing for collapsed tracks in `position_table_cells`, matching the spec requirement that "the gutters on either side of it... collapse."

@@ -1,0 +1,80 @@
+From 1e80b5cd5fdfc5f907818ff721f2573923f371e2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:07:18 +0100
+Subject: [PATCH] =?UTF-8?q?spec(positioning):=20annotate=20=C2=A710.1=20co?=
+ =?UTF-8?q?ntaining=20block=20examples=20and=20=C2=A710.2=20width=20proper?=
+ =?UTF-8?q?ty=20(positioning-p049)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs         | 1 +
+ layout/src/solver3/positioning.rs | 4 ++++
+ layout/src/solver3/sizing.rs      | 1 +
+ 3 files changed, 6 insertions(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index e3bc9e34..8ce8a59c 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -765,6 +765,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+ // +spec:containing-block-p046 - css-display-3 glossary: "containing block" = rectangle w.r.t. which box positions/sizes are calculated
+ // +spec:containing-block-p050 - css-display-3 property index: cross-references "containing block", "initial containing block", and "formatting context" definitions
+ // +spec:height-calculation-p049 - §10.1: containing block determination (static/relative→content edge of nearest block container; absolute→nearest positioned ancestor; root→initial CB)
++// +spec:positioning-p049 - §10.1: CB for static/relative = content edge of nearest block container; CB for absolute = padding edge of nearest positioned ancestor; root = initial CB
+ fn get_containing_block_for_node(
+     tree: &LayoutTree,
+     styled_dom: &StyledDom,
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..f354b57b 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -542,6 +542,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+ }
+ 
+ // +spec:box-model-p009 - §10.1: absolute CB = padding edge of nearest positioned ancestor; fallback to initial CB
++// +spec:positioning-p049 - §10.1 example: positioning an element changes its CB to nearest positioned ancestor (e.g., div1→initial CB, em1→div1)
+ /// Helper to find the containing block for an absolutely positioned element.
+ /// CSS 2.1 Section 10.1: The containing block for absolutely positioned elements
+ /// is the padding box of the nearest positioned ancestor.
+@@ -579,6 +580,7 @@ fn find_absolute_containing_block_rect(
+         // +spec:floats-p021 - §9.8.4: containing block for positioned box is nearest positioned ancestor (or initial CB if none exists)
+         // +spec:floats-p044 - §9.8.4: CB for abs-pos change bars is established by the relatively positioned P (in its final position after offset)
+         // +spec:containing-block-p030 - §10.1 example: nearest positioned ancestor becomes CB for positioned descendant
++        // +spec:positioning-p049 - §10.1: nearest positioned ancestor becomes CB for abs-pos descendant
+         if get_position_type(styled_dom, parent_node.dom_node_id) != LayoutPosition::Static {
+             // +spec:floats-p022 - §9.8.4: setting position:relative means the box may serve as CB for positioned descendants
+             // +spec:floats-p021 - §9.8.4: setting position:relative means the box may serve as CB for positioned descendants; if not positioned, CB is initial CB
+@@ -609,6 +611,7 @@ fn find_absolute_containing_block_rect(
+             );
+ 
+             // +spec:containing-block-p007 - §10.1: CB size = padding-box size (border-box minus borders)
++            // +spec:positioning-p049 - §10.2 note: for abs-pos elements whose CB is a block container, percentage width is w.r.t. padding box (change from CSS1)
+             // +spec:height-calculation-p033 - §10.5: for abs-pos elements whose CB is based on a
+             // block-level element, percentage height is calculated w.r.t. padding box (change from CSS1)
+             let padding_box_size = LogicalSize::new(
+@@ -627,6 +630,7 @@ fn find_absolute_containing_block_rect(
+ 
+     // +spec:floats-p022 - §9.8.4: if we do not position the outer box, the CB for inner becomes the initial containing block
+     // +spec:floats-p021 - §9.8.4: if outer box is not positioned, CB for inner becomes the initial containing block
++    // +spec:positioning-p049 - §10.1 example: if no positioned ancestor exists (e.g., div1 with no positioned parent), CB = initial containing block
+     // +spec:containing-block-p018 - §10.1: no positioned ancestor means abs-pos CB = initial containing block
+     // +spec:containing-block-p004 - §10.1: if no positioned ancestor, CB = initial containing block
+     // +spec:containing-block-p008 - §10.1: if there is no positioned ancestor, the containing block is the initial containing block
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..eb15163a 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1157,6 +1157,7 @@ pub fn calculate_used_size_for_node(
+ 
+     // +spec:height-calculation-p039 - §10.2/§10.3: resolve CSS width property and calculate widths/margins
+     // +spec:containing-block-p018 - §10.2: width property specifies content width; percentages refer to containing block width (padding box for abs-pos per §10.3 note)
++    // +spec:positioning-p049 - §10.2: width property specifies content width of boxes; percentage calculated w.r.t. containing block width
+     // Step 1: Resolve the CSS `width` property into a concrete pixel value.
+     // Percentage values for `width` are resolved against the containing block's width.
+     let resolved_width = match css_width.unwrap_or_default() {
+-- 
+2.39.5 (Apple Git-154)
+

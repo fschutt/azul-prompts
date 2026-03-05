@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=60
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:display-property-p008` marker comment documenting the inlinification rules from §2.7 (block flow → flow-root when inlinified, recursive inlinification of inline flow children, no effect on layout-internal boxes). Blockification was already fully implemented and annotated with p008 markers across ~15 sites.

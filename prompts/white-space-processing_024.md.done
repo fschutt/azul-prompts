@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=4
+elapsed_secs=223
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Implemented CSS Text 3 §5.1 line breaking details: BK/NL class Unicode characters (VT, FF, NEL, LS, PS) are now treated as forced line breaks regardless of white-space value, and the `is_break_opportunity` function now honors WJ (word joiner), ZWJ (zero-width joiner), GL (NBSP) as break suppressors and ZW (zero-width space) as a break opportunity.

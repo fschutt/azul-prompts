@@ -1,0 +1,131 @@
+From b69a439bc5c175883e1be3cedf85d3468ff41998 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:51:51 +0100
+Subject: [PATCH 056/205] spec(box-model): annotate css-sizing-3 referenced
+ terms (p049)
+
+Add +spec:box-model-p049 markers at implementation sites for terms
+that css-sizing-3 references from css-box-4 and css-backgrounds-3:
+border, border box, content box, margin, margin properties, padding,
+padding properties.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs       | 1 +
+ layout/src/solver3/geometry.rs | 4 ++++
+ layout/src/solver3/getters.rs  | 1 +
+ layout/src/solver3/sizing.rs   | 2 ++
+ layout/src/text3/cache.rs      | 3 +++
+ 5 files changed, 11 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 1f1a9e625..0556965a0 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -456,6 +456,7 @@ fn layout_flex_grid<T: ParsedFontTrait>(
+ ) -> Result<BfcLayoutResult> {
+     // +spec:box-model-p037 - §9.2 line-sizing: available space for flex layout derived from containing block minus container's margin/border/padding (already subtracted in sizing.rs)
+     // +spec:box-model-p045 - §9.2 line-length: "if that dimension of the flex container's content box is a definite size, use that; otherwise subtract margin, border, padding"
++    // +spec:box-model-p047 - §9.2 line-sizing: available space passed to Taffy; definite container size used directly, otherwise margin/border/padding already subtracted
+     // Available space comes directly from constraints - margins are handled by Taffy
+     let available_space = TaffySize {
+         width: AvailableSpace::Definite(constraints.available_size.width),
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 9e63406fd..8d8ea404b 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -10,6 +10,7 @@ use azul_css::props::{
+ };
+ 
+ // +spec:box-model-p046 - css-sizing-3 references: "content box" and "border box" terms defined by css-display-3
++// +spec:box-model-p049 - css-sizing-3 index: "border box" and "content box" terms from css-box-4
+ /// Represents the CSS `box-sizing` property.
+ #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+ pub enum BoxSizing {
+@@ -230,6 +231,7 @@ impl ResolutionParams {
+ // +spec:box-model-p002 - §8.1: box has optional surrounding padding, border, and margin areas
+ // +spec:box-model-p006 - §8.1: each box has content area and optional surrounding padding, border, margin areas
+ // +spec:box-model-p046 - css-sizing-3 references: "margin", "margin properties", "padding", "padding properties" from css-box-4
++// +spec:box-model-p049 - css-sizing-3 index: "margin", "margin properties", "padding", "padding properties" from css-box-4
+ /// Box properties with unresolved CSS values.
+ ///
+ /// This stores the raw CSS values as parsed, deferring resolution until
+@@ -270,6 +272,7 @@ pub struct MarginAuto {
+ // +spec:box-model-p002 - §8.1: resolved content-box, padding-box, border-box, margin-box (four concentric rectangles)
+ // +spec:box-model-p003 - content/padding/border/margin box layers: margin surrounds border, border surrounds padding, padding surrounds content
+ // +spec:box-model-p006 - §8.1: perimeter of each of the four areas is an "edge"; each box has four edges
++// +spec:box-model-p049 - css-sizing-3 index: "border" from css-backgrounds-3; "border box", "content box", "margin", "padding" from css-box-4
+ /// A fully resolved representation of a node's box model properties.
+ ///
+ /// All values are in pixels. This is the result of resolving `UnresolvedBoxProps`
+@@ -291,6 +294,7 @@ impl ResolvedBoxProps {
+     // +spec:box-model-p003 - content edge = border-box minus padding and border; if padding/border is 0, edges coincide
+     // +spec:box-model-p006 - §8.1: content edge (inner edge) = perimeter of content area
+     // +spec:box-model-p009 - §10.1: content edge used for containing block of relative/static elements
++    // +spec:box-model-p045 - §9.2 line-length: content-box size = border-box minus padding minus border (used to determine definite content-box size for flex available space)
+     /// Calculates the inner content-box size from an outer border-box size,
+     /// correctly accounting for the specified writing mode.
+     pub fn inner_size(&self, outer_size: LogicalSize, wm: LayoutWritingMode) -> LogicalSize {
+diff --git a/layout/src/solver3/getters.rs b/layout/src/solver3/getters.rs
+index 08acd6cef..647e58927 100644
+--- a/layout/src/solver3/getters.rs
++++ b/layout/src/solver3/getters.rs
+@@ -1706,6 +1706,7 @@ pub fn get_inline_border_info(
+     // is_first/last_fragment default to true (unsplit). The text layout engine
+     // should set these to false at split points where the inline box wraps.
+     // +spec:box-model-p029 - §8.6: detect RTL direction so fragment edge logic is correct
++    // +spec:box-model-p039 - §8.6: detect direction for visual-order border/padding rendering in bidi
+     let is_rtl = matches!(
+         get_direction_property(styled_dom, node_id, node_state),
+         MultiValue::Exact(StyleDirection::Rtl)
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 97bf3ca36..ae31de2e1 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1088,6 +1088,7 @@ pub fn calculate_used_size_for_node(
+             // shrink-to-fit = min(max(preferred minimum width, available width), preferred width)
+             if float_prop != LayoutFloat::None {
+                 // +spec:box-model-p035 - available width = CB width - margins - borders - padding
++                // +spec:box-model-p047 - §9.2 line-sizing example: floated auto-sized flex container available width = CB width minus container's margin, border, padding in horizontal dimension
+                 let available_width = (containing_block_size.width
+                     - _box_props.margin.left
+                     - _box_props.margin.right
+@@ -1115,6 +1116,7 @@ pub fn calculate_used_size_for_node(
+                     // +spec:box-model-p021 - §10.3.3 constraint: margin-left + border-left + padding-left + width + padding-right + border-right + margin-right = containing block width (solved for width when width is auto)
+                     // +spec:box-model-p037 - §9.2 line-sizing: flex container available width = containing block width minus flex container margin, border, padding in horizontal dimension
+                     // +spec:box-model-p045 - §9.2 line-length: "subtract the flex container's margin, border, and padding from the space available to the flex container in that dimension"
++                    // +spec:box-model-p047 - §9.2 line-sizing: for auto-sized flex container, available space = containing block minus container's margin, border, padding
+                     //
+                     // Note: Flex/Grid CONTAINERS behave like blocks for sizing purposes.
+                     // Flex/Grid ITEMS have different sizing, but that's handled by Taffy
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 62367de04..952ca0cf0 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1547,6 +1547,7 @@ pub struct InlineBorderInfo {
+     /// True if this is the last fragment of the inline box (draw right border/padding/margin in LTR)
+     pub is_last_fragment: bool,
+     // +spec:box-model-p029 - §8.6: in RTL, first fragment has right edge, last fragment has left edge
++    // +spec:box-model-p039 - §8.6: direction flag for visual-order rendering of inline box edges
+     /// True if the element's direction is RTL (swaps which fragment gets which physical edge)
+     pub is_rtl: bool,
+ }
+@@ -1593,6 +1594,7 @@ impl InlineBorderInfo {
+     // +spec:box-model-p020 - §9.4.2: suppress left border/padding at split if not first fragment
+     // +spec:box-model-p029 - §8.6: in RTL, left edge belongs to last fragment, not first
+     // +spec:box-model-p033 - §9.4.2: horizontal borders and padding respected between inline boxes
++    // +spec:box-model-p039 - §8.6: render margins/borders/padding in visual order (not logical)
+     /// Total left inset (border + padding), suppressed at split points per CSS 2.2 §9.4.2
+     /// In LTR: left edge is drawn on first fragment. In RTL: left edge is drawn on last fragment.
+     pub fn left_inset(&self) -> f32 {
+@@ -1601,6 +1603,7 @@ impl InlineBorderInfo {
+     }
+     // +spec:box-model-p020 - §9.4.2: suppress right border/padding at split if not last fragment
+     // +spec:box-model-p029 - §8.6: in RTL, right edge belongs to first fragment, not last
++    // +spec:box-model-p039 - §8.6: render margins/borders/padding in visual order (not logical)
+     /// Total right inset (border + padding), suppressed at split points per CSS 2.2 §9.4.2
+     /// In LTR: right edge is drawn on last fragment. In RTL: right edge is drawn on first fragment.
+     pub fn right_inset(&self) -> f32 {
+-- 
+2.39.5 (Apple Git-154)
+

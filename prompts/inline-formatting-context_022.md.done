@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=126
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:inline-formatting-context-p022` markers at 7 implementation sites covering the CSS-DISPLAY-3 glossary definitions: block container establishing IFC when containing only inline-level content (with root inline box), atomic inline boxes (inline-block) establishing new formatting contexts and not splitting across lines, inline boxes whose contents participate in the same IFC, and the anonymous block box generation constraint ensuring block containers contain exclusively inline-level or block-level boxes.

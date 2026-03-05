@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=50
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: Added `+spec:box-model-p043` marker to `UnresolvedMargin::Auto => 0.0` code path, documenting that Flexbox §4.1 requires auto margins on absolutely-positioned flex children to be treated as zero for static-position calculation. The other 4 existing markers (in `fc.rs`, `taffy_bridge.rs` x2, `cache.rs`) already correctly annotate the abspos exclusion from flex layout, cross-axis content-edge positioning, and main-axis margin-edge positioning.

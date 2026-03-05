@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=50
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Added `+spec:containing-block-p020` markers at all implementation sites for CSS 2.2 §9.1.2 — the `get_containing_block_for_node` function correctly resolves containing blocks as the parent's content-box for non-root nodes and the viewport (initial containing block) for root nodes, matching the spec's requirement that "generated boxes act as containing blocks for descendant boxes."

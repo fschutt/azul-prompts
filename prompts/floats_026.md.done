@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=56
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: The code correctly implements the Flexbox §3 requirement that `float` and `clear` do not create floating or clearance on flex items. Flex containers dispatch to `layout_flex_grid` via Taffy (bypassing BFC float logic entirely), so float/clear properties are effectively ignored. Added `+spec:floats-p026` markers at both implementation sites.

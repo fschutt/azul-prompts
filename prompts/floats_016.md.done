@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=98
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:floats-p016` marker at the `FormattingContext::Flex | FormattingContext::Grid` dispatch point in `layout_formatting_context()`. The implementation is correct — flex containers route through `layout_flex_grid` (Taffy), completely bypassing BFC float/clear logic, so float and clear properties have no effect on flex items as required by Flexbox §3.

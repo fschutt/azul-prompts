@@ -1,0 +1,64 @@
+From 9b413cab774ea1ba56e04dce628029d2d27e665d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:24:29 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-breaking):=20annotate=20=C2=A75=20lin?=
+ =?UTF-8?q?e=20breaking=20term=20definitions=20in=20knuth=5Fplass.rs=20(li?=
+ =?UTF-8?q?ne-breaking-p012)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Annotated implementation sites for CSS Text Level 3 index terms:
+- line breaking process (§5): kp_layout entry point
+- soft wrap opportunity (§5): word separator → Glue+Penalty nodes
+- line break (§5): forced break via -INFINITY penalty
+- soft wrap break (§5): DP optimal breakpoint selection
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/knuth_plass.rs | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..ece1a066 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -49,6 +49,7 @@ struct Breakpoint {
+     line: usize,
+ }
+ 
++// +spec:line-breaking-p012 - line breaking process (§5): Knuth-Plass optimal line breaking
+ /// Main entry point for the Knuth-Plass layout algorithm.
+ ///
+ /// This implements optimal line-breaking as described in "Breaking Paragraphs into Lines"
+@@ -105,7 +106,8 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+ 
+     while let Some(item) = item_iter.next() {
+         match item {
+-            item if is_word_separator(item) => {
++            // +spec:line-breaking-p012 - soft wrap opportunity (§5): word separators create break points
++        item if is_word_separator(item) => {
+                 let width = get_item_measure(item, is_vertical);
+                 nodes.push(LayoutNode::Glue {
+                     item: item.clone(),
+@@ -204,7 +206,8 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     shrink: bounds.width * 0.33,
+                 });
+             }
+-            ShapedItem::Break { .. } => {
++            // +spec:line-breaking-p012 - line break (§5): forced line break via infinite penalty
++        ShapedItem::Break { .. } => {
+                 nodes.push(LayoutNode::Penalty {
+                     item: None,
+                     width: 0.0,
+@@ -217,6 +220,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+     nodes
+ }
+ 
++// +spec:line-breaking-p012 - soft wrap break (§5): DP selects optimal soft wrap break points
+ /// Uses dynamic programming to find the optimal set of line breaks.
+ fn find_optimal_breakpoints(nodes: &[LayoutNode], constraints: &UnifiedConstraints) -> Vec<usize> {
+     // For Knuth-Plass, we need a definite line width.
+-- 
+2.39.5 (Apple Git-154)
+

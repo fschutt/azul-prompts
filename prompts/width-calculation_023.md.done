@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=64
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`, `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: The spec requirement that auto margin-left/margin-right resolve to 0 for floating non-replaced elements is already correctly implemented — `UnresolvedMargin::Auto` resolves to `0.0` in `geometry.rs:160`, and this feeds into the float width calculation in `sizing.rs:1172-1173`. Added `+spec:width-calculation-p023` markers at both sites.

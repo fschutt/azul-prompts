@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=50
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The spec requirement (§9.7: absolute/fixed position forces float to `none` and display to blockify) is correctly implemented across three sites: fc.rs skips float processing for abs/fixed children, the BFC check correctly handles the ordering, and layout_tree.rs applies the blockification table. Expanded the annotation at fc.rs:1106 to more precisely describe all three effects specified in §9.7.

@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=6
+elapsed_secs=200
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/text3/glyphs.rs`, `layout/src/solver3/getters.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Line box height was computed from raw font metrics (ascent+descent) ignoring per-element CSS `line-height`. Added `get_item_line_box_contribution()` and `calculate_line_box_metrics()` to properly apply half-leading (§10.8.1: leading = line-height − content-height, split equally above/below). `position_one_line` now uses line-height-adjusted metrics for line box sizing while keeping content metrics for baseline positioning. Annotated strut behavior, normal default (1.2), and line-height resolution sites.

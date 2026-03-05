@@ -1,0 +1,31 @@
+From 9c1fac27a6e8de1875223078be2eabdf9de67624 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:40:40 +0100
+Subject: [PATCH] =?UTF-8?q?spec(box-model):=20annotate=20=C2=A79.5.2=20cle?=
+ =?UTF-8?q?arance=20computation=20function=20(box-model-p017)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..7a78ed9e 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -353,6 +353,9 @@ impl FloatingContext {
+     // +spec:floats-p031 - §9.5.2: clear:both requires top border edge below bottom outer edge of all left-floating AND right-floating boxes from earlier in source
+     // +spec:height-calculation-p021 - §9.5.2: clearance_offset computes bottom outer edge of lowest float to be cleared; uses simpler alternative allowed by spec
+     /// Returns the main-axis offset needed to be clear of floats of the given type.
++    // +spec:box-model-p017 - §9.5.2: clearance computation uses simpler alternative
++    // (clearance = amount to place border edge even with bottom outer edge of lowest
++    // float to be cleared); clearance can be negative per spec example 2
+     pub fn clearance_offset(
+         &self,
+         clear: LayoutClear,
+-- 
+2.39.5 (Apple Git-154)
+

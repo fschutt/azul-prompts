@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=72
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added marker at `clearance_offset()` documenting the C1/C2 proof from §9.5.2 — the spec proves C2 < C1 (since max(M1,M2) < M1+H), justifying the simpler C1-only implementation. All 6 implementation sites (clearance computation, constraint #10 for floats, clearance introduction, clear property restriction, absolute positioning, fixed positioning) were already annotated with `height-calculation-p017` from prior runs.

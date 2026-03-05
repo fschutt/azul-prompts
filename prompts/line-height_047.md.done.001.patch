@@ -1,0 +1,82 @@
+From eb95de07ddb7f4ade1cd68bcc735fb278f5b05a7 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:48:29 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-height):=20annotate=20=C2=A710.6.1=20?=
+ =?UTF-8?q?inline=20non-replaced=20content=20area=20height=20based=20on=20?=
+ =?UTF-8?q?font=20metrics=20(line-height-p047)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs  | 6 ++++--
+ layout/src/text3/glyphs.rs | 7 ++++---
+ 2 files changed, 8 insertions(+), 5 deletions(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..3a602736 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5915,6 +5915,8 @@ fn get_item_vertical_align(item: &ShapedItem) -> Option<VerticalAlign> {
+ // +spec:box-model-p026 - §10.6.1: inline non-replaced box uses only font ascent/descent for line box height, not vertical padding/border/margin
+ // +spec:box-model-p031 - §10.8.1: margins, borders, padding of non-replaced elements do not enter into line box calculation
+ // +spec:height-calculation-p030 - §10.8.1: margins, borders, padding of non-replaced inline elements do not enter line box height calculation; only font metrics (ascent/descent) are used for text clusters
++// +spec:line-height-p047 - §10.6.1: content area height based on font (max ascenders/descenders
++// across all fonts in the element); height property does not apply to inline non-replaced elements
+ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+     // (ascent, descent)
+     match item {
+@@ -5923,8 +5925,8 @@ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+                 // For an empty text cluster, use the line height from its style as a fallback.
+                 return (c.style.line_height, 0.0);
+             }
+-            // CORRECTED: Iterate through ALL glyphs in the cluster to find the true max
+-            // ascent/descent.
++            // +spec:line-height-p047 - §10.6.1 multi-font: max ascenders/descenders of all fonts
++            // (spec suggests content area just high enough for max ascenders and descenders)
+             c.glyphs
+                 .iter()
+                 .fold((0.0f32, 0.0f32), |(max_asc, max_desc), glyph| {
+diff --git a/layout/src/text3/glyphs.rs b/layout/src/text3/glyphs.rs
+index 0d7f595f..841c8848 100644
+--- a/layout/src/text3/glyphs.rs
++++ b/layout/src/text3/glyphs.rs
+@@ -77,6 +77,7 @@ pub fn get_glyph_runs_simple(layout: &UnifiedLayout) -> Vec<SimpleGlyphRun> {
+     let mut current_run: Option<SimpleGlyphRun> = None;
+ 
+     for item in &layout.items {
++        // +spec:line-height-p047 - §10.6.1: content area height based on font ascent/descent (max across all glyphs)
+         let (item_ascent, _) = get_item_vertical_metrics(&item.item);
+         let baseline_y = item.position.y + item_ascent;
+ 
+@@ -185,7 +186,7 @@ pub fn get_glyph_runs<T: ParsedFontTrait>(
+     let mut current_run: Option<GlyphRun<T>> = None;
+ 
+     for item in &layout.items {
+-        // We need the ascent of the item to find its baseline from its top-left position.
++        // +spec:line-height-p047 - §10.6.1: baseline derived from font ascent (content area height based on font metrics)
+         let (item_ascent, _) = get_item_vertical_metrics(&item.item);
+         let baseline_y = item.position.y + item_ascent;
+ 
+@@ -371,7 +372,7 @@ pub fn get_glyph_runs_pdf<T: ParsedFontTrait>(
+             continue;
+         }
+ 
+-        // Calculate the baseline position for this cluster
++        // +spec:line-height-p047 - §10.6.1: baseline from font ascent; content area height = max ascender/descender across fonts
+         let (item_ascent, _) = get_item_vertical_metrics(&positioned_item.item);
+         let baseline_y = positioned_item.position.y + item_ascent;
+ 
+@@ -524,7 +525,7 @@ pub fn get_glyph_positions(layout: &UnifiedLayout) -> Vec<PositionedGlyph> {
+     let mut final_glyphs = Vec::new();
+ 
+     for item in &layout.items {
+-        // We need the ascent of the item to find its baseline from its top-left position.
++        // +spec:line-height-p047 - §10.6.1: content area height based on font; baseline_y = top + ascent
+         let (item_ascent, _) = get_item_vertical_metrics(&item.item);
+         let baseline_y = item.position.y + item_ascent;
+ 
+-- 
+2.39.5 (Apple Git-154)
+

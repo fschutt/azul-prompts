@@ -1,0 +1,304 @@
+From 9a67823493d2c7f5d44a3a31a8d8267639f7cfc9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:14:21 +0100
+Subject: [PATCH] =?UTF-8?q?spec(intrinsic-sizing):=20implement=20fit-conte?=
+ =?UTF-8?q?nt()=20and=20annotate=20=C2=A73.4/=C2=A74.1/=C2=A75.1=20(intrin?=
+ =?UTF-8?q?sic-sizing-p012)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add FitContent(PixelValue) variant to LayoutWidth and LayoutHeight enums,
+implementing the css-sizing-3 §3.4 formula: min(max-content, max(min-content, arg)).
+Add parsing for fit-content(<length-percentage>) in both width and height.
+Wire FitContent into all exhaustive match sites (sizing, fc, cache, taffy_bridge,
+format_rust_code, compact_cache_builder).
+
+Annotate existing min-content/max-content/percentage implementations with
++spec:intrinsic-sizing-p012 markers per css-sizing-3 §3.4, §4.1, §5.1.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ core/src/compact_cache_builder.rs  |  2 ++
+ css/src/format_rust_code.rs        |  2 ++
+ css/src/props/layout/dimensions.rs | 24 +++++++++++++++++
+ layout/src/solver3/cache.rs        |  2 +-
+ layout/src/solver3/fc.rs           |  2 +-
+ layout/src/solver3/sizing.rs       | 42 ++++++++++++++++++++++++++++++
+ layout/src/solver3/taffy_bridge.rs |  4 +--
+ 7 files changed, 74 insertions(+), 4 deletions(-)
+
+diff --git a/core/src/compact_cache_builder.rs b/core/src/compact_cache_builder.rs
+index a3d53165..7c6e0830 100644
+--- a/core/src/compact_cache_builder.rs
++++ b/core/src/compact_cache_builder.rs
+@@ -449,6 +449,7 @@ impl LayoutWidthLike for LayoutWidth {
+             LayoutWidth::Px(pv) => encode_pixel_value_u32(pv),
+             LayoutWidth::MinContent => U32_MIN_CONTENT,
+             LayoutWidth::MaxContent => U32_MAX_CONTENT,
++            LayoutWidth::FitContent(_) => U32_SENTINEL, // FitContent → overflow to tier 3
+             LayoutWidth::Calc(_) => U32_SENTINEL, // Calc → overflow to tier 3
+         }
+     }
+@@ -461,6 +462,7 @@ impl LayoutWidthLike for LayoutHeight {
+             LayoutHeight::Px(pv) => encode_pixel_value_u32(pv),
+             LayoutHeight::MinContent => U32_MIN_CONTENT,
+             LayoutHeight::MaxContent => U32_MAX_CONTENT,
++            LayoutHeight::FitContent(_) => U32_SENTINEL,
+             LayoutHeight::Calc(_) => U32_SENTINEL,
+         }
+     }
+diff --git a/css/src/format_rust_code.rs b/css/src/format_rust_code.rs
+index 2b861368..ff2a4088 100644
+--- a/css/src/format_rust_code.rs
++++ b/css/src/format_rust_code.rs
+@@ -462,6 +462,7 @@ impl FormatAsRustCode for LayoutWidth {
+             LayoutWidth::Px(px) => format!("LayoutWidth::Px({})", format_pixel_value(px)),
+             LayoutWidth::MinContent => "LayoutWidth::MinContent".to_string(),
+             LayoutWidth::MaxContent => "LayoutWidth::MaxContent".to_string(),
++            LayoutWidth::FitContent(px) => format!("LayoutWidth::FitContent({})", format_pixel_value(px)),
+             LayoutWidth::Calc(items) => format!("LayoutWidth::Calc(/* {} items */)", items.len()),
+         }
+     }
+@@ -474,6 +475,7 @@ impl FormatAsRustCode for LayoutHeight {
+             LayoutHeight::Px(px) => format!("LayoutHeight::Px({})", format_pixel_value(px)),
+             LayoutHeight::MinContent => "LayoutHeight::MinContent".to_string(),
+             LayoutHeight::MaxContent => "LayoutHeight::MaxContent".to_string(),
++            LayoutHeight::FitContent(px) => format!("LayoutHeight::FitContent({})", format_pixel_value(px)),
+             LayoutHeight::Calc(items) => format!("LayoutHeight::Calc(/* {} items */)", items.len()),
+         }
+     }
+diff --git a/css/src/props/layout/dimensions.rs b/css/src/props/layout/dimensions.rs
+index f6540d48..a17736eb 100644
+--- a/css/src/props/layout/dimensions.rs
++++ b/css/src/props/layout/dimensions.rs
+@@ -224,6 +224,9 @@ pub enum LayoutWidth {
+     Px(PixelValue),
+     MinContent,
+     MaxContent,
++    /// `fit-content(<length-percentage>)` = `min(max-content, max(min-content, <length-percentage>))`
++    // +spec:intrinsic-sizing-p012 - css-sizing-3 §3.4: fit-content() sizing value
++    FitContent(PixelValue),
+     /// `calc()` expression stored as a flat stack-machine AST
+     Calc(CalcAstItemVec),
+ }
+@@ -247,6 +250,7 @@ impl PrintAsCssValue for LayoutWidth {
+             LayoutWidth::Px(v) => v.to_string(),
+             LayoutWidth::MinContent => "min-content".to_string(),
+             LayoutWidth::MaxContent => "max-content".to_string(),
++            LayoutWidth::FitContent(v) => alloc::format!("fit-content({})", v),
+             LayoutWidth::Calc(items) => {
+                 let inner: Vec<String> = items.iter().map(|i| match i {
+                     CalcAstItem::Value(v) => v.to_string(),
+@@ -275,6 +279,7 @@ impl LayoutWidth {
+     pub fn interpolate(&self, other: &Self, t: f32) -> Self {
+         match (self, other) {
+             (LayoutWidth::Px(a), LayoutWidth::Px(b)) => LayoutWidth::Px(a.interpolate(b, t)),
++            (LayoutWidth::FitContent(a), LayoutWidth::FitContent(b)) => LayoutWidth::FitContent(a.interpolate(b, t)),
+             (_, LayoutWidth::Px(b)) if t >= 0.5 => LayoutWidth::Px(*b),
+             (LayoutWidth::Px(a), _) if t < 0.5 => LayoutWidth::Px(*a),
+             (LayoutWidth::Auto, LayoutWidth::Auto) => LayoutWidth::Auto,
+@@ -292,6 +297,9 @@ pub enum LayoutHeight {
+     Px(PixelValue),
+     MinContent,
+     MaxContent,
++    /// `fit-content(<length-percentage>)` = `min(max-content, max(min-content, <length-percentage>))`
++    // +spec:intrinsic-sizing-p012 - css-sizing-3 §3.4: fit-content() sizing value
++    FitContent(PixelValue),
+     /// `calc()` expression stored as a flat stack-machine AST
+     Calc(CalcAstItemVec),
+ }
+@@ -315,6 +323,7 @@ impl PrintAsCssValue for LayoutHeight {
+             LayoutHeight::Px(v) => v.to_string(),
+             LayoutHeight::MinContent => "min-content".to_string(),
+             LayoutHeight::MaxContent => "max-content".to_string(),
++            LayoutHeight::FitContent(v) => alloc::format!("fit-content({})", v),
+             LayoutHeight::Calc(items) => {
+                 let inner: Vec<String> = items.iter().map(|i| match i {
+                     CalcAstItem::Value(v) => v.to_string(),
+@@ -343,6 +352,7 @@ impl LayoutHeight {
+     pub fn interpolate(&self, other: &Self, t: f32) -> Self {
+         match (self, other) {
+             (LayoutHeight::Px(a), LayoutHeight::Px(b)) => LayoutHeight::Px(a.interpolate(b, t)),
++            (LayoutHeight::FitContent(a), LayoutHeight::FitContent(b)) => LayoutHeight::FitContent(a.interpolate(b, t)),
+             (_, LayoutHeight::Px(b)) if t >= 0.5 => LayoutHeight::Px(*b),
+             (LayoutHeight::Px(a), _) if t < 0.5 => LayoutHeight::Px(*a),
+             (LayoutHeight::Auto, LayoutHeight::Auto) => LayoutHeight::Auto,
+@@ -502,6 +512,13 @@ pub mod parser {
+             "auto" => Ok(LayoutWidth::Auto),
+             "min-content" => Ok(LayoutWidth::MinContent),
+             "max-content" => Ok(LayoutWidth::MaxContent),
++            // +spec:intrinsic-sizing-p012 - css-sizing-3 §3.4: fit-content(<length-percentage>) parsing
++            s if s.starts_with("fit-content(") && s.ends_with(')') => {
++                let inner = &s[12..s.len() - 1];
++                parse_pixel_value(inner.trim())
++                    .map(LayoutWidth::FitContent)
++                    .map_err(LayoutWidthParseError::PixelValue)
++            }
+             s if s.starts_with("calc(") && s.ends_with(')') => {
+                 let inner = &s[5..s.len() - 1];
+                 parse_calc_expression(inner)
+@@ -569,6 +586,13 @@ pub mod parser {
+             "auto" => Ok(LayoutHeight::Auto),
+             "min-content" => Ok(LayoutHeight::MinContent),
+             "max-content" => Ok(LayoutHeight::MaxContent),
++            // +spec:intrinsic-sizing-p012 - css-sizing-3 §3.4: fit-content(<length-percentage>) parsing
++            s if s.starts_with("fit-content(") && s.ends_with(')') => {
++                let inner = &s[12..s.len() - 1];
++                parse_pixel_value(inner.trim())
++                    .map(LayoutHeight::FitContent)
++                    .map_err(LayoutHeightParseError::PixelValue)
++            }
+             s if s.starts_with("calc(") && s.ends_with(')') => {
+                 let inner = &s[5..s.len() - 1];
+                 parse_calc_expression(inner)
+diff --git a/layout/src/solver3/cache.rs b/layout/src/solver3/cache.rs
+index 1d287b93..b6c74922 100644
+--- a/layout/src/solver3/cache.rs
++++ b/layout/src/solver3/cache.rs
+@@ -2144,7 +2144,7 @@ fn should_use_content_height(css_height: &MultiValue<LayoutHeight>) -> bool {
+                         && px.metric != SizeMetric::Em
+                         && px.metric != SizeMetric::Rem)
+             }
+-            LayoutHeight::MinContent | LayoutHeight::MaxContent => {
++            LayoutHeight::MinContent | LayoutHeight::MaxContent | LayoutHeight::FitContent(_) => {
+                 // These are content-based, so they should use the content size
+                 true
+             }
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..11531359 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -703,7 +703,7 @@ fn resolve_explicit_dimension_width<T: ParsedFontTrait>(
+                     );
+                     (Some(pixels), true)
+                 }
+-                LayoutWidth::MinContent | LayoutWidth::MaxContent => (None, false),
++                LayoutWidth::MinContent | LayoutWidth::MaxContent | LayoutWidth::FitContent(_) => (None, false),
+                 LayoutWidth::Calc(_) => (None, false), // TODO: resolve calc
+             }
+         })
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..74712c84 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -101,6 +101,7 @@ use crate::{
+ // +spec:containing-block-p018 - §10.2: percentage width calculated with respect to width of generated box's containing block
+ // +spec:containing-block-p044 - css-sizing-3 references "containing block" (from css-display-3) for percentage resolution
+ // +spec:containing-block-p049 - css-sizing-3 index: "containing block" term defined by css-display-3, used here for percentage resolution
++// +spec:intrinsic-sizing-p012 - css-sizing-3 §4.1: percentages specify sizing w.r.t. containing block
+ pub fn resolve_percentage_with_box_model(
+     containing_block_dimension: f32,
+     percentage: f32,
+@@ -447,6 +448,8 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+         // Get pre-loaded fonts from font manager
+         let loaded_fonts = self.ctx.font_manager.get_loaded_fonts();
+ 
++        // +spec:intrinsic-sizing-p012 - css-sizing-3 §5.1: min-content size is the size the box
++        // would have if it was a float given an auto size in that axis (wrap at every opportunity)
+         // Layout with "min-content" constraints (wrap at every opportunity)
+         let min_fragments = vec![LayoutFragment {
+             id: "min".to_string(),
+@@ -478,6 +481,8 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             }
+         };
+ 
++        // +spec:intrinsic-sizing-p012 - css-sizing-3 §5.1: max-content size is the size the box
++        // would have with infinite available space (no wrapping)
+         // Layout with "max-content" constraints (infinite width, no wrapping)
+         let max_fragments = vec![LayoutFragment {
+             id: "max".to_string(),
+@@ -939,6 +944,11 @@ fn process_layout_children<T: ParsedFontTrait>(
+                 }
+                 MultiValue::Exact(LayoutWidth::MinContent) => intrinsic_sizes.min_content_width,
+                 MultiValue::Exact(LayoutWidth::MaxContent) => intrinsic_sizes.max_content_width,
++                // +spec:intrinsic-sizing-p012 - css-sizing-3 §3.4: fit-content() in inline context
++                MultiValue::Exact(LayoutWidth::FitContent(_)) => {
++                    // During intrinsic sizing, fit-content resolves to max-content
++                    intrinsic_sizes.max_content_width
++                }
+                 // For Auto or other values, use intrinsic size
+                 _ => intrinsic_sizes.max_content_width,
+             };
+@@ -959,6 +969,8 @@ fn process_layout_children<T: ParsedFontTrait>(
+                 }
+                 MultiValue::Exact(LayoutHeight::MinContent) => intrinsic_sizes.min_content_height,
+                 MultiValue::Exact(LayoutHeight::MaxContent) => intrinsic_sizes.max_content_height,
++                // +spec:intrinsic-sizing-p012 - css-sizing-3 §3.4: fit-content() in inline context
++                MultiValue::Exact(LayoutHeight::FitContent(_)) => intrinsic_sizes.max_content_height,
+                 _ => intrinsic_sizes.max_content_height,
+             };
+ 
+@@ -1260,8 +1272,23 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:intrinsic-sizing-p012 - css-sizing-3 §3.4/§5.1: min-content/max-content width keywords
+         LayoutWidth::MinContent => intrinsic.min_content_width,
+         LayoutWidth::MaxContent => intrinsic.max_content_width,
++        // +spec:intrinsic-sizing-p012 - css-sizing-3 §3.4: fit-content(<length-percentage>) =
++        // min(max-content size, max(min-content size, <length-percentage>))
++        LayoutWidth::FitContent(px) => {
++            use azul_css::props::basic::{pixel::DEFAULT_FONT_SIZE, SizeMetric};
++            let arg = match px.metric {
++                SizeMetric::Px => px.number.get(),
++                SizeMetric::Em | SizeMetric::Rem => px.number.get() * DEFAULT_FONT_SIZE,
++                SizeMetric::Percent => px.to_percent().map(|p| containing_block_size.width * p.get()).unwrap_or(0.0),
++                SizeMetric::Vw => px.number.get() / 100.0 * viewport_size.width,
++                SizeMetric::Vh => px.number.get() / 100.0 * viewport_size.height,
++                _ => px.number.get(),
++            };
++            intrinsic.max_content_width.min(intrinsic.min_content_width.max(arg))
++        }
+         LayoutWidth::Calc(_) => intrinsic.max_content_width, // TODO: resolve calc
+     };
+ 
+@@ -1371,8 +1398,23 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:intrinsic-sizing-p012 - css-sizing-3 §3.4/§5.1: min-content/max-content height keywords
+         LayoutHeight::MinContent => intrinsic.min_content_height,
+         LayoutHeight::MaxContent => intrinsic.max_content_height,
++        // +spec:intrinsic-sizing-p012 - css-sizing-3 §3.4: fit-content(<length-percentage>) =
++        // min(max-content size, max(min-content size, <length-percentage>))
++        LayoutHeight::FitContent(px) => {
++            use azul_css::props::basic::{pixel::DEFAULT_FONT_SIZE, SizeMetric};
++            let arg = match px.metric {
++                SizeMetric::Px => px.number.get(),
++                SizeMetric::Em | SizeMetric::Rem => px.number.get() * DEFAULT_FONT_SIZE,
++                SizeMetric::Percent => px.to_percent().map(|p| containing_block_size.height * p.get()).unwrap_or(0.0),
++                SizeMetric::Vh => px.number.get() / 100.0 * viewport_size.height,
++                SizeMetric::Vw => px.number.get() / 100.0 * viewport_size.width,
++                _ => px.number.get(),
++            };
++            intrinsic.max_content_height.min(intrinsic.min_content_height.max(arg))
++        }
+         LayoutHeight::Calc(_) => intrinsic.max_content_height, // TODO: resolve calc
+     };
+ 
+diff --git a/layout/src/solver3/taffy_bridge.rs b/layout/src/solver3/taffy_bridge.rs
+index 64a71234..50e6e9a2 100644
+--- a/layout/src/solver3/taffy_bridge.rs
++++ b/layout/src/solver3/taffy_bridge.rs
+@@ -1928,7 +1928,7 @@ fn from_layout_width(
+                 },
+             }
+         }
+-        LayoutWidth::MinContent | LayoutWidth::MaxContent => Dimension::auto(),
++        LayoutWidth::MinContent | LayoutWidth::MaxContent | LayoutWidth::FitContent(_) => Dimension::auto(),
+         LayoutWidth::Calc(items) => store_calc_and_make_dimension(items, calc_storage, em_size, rem_size),
+     }
+ }
+@@ -1950,7 +1950,7 @@ fn from_layout_height(
+                 },
+             }
+         }
+-        LayoutHeight::MinContent | LayoutHeight::MaxContent => Dimension::auto(),
++        LayoutHeight::MinContent | LayoutHeight::MaxContent | LayoutHeight::FitContent(_) => Dimension::auto(),
+         LayoutHeight::Calc(items) => store_calc_and_make_dimension(items, calc_storage, em_size, rem_size),
+     }
+ }
+-- 
+2.39.5 (Apple Git-154)
+

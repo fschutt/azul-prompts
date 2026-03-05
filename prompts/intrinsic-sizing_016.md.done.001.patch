@@ -1,0 +1,93 @@
+From 29747b4b1cdef40b8fddb4846073f14206b1d4ce Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:12:53 +0100
+Subject: [PATCH] spec(intrinsic-sizing): annotate css-sizing-3 term
+ definitions referenced by css-grid-1 index (intrinsic-sizing-p016)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark implementation sites for CSS-SIZING-3 terms cross-referenced from
+css-grid-1 §index-defined-elsewhere: intrinsic size, inner size, available
+space, definite/indefinite, max-content constraint, automatic size,
+behaves as auto, and intrinsic size contribution.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 1 +
+ layout/src/solver3/sizing.rs   | 5 ++++-
+ layout/src/text3/cache.rs      | 3 ++-
+ 3 files changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2b..cd499060 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -356,6 +356,7 @@ pub type BoxProps = ResolvedBoxProps;
+ pub use azul_css::props::layout::{LayoutClear, LayoutFloat};
+ 
+ // +spec:box-model-p046 - css-sizing-3 references: intrinsic sizes (min-content, max-content) defined by css-sizing-3
++// +spec:intrinsic-sizing-p016 - css-sizing-3 "intrinsic size" / "inner size": min-content and max-content dimensions
+ /// Represents the intrinsic sizing information for an element, calculated
+ /// without knowledge of the final containing block size.
+ #[derive(Debug, Clone, Copy, Default)]
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..04c5debd 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -115,6 +115,7 @@ pub fn resolve_percentage_with_box_model(
+ }
+ 
+ /// Phase 2a: Calculate intrinsic sizes (bottom-up pass)
++// +spec:intrinsic-sizing-p016 - css-sizing-3 "intrinsic size contribution": bottom-up pass computes each node's intrinsic size contribution
+ pub fn calculate_intrinsic_sizes<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     tree: &mut LayoutTree,
+@@ -447,6 +448,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+         // Get pre-loaded fonts from font manager
+         let loaded_fonts = self.ctx.font_manager.get_loaded_fonts();
+ 
++        // +spec:intrinsic-sizing-p016 - css-sizing-3 "max-content constraint" / "available space": MinContent constraint for intrinsic width
+         // Layout with "min-content" constraints (wrap at every opportunity)
+         let min_fragments = vec![LayoutFragment {
+             id: "min".to_string(),
+@@ -478,6 +480,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             }
+         };
+ 
++        // +spec:intrinsic-sizing-p016 - css-sizing-3 "max-content constraint": MaxContent = infinite available space, no wrapping
+         // Layout with "max-content" constraints (infinite width, no wrapping)
+         let max_fragments = vec![LayoutFragment {
+             id: "max".to_string(),
+@@ -939,7 +942,7 @@ fn process_layout_children<T: ParsedFontTrait>(
+                 }
+                 MultiValue::Exact(LayoutWidth::MinContent) => intrinsic_sizes.min_content_width,
+                 MultiValue::Exact(LayoutWidth::MaxContent) => intrinsic_sizes.max_content_width,
+-                // For Auto or other values, use intrinsic size
++                // +spec:intrinsic-sizing-p016 - css-sizing-3 "automatic size" / "behaves as auto": auto width resolves to max-content for atomic inlines
+                 _ => intrinsic_sizes.max_content_width,
+             };
+ 
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..8619807a 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -59,13 +59,14 @@ use crate::text3::script::{script_to_language, Language, Script};
+ ///
+ /// This is critical for proper handling of intrinsic sizing in Flexbox/Grid
+ /// where the available space may be indefinite during the measure phase.
++// +spec:intrinsic-sizing-p016 - css-sizing-3 "available space" / "definite" / "indefinite": Definite = known size, MinContent/MaxContent = indefinite intrinsic constraints
+ #[derive(Debug, Clone, Copy, PartialEq)]
+ pub enum AvailableSpace {
+     /// A specific amount of space is available (in pixels)
+     Definite(f32),
+     /// The node should be laid out under a min-content constraint
+     MinContent,
+-    /// The node should be laid out under a max-content constraint  
++    /// The node should be laid out under a max-content constraint
+     MaxContent,
+ }
+ 
+-- 
+2.39.5 (Apple Git-154)
+

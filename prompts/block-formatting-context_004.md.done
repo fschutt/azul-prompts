@@ -1,0 +1,25 @@
+action=IMPLEMENTED
+patches=1
+slot=3
+elapsed_secs=116
+
+--- AGENT OUTPUT ---
+**IMPLEMENTED**: yes
+
+**LOCATION**: `layout/src/solver3/fc.rs:896` (main_pen init), `:932` (child loop), `:1410` (sibling margin collapse), `:1772` (pen advance), `:6201` (collapse_margins fn)
+
+**VERDICT**: `PASS`
+
+**DETAILS**: The spec paragraph requires three things, all correctly implemented:
+
+1. **Vertical layout from top**: `main_pen` starts at `0.0` (line 897) and children are positioned sequentially at the current pen position in the `for &child_index in &pos_children` loop (line 933).
+
+2. **Vertical distance by margin properties**: Child margins are read from `child_margin.main_start(writing_mode)` / `main_end(writing_mode)` (lines 1083-1084) and used to advance the pen between siblings.
+
+3. **Margin collapsing**: `collapse_margins()` (line 6201) correctly handles all three CSS cases: both positive → `max(a,b)`, both negative → `min(a,b)`, mixed signs → `a+b`. Sibling collapse is applied at line 1410: `collapse_margins(last_margin_bottom, child_margin_top)`.
+
+---
+
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added 5 `+spec:block-formatting-context-p004` marker comments at all implementation sites covering vertical BFC layout, pen advancement, and margin collapsing. Code correctly implements the spec paragraph.

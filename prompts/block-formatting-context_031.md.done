@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=296
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:block-formatting-context-p031` markers at 6 implementation sites covering the CSS-DISPLAY-3 glossary definitions: `is_block_level()` (block-level), `is_inline_level()` (inline-level), `has_only_inline_children()` (block container constraint), `process_block_children()` (anonymous block box generation), `FormattingContext::InlineBlock` dispatch (atomic inline), and inline box handling in IFC. The existing code correctly implements all glossary concepts described in the spec paragraph.

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=84
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/getters.rs`, `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:box-model-p049` markers at the margin properties getters, padding properties getters, border width getters, and the UnresolvedBoxProps construction site — corresponding to the css-sizing-3 index terms "margin properties", "padding properties", and "border" defined by css-box-4 and css-backgrounds-3. The existing markers in geometry.rs already covered the type definitions.

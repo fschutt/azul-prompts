@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=7
+elapsed_secs=206
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/text3/glyphs.rs`, `layout/src/solver3/fc.rs`, `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Fixed `get_item_vertical_metrics()` for text clusters to apply the CSS 2.2 §10.8.1 half-leading model — leading = line-height minus content area height, split equally above and below — so that `line-height` properly affects line box height calculations. Previously only raw font ascent/descent was used, ignoring the configured line-height. Also annotated all implementation sites for §10.7 (min/max height clamping) and §10.8 (line box height, vertical-align, empty inline elements, replaced element margin box).

@@ -1,0 +1,41 @@
+From 4ee116fc9a60ac2d946e746be01583eacad0b3f1 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 12:52:20 +0100
+Subject: [PATCH] =?UTF-8?q?spec(margin-collapsing):=20annotate=20=C2=A79.5?=
+ =?UTF-8?q?.1=20float=20positioning=20between=20collapsing=20margins=20(ma?=
+ =?UTF-8?q?rgin-collapsing-p020)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..fe17a673 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -768,6 +768,7 @@ fn position_float(
+     wm: LayoutWritingMode,
+ ) -> LogicalRect {
+     // +spec:floats-p003 - Rule 4: "A floating box's outer top may not be higher than the top of its containing block"
++    // +spec:margin-collapsing-p020 - §9.5.1: floating box's outer top may not be higher than top of its containing block
+     // Start at the current main-axis position (Y in horizontal-tb), clamped to 0 (containing block top)
+     let mut main_start = current_main_offset.max(0.0);
+ 
+@@ -1179,6 +1180,10 @@ fn layout_bfc<T: ParsedFontTrait>(
+                 // include it in the Y position calculation for this float.
+                 // +spec:floats-p003 - Rule 6: outer top may not be higher than outer top of earlier blocks/floats (main_pen tracks this)
+                 // +spec:floats-p003 - Rule 5/6: float Y position tracks main_pen ensuring outer top not higher than earlier elements
++                // +spec:margin-collapsing-p020 - §9.5.1: when float occurs between two collapsing margins,
++                //   float is positioned as if it had an otherwise empty anonymous block parent taking part
++                //   in the flow; float_y = main_pen + last_margin_bottom places the float at the position
++                //   where such an anonymous parent would be (within the collapsing margin gap)
+                 let float_y = clear_offset;
+ 
+                 debug_info!(
+-- 
+2.39.5 (Apple Git-154)
+

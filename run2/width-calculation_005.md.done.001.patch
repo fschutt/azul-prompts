@@ -1,0 +1,127 @@
+From fa4a93ebf7886b3facef05dbfe8c2a51a66c2d5f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:35:59 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20annotate=20=C2=A710.?=
+ =?UTF-8?q?3.2-=C2=A710.3.5=20width=20calculation=20and=20fix=20block-leve?=
+ =?UTF-8?q?l=20replaced=20elements=20(width-calculation-p005)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Fix: Block-level replaced elements (images, virtual views) with auto width
+now correctly use their intrinsic width per §10.3.4, instead of filling
+the containing block like non-replaced block elements.
+
+Before: display:block images with width:auto would stretch to fill the
+containing block (following the §10.3.3 non-replaced path).
+After: display:block images with width:auto use intrinsic width (§10.3.4
+says "determined as for inline replaced elements").
+
+Also annotated all implementation sites for §10.3.2 (inline replaced
+300px fallback), §10.3.3 (block non-replaced constraint equation and
+auto margin centering), and §10.3.5 (float shrink-to-fit).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs     |  2 ++
+ layout/src/solver3/sizing.rs | 31 +++++++++++++++++++++++++++----
+ 2 files changed, 29 insertions(+), 4 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..0af54d412 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1827,6 +1827,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         // For normal flow blocks (including IFCs): position at full width (cross_start = 0)
+         // For BFC-establishing blocks: position in available space between floats
+         //
++        // +spec:width-calculation-p005 - §10.3.3: auto margin resolution for block-level non-replaced elements
+         // CSS 2.2 § 10.3.3: If margin-left and margin-right are both auto,
+         // their used values are equal, centering the element horizontally.
+         // +spec:box-model-p021 - §10.3.3 constraint: auto margins absorb remaining space after solving margin-left + border-left + padding-left + width + padding-right + border-right + margin-right = containing block width
+@@ -1852,6 +1853,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+                 child_margin_auto.right
+             );
+             
++            // +spec:width-calculation-p005 - §10.3.3: both margins auto → equal (centering); over-constrained → auto margins treated as zero
+             // CSS 2.2 § 10.3.3: If both margin-left and margin-right are auto,
+             // center the element within the available space
+             // +spec:box-model-p027 - §10.3.3: if width is not auto and total exceeds containing block, auto margins treated as zero (achieved via .max(0.0) clamp on remaining space)
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6fd..37650b036 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -252,6 +252,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+                 } else {
+                     // No intrinsic dimensions at all — use initial CB inline size with 2:1 fallback ratio
+                     let inline_size = self.ctx.viewport_size.width;
++                    // +spec:width-calculation-p005 - §10.3.2: auto width with no intrinsic width fallback to 300px (2:1 ratio)
+                     // Cap at 300x150 per CSS 2.2 §10.3.2 replaced element fallback
+                     let w = inline_size.min(300.0);
+                     (w, w / 2.0)
+@@ -1159,13 +1160,33 @@ pub fn calculate_used_size_for_node(
+     // +spec:containing-block-p018 - §10.2: width property specifies content width; percentages refer to containing block width (padding box for abs-pos per §10.3 note)
+     // Step 1: Resolve the CSS `width` property into a concrete pixel value.
+     // Percentage values for `width` are resolved against the containing block's width.
++    // +spec:width-calculation-p005 - §10.3.2/§10.3.3/§10.3.4/§10.3.5: width calculation dispatch by box type
++    //
++    // Check if this element is a replaced element (image, virtual view).
++    // §10.3.2: inline replaced auto width → intrinsic width (fallback 300px)
++    // §10.3.4: block-level replaced auto width → determined as for inline replaced
++    let is_replaced_element = {
++        let node_data = &styled_dom.node_data.as_container()[id];
++        matches!(node_data.get_node_type(), NodeType::Image(_)) || node_data.is_virtual_view_node()
++    };
+     let resolved_width = match css_width.unwrap_or_default() {
+         LayoutWidth::Auto => {
++            // +spec:width-calculation-p005 - §10.3.2: inline replaced elements with auto width use intrinsic width
++            // +spec:width-calculation-p005 - §10.3.4: block-level replaced elements use inline replaced width rules
++            // CSS 2.2 §10.3.2: If 'width' has a computed value of 'auto', and the element
++            // has an intrinsic width, then that intrinsic width is the used value of 'width'.
++            // §10.3.4: "The used value of 'width' is determined as for inline replaced elements."
++            if is_replaced_element {
++                // For replaced elements (inline or block-level), auto width = intrinsic width.
++                // The intrinsic sizes were already computed with the 300px fallback per §10.3.2.
++                intrinsic.max_content_width
++            }
++            // +spec:width-calculation-p005 - §10.3.5: floating non-replaced elements with auto width use shrink-to-fit
+             // +spec:box-model-p035 - §10.3.5: floating non-replaced elements with auto width use shrink-to-fit
+             // CSS 2.2 §10.3.5: For floats, the available width for shrink-to-fit is the
+             // containing block width minus used margins, borders, padding (and scrollbars).
+             // shrink-to-fit = min(max(preferred minimum width, available width), preferred width)
+-            if float_prop != LayoutFloat::None {
++            else if float_prop != LayoutFloat::None {
+                 // +spec:box-model-p035 - available width = CB width - margins - borders - padding
+                 // +spec:box-model-p047 - §9.2 line-sizing example: floated auto-sized flex container available width = CB width minus container's margin, border, padding in horizontal dimension
+                 let available_width = (containing_block_size.width
+@@ -1176,22 +1197,24 @@ pub fn calculate_used_size_for_node(
+                     - _box_props.padding.left
+                     - _box_props.padding.right)
+                     .max(0.0);
+-                // shrink-to-fit = min(max(preferred_minimum, available), preferred)
++                // +spec:width-calculation-p005 - §10.3.5: shrink-to-fit = min(max(preferred minimum width, available width), preferred width)
+                 let preferred_minimum = intrinsic.min_content_width;
+                 let preferred = intrinsic.max_content_width;
+                 preferred_minimum.max(available_width).min(preferred).max(0.0)
+             } else {
+             // 'auto' width resolution depends on the display type.
+             match display.unwrap_or_default() {
++                // +spec:width-calculation-p005 - §10.3.3: block-level non-replaced auto width fills containing block
+                 LayoutDisplay::Block
+                 | LayoutDisplay::FlowRoot
+                 | LayoutDisplay::ListItem
+                 | LayoutDisplay::Flex
+                 | LayoutDisplay::Grid => {
+-                    // For block-level elements (including flex and grid containers),
++                    // For block-level non-replaced elements,
+                     // 'auto' width fills the containing block (minus margins, borders, padding).
+-                    // CSS 2.1 Section 10.3.3: width = containing_block_width - margin_left -
++                    // CSS 2.2 §10.3.3: width = containing_block_width - margin_left -
+                     // margin_right - border_left - border_right - padding_left - padding_right
++                    // +spec:width-calculation-p005 - §10.3.3: constraint equation solved for width when width is auto, other auto values become 0
+                     // +spec:box-model-p021 - §10.3.3 constraint: margin-left + border-left + padding-left + width + padding-right + border-right + margin-right = containing block width (solved for width when width is auto)
+                     // +spec:box-model-p037 - §9.2 line-sizing: flex container available width = containing block width minus flex container margin, border, padding in horizontal dimension
+                     // +spec:box-model-p045 - §9.2 line-length: "subtract the flex container's margin, border, and padding from the space available to the flex container in that dimension"
+-- 
+2.39.5 (Apple Git-154)
+

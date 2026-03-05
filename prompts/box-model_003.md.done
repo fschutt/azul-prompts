@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=72
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/display_list.rs`
+- **DESCRIPTION**: Added `+spec:box-model-p003` marker at the background painting site confirming that backgrounds are painted on the border-box rect (not margin-box), correctly implementing the spec requirement that "margin backgrounds are always transparent." The existing markers across `geometry.rs` and `display_list.rs` already thoroughly cover the content/padding/border/margin edge definitions, edge coincidence rules (e.g., padding edge = content edge when padding is 0), and the four-edge (top/right/bottom/left) decomposition.

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=68
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:display-property-p042` markers at the anonymous flex item whitespace filtering sites (lines ~1175, 1188, 1218) where whitespace-only anonymous flex items are skipped (treated as `display:none`). The other requirements from this spec paragraph (float/clear no effect on flex items, overflow applies to flex containers, blockification revert, ::first-line/::first-letter exclusion, float affecting computed display) were already annotated with p042 markers at their respective implementation sites.

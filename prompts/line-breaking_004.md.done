@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=84
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/knuth_plass.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added `+spec:line-breaking-p004` markers at three implementation sites: forced line break handling in both the Knuth-Plass algorithm (penalty = -INFINITY_BADNESS for `ShapedItem::Break`) and the greedy line breaker, plus the `InlineContent::LineBreak` → `LogicalItem::Break` conversion in the text shaping pipeline. The spec's requirements for `word-break`, `overflow-wrap`, and WJ/ZW/GL/ZWJ Unicode classes are handled upstream in the shaping layer, while hyphenation support (`hyphens` property) is correctly wired through the `hyphenator` parameter.

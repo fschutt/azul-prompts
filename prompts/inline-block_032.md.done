@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=74
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:inline-block-p032` markers at 4 implementation sites where CSS-DISPLAY-3 CR exit criteria index terms ("atomic inline", "atomic inline box", "BFC", "block formatting context", "block container", "anonymous box") are realized — the `FormattingContext::InlineBlock` dispatch in fc.rs, the `InlineBlock` mapping in `determine_formatting_context`, the `AnonymousBoxType` enum, and the `formatting_context` field on `LayoutNode`.

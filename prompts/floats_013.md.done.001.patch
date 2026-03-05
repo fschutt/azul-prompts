@@ -1,0 +1,54 @@
+From 2b394856d5c68ca6412147ee75ddcb5bc706cde5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:53:41 +0100
+Subject: [PATCH] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.5.2=20clear?=
+ =?UTF-8?q?=20property=20requiring=20top=20outer=20edge=20below=20bottom?=
+ =?UTF-8?q?=20outer=20edge=20of=20earlier=20floats=20(floats-p013)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..2166a57e 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -362,6 +362,7 @@ impl FloatingContext {
+         let mut max_end_offset = 0.0_f32;
+ 
+         // +spec:floats-p031 - §9.5.2: clear:both checks both left-floating and right-floating boxes
++        // +spec:floats-p013 - §9.5.2: clear:left requires below all earlier left-floating boxes, clear:right below all earlier right-floating boxes, clear:both below both
+         let check_left = clear == LayoutClear::Left || clear == LayoutClear::Both;
+         let check_right = clear == LayoutClear::Right || clear == LayoutClear::Both;
+ 
+@@ -372,6 +373,7 @@ impl FloatingContext {
+             if should_clear_this_float {
+                 // CSS 2.2 § 9.5.2: "the top border edge of the box be below the bottom outer edge"
+                 // Outer edge = margin-box boundary (content + padding + border + margin)
++                // +spec:floats-p013 - §9.5.2: top outer edge must be below bottom outer edge of all earlier floats of cleared type
+                 let float_margin_box_end = float.rect.origin.main(wm)
+                     + float.rect.size.main(wm)
+                     + float.margin.main_end(wm);
+@@ -1162,6 +1164,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+                 // +spec:height-calculation-p019 - §9.5.2 constraint #10: clear on floating elements; top outer edge of float must be below bottom outer edge of all earlier floats of cleared type
+                 // +spec:height-calculation-p020 - §9.5.2 constraint #10: clear on floating elements; top outer edge must be below bottom outer edge of all earlier floats of cleared type
+                 // +spec:height-calculation-p021 - §9.5.2 constraint #10: clear on floating elements modifies float positioning rules; top outer edge below earlier floats of cleared type
++                // +spec:floats-p013 - §9.5.2: clear on floating element requires top outer edge below bottom outer edge of all earlier left-floating (clear:left), right-floating (clear:right), or both (clear:both) boxes
+                 let float_clear = get_clear_property(ctx.styled_dom, Some(node_id));
+                 // +spec:floats-p011 - §9.5.1: float positioning subject to the clear property
+                 let clear_offset = if float_clear != LayoutClear::None {
+@@ -1399,6 +1402,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         // +spec:height-calculation-p021 - §9.5.2: hypothetical position check; if not past relevant floats, introduce clearance (uses simpler C1-only alternative; clearance can be negative)
+         // +spec:height-calculation-p019 - §9.5.2: clearance inhibits margin collapsing; margins no longer collapse when clearance is introduced
+         // +spec:height-calculation-p020 - §9.5.2: clearance for non-floating blocks; uses C1 (flush with float bottom) since spec proves C2 < C1; clearance inhibits margin collapsing; negative clearance (e.g. 2em - 3em = -1em)
++        // +spec:floats-p013 - §9.5.2: non-floating block with clear must have top border edge below bottom outer edge of all earlier floats of cleared type
+         // CSS 2.2 § 9.5.2: Clearance inhibits margin collapsing
+         let clearance_applied = if child_clear != LayoutClear::None {
+             let cleared_offset =
+-- 
+2.39.5 (Apple Git-154)
+

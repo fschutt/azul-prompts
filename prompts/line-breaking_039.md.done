@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=7
+elapsed_secs=114
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/text3/knuth_plass.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added text-indent handling to the Knuth-Plass line breaking algorithm — the first line now uses a reduced effective width during optimal breakpoint search, and text-indent offset is applied during positioning. Also annotated the existing text-indent application in the greedy layout path (`cache.rs`). The `hanging` and `each-line` keywords are noted as TODOs since the `text_indent` field is currently a plain `f32`.

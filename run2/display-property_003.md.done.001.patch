@@ -1,0 +1,97 @@
+From 7695a8f9537adff0c5c74f70b8cb11ff73288129 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:05:27 +0100
+Subject: [PATCH] spec(display-property): annotate display-property-p003 (box
+ generation, block/inline-level, anonymous blocks)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Added +spec:display-property-p003 markers at all implementation sites for CSS2§9.2:
+- process_node(): principal box generation per display property
+- list-item additional box (::marker) generation
+- is_block_level(): block-level element detection (block, list-item, table)
+- is_inline_level(): inline-level element detection
+- process_block_children(): anonymous block box generation (§9.2.1.1)
+- has_only_inline_children(): block container only-inline/only-block constraint
+- determine_formatting_context(): block box vs block container distinction,
+  inline-block as block container but not block-level
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 10 ++++++++--
+ 1 file changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index c2de5502..0e533cc7 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -851,6 +851,7 @@ impl LayoutTreeBuilder {
+     /// Main entry point for recursively building the layout tree.
+     /// This function dispatches to specialized handlers based on the node's
+     /// `display` property to correctly generate anonymous boxes.
++    // +spec:display-property-p003 - principal box generation: each element generates a principal box per its display property (CSS2§9.2)
+     pub fn process_node(
+         &mut self,
+         styled_dom: &StyledDom,
+@@ -862,8 +863,7 @@ impl LayoutTreeBuilder {
+         let node_idx = self.create_node_from_dom(styled_dom, dom_id, parent_idx, debug_messages)?;
+         let display_type = get_display_type(styled_dom, dom_id);
+ 
+-        // If this is a list-item, inject a ::marker pseudo-element as its first child
+-        // Per CSS spec, the ::marker is generated as the first child of the list-item
++        // +spec:display-property-p003 - list-item elements generate additional boxes (::marker) placed with respect to the principal box (CSS2§9.2)
+         if display_type == LayoutDisplay::ListItem {
+             self.create_marker_pseudo_element(styled_dom, dom_id, node_idx);
+         }
+@@ -914,6 +914,7 @@ impl LayoutTreeBuilder {
+         Ok(node_idx)
+     }
+ 
++    // +spec:display-property-p003 - anonymous block boxes: if block container has block-level box inside, force only block-level boxes (CSS2§9.2.1.1)
+     /// Handles children of a block-level element, creating anonymous block
+     /// wrappers for consecutive runs of inline-level children if necessary.
+     fn process_block_children(
+@@ -1431,6 +1432,7 @@ impl LayoutTreeBuilder {
+     }
+ }
+ 
++// +spec:display-property-p003 - block-level elements: display 'block', 'list-item', 'table' generate block-level principal boxes (CSS2§9.2.1)
+ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     matches!(
+         get_display_type(styled_dom, node_id),
+@@ -1452,6 +1454,7 @@ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+ /// - Elements with display: inline, inline-block, inline-table, inline-flex, inline-grid
+ /// - Text nodes
+ /// - Generated content
++// +spec:display-property-p003 - inline-level elements generate inline-level boxes participating in IFC (CSS2§9.2.2)
+ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     // Text nodes are always inline-level
+     let node_data = &styled_dom.node_data.as_container()[node_id];
+@@ -1473,6 +1476,7 @@ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+ /// Checks if a block container has only inline-level children.
+ /// According to CSS 2.2 Section 9.4.2: "An inline formatting context is established
+ /// by a block container box that contains no block-level boxes."
++// +spec:display-property-p003 - block container box contains only block-level boxes or establishes IFC with only inline-level boxes (CSS2§9.2.1)
+ fn has_only_inline_children(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     let hierarchy = styled_dom.node_hierarchy.as_container();
+     let node_hier = match hierarchy.get(node_id) {
+@@ -1976,6 +1980,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         // CSS 2.2 Section 9.4.2: "An inline formatting context is established by a
+         // block container box that contains no block-level boxes."
+         // Check if this block container has only inline-level children.
++        // +spec:display-property-p003 - block box = block-level + block container; 'block', 'list-item' make non-replaced elements block containers (CSS2§9.2.1)
+         LayoutDisplay::Block | LayoutDisplay::FlowRoot | LayoutDisplay::ListItem => {
+             if has_only_inline_children(styled_dom, node_id) {
+                 // This block container should establish an IFC for its inline children
+@@ -1989,6 +1994,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+                 }
+             }
+         }
++        // +spec:display-property-p003 - inline-block is a block container but NOT block-level (CSS2§9.2.1)
+         LayoutDisplay::InlineBlock => FormattingContext::InlineBlock,
+         LayoutDisplay::Table | LayoutDisplay::InlineTable => FormattingContext::Table,
+         LayoutDisplay::TableRowGroup
+-- 
+2.39.5 (Apple Git-154)
+

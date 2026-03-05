@@ -1,0 +1,33 @@
+From 2ed44a3404c67b7b80803216649da5edbf766736 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:02:18 +0100
+Subject: [PATCH] =?UTF-8?q?spec(height-calculation):=20annotate=20=C2=A75.?=
+ =?UTF-8?q?2.1=20cyclic=20percentage=20example=20and=20=C2=A75.2.2=20compr?=
+ =?UTF-8?q?essible=20replaced=20elements=20(height-calculation-p036)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..2191995f 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -559,6 +559,10 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+     // this would require a second layout pass for percentage children after min/max clamping.
+     // Additionally, min-height:min-content as a keyword is not yet supported in the type
+     // system (LayoutMinHeight is a struct wrapping PixelValue, not an enum with keyword variants).
++    // +spec:height-calculation-p036 - css-sizing-3 §5.2.2: compressible replaced elements
++    // (input, select, textarea, progress, meter, marquee) can have their min-content
++    // contribution compressed when width/height uses a cyclic percentage. Not applicable
++    // to azul's element model (these are HTML-specific element types).
+     fn calculate_block_intrinsic_sizes(
+         &mut self,
+         tree: &LayoutTree,
+-- 
+2.39.5 (Apple Git-154)
+

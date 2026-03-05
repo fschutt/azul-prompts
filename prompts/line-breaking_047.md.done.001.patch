@@ -1,0 +1,101 @@
+From 16a82fde0d492c3308dba6d286425fd2cb0b3963 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:35:06 +0100
+Subject: [PATCH] spec(line-breaking): add soft wrap opportunity after U+002D
+ HYPHEN-MINUS and U+2010 HYPHEN (line-breaking-p047)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Per CSS Text 3 §5.4, U+002D HYPHEN-MINUS and U+2010 HYPHEN characters
+create soft wrap opportunities but are NOT hyphenation opportunities.
+The characters are always visible whether or not the line breaks there,
+so no extra hyphen glyph should be inserted at the break point.
+
+Changes:
+- cache.rs: break_opportunity_after() now recognizes U+002D and U+2010
+- cache.rs: is_break_opportunity() checks for clusters ending with these chars
+- knuth_plass.rs: convert_items_to_nodes() adds zero-width penalty (no glyph)
+  after hyphen-minus/hyphen clusters to allow line breaking
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs       | 14 ++++++++++++--
+ layout/src/text3/knuth_plass.rs | 15 +++++++++++++++
+ 2 files changed, 27 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..f8290594 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1360,10 +1360,13 @@ impl Glyph {
+     }
+ 
+     #[inline]
++    // +spec:line-breaking-p047 - U+002D HYPHEN-MINUS and U+2010 HYPHEN create soft wrap opportunities (not hyphenation opportunities)
+     fn break_opportunity_after(&self) -> bool {
+         let is_whitespace = self.codepoint.is_whitespace();
+         let is_soft_hyphen = self.codepoint == '\u{00AD}';
+-        is_whitespace || is_soft_hyphen
++        let is_hyphen_minus = self.codepoint == '\u{002D}';
++        let is_hyphen = self.codepoint == '\u{2010}';
++        is_whitespace || is_soft_hyphen || is_hyphen_minus || is_hyphen
+     }
+ }
+ 
+@@ -7721,6 +7724,7 @@ fn get_hyphenator(_language: Language) -> Result<Standard, LayoutError> {
+     Err(LayoutError::HyphenationError("Hyphenation feature not enabled".to_string()))
+ }
+ 
++// +spec:line-breaking-p047 - U+002D HYPHEN-MINUS and U+2010 HYPHEN create soft wrap opportunities (not hyphenation opportunities)
+ fn is_break_opportunity(item: &ShapedItem) -> bool {
+     // Break after spaces or explicit break items.
+     if is_word_separator(item) {
+@@ -7729,11 +7733,17 @@ fn is_break_opportunity(item: &ShapedItem) -> bool {
+     if let ShapedItem::Break { .. } = item {
+         return true;
+     }
+-    // Also consider soft hyphens as opportunities.
+     if let ShapedItem::Cluster(c) = item {
++        // Soft hyphens as opportunities.
+         if c.text.starts_with('\u{00AD}') {
+             return true;
+         }
++        // U+002D HYPHEN-MINUS and U+2010 HYPHEN: these characters are always
++        // visible and create a soft wrap opportunity after them, but are NOT
++        // hyphenation opportunities (no extra glyph is inserted at the break).
++        if c.text.ends_with('\u{002D}') || c.text.ends_with('\u{2010}') {
++            return true;
++        }
+     }
+     false
+ }
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..5bd3a134 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -119,6 +119,21 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     penalty: 0.0,
+                 });
+             }
++            // +spec:line-breaking-p047 - U+002D HYPHEN-MINUS and U+2010 HYPHEN: soft wrap after, no extra glyph
++            ShapedItem::Cluster(cluster)
++                if cluster.text.ends_with('\u{002D}')
++                    || cluster.text.ends_with('\u{2010}') =>
++            {
++                let width = get_item_measure(item, is_vertical);
++                nodes.push(LayoutNode::Box(item.clone(), width));
++                // Zero-width penalty: allows a line break after the visible
++                // hyphen character without inserting an additional hyphen glyph.
++                nodes.push(LayoutNode::Penalty {
++                    item: None,
++                    width: 0.0,
++                    penalty: 0.0,
++                });
++            }
+             ShapedItem::Cluster(cluster) => {
+                 // 1. Collect all adjacent clusters to form a full "word".
+                 let mut current_word_clusters = vec![cluster.clone()];
+-- 
+2.39.5 (Apple Git-154)
+

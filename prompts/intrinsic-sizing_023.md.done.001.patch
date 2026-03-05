@@ -1,0 +1,82 @@
+From ec73448ca2f19b17ef2dd3009497bf95bb308ca3 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:15:10 +0100
+Subject: [PATCH] spec(intrinsic-sizing): annotate percentage-as-indefinite
+ during intrinsic sizing and min/max-content keyword resolution
+ (intrinsic-sizing-p023)
+
+---
+ layout/src/solver3/sizing.rs | 19 ++++++++++++++++++-
+ 1 file changed, 18 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..f2048f99 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -176,6 +176,11 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+         // percentage-sized boxes — during bottom-up intrinsic sizing, children with percentage
+         // heights (e.g. "height: 50%") have their percentage treated as auto, so their
+         // intrinsic contribution is their content height, not a fraction of the parent.
++        // +spec:intrinsic-sizing-p023 - css-flexbox-1 §change-201605-clarify: for the purpose
++        // of calculating an intrinsic size (min-content, max-content, fit-content), percentage
++        // sizes cause the element's size in that axis to become indefinite, so percentages are
++        // treated as auto. The bottom-up intrinsic pass inherently does this because children's
++        // intrinsic sizes are computed from content, not the parent's yet-unknown size.
+         // First, calculate children's intrinsic sizes
+         let mut child_intrinsics = BTreeMap::new();
+         let children = tree.children(node_index).to_vec();
+@@ -933,10 +938,13 @@ fn process_layout_children<T: ParsedFontTrait>(
+                         SizeMetric::Cm => px.number.get() * 96.0 / 2.54,
+                         SizeMetric::Mm => px.number.get() * 96.0 / 25.4,
+                         SizeMetric::Em | SizeMetric::Rem => px.number.get() * DEFAULT_FONT_SIZE,
+-                        // For percentages and viewport units, fall back to intrinsic
++                        // +spec:intrinsic-sizing-p023 - css-flexbox-1: percentage widths
++                        // become indefinite during intrinsic sizing, fall back to intrinsic
+                         _ => intrinsic_sizes.max_content_width,
+                     }
+                 }
++                // +spec:intrinsic-sizing-p023 - css-flexbox-1/css-sizing-3: min-content and
++                // max-content keywords resolve to their respective intrinsic sizes
+                 MultiValue::Exact(LayoutWidth::MinContent) => intrinsic_sizes.min_content_width,
+                 MultiValue::Exact(LayoutWidth::MaxContent) => intrinsic_sizes.max_content_width,
+                 // For Auto or other values, use intrinsic size
+@@ -957,6 +965,8 @@ fn process_layout_children<T: ParsedFontTrait>(
+                         _ => intrinsic_sizes.max_content_height,
+                     }
+                 }
++                // +spec:intrinsic-sizing-p023 - css-flexbox-1/css-sizing-3: min-content and
++                // max-content keywords resolve to their respective intrinsic sizes
+                 MultiValue::Exact(LayoutHeight::MinContent) => intrinsic_sizes.min_content_height,
+                 MultiValue::Exact(LayoutHeight::MaxContent) => intrinsic_sizes.max_content_height,
+                 _ => intrinsic_sizes.max_content_height,
+@@ -1260,6 +1270,8 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:intrinsic-sizing-p023 - css-sizing-3: min-content, max-content keywords
++        // used in width property resolve to the element's intrinsic min/max-content width
+         LayoutWidth::MinContent => intrinsic.min_content_width,
+         LayoutWidth::MaxContent => intrinsic.max_content_width,
+         LayoutWidth::Calc(_) => intrinsic.max_content_width, // TODO: resolve calc
+@@ -1358,6 +1370,9 @@ pub fn calculate_used_size_for_node(
+                             // against CB height; for abs-pos, CB height is always definite
+                             // +spec:height-calculation-p033 - §10.5: percentage height resolved against CB height
+                             // (for abs-pos with block-level CB, CB = padding box per CSS2.2 change from CSS1)
++                            // +spec:intrinsic-sizing-p023 - css-flexbox-1: although percentages
++                            // become indefinite during intrinsic sizing, this does not prevent
++                            // percentage resolution within the item once CB size is definite
+                             resolve_percentage_with_box_model(
+                                 containing_block_size.height,
+                                 p.get(),
+@@ -1371,6 +1386,8 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:intrinsic-sizing-p023 - css-sizing-3: min-content, max-content keywords
++        // used in height property resolve to the element's intrinsic min/max-content height
+         LayoutHeight::MinContent => intrinsic.min_content_height,
+         LayoutHeight::MaxContent => intrinsic.max_content_height,
+         LayoutHeight::Calc(_) => intrinsic.max_content_height, // TODO: resolve calc
+-- 
+2.39.5 (Apple Git-154)
+

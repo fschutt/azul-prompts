@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=96
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:white-space-processing-p017` markers at all implementation sites for the white-space property behavior table: the text-wrap mapping (line 3216) and all four match arms in `split_text_for_whitespace` (pre/pre-wrap/break-spaces, pre-line, normal/nowrap). The implementation correctly handles collapsing vs preservation of white space, wrapping vs no-wrap, and segment break treatment for all six values. Note: `break-spaces` end-of-line space handling (spaces always take up space, no hanging) is flagged as a TODO in the line-breaking code but is out of scope for this paragraph.

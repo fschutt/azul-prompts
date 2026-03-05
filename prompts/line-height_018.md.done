@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=3
+elapsed_secs=268
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/text3/glyphs.rs`
+- **DESCRIPTION**: Fixed table cell vertical-align handling per §17.5.3. The code incorrectly mapped `baseline`/`sub`/`super`/`text-top`/`text-bottom` to middle alignment (0.5 factor). Per spec, sub/super/text-top/text-bottom must fall back to baseline alignment, which requires computing cell baselines (first in-flow line box baseline or bottom of content edge) and row baselines (max top-to-baseline distance among baseline-aligned cells). Added `compute_cell_baseline()` helper, `row_baselines` tracking in `TableLayoutContext`, and proper baseline-aware vertical offset calculation.

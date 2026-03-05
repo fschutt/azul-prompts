@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=84
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:block-formatting-context-p036` markers at 6 implementation sites covering: anonymous block box generation for mixed inline/block content (`process_block_children`), inline-only detection (`has_only_inline_children`), BFC vs IFC determination (`determine_formatting_context`), BFC establishment conditions (`establishes_new_block_formatting_context`, `establishes_new_bfc`), and inline-block atomic inline handling. The existing code correctly implements the spec paragraph's requirements.

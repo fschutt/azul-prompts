@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=72
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added marker comment for css-display-3 changes clarification that `<display-legacy>` values (inline-block, inline-flex, etc.) compute to the same value as their two-keyword equivalents. Previous markers already covered root element block-level layout (§2.8), initial containing block definition, and blockification/inlinification as computed-value changes.

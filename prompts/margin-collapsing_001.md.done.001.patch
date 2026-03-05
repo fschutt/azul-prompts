@@ -1,0 +1,78 @@
+From 7db68eb1fb7ec50a02592eddfa672317b02aa789 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:50:54 +0100
+Subject: [PATCH] spec(margin-collapsing): enforce no margin collapse across FC
+ boundaries (margin-collapsing-p001)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+CSS Display 3 Appendix A states: "margins do not collapse across
+formatting context boundaries." Previously, the code only checked
+border/padding (has_margin_collapse_blocker) to prevent parent-child
+margin escape. This missed the case where a node establishes a new BFC
+(e.g. overflow:hidden without border/padding) — its children's margins
+would incorrectly escape through it.
+
+Fix: compute is_bfc_root early and use it as an additional blocker for
+both top and bottom margin escape. When a node establishes an independent
+formatting context, parent_has_top_blocker and parent_has_bottom_blocker
+are now forced true, preventing margin collapse with children.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 16 ++++++++++++----
+ 1 file changed, 12 insertions(+), 4 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..75bda867 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -633,6 +633,7 @@ fn layout_flex_grid<T: ParsedFontTrait>(
+         // +spec:block-formatting-context-p032 - flex items establish an independent formatting
+         // context for their contents (CSS Flexbox § 4)
+         // context for their contents (not a block formatting context)
++        // +spec:margin-collapsing-p001 - margins do not collapse across formatting context boundaries (flex/grid establish independent FC)
+         // Flex and Grid containers establish a new BFC, preventing margin collapse.
+         vertical_margins_are_collapsible: Line::FALSE,
+     };
+@@ -1079,10 +1080,16 @@ fn layout_bfc<T: ParsedFontTrait>(
+     let parent_margin_top = node.box_props.margin.main_start(writing_mode);
+     let parent_margin_bottom = node.box_props.margin.main_end(writing_mode);
+ 
++    // +spec:margin-collapsing-p001 - margins do not collapse across formatting context boundaries
++    // If this node establishes an independent formatting context (new BFC), its margins
++    // must NOT collapse with its children's margins. The children are in a different FC.
++    let is_bfc_root = node.parent.is_none() || establishes_new_bfc(ctx, &node);
++
+     // Check if parent (this BFC root) has border/padding that prevents parent-child collapse
+-    let parent_has_top_blocker = has_margin_collapse_blocker(&node.box_props, writing_mode, true);
+-    let parent_has_bottom_blocker =
+-        has_margin_collapse_blocker(&node.box_props, writing_mode, false);
++    let parent_has_top_blocker = is_bfc_root
++        || has_margin_collapse_blocker(&node.box_props, writing_mode, true);
++    let parent_has_bottom_blocker = is_bfc_root
++        || has_margin_collapse_blocker(&node.box_props, writing_mode, false);
+ 
+     // Track accumulated top margin for first-child escape
+     let mut accumulated_top_margin = 0.0f32;
+@@ -2330,7 +2337,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+     // the element's bottom content edge, then the height is increased to include those
+     // edges. Only floats that participate in this block formatting context are taken
+     // into account."
+-    let is_bfc_root = node.parent.is_none() || establishes_new_bfc(ctx, &node);
++    // +spec:margin-collapsing-p001 - independent FC contains its floats (reuses is_bfc_root from above)
+     if is_bfc_root {
+         for float_box in &float_context.floats {
+             // +spec:box-model-p028 - bottom margin edge = content origin + content height + bottom margin
+@@ -2767,6 +2774,7 @@ pub fn translate_taffy_point_back(point: taffy::Point<f32>) -> LogicalPosition {
+ 
+ /// Checks if a node establishes a new Block Formatting Context (BFC).
+ ///
++// +spec:margin-collapsing-p001 - checks whether a box establishes an independent formatting context
+ // +spec:block-formatting-context-p023 - "establishes an independent formatting context" term implemented here
+ // +spec:block-formatting-context-p026 - block box establishing a new BFC (glossary definition)
+ // +spec:block-formatting-context-p033 - block container establishes new BFC if parent FC is not BFC,
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,42 @@
+From b7893e8655028bad60eb9c5731f99d09d587dac2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:36:32 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate CSS-DISPLAY-4
+ cross-reference terms (block-formatting-context-p024)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..28ffb465 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2310,6 +2310,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+     // Sibling margins are *between* boxes (part of layout), not *outside* boxes
+     // (like escaped margins).
+ 
++    // +spec:block-formatting-context-p024 - "non-replaced element" and "block-level" terms per CSS-DISPLAY-4 definitions
+     // +spec:height-calculation-p008 - §10.6: auto height for block-level non-replaced (§10.6.3/§10.6.7) differs from inline/float/abspos/replaced
+     // +spec:height-calculation-p003 - §10.6.7: block-level children auto height = top margin-edge of topmost to bottom margin-edge of bottommost block-level child; abspos children ignored, relpos considered without offset
+     // +spec:block-formatting-context-p045 - §10.5: content-box height for auto-height BFC containers
+@@ -2767,6 +2768,7 @@ pub fn translate_taffy_point_back(point: taffy::Point<f32>) -> LogicalPosition {
+ 
+ /// Checks if a node establishes a new Block Formatting Context (BFC).
+ ///
++// +spec:block-formatting-context-p024 - "establishes an independent formatting context" term per CSS-DISPLAY-4
+ // +spec:block-formatting-context-p023 - "establishes an independent formatting context" term implemented here
+ // +spec:block-formatting-context-p026 - block box establishing a new BFC (glossary definition)
+ // +spec:block-formatting-context-p033 - block container establishes new BFC if parent FC is not BFC,
+@@ -2872,6 +2874,7 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+     false
+ }
+ 
++// +spec:block-formatting-context-p024 - "replaced element" and "block-level" terms per CSS-DISPLAY-4 definitions
+ // +spec:block-formatting-context-p020 - block-level replaced elements must not overlap float margin boxes
+ // +spec:floats-p047 - §9.5: block-level replaced elements must not overlap margin box of any floats (used by avoids_floats check)
+ /// CSS 2.2 § 9.5: "The border box of a table, a block-level replaced element, or an element
+-- 
+2.39.5 (Apple Git-154)
+

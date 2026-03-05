@@ -1,0 +1,45 @@
+From 8ca0bd8d186ef15ce987ea9d4656a09abe5edff5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:07:47 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A710.8.1=20uniform=20line-height=20baseline=20spacing=20(in?=
+ =?UTF-8?q?line-formatting-context-p050)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs        | 3 ++-
+ layout/src/text3/knuth_plass.rs | 1 +
+ 2 files changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..8448e3e9 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3369,7 +3369,8 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             LayoutTextJustify::InterCharacter => text3::cache::JustifyContent::InterCharacter,
+             LayoutTextJustify::Distribute => text3::cache::JustifyContent::Distribute,
+         },
+-        line_height: line_height_value.inner.normalized() * font_size, /* Resolve line-height relative to font-size */
++        // +spec:inline-formatting-context-p050 - §10.8.1: resolve line-height relative to font-size; uniform line-height ensures baselines are exactly line-height apart
++        line_height: line_height_value.inner.normalized() * font_size,
+         vertical_align, // CSS vertical-align property (defaults to Baseline)
+     }
+ }
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..606560d4 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -470,6 +470,7 @@ fn position_lines_from_breaks(
+             }
+         }
+ 
++        // +spec:inline-formatting-context-p050 - §10.8.1: when all inline boxes share the same line-height and font, baselines of successive lines are exactly line-height apart
+         cross_axis_pen += constraints.line_height;
+         start_node = end_node;
+     }
+-- 
+2.39.5 (Apple Git-154)
+

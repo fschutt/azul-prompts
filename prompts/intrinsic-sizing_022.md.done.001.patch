@@ -1,0 +1,66 @@
+From fef221ec10223990cc8e24cb2ac5b697a0ff6baf Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:15:00 +0100
+Subject: [PATCH] =?UTF-8?q?spec(intrinsic-sizing):=20annotate=20=C2=A711.5?=
+ =?UTF-8?q?=20intrinsic=20track=20size=20resolution=20contributions=20(int?=
+ =?UTF-8?q?rinsic-sizing-p022)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs     | 3 +++
+ layout/src/solver3/sizing.rs       | 4 ++++
+ layout/src/solver3/taffy_bridge.rs | 6 ++++++
+ 3 files changed, 13 insertions(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2b..373263c9 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -356,6 +356,9 @@ pub type BoxProps = ResolvedBoxProps;
+ pub use azul_css::props::layout::{LayoutClear, LayoutFloat};
+ 
+ // +spec:box-model-p046 - css-sizing-3 references: intrinsic sizes (min-content, max-content) defined by css-sizing-3
++// +spec:intrinsic-sizing-p022 - css-grid-1 §11.5: min_content_width/max_content_width are used
++// as item contributions for resolving intrinsic grid track sizes; the minimum contribution
++// (smallest outer size) maps to min_content when preferred size behaves as auto
+ /// Represents the intrinsic sizing information for an element, calculated
+ /// without knowledge of the final containing block size.
+ #[derive(Debug, Clone, Copy, Default)]
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..5de09d9d 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1043,6 +1043,10 @@ fn calculate_intrinsic_recursive<T: ParsedFontTrait>(
+ /// - **Inline / Flex-row (horizontal stacking):** The intrinsic width is the *sum*
+ ///   of child widths. The intrinsic height is the *maximum* child height.
+ /// - **Flex-column:** Same as block for width (max), height is sum.
++// +spec:intrinsic-sizing-p022 - css-grid-1 §11.5: computes min-content and max-content
++// contributions that feed into grid intrinsic track sizing (base size = max of items'
++// contributions, floored at zero); the minimum contribution is the smallest outer size
++// (min-content contribution when preferred size is not auto/percentage-dependent)
+ fn calculate_node_intrinsic_sizes_stub<T: ParsedFontTrait>(
+     _ctx: &LayoutContext<'_, T>,
+     _node: &LayoutNode,
+diff --git a/layout/src/solver3/taffy_bridge.rs b/layout/src/solver3/taffy_bridge.rs
+index 64a71234..b23f1882 100644
+--- a/layout/src/solver3/taffy_bridge.rs
++++ b/layout/src/solver3/taffy_bridge.rs
+@@ -1655,6 +1655,12 @@ impl<'a, 'b, T: ParsedFontTrait> TaffyBridge<'a, 'b, T> {
+                     .and_then(|n| n.intrinsic_sizes)
+                     .unwrap_or_default();
+ 
++                // +spec:intrinsic-sizing-p022 - css-grid-1 §11.5: when Taffy queries
++                // MinContent/MaxContent available space, return the item's min-content or
++                // max-content contribution (floored at zero) for intrinsic track sizing;
++                // for max-content min track sizing function, base size = max of items'
++                // max-content contributions; for auto minimums, base size = max of items'
++                // minimum contributions (smallest outer size = min-content contribution)
+                 // For MinContent/MaxContent queries, use intrinsic sizes instead of layout result.
+                 // HOWEVER: If intrinsic sizes are 0 but content_width is non-zero, use content_width.
+                 // This happens for FormattingContext::Inline nodes that are measured by their
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,103 @@
+From 2c8189073a2dc02298290444d1218fd70daa3003 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:07:17 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A79.2.1.1=20anonymous=20block=20boxes,=20=C2=A79.2.2=20inli?=
+ =?UTF-8?q?ne-level=20elements,=20=C2=A79.2.2.1=20anonymous=20inline=20box?=
+ =?UTF-8?q?es=20(inline-formatting-context-p039)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          |  4 ++++
+ layout/src/solver3/layout_tree.rs | 10 ++++++++++
+ layout/src/solver3/mod.rs         |  2 ++
+ 3 files changed, 16 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..4963d5ce 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2430,6 +2430,8 @@ fn layout_ifc<T: ParsedFontTrait>(
+ 
+     // For anonymous boxes, we need to find the DOM ID from a parent or child
+     // CSS 2.2 § 9.2.1.1: Anonymous boxes inherit properties from their enclosing box
++    // +spec:inline-formatting-context-p039 - §9.2.1.1: properties of anonymous boxes are
++    // inherited from the enclosing non-anonymous box; non-inherited properties have initial value
+     let node = tree.get(node_index).ok_or(LayoutError::InvalidTree)?;
+     let ifc_root_dom_id = match node.dom_node_id {
+         Some(id) => id,
+@@ -5535,6 +5537,8 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+ 
+     // Get the DOM node ID of the IFC root, or find it from parent/children for anonymous boxes
+     // CSS 2.2 § 9.2.1.1: Anonymous boxes inherit properties from their enclosing box
++    // +spec:inline-formatting-context-p039 - §9.2.1.1: anonymous IFC wrapper inherits properties
++    // from enclosing non-anonymous box (parent DOM node used for style lookups)
+     let ifc_root_dom_id = match ifc_root_node.dom_node_id {
+         Some(id) => id,
+         None => {
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..1b186415 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -644,6 +644,8 @@ pub enum PseudoElement {
+ /// Types of anonymous boxes that can be generated
+ #[derive(Debug, Clone, Copy, PartialEq)]
+ // +spec:display-property-p033 - "anonymous", "anonymous box" terms from CSS-DISPLAY-3 CR exit criteria index
++// +spec:inline-formatting-context-p039 - §9.2.1.1: anonymous block boxes inherit inheritable
++// properties from enclosing non-anonymous box; non-inherited properties have initial value
+ pub enum AnonymousBoxType {
+     /// Anonymous block box wrapping inline content
+     InlineWrapper,
+@@ -1019,6 +1021,8 @@ impl LayoutTreeBuilder {
+ 
+         // +spec:block-formatting-context-p033 - mixed content: generate anonymous block boxes around inline runs
+         // +spec:display-property-p011 - block container generates anonymous block boxes to ensure only-inline or only-block constraint
++        // +spec:inline-formatting-context-p039 - §9.2.1.1: inline content interrupted by block-level element
++        // gets wrapped in anonymous block boxes (C1 before SPAN, C2 after SPAN in the spec example)
+         // Mixed block and inline content requires anonymous wrappers.
+         let mut inline_run = Vec::new();
+ 
+@@ -1667,11 +1671,15 @@ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     // +spec:display-property-p015 - text nodes are anonymous inline boxes per CSS2§9.2.2.1
+     // +spec:inline-block-p004 - anonymous inline boxes: text directly in block container treated as anonymous inline element (CSS2§9.2.2.1)
++    // +spec:inline-formatting-context-p039 - §9.2.2.1: text directly contained in a block container
++    // (not inside an inline element) is treated as an anonymous inline element
+     let node_data = &styled_dom.node_data.as_container()[node_id];
+     if matches!(node_data.get_node_type(), NodeType::Text(_)) {
+         return true;
+     }
+ 
++    // +spec:inline-formatting-context-p039 - §9.2.2: inline, inline-table, inline-block generate
++    // inline-level boxes; inline-block/inline-table are atomic inline-level boxes (single opaque box)
+     // Check the display property
+     matches!(
+         get_display_type(styled_dom, node_id),
+@@ -2375,6 +2383,8 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         // +spec:inline-block-p003 - inside of inline-block formatted as block box, element itself as atomic inline-level box (CSS2§9.2.4)
+         // +spec:inline-block-p001 - inline-block element formatted as atomic inline-level box (CSS2§9.2.4)
+         // +spec:inline-block-p002 - inline-block: inside formatted as block box, element itself formatted as atomic inline-level box (CSS2§9.2.4)
++        // +spec:inline-formatting-context-p039 - §9.2.2: inline-block is an atomic inline-level box
++        // (participates in IFC as single opaque box, contents do not participate in containing IFC)
+         LayoutDisplay::InlineBlock => FormattingContext::InlineBlock,
+         // +spec:block-formatting-context-p011 - table wrapper box establishes BFC,
+         // table box establishes table formatting context (CSS 2.2 § 17.4)
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index e3bc9e34..e681f965 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -778,6 +778,8 @@ fn get_containing_block_for_node(
+     // values; the closest non-anonymous ancestor box is used instead (CSS2§9.2.1.1)
+     // +spec:display-property-p017 - anonymous block boxes ignored when resolving percentage values; closest non-anonymous ancestor box used instead (CSS2§9.2.1.1)
+     // +spec:display-property-p018 - anonymous block boxes ignored for percentage resolution; closest non-anonymous ancestor used (CSS2§9.2.1.1)
++    // +spec:inline-formatting-context-p039 - §9.2.1.1: anonymous block boxes are ignored when
++    // resolving percentage values; the closest non-anonymous ancestor box is used instead
+     let mut ancestor_idx = tree.get(node_idx).and_then(|n| n.parent);
+     while let Some(idx) = ancestor_idx {
+         if let Some(ancestor_node) = tree.get(idx) {
+-- 
+2.39.5 (Apple Git-154)
+

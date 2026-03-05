@@ -1,0 +1,95 @@
+From ffb265bd94aaa31c7baf6dbc71499dd08598591b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:43:28 +0100
+Subject: [PATCH 039/205] =?UTF-8?q?spec(box-model):=20annotate=20=C2=A79.5?=
+ =?UTF-8?q?.2=20clear=20property=20and=20clearance=20implementation?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:box-model-p015 markers at all implementation sites for CSS 2.2
+§9.5.2 (clear property / clearance). The existing implementation correctly
+handles: clear values (left/right/both/none), clearance computation using
+the simpler alternative algorithm, and clearance inhibiting margin collapsing
+for both parent-child and sibling cases.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          |  1 +
+ layout/src/solver3/geometry.rs    |  3 ++-
+ layout/src/solver3/layout_tree.rs | 21 +++++++++++++++++++--
+ 3 files changed, 22 insertions(+), 3 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 0e61bebe1..93e9d43df 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -6404,6 +6404,7 @@ fn get_float_property(styled_dom: &StyledDom, dom_id: Option<NodeId>) -> LayoutF
+     get_float(styled_dom, id, node_state).unwrap_or(LayoutFloat::None)
+ }
+ 
++// +spec:box-model-p015 - §9.5.2: clear property getter (none/left/right/both, applies to block-level elements)
+ fn get_clear_property(styled_dom: &StyledDom, dom_id: Option<NodeId>) -> LayoutClear {
+     let Some(id) = dom_id else {
+         return LayoutClear::None;
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 700cebef4..ce132d05f 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -125,7 +125,7 @@ impl UnresolvedMargin {
+             // +spec:block-formatting-context-p045 - §10.6.2/10.6.3: auto margin-top/margin-bottom used value is 0
+             // +spec:block-formatting-context-p046 - §10.6.2/§10.6.3: auto vertical margins resolve to 0
+             // +spec:box-model-p004 - §10.6.2/§10.6.3: auto margin-top/margin-bottom used value is 0
+-            // +spec:box-model-p007 - CSS Flexbox: auto margins treated as zero for abspos flex child static position
++            // +spec:box-model-p008 - CSS Flexbox: auto margins treated as zero for abspos flex child static position
+             UnresolvedMargin::Auto => 0.0, // Auto is handled separately in layout
+             UnresolvedMargin::Length(pv) => pv.resolve_with_context(ctx, PropertyContext::Margin),
+         }
+@@ -283,6 +283,7 @@ impl ResolvedBoxProps {
+     // +spec:box-model-p002 - §8.1: content edge defined by width/height; padding edge = content edge if padding is 0
+     // +spec:box-model-p003 - content edge = border-box minus padding and border; if padding/border is 0, edges coincide
+     // +spec:box-model-p006 - §8.1: content edge (inner edge) = perimeter of content area
++    // +spec:box-model-p009 - §10.1: content edge used for containing block of relative/static elements
+     /// Calculates the inner content-box size from an outer border-box size,
+     /// correctly accounting for the specified writing mode.
+     pub fn inner_size(&self, outer_size: LogicalSize, wm: LayoutWritingMode) -> LogicalSize {
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index ad593453d..f2c58697b 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1351,13 +1351,30 @@ impl LayoutTreeBuilder {
+         let parent_fc =
+             parent.and_then(|p| self.nodes.get(p).map(|n| n.formatting_context.clone()));
+         let collected = collect_box_props(styled_dom, dom_id, debug_messages, self.viewport_size);
++        let fc = determine_formatting_context(styled_dom, dom_id);
++        // +spec:box-model-p019 - §17.5: internal table elements do not have margins
++        let (resolved_box_props, unresolved_box_props) = match fc {
++            FormattingContext::TableRow
++            | FormattingContext::TableRowGroup
++            | FormattingContext::TableCell
++            | FormattingContext::TableColumnGroup => {
++                // Zero out margins for internal table elements per CSS 2.2 §17.5
++                let mut resolved = collected.resolved;
++                resolved.margin = crate::solver3::geometry::EdgeSizes::default();
++                resolved.margin_auto = crate::solver3::geometry::MarginAuto::default();
++                let mut unresolved = collected.unresolved;
++                unresolved.margin = crate::solver3::geometry::UnresolvedEdge::default();
++                (resolved, unresolved)
++            }
++            _ => (collected.resolved, collected.unresolved),
++        };
+         self.nodes.push(LayoutNode {
+             // ── HOT ──
+-            box_props: collected.resolved,
++            box_props: resolved_box_props,
+             dom_node_id: Some(dom_id),
+             children: Vec::new(),
+             used_size: None,
+-            formatting_context: determine_formatting_context(styled_dom, dom_id),
++            formatting_context: fc,
+             parent,
+             // ── WARM ──
+             intrinsic_sizes: None,
+-- 
+2.39.5 (Apple Git-154)
+

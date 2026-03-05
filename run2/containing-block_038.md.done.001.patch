@@ -1,0 +1,30 @@
+From 6fd6c153d045d106d35fbb465003605679bf3ed0 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:45:44 +0100
+Subject: [PATCH] =?UTF-8?q?spec(containing-block):=20annotate=20=C2=A710.1?=
+ =?UTF-8?q?=20inline=20ancestor=20containing=20block=20rule=20(containing-?=
+ =?UTF-8?q?block-p038)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index e3bc9e34..1e5af80b 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -823,6 +823,7 @@ fn get_containing_block_for_node(
+                 return (content_pos, size);
+             }
+ 
++            // +spec:containing-block-p038 - §10.1: inline ancestors do not form containing blocks for normal-flow descendants; if an inline ancestor is positioned, its CB would be the bounding box of its first/last inline boxes' padding boxes (undefined if split across lines in CSS 2.2)
+             // This ancestor is inline — keep walking up per spec
+             ancestor_idx = ancestor_node.parent;
+         } else {
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=7
+elapsed_secs=144
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/getters.rs`, `layout/src/solver3/display_list.rs`, `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Fixed `establishes_stacking_context()` which incorrectly treated all `position:absolute` elements as establishing stacking contexts; per §9.9.1, `z-index:auto` on absolute does NOT create one (only explicit `<integer>` does). Added `is_z_index_auto()` getter to distinguish auto from integer. Annotated §9.8.4 absolute positioning examples (relative parent as CB, initial CB fallback, change bars) and §9.9.1 z-index across 3 files.

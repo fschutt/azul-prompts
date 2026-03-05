@@ -1,0 +1,48 @@
+From aa7a179e69dfec6ec4f111c03aa4f38061f7e7ab Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:21:32 +0100
+Subject: [PATCH 012/205] spec(block-formatting-context): annotate p023
+ cross-referenced term implementations
+
+Add +spec:block-formatting-context-p023 markers at three key sites where
+terms from the CSS Grid spec's "index-defined-elsewhere" section are
+implemented: layout_bfc (block formatting context / block layout),
+layout_formatting_context dispatch (flow layout / IFC / BFC terms),
+and establishes_new_bfc (independent formatting context establishment).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 7a175d971..82c3fa38b 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -373,6 +373,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         constraints.available_size
+     );
+ 
++    // +spec:block-formatting-context-p023 - dispatches "block formatting context", "inline formatting context", "flow layout" terms
+     match node.formatting_context {
+         // +spec:block-formatting-context-p017 - normal flow includes block formatting of block-level boxes
+         FormattingContext::Block { .. } => {
+@@ -718,6 +719,7 @@ fn position_float(
+ 
+ // Block Formatting Context (CSS 2.2 § 9.4.1)
+ 
++// +spec:block-formatting-context-p023 - "block formatting context" and "block layout" terms referenced here
+ /// Lays out a Block Formatting Context (BFC).
+ ///
+ /// This is the corrected, architecturally-sound implementation. It solves the
+@@ -2480,6 +2482,7 @@ pub fn translate_taffy_point_back(point: taffy::Point<f32>) -> LogicalPosition {
+ 
+ /// Checks if a node establishes a new Block Formatting Context (BFC).
+ ///
++// +spec:block-formatting-context-p023 - "establishes an independent formatting context" term implemented here
+ /// Per CSS 2.2 § 9.4.1, a BFC is established by:
+ /// - Floats (elements with float other than 'none')
+ /// - Absolutely positioned elements (position: absolute or fixed)
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,92 @@
+From 3d3d6dd4e1adc6418c160a71764352cba2278b52 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:18:17 +0100
+Subject: [PATCH] =?UTF-8?q?spec(intrinsic-sizing):=20annotate=20=C2=A72.1?=
+ =?UTF-8?q?=20auto=20box=20sizes=20=E2=80=94=20min-content,=20max-content,?=
+ =?UTF-8?q?=20fit-content,=20intrinsic=20size=20definitions=20(intrinsic-s?=
+ =?UTF-8?q?izing-p026)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 1 +
+ layout/src/solver3/sizing.rs   | 7 +++++++
+ 2 files changed, 8 insertions(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2b..db351550 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -358,6 +358,7 @@ pub use azul_css::props::layout::{LayoutClear, LayoutFloat};
+ // +spec:box-model-p046 - css-sizing-3 references: intrinsic sizes (min-content, max-content) defined by css-sizing-3
+ /// Represents the intrinsic sizing information for an element, calculated
+ /// without knowledge of the final containing block size.
++// +spec:intrinsic-sizing-p026 - intrinsic size is a max-content or min-content size (§2.1)
+ #[derive(Debug, Clone, Copy, Default)]
+ pub struct IntrinsicSizes {
+     /// The narrowest possible width, e.g., the width of the longest word.
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..7ab99678 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -430,6 +430,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+     
+     /// Calculate intrinsic sizes for an IFC root (a block containing inline content).
+     /// This collects ALL inline descendants' text and measures it ONCE.
++    // +spec:intrinsic-sizing-p026 - min-content inline size: fits around contents with all soft wrap opportunities taken (§2.1)
+     fn calculate_ifc_root_intrinsic_sizes(
+         &mut self,
+         tree: &LayoutTree,
+@@ -447,6 +448,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+         // Get pre-loaded fonts from font manager
+         let loaded_fonts = self.ctx.font_manager.get_loaded_fonts();
+ 
++        // +spec:intrinsic-sizing-p026 - min-content size: smallest size avoiding overflow (§2.1)
+         // Layout with "min-content" constraints (wrap at every opportunity)
+         let min_fragments = vec![LayoutFragment {
+             id: "min".to_string(),
+@@ -478,6 +480,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             }
+         };
+ 
++        // +spec:intrinsic-sizing-p026 - max-content size: preferred size with infinite available space
+         // Layout with "max-content" constraints (infinite width, no wrapping)
+         let max_fragments = vec![LayoutFragment {
+             id: "max".to_string(),
+@@ -603,6 +606,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             }
+         }
+ 
++        // +spec:intrinsic-sizing-p026 - min-content block size = max-content block size for block containers (§2.1)
+         let (min_width, max_width, min_height, max_height) = match writing_mode {
+             LayoutWritingMode::HorizontalTb => (
+                 max_child_min_cross,
+@@ -1176,6 +1180,7 @@ pub fn calculate_used_size_for_node(
+                     - _box_props.padding.left
+                     - _box_props.padding.right)
+                     .max(0.0);
++                // +spec:intrinsic-sizing-p026 - fit-content size = clamp(min-content, stretch-fit, max-content) (§2.1)
+                 // shrink-to-fit = min(max(preferred_minimum, available), preferred)
+                 let preferred_minimum = intrinsic.min_content_width;
+                 let preferred = intrinsic.max_content_width;
+@@ -1260,6 +1265,7 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:intrinsic-sizing-p026 - min-content/max-content keyword resolution for width (§2.1)
+         LayoutWidth::MinContent => intrinsic.min_content_width,
+         LayoutWidth::MaxContent => intrinsic.max_content_width,
+         LayoutWidth::Calc(_) => intrinsic.max_content_width, // TODO: resolve calc
+@@ -1371,6 +1377,7 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:intrinsic-sizing-p026 - min-content/max-content keyword resolution for height (§2.1)
+         LayoutHeight::MinContent => intrinsic.min_content_height,
+         LayoutHeight::MaxContent => intrinsic.max_content_height,
+         LayoutHeight::Calc(_) => intrinsic.max_content_height, // TODO: resolve calc
+-- 
+2.39.5 (Apple Git-154)
+

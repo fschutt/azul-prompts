@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=150
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `css/src/props/layout/display.rs`, `core/src/dom.rs`
+- **DESCRIPTION**: Added `+spec:display-property-p029` markers at the implementation sites for CSS Display Level 3 defined terms: the `LayoutDisplay` enum (all display keywords), `is_block_level()` (block-level term), `is_inline_level()` (inline-level box and text node terms), `LayoutDisplay::is_inline_level()` method, and the `FormattingContext` enum (formatting context terms).

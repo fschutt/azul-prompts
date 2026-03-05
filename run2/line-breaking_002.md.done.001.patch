@@ -1,0 +1,66 @@
+From fcab2fe7ec181108f5f878309c65bec02cd4b95e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:23:05 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-breaking):=20annotate=20CSS=20Text=20?=
+ =?UTF-8?q?=C2=A75=20line=20breaking=20terms=20index=20(line-breaking-p002?=
+ =?UTF-8?q?)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark implementation sites for defined terms from the CSS Text Level 3
+index: line break, forced line break, line breaking process,
+hyphenation/hyphenation opportunity, justify/justify-all.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/knuth_plass.rs | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..aa08dfdd 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -49,6 +49,7 @@ struct Breakpoint {
+     line: usize,
+ }
+ 
++// +spec:line-breaking-p002 - "line breaking process" (§5): entry point for the line breaking algorithm
+ /// Main entry point for the Knuth-Plass layout algorithm.
+ ///
+ /// This implements optimal line-breaking as described in "Breaking Paragraphs into Lines"
+@@ -105,6 +106,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+ 
+     while let Some(item) = item_iter.next() {
+         match item {
++            // +spec:line-breaking-p002 - "line break" (§5): soft wrap opportunity at word separators
+             item if is_word_separator(item) => {
+                 let width = get_item_measure(item, is_vertical);
+                 nodes.push(LayoutNode::Glue {
+@@ -132,6 +134,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     }
+                 }
+ 
++                // +spec:line-breaking-p002 - "hyphenation" / "hyphenation opportunity" (§5.4): find hyphenation breaks in word
+                 // 2. Try to find all hyphenation opportunities for this word.
+                 let hyphenation_breaks = hyphenator.and_then(|h| {
+                     crate::text3::cache::find_all_hyphenation_breaks(
+@@ -204,6 +207,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     shrink: bounds.width * 0.33,
+                 });
+             }
++            // +spec:line-breaking-p002 - "forced line break" (§5): mandatory break with -infinity penalty
+             ShapedItem::Break { .. } => {
+                 nodes.push(LayoutNode::Penalty {
+                     item: None,
+@@ -374,6 +378,7 @@ fn position_lines_from_breaks(
+         let mut extra_per_space = 0.0;
+         let line_width: f32 = line_items.iter().map(|i| get_item_measure(i, false)).sum();
+ 
++        // +spec:line-breaking-p002 - "justify" / "justify-all" (§6.1) and "justification opportunity" (§6.4.1)
+         let should_justify = constraints.text_justify != JustifyContent::None
+             && (!is_last_line || constraints.text_align == TextAlign::JustifyAll);
+ 
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=70
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:margin-collapsing-p045` marker at `vertical_margins_are_collapsible: Line::FALSE` (line 637), documenting that CSS Flexbox §5 ordering/orientation properties (`flex-direction`, `flex-wrap`, `order`) are delegated to Taffy, and flex containers prevent margin collapsing by establishing an independent formatting context.

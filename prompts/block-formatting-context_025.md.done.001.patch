@@ -1,0 +1,47 @@
+From 9d64d7de6fb137741dacb6be70d49daac11e2250 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:36:56 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate CSS-POSITION-3 and
+ CSS-OVERFLOW-3 term references (block-formatting-context-p025)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/positioning.rs | 2 ++
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..db34e264 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -949,6 +949,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         constraints.available_size
+     };
+ 
++    // +spec:block-formatting-context-p025 - CSS-OVERFLOW-3 terms: overflow, scroll container, scrollable overflow, visible
+     // Reserve space for vertical scrollbar when appropriate.
+     //
+     // - overflow: scroll  → ALWAYS reserve (CSS spec: scrollbar always shown)
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..2400f8e7 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -42,6 +42,7 @@ struct PositionOffsets {
+     left: Option<f32>,
+ }
+ 
++// +spec:block-formatting-context-p025 - CSS-POSITION-3 terms: position, relative, static
+ /// Looks up the `position` property using the compact-cache-aware getter.
+ pub fn get_position_type(styled_dom: &StyledDom, dom_id: Option<NodeId>) -> LayoutPosition {
+     let Some(id) = dom_id else {
+@@ -425,6 +426,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+ 
+ /// Final pass to shift relatively positioned elements from their static flow position.
+ ///
++// +spec:block-formatting-context-p025 - CSS-POSITION-3 terms: top, right, bottom, left, relative, static position
+ /// This function now correctly resolves percentage-based offsets for `top`, `left`, etc.
+ /// According to the CSS spec, for relatively positioned elements, these percentages are
+ /// relative to the dimensions of the parent element's content box.
+-- 
+2.39.5 (Apple Git-154)
+

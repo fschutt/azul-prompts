@@ -1,0 +1,66 @@
+From 57c2084756b90174f4a1a1a0c00f7f1e2b69fa81 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:07:54 +0100
+Subject: [PATCH] spec(table-layout): skip position:relative on table-internal
+ elements (table-layout-p004)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+§9.3.1 says the effect of position:relative on table-row-group,
+table-header-group, table-footer-group, table-row, table-column-group,
+table-column, table-cell, and table-caption elements is undefined.
+
+Skip these elements in adjust_relative_positions() to match the spec
+and align with browser behavior (most browsers treat this as a no-op).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 24 +++++++++++++++++++++++-
+ 1 file changed, 23 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..d85c88ba 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -25,7 +25,7 @@ use crate::{
+     solver3::{
+         fc::{layout_formatting_context, LayoutConstraints, TextAlign},
+         getters::{
+-            get_direction_property, get_writing_mode, get_position, MultiValue,
++            get_direction_property, get_display_property, get_writing_mode, get_position, MultiValue,
+             get_css_top, get_css_bottom, get_css_left, get_css_right,
+             get_css_height,
+         },
+@@ -447,6 +447,28 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+             continue;
+         }
+ 
++        // +spec:table-layout-p004 - §9.3.1: effect of position:relative on table-internal elements is undefined; skip them
++        {
++            use azul_css::props::layout::LayoutDisplay;
++            let node_dom_id = node.dom_node_id.unwrap_or(NodeId::ZERO);
++            let node_state = &ctx.styled_dom.styled_nodes.as_container()[node_dom_id].styled_node_state;
++            let display = get_display_property(ctx.styled_dom, node_dom_id, node_state);
++            match display {
++                MultiValue::Exact(d) => match d {
++                    LayoutDisplay::TableRowGroup
++                    | LayoutDisplay::TableHeaderGroup
++                    | LayoutDisplay::TableFooterGroup
++                    | LayoutDisplay::TableRow
++                    | LayoutDisplay::TableColumnGroup
++                    | LayoutDisplay::TableColumn
++                    | LayoutDisplay::TableCell
++                    | LayoutDisplay::TableCaption => continue,
++                    _ => {}
++                },
++                _ => {}
++            }
++        }
++
+         // +spec:containing-block-p003 - §10.1: for relative/static, CB is content edge of nearest block container or formatting context ancestor
+         // +spec:box-model-p009 - §10.1: for relative/static, CB is content edge of nearest block container
+         // +spec:block-formatting-context-p009 - §10.1: for relative/static, CB is content edge of nearest block container
+-- 
+2.39.5 (Apple Git-154)
+

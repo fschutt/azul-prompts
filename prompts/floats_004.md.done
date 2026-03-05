@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=5
+elapsed_secs=291
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Fixed three bugs per CSS 2.2 §9.5 (floats-p004): (1) `available_line_box_space` was using the float's content box instead of margin box for overlap checks, (2) the float-avoidance check only covered BFC-establishing elements but not block-level replaced elements (added `is_block_level_replaced()`), (3) added missing "clear below if insufficient space" logic so BFC/replaced elements move below floats when there isn't enough room beside them. Added 8 `+spec:floats-p004` markers across all implementation sites.

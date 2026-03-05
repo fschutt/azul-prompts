@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=96
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: The code correctly preserves trailing spaces before forced line breaks (they are not trimmed/hung), so they are included in line width calculations and centering works as expected per §4.1.2 Phase II. Added `+spec:line-breaking-p044` markers at three sites: the forced break handler in `break_one_line`, the forced penalty node in Knuth-Plass `convert_items_to_nodes`, and the alignment offset calculation in `position_one_line`.

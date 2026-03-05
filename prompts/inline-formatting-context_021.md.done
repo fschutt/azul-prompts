@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=86
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:inline-formatting-context-p021` marker comments at 6 implementation sites covering all glossary terms from the spec paragraph: principal box (layout_tree.rs box generation dispatch), inline-level content (IFC dispatch), block-level content (BFC dispatch), inline box (non-replaced inline with flow inner display), and atomic inline (replaced/non-flow inline-level boxes that cannot split across lines).

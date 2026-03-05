@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=118
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:intrinsic-sizing-p023` markers at 7 sites covering: (1) the bottom-up intrinsic pass where percentage sizes inherently become indefinite/auto, (2) percentage width/height fallback to intrinsic during inline content sizing, (3) min-content/max-content keyword resolution in both width and height used-size calculation, and (4) the percentage height resolution path confirming percentages still resolve once CB size is definite. The code correctly implements the spec requirement that percentage sizes become indefinite during intrinsic sizing but don't prevent final percentage resolution.

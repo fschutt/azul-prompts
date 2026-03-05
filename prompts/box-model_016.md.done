@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=60
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:box-model-p016` markers at three implementation sites: the `clearance_offset()` function (C=max(C1,C2) computation using the simpler C1-only alternative), the constraint #10 application for floating elements with clear, and the clearance introduction for non-floating block-level elements. The existing implementation correctly handles all aspects of §9.5.2 including negative clearance.

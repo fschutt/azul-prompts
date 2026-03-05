@@ -1,0 +1,34 @@
+From ad626bd32a53d7e01798db54ce25c7b7d7a1fb5a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:14:25 +0100
+Subject: [PATCH] spec(floats): annotate float:right positioning and left-side
+ content flow (floats-p028)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 874e3f36..fcd2bf3e 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -294,6 +294,7 @@ impl FloatingContext {
+                     // "line-left", i.e., cross-start
+                     available_cross_start = available_cross_start.max(float_cross_end);
+                 } else {
++                    // +spec:floats-p028 - §9.5.1: float:right — content flows on the left side of the box, starting at the top
+                     // +spec:floats-p014 - §9.5: content flows down the left side of a right-floated box
+                     // Float::Right, i.e., cross-end
+                     available_cross_end = available_cross_end.min(float_cross_start);
+@@ -753,6 +754,7 @@ fn position_float(
+                 // +spec:block-formatting-context-p043 - left outer edge of left float may not be to the left of containing block left edge
+                 break avail_start + margin.cross_start(wm);
+             } else {
++                // +spec:floats-p028 - §9.5.1: float:right — box is floated to the right (positioned at right edge of available space)
+                 // +spec:floats-p003 - Rule 1 (analogous): "right outer edge of right-floating box may not be to the right of the right edge of its containing block"
+                 // +spec:block-formatting-context-p043 - analogous rule: right outer edge of right float may not exceed containing block right edge
+                 // +spec:floats-p002 - §9.5.1 Rule 1 (analogous): right outer edge of right-floating box may not exceed containing block right edge
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,30 @@
+From 91b9b5467b7f2754d8aa96c3a4b5ff7d9bd8830d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:48:06 +0100
+Subject: [PATCH] =?UTF-8?q?spec(display-property):=20annotate=20=C2=A79.2.?=
+ =?UTF-8?q?1.1=20anonymous=20block=20boxes=20and=20=C2=A79.2.2.1=20anonymo?=
+ =?UTF-8?q?us=20inline=20boxes=20(display-property-p018)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..a81b46c1 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1398,6 +1398,7 @@ impl LayoutTreeBuilder {
+ 
+     // +spec:display-property-p004 - anonymous box properties: inherited from enclosing non-anonymous box; non-inherited properties get initial value (CSS2§9.2.1.1)
+     // +spec:display-property-p018 - anonymous box properties: inherited from enclosing non-anonymous box; non-inherited have initial value (CSS2§9.2.1.1)
++    // +spec:display-property-p018 - properties set on elements causing anonymous box generation still apply to those elements' boxes and content (CSS2§9.2.1.1)
+     // +spec:display-property-p017 - properties of anonymous boxes inherited from enclosing non-anonymous box; non-inherited properties (e.g. margins) have initial value (CSS2§9.2.1.1)
+         // CSS 2.2 Section 17.2.1: Anonymous boxes inherit properties from their
+         // enclosing non-anonymous box
+-- 
+2.39.5 (Apple Git-154)
+

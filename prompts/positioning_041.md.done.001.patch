@@ -1,0 +1,73 @@
+From a7b97455ea4e5cc3c93fd28c50db074c1a033d8b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:05:49 +0100
+Subject: [PATCH] spec(positioning): annotate css-flexbox-1 index
+ cross-references to CSS-POSITION-3 terms (positioning-p041)
+
+Annotate implementation sites where CSS-POSITION-3 terms referenced by
+css-flexbox-1's "Terms defined by reference" index are used: position
+property, static position, relative positioning, and top/right/bottom/left
+offset properties.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/cache.rs       | 1 +
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/positioning.rs | 3 +++
+ 3 files changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/cache.rs b/layout/src/solver3/cache.rs
+index 1d287b93..c8c70d6f 100644
+--- a/layout/src/solver3/cache.rs
++++ b/layout/src/solver3/cache.rs
+@@ -1549,6 +1549,7 @@ fn process_out_of_flow_children<T: ParsedFontTrait>(
+         // +spec:box-model-p004 - §10.6.4: static position for abspos = position element would have in normal flow
+         // +spec:box-model-p007 - CSS Flexbox §9: auto margins on abs-pos flex children treated as zero for static position
+         // +spec:box-model-p043 - Flexbox §4.1: cross-axis static-position edges = content edges of flex container
++        // +spec:positioning-p041 - css-flexbox-1 index: static position concept from CSS-POSITION-3 used for abspos static-position fallback
+         // Set static position to parent's content-box origin
+         super::pos_set(calculated_positions, child_index, self_content_box_pos);
+ 
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..149d2098 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -507,6 +507,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+ // intrinsic size clamping by min/max main size)
+ // +spec:box-model-p043 - Flexbox §4.1: abspos flex children excluded from flex layout;
+ // main-axis static-position = where margin edges would be if sole flex item (auto margins = 0)
++// +spec:positioning-p041 - css-flexbox-1 index: position, static position terms from CSS-POSITION-3 used in flex abspos static-position calculation
+ /// Lays out a Flex or Grid formatting context using the Taffy layout engine.
+ ///
+ /// # CSS Spec References
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..c2d6ae8c 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -34,6 +34,7 @@ use crate::{
+     },
+ };
+ 
++// +spec:positioning-p041 - css-flexbox-1 index: top, right, bottom, left offset properties from CSS-POSITION-3
+ #[derive(Debug, Default)]
+ struct PositionOffsets {
+     top: Option<f32>,
+@@ -42,6 +43,7 @@ struct PositionOffsets {
+     left: Option<f32>,
+ }
+ 
++// +spec:positioning-p041 - css-flexbox-1 index: position property (static, relative, absolute, fixed) from CSS-POSITION-3
+ /// Looks up the `position` property using the compact-cache-aware getter.
+ pub fn get_position_type(styled_dom: &StyledDom, dom_id: Option<NodeId>) -> LayoutPosition {
+     let Some(id) = dom_id else {
+@@ -423,6 +425,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+     Ok(())
+ }
+ 
++// +spec:positioning-p041 - css-flexbox-1 index: relative positioning and static position terms from CSS-POSITION-3
+ /// Final pass to shift relatively positioned elements from their static flow position.
+ ///
+ /// This function now correctly resolves percentage-based offsets for `top`, `left`, etc.
+-- 
+2.39.5 (Apple Git-154)
+

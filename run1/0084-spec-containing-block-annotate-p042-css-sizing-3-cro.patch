@@ -1,0 +1,32 @@
+From 22db1fb2fdced3eb132c1663197f6ae68387771c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:00:22 +0100
+Subject: [PATCH 084/205] spec(containing-block): annotate p042 css-sizing-3
+ cross-reference for initial containing block
+
+The css-sizing-3 spec paragraph p042 is an index of terms defined by
+reference from other specs. The relevant term for containing-block is
+"initial containing block", which is already correctly implemented in
+get_containing_block_for_node() as the viewport-sized fallback when no
+parent exists. Added marker comment to track coverage.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index 16c3f6815..867500980 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -795,6 +795,7 @@ fn get_containing_block_for_node(
+         }
+     }
+     
++    // +spec:containing-block-p042 - css-sizing-3 cross-references "initial containing block" term defined in CSS2 §10.1
+     // +spec:containing-block-p010 - §9.1.1: initial containing block dimensions derived from viewport; layout changes when viewport is resized
+     // +spec:containing-block-p003 - §10.1: initial containing block has dimensions of viewport, anchored at canvas origin
+     // +spec:box-model-p011 - §10.1: initial containing block = viewport dimensions, anchored at canvas origin
+-- 
+2.39.5 (Apple Git-154)
+

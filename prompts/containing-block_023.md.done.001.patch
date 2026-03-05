@@ -1,0 +1,43 @@
+From eb53dd0de89009d8a0eb5a990315985a63edefa1 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:45:08 +0100
+Subject: [PATCH] =?UTF-8?q?spec(containing-block):=20annotate=20=C2=A79.3?=
+ =?UTF-8?q?=20positioning=20schemes=20-=20out-of-flow=20definition=20and?=
+ =?UTF-8?q?=20margin=20non-collapsing=20(containing-block-p023)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 1 +
+ layout/src/solver3/mod.rs | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..78c57d70 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1110,6 +1110,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         // +spec:height-calculation-p019 - §9.6: absolutely positioned box removed from normal flow entirely (no impact on later siblings)
+         let position_type = get_position_type(ctx.styled_dom, child_dom_id);
+         // +spec:containing-block-p023 - §9.3: absolutely positioned elements taken out of normal flow, skipped during block positioning
++        // +spec:containing-block-p023 - §9.3: absolute/fixed margins do not collapse (skipped entirely from BFC margin collapsing pass)
+         if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+             continue;
+         }
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index e3bc9e34..f1d2666d 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -691,6 +691,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+     // positioning absolute elements, the absolute elements will be positioned
+     // relative to the wrong (pre-adjustment) position of their containing block.
+     // +spec:containing-block-p023 - §9.3: relative positioning applied AFTER normal flow layout, so following boxes are calculated as though B were not offset
++    // +spec:containing-block-p023 - §9.3: root element is out-of-flow (treated specially as initial containing block, not laid out among siblings)
+     // Pass the viewport to correctly resolve percentage offsets for the root element.
+     positioning::adjust_relative_positions(
+         &mut ctx,
+-- 
+2.39.5 (Apple Git-154)
+

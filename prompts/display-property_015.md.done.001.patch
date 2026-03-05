@@ -1,0 +1,38 @@
+From 424c2c8adc62430ea19d0804008a877a896b120e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:48:05 +0100
+Subject: [PATCH] =?UTF-8?q?spec(display-property):=20annotate=20=C2=A79.2.?=
+ =?UTF-8?q?2=20inline-level/atomic=20inline-level=20and=20=C2=A79.2.4=20di?=
+ =?UTF-8?q?splay=20property=20definition=20(display-property-p015)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..2828e3bd 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2198,6 +2198,7 @@ fn needs_table_parent_wrapper(
+ // +spec:display-property-p050 - property index: display property dispatches box generation by keyword (block, inline, run-in, etc.)
+ // +spec:floats-p017 - §9.7 Relationships between 'display', 'position', and 'float' (blockification)
+ // +spec:inline-block-p002 - §9.2.4 display property: resolves specified display value to computed value (blockification for float/abspos per §9.7)
++// +spec:display-property-p015 - display property: initial value is 'inline', applies to all elements, not inherited (CSS2§9.2.4)
+ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDisplay {
+     use crate::solver3::getters::get_display_property;
+     let specified = get_display_property(styled_dom, Some(node_id)).unwrap_or(LayoutDisplay::Inline);
+@@ -2372,6 +2373,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         }
+         // +spec:display-property-p011 - atomic inline: inline-block is inline-level box that establishes new FC and cannot split across lines
+         // +spec:display-property-p013 - display:inline-block causes element to generate principal inline-level block container (CSS2§9.2.4)
++        // +spec:display-property-p015 - inline-block is atomic inline-level box: participates in IFC as single opaque box (CSS2§9.2.2)
+         // +spec:inline-block-p003 - inside of inline-block formatted as block box, element itself as atomic inline-level box (CSS2§9.2.4)
+         // +spec:inline-block-p001 - inline-block element formatted as atomic inline-level box (CSS2§9.2.4)
+         // +spec:inline-block-p002 - inline-block: inside formatted as block box, element itself formatted as atomic inline-level box (CSS2§9.2.4)
+-- 
+2.39.5 (Apple Git-154)
+

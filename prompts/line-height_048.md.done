@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=6
+elapsed_secs=110
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Fixed default vertical-align for table cells from `Top` to `Baseline` (per CSS spec), and changed baseline alignment approximation from `Middle` (0.5 factor) to `Top` (0.0 factor) since baseline-aligned cells are positioned first in the spec's multi-step algorithm. Added `+spec:line-height-p048` annotations at the cell alignment code, `calculate_row_heights`, and the table baseline output.

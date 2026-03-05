@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=68
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/display_list.rs`
+- **DESCRIPTION**: All §9.5 requirements (float positioning, line box shortening, no margin collapse, clear property, rendering order, BFC height expansion) were already correctly implemented with existing `+spec:floats-p001` markers across `fc.rs` and `display_list.rs`. Added one additional marker for the stacking context exception rule (positioned elements within floats participate in parent stacking context).

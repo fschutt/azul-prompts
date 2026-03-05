@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=118
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: Added `+spec:intrinsic-sizing-p008` markers at 8 implementation sites covering the CSS Sizing 3 introduction's core concepts: the `IntrinsicSizes` struct (§5.1 min-content/max-content definitions), the intrinsic size calculation entry point and IFC root min/max-content measurements (§5.1/§5.2), the `min-content`/`max-content` keyword handling for both width and height properties (§3.4), box-sizing property dispatch (§3.3), extrinsic size determination in `calculate_used_size_for_node` (§4), and the formatting-context-aware intrinsic aggregation stub (§5.1/§5.2).

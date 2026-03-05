@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=136
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/text3/cache.rs`, `layout/src/solver3/cache.rs`
+- **DESCRIPTION**: Added `+spec:white-space-processing-p008` markers at all implementation sites corresponding to the css-text-3 property index: Phase I collapsing/transformation dispatch (pre/pre-wrap/break-spaces, pre-line, normal/nowrap), Phase II line-start whitespace trimming, white-space→wrap mapping, and whitespace significance checking. All six `white-space` values are correctly handled.

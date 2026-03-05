@@ -1,0 +1,68 @@
+From 3101cf63a8f79d08af0e0508c9f7b2d8de0545f3 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:25:13 +0100
+Subject: [PATCH] =?UTF-8?q?spec(white-space-processing):=20annotate=20?=
+ =?UTF-8?q?=C2=A74.1.1=20Phase=20I=20collapsing=20and=20transformation=20(?=
+ =?UTF-8?q?white-space-processing-p021)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 13 +++++++++----
+ 1 file changed, 9 insertions(+), 4 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..194399407 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -7105,6 +7105,7 @@ fn generate_list_marker_segments(
+     }]
+ }
+ 
++/// +spec:white-space-processing-p021 - §4.1.1 Phase I: Collapsing and Transformation entry point
+ /// Splits text content into InlineContent items based on white-space CSS property.
+ ///
+ /// For `white-space: pre`, `pre-wrap`, and `pre-line`, newlines (`\n`) are treated as
+@@ -7152,6 +7153,7 @@ pub fn split_text_for_whitespace(
+     // CSS Text Level 3: "Newlines in the source will be honored as forced line breaks."
+     match white_space {
+         StyleWhiteSpace::Pre | StyleWhiteSpace::PreWrap | StyleWhiteSpace::BreakSpaces => {
++            // +spec:white-space-processing-p021 - §4.1.1 pre/pre-wrap/break-spaces: sequences of spaces are non-breaking
+             // Pre, pre-wrap, break-spaces: preserve whitespace and honor newlines
+             // Split by newlines and insert LineBreak between parts
+             // Also handle tab characters (\t) by inserting InlineContent::Tab
+@@ -7190,6 +7192,7 @@ pub fn split_text_for_whitespace(
+             }
+         }
+         StyleWhiteSpace::PreLine => {
++            // +spec:white-space-processing-p021 - §4.1.1 pre-line: spaces/tabs are collapsible, segment breaks preserved
+             // Pre-line: collapse whitespace but honor newlines
+             let mut lines = text.split('\n').peekable();
+             let mut content_index = 0;
+@@ -7219,15 +7222,17 @@ pub fn split_text_for_whitespace(
+             }
+         }
+         StyleWhiteSpace::Normal | StyleWhiteSpace::Nowrap => {
++            // +spec:white-space-processing-p021 - §4.1.1 Phase I for normal/nowrap: collapsible spaces/tabs/segment-breaks
+             // CSS Text Level 3, Section 4.1.1 - Phase I: Collapsing and Transformation
+             // https://www.w3.org/TR/css-text-3/#white-space-phase-1
+             //
+             // For `white-space: normal` and `nowrap`:
+-            // 1. All newlines are converted to spaces
+-            // 2. Any sequence of consecutive spaces/tabs is collapsed to a single space
+-            // 3. Leading/trailing spaces at line boundaries are handled during line layout
++            // 1. All newlines are converted to spaces (segment break transformation)
++            // 2. Collapsible tabs converted to spaces
++            // 3. Consecutive collapsible spaces collapsed to a single space
++            // 4. Leading/trailing spaces at line boundaries are handled during line layout (Phase II)
+             //
+-            // Note: We perform basic collapsing here. Full inter-element collapsing 
++            // Note: We perform basic collapsing here. Full inter-element collapsing
+             // (removing spaces at start/end of lines) happens during line breaking.
+             
+             // Step 1: Replace all whitespace (including newlines, tabs) with spaces
+-- 
+2.39.5 (Apple Git-154)
+

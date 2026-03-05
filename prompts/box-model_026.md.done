@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=58
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: Added `+spec:box-model-p026` marker to `EdgeSizes` in geometry.rs, noting that vertical padding/border/margin of inline non-replaced boxes start at top/bottom of the content area. The existing three markers in `text3/cache.rs` already correctly annotate the line-box-height aspect (only `line-height` is used, not vertical padding/border/margin).

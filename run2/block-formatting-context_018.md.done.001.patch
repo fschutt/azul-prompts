@@ -1,0 +1,26 @@
+From 2a30f9687eb9f34484d70b6691ee7d0860c7e6bd Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:35:46 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate grid FC mapping for
+ p018 (block-formatting-context-p018)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..acd9f3bb 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2399,6 +2399,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         LayoutDisplay::TableCaption => FormattingContext::TableCaption,
+         // +spec:block-formatting-context-p027 - inline-grid floated/abs-positioned computes to grid (both map to same FC)
+         // +spec:display-property-p046 - grid container establishes grid FC; sized per formatting context rules (CSS Grid 5.2)
++        // +spec:block-formatting-context-p018 - grid items participate in grid FC, not BFC (CSS Grid §6.1)
+         LayoutDisplay::Grid | LayoutDisplay::InlineGrid => FormattingContext::Grid,
+ 
+         // These less common display types default to block behavior
+-- 
+2.39.5 (Apple Git-154)
+

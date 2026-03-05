@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=112
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/mod.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added missing `+spec:display-property-p031` marker comments for CSS-DISPLAY-3 index terms that were previously uncovered: "initial containing block", "containing block chain", "inline formatting context", "inline-block/flex/grid/table", and "element/element tree/document order". The existing 6 markers already covered the core terms; 5 new markers complete coverage of the full term index.

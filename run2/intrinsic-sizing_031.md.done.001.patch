@@ -1,0 +1,93 @@
+From 427a75f67f6f8d68b2ff131893fa832ceca6e6cc Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:18:23 +0100
+Subject: [PATCH] spec(intrinsic-sizing): annotate css-sizing-3 issues index
+ cross-references (intrinsic-sizing-p031)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark implementation sites for css-sizing-3 index entries:
+- min-content/max-content keyword resolution for width and height (§3.2)
+- box-sizing property (content-box vs border-box) handling (§3.3)
+- cyclic-percentage-size resolution in intrinsic sizing (§5.2.1)
+- behave-as-auto for percentage height with indefinite CB (§3.2.1, §5.1)
+- Note fit-content(<length-percentage>) not yet implemented for width/height
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 19 +++++++++++++++++++
+ 1 file changed, 19 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..9c3ea5a3 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -167,6 +167,9 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             return Ok(IntrinsicSizes::default());
+         }
+ 
++        // +spec:intrinsic-sizing-p031 - css-sizing-3 index: #cyclic-percentage-size referenced in
++        // §5.2.1 "Intrinsic Contributions of Percentage-Sized Boxes" — during bottom-up intrinsic
++        // sizing, percentages that would create a cycle are treated as auto
+         // +spec:height-calculation-p036 - css-sizing-3 §5.2.1: when computing intrinsic
+         // contributions, percentage-sized children have their percentage treated as auto
+         // (cyclic percentage resolution). The bottom-up intrinsic pass inherently does this
+@@ -430,6 +433,9 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+     
+     /// Calculate intrinsic sizes for an IFC root (a block containing inline content).
+     /// This collects ALL inline descendants' text and measures it ONCE.
++    // +spec:intrinsic-sizing-p031 - css-sizing-3 §5.1: min-content and max-content intrinsic
++    // sizes computed by laying out inline content at AvailableSpace::MinContent (wrap at every
++    // opportunity) and AvailableSpace::MaxContent (no wrapping) respectively
+     fn calculate_ifc_root_intrinsic_sizes(
+         &mut self,
+         tree: &LayoutTree,
+@@ -1260,8 +1266,12 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:intrinsic-sizing-p031 - css-sizing-3 §3.2: min-content keyword resolves to min-content width
+         LayoutWidth::MinContent => intrinsic.min_content_width,
++        // +spec:intrinsic-sizing-p031 - css-sizing-3 §3.2: max-content keyword resolves to max-content width
+         LayoutWidth::MaxContent => intrinsic.max_content_width,
++        // +spec:intrinsic-sizing-p031 - css-sizing-3 §3.2: fit-content(<length-percentage>) not yet
++        // implemented for width; would be min(max-content, max(min-content, <length-percentage>))
+         LayoutWidth::Calc(_) => intrinsic.max_content_width, // TODO: resolve calc
+     };
+ 
+@@ -1339,6 +1349,9 @@ pub fn calculate_used_size_for_node(
+                 None => match px.to_percent() {
+                     Some(p) => {
+                         if !containing_block_height_definite && !is_absolutely_positioned {
++                            // +spec:intrinsic-sizing-p031 - css-sizing-3 index: #behave-as-auto
++                            // referenced in §3.2.1 and §5.1 — percentage height with indefinite
++                            // CB behaves as auto per css-sizing-3 §5.2.1 cyclic percentage rules
+                             // +spec:height-calculation-p004 - §10.5: "If the height of the
+                             // containing block is not specified explicitly (i.e., it depends on
+                             // content height), and this element is not absolutely positioned,
+@@ -1371,8 +1384,12 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:intrinsic-sizing-p031 - css-sizing-3 §3.2: min-content keyword resolves to min-content height
+         LayoutHeight::MinContent => intrinsic.min_content_height,
++        // +spec:intrinsic-sizing-p031 - css-sizing-3 §3.2: max-content keyword resolves to max-content height
+         LayoutHeight::MaxContent => intrinsic.max_content_height,
++        // +spec:intrinsic-sizing-p031 - css-sizing-3 §3.2: fit-content(<length-percentage>) not yet
++        // implemented for height; would be min(max-content, max(min-content, <length-percentage>))
+         LayoutHeight::Calc(_) => intrinsic.max_content_height, // TODO: resolve calc
+     };
+ 
+@@ -1414,6 +1431,8 @@ pub fn calculate_used_size_for_node(
+     );
+ 
+     // +spec:height-calculation-p013 - §8.1: width/height define content edge; padding/border/margin are optional surrounding areas
++    // +spec:intrinsic-sizing-p031 - css-sizing-3 §3.3 (box-sizing property): content-box vs border-box
++    // determines whether width/height set the content-box or border-box size
+     // Step 4: Convert to border-box dimensions, respecting box-sizing property
+     // CSS box-sizing:
+     // - content-box (default): width/height set content size, border+padding are added
+-- 
+2.39.5 (Apple Git-154)
+

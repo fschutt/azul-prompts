@@ -1,0 +1,124 @@
+From 9f0d0cf639c646346723d25c09bed961db967489 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:38:14 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-height):=20implement=20=C2=A710.8.1?=
+ =?UTF-8?q?=20half-leading=20in=20get=5Fitem=5Fvertical=5Fmetrics=20(line-?=
+ =?UTF-8?q?height-p002)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Per CSS 2.2 §10.8.1, the height of an inline box must be exactly
+line-height. This is achieved via "half-leading": for each glyph,
+L = line-height - (A + D), then A' = A + L/2 and D' = D + L/2.
+
+Previously, get_item_vertical_metrics returned raw font ascent/descent
+without incorporating line-height, meaning half-leading was never
+applied. This caused line box heights to be based solely on font
+metrics rather than the CSS line-height property.
+
+Changes:
+- Apply half-leading per-glyph in get_item_vertical_metrics for Cluster items
+- Fix empty cluster (strut) case to split line-height 80/20 instead of (lh, 0)
+- Add +spec:line-height-p002 markers at all implementation sites
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs  | 30 ++++++++++++++++++++++--------
+ layout/src/text3/glyphs.rs |  1 +
+ 2 files changed, 23 insertions(+), 8 deletions(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..25191092 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5911,20 +5911,25 @@ fn get_item_vertical_align(item: &ShapedItem) -> Option<VerticalAlign> {
+ }
+ 
+ /// Gets the ascent (distance from baseline to top) and descent (distance from baseline to bottom)
+-/// for a single item.
++/// for a single item, incorporating half-leading from line-height.
+ // +spec:box-model-p026 - §10.6.1: inline non-replaced box uses only font ascent/descent for line box height, not vertical padding/border/margin
+ // +spec:box-model-p031 - §10.8.1: margins, borders, padding of non-replaced elements do not enter into line box calculation
+ // +spec:height-calculation-p030 - §10.8.1: margins, borders, padding of non-replaced inline elements do not enter line box height calculation; only font metrics (ascent/descent) are used for text clusters
++// +spec:line-height-p002 - §10.8.1: half-leading applied per glyph: L = line-height - AD, A' = A + L/2, D' = D + L/2
+ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+     // (ascent, descent)
+     match item {
+         ShapedItem::Cluster(c) => {
+             if c.glyphs.is_empty() {
+-                // For an empty text cluster, use the line height from its style as a fallback.
+-                return (c.style.line_height, 0.0);
+-            }
+-            // CORRECTED: Iterate through ALL glyphs in the cluster to find the true max
+-            // ascent/descent.
++                // +spec:line-height-p002 - §10.8.1 strut: empty inline box uses A and D of first
++                // available font, then applies half-leading. Without actual font metrics here,
++                // we approximate: split line_height using typical 80/20 ascent/descent ratio.
++                let lh = c.style.line_height;
++                return (lh * 0.8, lh * 0.2);
++            }
++            // +spec:line-height-p002 - §10.8.1: for each glyph, compute A and D from font metrics,
++            // then L = line-height - (A + D), and adjust: A' = A + L/2, D' = D + L/2.
++            // The inline box height is exactly line-height. L may be negative.
+             c.glyphs
+                 .iter()
+                 .fold((0.0f32, 0.0f32), |(max_asc, max_desc), glyph| {
+@@ -5933,10 +5938,16 @@ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+                         return (max_asc, max_desc);
+                     }
+                     let scale = glyph.style.font_size_px / metrics.units_per_em as f32;
+-                    let item_asc = metrics.ascent * scale;
++                    let a = metrics.ascent * scale;
+                     // Descent in OpenType is typically negative, so we negate it to get a positive
+                     // distance.
+-                    let item_desc = (-metrics.descent * scale).max(0.0);
++                    let d = (-metrics.descent * scale).max(0.0);
++                    let ad = a + d;
++                    let line_height = glyph.style.line_height;
++                    let leading = line_height - ad;
++                    let half_leading = leading / 2.0;
++                    let item_asc = a + half_leading;
++                    let item_desc = d + half_leading;
+                     (max_asc.max(item_asc), max_desc.max(item_desc))
+                 })
+         }
+@@ -5968,6 +5979,7 @@ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+ /// This determines the "line box" used for vertical alignment.
+ // +spec:box-model-p026 - §10.6.1: only line-height (via font metrics) used for line box height, not vertical padding/border/margin of inline non-replaced boxes
+ // +spec:height-calculation-p030 - §10.8.1: line box height derived from item vertical metrics which exclude inline non-replaced margin/border/padding; if line-height < content height, backgrounds may bleed into adjoining line boxes
++// +spec:line-height-p002 - §10.8: line box height = distance between uppermost box top and lowermost box bottom (includes strut via half-leading metrics)
+ fn calculate_line_metrics(items: &[ShapedItem]) -> (f32, f32) {
+     // (max_ascent, max_descent)
+     items
+@@ -6762,6 +6774,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+     let mut positioned = Vec::new();
+     let is_vertical = constraints.is_vertical();
+ 
++    // +spec:line-height-p002 - §10.8: line box height is distance between uppermost box top and lowermost box bottom
+     // The line box is calculated once for all items on the line, regardless of segment.
+     let (line_ascent, line_descent) = calculate_line_metrics(&line_items);
+     let line_box_height = line_ascent + line_descent;
+@@ -6900,6 +6913,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+         };
+ 
+         // +spec:block-formatting-context-p039 - vertical-align positioning per CSS 2.2 § 10.8.1
++        // +spec:line-height-p002 - §10.8: inline-level boxes aligned vertically per vertical-align; top/bottom minimize line box height
+         // 4. Position the items belonging to this segment.
+         //
+         // Vertical alignment positioning (CSS vertical-align)
+diff --git a/layout/src/text3/glyphs.rs b/layout/src/text3/glyphs.rs
+index 0d7f595f..287fb6dc 100644
+--- a/layout/src/text3/glyphs.rs
++++ b/layout/src/text3/glyphs.rs
+@@ -77,6 +77,7 @@ pub fn get_glyph_runs_simple(layout: &UnifiedLayout) -> Vec<SimpleGlyphRun> {
+     let mut current_run: Option<SimpleGlyphRun> = None;
+ 
+     for item in &layout.items {
++        // +spec:line-height-p002 - §10.8.1: item ascent includes half-leading, so baseline_y accounts for line-height
+         let (item_ascent, _) = get_item_vertical_metrics(&item.item);
+         let baseline_y = item.position.y + item_ascent;
+ 
+-- 
+2.39.5 (Apple Git-154)
+

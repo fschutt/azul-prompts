@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=100
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added 6 `+spec:width-calculation-p048` marker comments at all implementation sites for §9.8.4 absolute positioning: absolute box positioning w.r.t. containing block, top/left offset application, relative positioning serving as CB, fallback to initial CB, and `top: auto` static position for change bars.

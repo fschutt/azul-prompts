@@ -1,0 +1,55 @@
+From 1e1ed9ae3b839e4eb894af442bcca61fa685127a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:18:23 +0100
+Subject: [PATCH] =?UTF-8?q?spec(table-layout):=20annotate=20=C2=A717.5.1?=
+ =?UTF-8?q?=20table=20layers=20and=20transparency=20(table-layout-p039)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..80660f94e 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3924,6 +3924,7 @@ fn is_visibility_collapsed<T: ParsedFontTrait>(
+ }
+ 
+ // +spec:box-model-p010 - §17.6.1.1: empty-cells controls rendering in separated border model
++// +spec:table-layout-p039 - §17.5.1: in separated borders model with empty-cells:hide, empty cells are transparent through cell/row/row-group/column/column-group layers
+ /// CSS 2.2 Section 17.6.1.1 - Borders and Backgrounds around empty cells
+ ///
+ /// In the separated borders model, the 'empty-cells' property controls the rendering of
+@@ -4146,6 +4147,7 @@ pub fn layout_table_fc<T: ParsedFontTrait>(
+     // +spec:box-model-p012 - §17.6.1: table width = left inner padding edge to right inner padding edge
+     // +spec:box-model-p013 - §17.6.1: table width includes border-spacing but excludes padding and border
+     //   (includes border-spacing but excludes padding and border)
++    // +spec:table-layout-p039 - §17.5.1: border-spacing area background is always the table element background
+     // Add border-spacing to table size if border-collapse is separate
+     if table_ctx.border_collapse == StyleBorderCollapse::Separate {
+         use get_element_font_size;
+@@ -4408,6 +4410,7 @@ fn analyze_table_colgroup<T: ParsedFontTrait>(
+     Ok(())
+ }
+ 
++// +spec:table-layout-p039 - §17.5.1: missing cells (grid positions not occupied by element/pseudo) rendered as anonymous table-cell boxes
+ /// Analyze a table row to identify cells and update column count
+ fn analyze_table_row<T: ParsedFontTrait>(
+     tree: &LayoutTree,
+@@ -5196,6 +5199,9 @@ fn calculate_row_heights<T: ParsedFontTrait>(
+     Ok(())
+ }
+ 
++// +spec:table-layout-p039 - §17.5.1: six-layer painting model (table/col-groups/columns/row-groups/rows/cells)
++//   Background painting order is a rendering concern; layout positions cells in the grid.
++//   The topmost layer is cells; backgrounds on lower layers show through transparent areas.
+ /// Position all cells in the table grid with calculated widths and heights
+ fn position_table_cells<T: ParsedFontTrait>(
+     table_ctx: &mut TableLayoutContext,
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=136
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:table-layout-p015` markers at all implementation sites for the CSS 2.2 §17.2 table model. The code correctly maps all table display types (`table`, `inline-table`, `table-row`, `table-row-group`, `table-header-group`, `table-footer-group`, `table-cell`, `table-column`, `table-column-group`, `table-caption`) to their respective `FormattingContext` variants. Noted that `table-column` is mapped to Block FC as a fallback since it's "not rendered" per spec but still needs a tree entry for column styling.

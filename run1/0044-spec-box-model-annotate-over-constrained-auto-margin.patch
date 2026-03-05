@@ -1,0 +1,42 @@
+From fa6f07b85169a57c1579dd1010717868b9d5ebe1 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:45:46 +0100
+Subject: [PATCH 044/205] spec(box-model): annotate over-constrained auto
+ margin handling (p027)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+§10.3.3: When width is not auto and the sum of border+padding+width
+plus non-auto margins exceeds the containing block width, auto margins
+are treated as zero. The existing code correctly implements this via
+.max(0.0) clamps on remaining space. Added spec marker comments.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 75a587a1e..03b2063fb 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1663,6 +1663,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+             
+             // CSS 2.2 § 10.3.3: If both margin-left and margin-right are auto,
+             // center the element within the available space
++            // +spec:box-model-p027 - §10.3.3: if width is not auto and total exceeds containing block, auto margins treated as zero (achieved via .max(0.0) clamp on remaining space)
+             let cross_pos = if child_margin_auto.left && child_margin_auto.right {
+                 // Center: (available - child_width) / 2
+                 let remaining_space = (available_cross - child_cross_size).max(0.0);
+@@ -1675,6 +1676,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+                 );
+                 remaining_space / 2.0
+             } else if child_margin_auto.left {
++                // +spec:box-model-p027 - §10.3.3: only margin-left auto; .max(0.0) ensures auto margin is zero when over-constrained
+                 // Only left is auto: push element to the right
+                 let remaining_space = (available_cross - child_cross_size - child_margin.right).max(0.0);
+                 debug_info!(
+-- 
+2.39.5 (Apple Git-154)
+

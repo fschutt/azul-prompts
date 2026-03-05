@@ -1,0 +1,62 @@
+From 8e232a6da1e870518726cb64a23ebc6684adc92e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 07:59:21 +0100
+Subject: [PATCH] spec(inline-formatting-context): annotate css-text-3
+ index-defined-elsewhere cross-references (inline-formatting-context-p007)
+
+Mark implementation sites for terms normatively cross-referenced by css-text-3's
+"Terms defined by reference" section: inline formatting context (CSS-DISPLAY-3),
+line box, vertical-align, and baseline (CSS-INLINE-3).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..a09d0627 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -275,6 +275,7 @@ impl FloatingContext {
+         bfc_cross_size: f32,
+         wm: LayoutWritingMode,
+     ) -> (f32, f32) {
++        // +spec:inline-formatting-context-p007 - line box term (CSS-INLINE-3): available space for line box computation
+         // +spec:floats-p045 - §9.4.2: default line box edges touch left/right edges of containing block
+         let mut available_cross_start = 0.0_f32;
+         let mut available_cross_end = bfc_cross_size;
+@@ -451,6 +452,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:block-formatting-context-p017 - normal flow includes inline formatting of inline-level boxes
+         // +spec:block-formatting-context-p019 - IFC: boxes laid out horizontally from top of containing block
+         // +spec:box-model-p033 - §9.4.2: IFC established by block container with no block-level boxes; boxes laid out horizontally
++        // +spec:inline-formatting-context-p007 - inline formatting context term (CSS-DISPLAY-3): IFC dispatch
+         FormattingContext::Inline => layout_ifc(ctx, text_cache, tree, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
+         // +spec:block-formatting-context-p031 - atomic inline: inline-level box that establishes new formatting context, cannot split across lines
+@@ -2668,6 +2670,7 @@ fn layout_ifc<T: ParsedFontTrait>(
+         // Extract the overall size and baseline for the IFC root.
+         // +spec:height-calculation-p008 - §10.6: auto height for inline-level children (§10.6.7) uses line box extents
+         // +spec:block-formatting-context-p047 - §10.6.7: inline-level children auto height = top of topmost line box to bottom of bottommost line box
++        // +spec:inline-formatting-context-p007 - baseline term (CSS-INLINE-3): extract IFC baseline from last line box
+         output.overflow_size = LogicalSize::new(frag_bounds.width, frag_bounds.height);
+         output.baseline = main_frag.last_baseline();
+         node.baseline = output.baseline;
+@@ -3121,6 +3124,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+     let overflow_behaviour = get_overflow_x(styled_dom, id, node_state).unwrap_or_default();
+ 
+     // +spec:block-formatting-context-p039 - vertical-align property retrieval for inline elements
++    // +spec:inline-formatting-context-p007 - vertical-align term (CSS-INLINE-3): retrieval and mapping of vertical-align property
+     // Get vertical-align from CSS property cache (defaults to Baseline per CSS spec)
+     let vertical_align = match get_vertical_align_property(styled_dom, id, node_state) {
+         MultiValue::Exact(v) => v,
+@@ -5729,6 +5733,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+                 // +spec:block-formatting-context-p039 - inline-block baseline per § 10.8.1:
+                 // baseline of last in-flow line box, or bottom margin edge if overflow != visible
+                 // or no in-flow line boxes
++                // +spec:inline-formatting-context-p007 - baseline + line box terms (CSS-INLINE-3): inline-block baseline from last in-flow line box
+                 let overflow_x = get_overflow_x(ctx.styled_dom, dom_id, &styled_node_state);
+                 let overflow_y = get_overflow_y(ctx.styled_dom, dom_id, &styled_node_state);
+                 let overflow_not_visible = !matches!(
+-- 
+2.39.5 (Apple Git-154)
+

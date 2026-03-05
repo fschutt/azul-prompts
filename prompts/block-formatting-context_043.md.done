@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=94
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:block-formatting-context-p043` markers at 4 additional implementation sites covering: float margin non-collapse with adjacent boxes, clear property causing elements to be pushed below floats, float property values (left/right/none) dispatch, and float overlap with normal flow boxes (rendering order is a paint-time concern). The existing implementation correctly handles all layout-time requirements from §9.5.

@@ -1,0 +1,87 @@
+From a9a7fa6806ba54f246d78042cb1e33e463e5c858 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:32:13 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-breaking):=20annotate=20=C2=A73=20whi?=
+ =?UTF-8?q?te-space=20property=20soft=20wrap=20and=20forced=20break=20rule?=
+ =?UTF-8?q?s=20(line-breaking-p032)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs        | 9 ++++++---
+ layout/src/text3/knuth_plass.rs | 2 ++
+ 2 files changed, 8 insertions(+), 3 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..d1cbc4da 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3213,7 +3213,8 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             get_element_font_size(styled_dom, id, node_state)
+         });
+ 
+-    // Map white-space CSS property to TextWrap
++    // +spec:line-breaking-p032 - §3 white-space property: map white-space values to wrapping behavior
++    // normal/pre-wrap/pre-line/break-spaces allow soft wrapping; pre/nowrap do not
+     let text_wrap = match get_white_space_property(styled_dom, id, node_state) {
+         MultiValue::Exact(ws) => match ws {
+             StyleWhiteSpace::Normal => text3::cache::TextWrap::Wrap,
+@@ -7105,6 +7106,7 @@ fn generate_list_marker_segments(
+     }]
+ }
+ 
++/// +spec:line-breaking-p032 - §3 white-space property: split text and apply collapsing/preservation rules
+ /// Splits text content into InlineContent items based on white-space CSS property.
+ ///
+ /// For `white-space: pre`, `pre-wrap`, and `pre-line`, newlines (`\n`) are treated as
+@@ -7152,7 +7154,7 @@ pub fn split_text_for_whitespace(
+     // CSS Text Level 3: "Newlines in the source will be honored as forced line breaks."
+     match white_space {
+         StyleWhiteSpace::Pre | StyleWhiteSpace::PreWrap | StyleWhiteSpace::BreakSpaces => {
+-            // Pre, pre-wrap, break-spaces: preserve whitespace and honor newlines
++            // +spec:line-breaking-p032 - pre/pre-wrap/break-spaces: preserve whitespace sequences, honor newlines as forced line breaks
+             // Split by newlines and insert LineBreak between parts
+             // Also handle tab characters (\t) by inserting InlineContent::Tab
+             let mut lines = text.split('\n').peekable();
+@@ -7190,7 +7192,7 @@ pub fn split_text_for_whitespace(
+             }
+         }
+         StyleWhiteSpace::PreLine => {
+-            // Pre-line: collapse whitespace but honor newlines
++            // +spec:line-breaking-p032 - pre-line: collapse consecutive whitespace but honor newlines as forced line breaks, allow wrapping
+             let mut lines = text.split('\n').peekable();
+             let mut content_index = 0;
+             
+@@ -7219,6 +7221,7 @@ pub fn split_text_for_whitespace(
+             }
+         }
+         StyleWhiteSpace::Normal | StyleWhiteSpace::Nowrap => {
++            // +spec:line-breaking-p032 - normal/nowrap: collapse whitespace sequences into single space, convert newlines to spaces
+             // CSS Text Level 3, Section 4.1.1 - Phase I: Collapsing and Transformation
+             // https://www.w3.org/TR/css-text-3/#white-space-phase-1
+             //
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..2e8aa620 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -105,6 +105,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+ 
+     while let Some(item) = item_iter.next() {
+         match item {
++            // +spec:line-breaking-p032 - soft wrap opportunity at word separators (white-space: normal/pre-wrap/pre-line/break-spaces allow wrapping here)
+             item if is_word_separator(item) => {
+                 let width = get_item_measure(item, is_vertical);
+                 nodes.push(LayoutNode::Glue {
+@@ -204,6 +205,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     shrink: bounds.width * 0.33,
+                 });
+             }
++            // +spec:line-breaking-p032 - forced line break (white-space: pre/pre-wrap/pre-line preserve segment breaks as forced breaks)
+             ShapedItem::Break { .. } => {
+                 nodes.push(LayoutNode::Penalty {
+                     item: None,
+-- 
+2.39.5 (Apple Git-154)
+

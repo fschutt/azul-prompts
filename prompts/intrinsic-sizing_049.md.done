@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=102
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: Added `+spec:intrinsic-sizing-p049` markers at 6 implementation sites covering the CSS Sizing 3 index terms: `IntrinsicSizes` struct definition (min-content/max-content fields), intrinsic size calculation entry point, min-content/max-content as width/height sizing values, IFC intrinsic measurement, and box-sizing property handling. The code correctly implements these terms; fit-content() is only supported for grid tracks (not general width/height), but that's a separate spec paragraph.

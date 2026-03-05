@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=4
+elapsed_secs=237
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Fixed three bugs in CSS 2.2 §17.2.1 anonymous table object generation: (1) `process_table_children` now wraps all non-proper-table-children (not just table-cells) in anonymous rows, (2) `process_table_row_group_children` now has its own logic to wrap non-table-row children instead of incorrectly delegating, (3) `process_table_row_children` now groups consecutive non-cell siblings into a single anonymous table-cell. Also fixed dispatch so `InlineTable`, `TableHeaderGroup`, and `TableFooterGroup` route to the correct handlers.

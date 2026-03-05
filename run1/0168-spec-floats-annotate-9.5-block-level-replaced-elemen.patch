@@ -1,0 +1,30 @@
+From de5fa8d0970d18c6241015acff079779226ee148 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:25:29 +0100
+Subject: [PATCH 168/205] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.5=20?=
+ =?UTF-8?q?block-level=20replaced=20element=20float=20non-overlap=20rule?=
+ =?UTF-8?q?=20(floats-p047)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index b7f266150..a4f272f47 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2843,6 +2843,7 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+ }
+ 
+ // +spec:block-formatting-context-p020 - block-level replaced elements must not overlap float margin boxes
++// +spec:floats-p047 - §9.5: block-level replaced elements must not overlap margin box of any floats (used by avoids_floats check)
+ /// CSS 2.2 § 9.5: "The border box of a table, a block-level replaced element, or an element
+ /// in the normal flow that establishes a new block formatting context [...] must not overlap
+ /// the margin box of any floats in the same block formatting context as the element itself."
+-- 
+2.39.5 (Apple Git-154)
+

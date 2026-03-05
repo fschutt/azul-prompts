@@ -1,0 +1,83 @@
+From 65a65432d3ae13793118127f16e1eab1bc224a2d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:27:13 +0100
+Subject: [PATCH] spec(white-space-processing): implement soft wrap opportunity
+ around atomic inlines (p025)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+CSS Text 3 §5.1 requires a soft wrap opportunity before and after each
+replaced element or other atomic inline. The is_break_opportunity()
+function previously returned false for Object and CombinedBlock shaped
+items, meaning atomic inlines were grouped into the same unbreakable
+unit as adjacent text. This fix treats them as break opportunities so
+the line breaker can wrap before/after them.
+
+Also annotates forced line break handling for preserved segment breaks
+and BK/NL line breaking class characters.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  |  2 ++
+ layout/src/text3/cache.rs | 10 +++++++++-
+ 2 files changed, 11 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..31fa6a043 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -5638,6 +5638,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+ 
+             if display != LayoutDisplay::Inline {
+                 // +spec:inline-block-p004 - atomic inline-level boxes (inline-block, replaced inline-level) participate in IFC as single opaque box (CSS2§9.2.2)
++                // +spec:white-space-processing-p025 - soft wrap opportunity before and after each atomic inline (handled by is_break_opportunity in text3)
+                 // This is an atomic inline-level box (e.g., inline-block, image).
+                 // We must determine its size and baseline before passing it to text3.
+ 
+@@ -6047,6 +6048,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+ 
+         let display = get_display_property(ctx.styled_dom, Some(dom_id)).unwrap_or_default();
+         if display != LayoutDisplay::Inline {
++            // +spec:white-space-processing-p025 - soft wrap opportunity before and after each atomic inline (handled by is_break_opportunity in text3)
+             // This is an atomic inline-level box (e.g., inline-block, image).
+             // We must determine its size and baseline before passing it to text3.
+ 
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 664036436..0788d2e4a 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -2341,7 +2341,8 @@ pub struct InlineBreak {
+ #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+ pub enum BreakType {
+     Soft,   // Preferred break (like <wbr>)
+-    Hard,   // Forced break (like <br>)
++    // +spec:white-space-processing-p025 - preserved segment breaks and BK/NL class = forced line breaks
++    Hard,   // Forced break (like <br>, preserved newlines)
+     Page,   // Page break
+     Column, // Column break
+ }
+@@ -4945,6 +4946,8 @@ pub fn create_logical_items(
+                     }
+                 }
+             }
++            // +spec:white-space-processing-p025 - preserved segment breaks and BK/NL
++            // line breaking class characters must be treated as forced line breaks
+             // Handle explicit line breaks (from white-space: pre or <br>)
+             InlineContent::LineBreak(break_info) => {
+                 if let Some(msgs) = debug_messages {
+@@ -7729,6 +7732,11 @@ fn is_break_opportunity(item: &ShapedItem) -> bool {
+     if let ShapedItem::Break { .. } = item {
+         return true;
+     }
++    // +spec:white-space-processing-p025 - soft wrap opportunity before and after each
++    // replaced element or other atomic inline, per CSS Text 3 §5.1
++    if matches!(item, ShapedItem::Object { .. } | ShapedItem::CombinedBlock { .. }) {
++        return true;
++    }
+     // Also consider soft hyphens as opportunities.
+     if let ShapedItem::Cluster(c) = item {
+         if c.text.starts_with('\u{00AD}') {
+-- 
+2.39.5 (Apple Git-154)
+

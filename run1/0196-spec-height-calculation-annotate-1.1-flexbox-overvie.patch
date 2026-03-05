@@ -1,0 +1,38 @@
+From 9917c8793ad96bf0d003d5af0c8fd9f6db799bef Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:47:34 +0100
+Subject: [PATCH 196/205] =?UTF-8?q?spec(height-calculation):=20annotate=20?=
+ =?UTF-8?q?=C2=A71.1=20flexbox=20overview=20auto=20margin=20example=20(hei?=
+ =?UTF-8?q?ght-calculation-p046)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/taffy_bridge.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/taffy_bridge.rs b/layout/src/solver3/taffy_bridge.rs
+index c3ce51504..64a712341 100644
+--- a/layout/src/solver3/taffy_bridge.rs
++++ b/layout/src/solver3/taffy_bridge.rs
+@@ -476,6 +476,7 @@ fn multi_value_to_lpa_margin(mv: MultiValue<PixelValue>) -> taffy::LengthPercent
+             // +spec:box-model-p040 - auto margins absorb free space; used for separating flex items into distinct groups (e.g. left/right aligned action bars)
+             // +spec:height-calculation-p035 - Flexbox §1.1: auto margin preserved for Taffy to distribute free space (e.g. margin-top:auto pushes button to bottom)
+             // +spec:height-calculation-p038 - Flexbox §1.1 overview example: margin-top:auto on flex child pushes it to bottom by absorbing cross-axis free space
++            // +spec:height-calculation-p046 - Flexbox §1.1 overview: auto margin preserved for Taffy so margin-top:auto pushes button to bottom in column flex
+             taffy::LengthPercentageAuto::auto() // Preserve auto for flexbox centering
+         }
+         MultiValue::Initial | MultiValue::Inherit => {
+@@ -721,6 +722,7 @@ impl<'a, 'b, T: ParsedFontTrait> TaffyBridge<'a, 'b, T> {
+         // +spec:box-model-p040 - Flexbox §8.1: auto margins on flex items absorb free space, overriding alignment properties
+         // +spec:height-calculation-p035 - Flexbox §1.1: margin-top:auto on flex items pushes content to bottom by absorbing free cross-axis space
+         // +spec:height-calculation-p038 - Flexbox §1.1 overview: auto margins on flex items (e.g. margin-top:auto) absorb remaining space, pushing item to opposite edge
++        // +spec:height-calculation-p046 - Flexbox §1.1 overview: CSS auto margins passed to Taffy for flex items (e.g. margin-top:auto pushes button to bottom)
+         taffy_style.margin = taffy::Rect {
+             left: multi_value_to_lpa_margin(margin_left_css),
+             right: multi_value_to_lpa_margin(margin_right_css),
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,85 @@
+From 99fa8a3d3d487c7ace442c028f0af1722aeb492f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:24:43 +0100
+Subject: [PATCH] =?UTF-8?q?spec(height-calculation):=20annotate=20=C2=A78.?=
+ =?UTF-8?q?3=20margin=20properties=20and=20margin=20box=20height=20computa?=
+ =?UTF-8?q?tion=20sites?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/basic/pixel.rs   | 1 +
+ layout/src/solver3/fc.rs       | 2 ++
+ layout/src/solver3/geometry.rs | 2 ++
+ layout/src/solver3/sizing.rs   | 1 +
+ 4 files changed, 6 insertions(+)
+
+diff --git a/css/src/props/basic/pixel.rs b/css/src/props/basic/pixel.rs
+index 44eaccf7..2da48bd1 100644
+--- a/css/src/props/basic/pixel.rs
++++ b/css/src/props/basic/pixel.rs
+@@ -601,6 +601,7 @@ impl PixelValue {
+                     // Height and vertical properties: containing block height (CSS 2.1 §10.5)
+                     PropertyContext::Height => context.containing_block_size.height,
+ 
++                    // +spec:height-calculation-p001 - §8.3: margin percentage calculated with respect to width of containing block, even for margin-top/margin-bottom
+                     // Margins: ALWAYS containing block WIDTH, even for top/bottom! (CSS 2.1 §8.3)
+                     // Padding: ALWAYS containing block WIDTH, even for top/bottom! (CSS 2.1 §8.4)
+                     PropertyContext::Margin | PropertyContext::Padding => {
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 874e3f36..121d2aed 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -5629,6 +5629,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+                 };
+ 
+                 // +spec:box-model-p033 - §9.4.2: horizontal margins respected between inline-level boxes
++                // +spec:height-calculation-p001 - §8.3: margin box height = content height + top/bottom padding + borders + margins
+                 // Get margins for inline-block positioning in the inline flow
+                 // The margin-box size is used so text3 positions inline-blocks with proper spacing
+                 let margin = &box_props.margin;
+@@ -6086,6 +6087,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+             );
+ 
+             // Get margins for inline-block positioning
++            // +spec:height-calculation-p001 - §8.3: margin box height = content height + top/bottom padding + borders + margins
+             // For inline-blocks, we need to include margins in the shape size
+             // so that text3 positions them correctly with spacing
+             let margin = &box_props.margin;
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index b5c0f2ed..dff3f55e 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -99,6 +99,7 @@ impl EdgeSizes {
+ // UNRESOLVED VALUE TYPES (for lazy resolution during layout)
+ // ============================================================================
+ 
++// +spec:height-calculation-p001 - §8.3: margin properties specify width of margin area; negative values allowed; applies to all elements except table display types other than table-caption, table, inline-table
+ /// An unresolved CSS margin value.
+ ///
+ /// Margins can be `auto` (for centering) or a length value that needs
+@@ -136,6 +137,7 @@ impl UnresolvedMargin {
+             // +spec:box-model-p004 - §10.6.2/§10.6.3: auto margin-top/margin-bottom used value is 0
+             // +spec:box-model-p008 - CSS Flexbox: auto margins treated as zero for abspos flex child static position
+             // +spec:box-model-p025 - §10.6.3: if margin-top or margin-bottom are auto, their used value is 0
++            // +spec:height-calculation-p001 - §8.3: auto margins - see section on calculating widths and margins for behavior
+             UnresolvedMargin::Auto => 0.0, // Auto is handled separately in layout
+             UnresolvedMargin::Length(pv) => pv.resolve_with_context(ctx, PropertyContext::Margin),
+         }
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 406621bf..42d7ec67 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1316,6 +1316,7 @@ pub fn calculate_used_size_for_node(
+             (constrained_width, constrained_height)
+         }
+         azul_css::props::layout::LayoutBoxSizing::ContentBox => {
++            // +spec:height-calculation-p001 - §8.3: margin box height depends on content height plus top/bottom padding, borders, and margins
+             // content-box: The width/height values set the content size,
+             // border and padding are added outside
+             // CSS 2.2 § 8.4: "The properties that apply to and affect box dimensions are:
+-- 
+2.39.5 (Apple Git-154)
+

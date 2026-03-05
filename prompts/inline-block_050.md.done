@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=114
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:inline-block-p050` markers at four sites that implement the glossary distinction between a block box that establishes a BFC (via `establishes_new_bfc()`) and one that does not (the `false` return path). The code correctly distinguishes these cases for float enclosure and float avoidance behavior.

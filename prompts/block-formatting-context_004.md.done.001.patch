@@ -1,0 +1,65 @@
+From e751a7380dddd044692473dc06623c95bc8dc197 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 11:20:56 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate p004 - vertical BFC
+ layout and margin collapsing
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:block-formatting-context-p004 markers at all implementation sites for
+CSS 2.2 §9.4.1: boxes laid out vertically from top, distance by margins, margins collapse.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 74b79038..e43c6050 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -893,6 +893,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+     // - Float positioning and clearance
+     // - Normal flow block positioning
+ 
++    // +spec:block-formatting-context-p004 - boxes laid out vertically, beginning at top of containing block
+     let mut main_pen = 0.0f32;
+     let mut max_cross_size = 0.0f32;
+ 
+@@ -927,6 +928,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+     // Track if we have any actual content (non-empty blocks)
+     let mut has_content = false;
+ 
++    // +spec:block-formatting-context-p004 - boxes laid out one after the other, vertically
+     let pos_children = tree.children(node_index).to_vec();
+     for &child_index in &pos_children {
+         let child_node = tree.get(child_index).ok_or(LayoutError::InvalidTree)?;
+@@ -1404,6 +1406,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+                 // This was wrong because sibling margins are between boxes (part of content),
+                 // not outside boxes (like escaped margins).
+ 
++                // +spec:block-formatting-context-p004 - vertical margins between adjacent block-level boxes collapse
+                 let collapsed = collapse_margins(last_margin_bottom, child_margin_top);
+                 main_pen += collapsed;
+                 total_sibling_margins += collapsed;
+@@ -1762,7 +1765,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+ 
+         output.positions.insert(child_index, final_pos);
+ 
+-        // Advance the pen past the child's content size
++        // +spec:block-formatting-context-p004 - advance pen vertically past each child
+         // CSS margin collapse: escaped margins are handled via accumulated_top_margin
+         // at the START of layout, not by adjusting positions after layout.
+         // We simply advance by the child's actual size.
+@@ -6194,6 +6197,7 @@ pub fn check_scrollbar_necessity(
+ /// - If both margins are positive, the result is the larger of the two.
+ /// - If both margins are negative, the result is the more negative of the two.
+ /// - If the margins have mixed signs, they are effectively summed.
++// +spec:block-formatting-context-p004 - margin collapsing: max of positive, min of negative, sum if mixed
+ pub fn collapse_margins(a: f32, b: f32) -> f32 {
+     if a.is_sign_positive() && b.is_sign_positive() {
+         a.max(b)
+-- 
+2.39.5 (Apple Git-154)
+

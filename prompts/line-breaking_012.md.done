@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=56
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Added `+spec:line-breaking-p012` marker comments at four implementation sites corresponding to CSS Text Level 3 §5 term definitions: the line breaking process entry point (`kp_layout`), soft wrap opportunities at word separators, forced line breaks via negative-infinity penalty, and the DP-based soft wrap break selection.

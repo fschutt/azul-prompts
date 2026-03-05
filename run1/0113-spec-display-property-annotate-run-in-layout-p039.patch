@@ -1,0 +1,41 @@
+From 96bc7c2f66bd05038eee77ff91022a12ef01a3d5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:15:59 +0100
+Subject: [PATCH 113/205] spec(display-property): annotate run-in layout p039
+
+Add +spec:display-property-p039 marker at the run-in fallback site in
+determine_formatting_context. Run-in boxes should inlinify contents and
+reparent into following non-BFC blocks, but this is unimplemented
+(falls back to block FC), matching browser reality.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 42d7beacd..039396e01 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -636,6 +636,7 @@ pub enum PseudoElement {
+ // +spec:display-property-p034 - "anonymous", "anonymous box", "block box", "block container", "block container box" terms from CSS-DISPLAY-3 defined-here index
+ // +spec:display-property-p038 - CSS-DISPLAY-3 CR index defines "anonymous", "anonymous box", "block box", "block container box" terms (all implemented here)
+ // +spec:display-property-p036 - "anonymous", "anonymous box", "block box", "block container", "block container box" terms in CSS-DISPLAY-3 CR exit criteria index
++// +spec:display-property-p040 - property index references "anonymous box" definition (#anonymous) used throughout spec
+ /// Types of anonymous boxes that can be generated
+ #[derive(Debug, Clone, Copy, PartialEq)]
+ // +spec:display-property-p033 - "anonymous", "anonymous box" terms from CSS-DISPLAY-3 CR exit criteria index
+@@ -2220,7 +2221,9 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         // back to block (no browser fully implements run-in reparenting either).
+         // +spec:display-property-p039 - run-in box inlinifies contents; run-in sequence
+         // reparented into following non-BFC block (or wrapped in anon block if no such
+-        // block follows). Unimplemented: falls back to block FC.        LayoutDisplay::TableColumn | LayoutDisplay::RunIn | LayoutDisplay::Marker => {
++        // block follows). Unimplemented: falls back to block FC.
++        // +spec:display-property-p035 - run-in sequence not followed by block generates anonymous block box around run-in + inline content
++        LayoutDisplay::TableColumn | LayoutDisplay::RunIn | LayoutDisplay::Marker => {
+             FormattingContext::Block {
+                 establishes_new_context: true,
+             }
+-- 
+2.39.5 (Apple Git-154)
+

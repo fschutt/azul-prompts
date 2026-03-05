@@ -1,0 +1,151 @@
+From d1e60824052cd2285b6ae661d2260df9b08c0907 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:34:45 +0100
+Subject: [PATCH] spec(line-breaking): implement text-align-last property
+ (line-breaking-p042)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add text_align_last field to UnifiedConstraints to support CSS §6.3
+text-align-last property. This controls alignment of:
+- The last line of a block
+- Lines right before a forced line break
+
+Implementation in both greedy (cache.rs position_one_line call site) and
+Knuth-Plass (knuth_plass.rs position_lines_from_breaks) layout paths.
+
+When text-align-last is auto (default), uses text-align for alignment
+except when text-align is justify, in which case start is used instead.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs       | 32 ++++++++++++++++++++++++++++++--
+ layout/src/text3/knuth_plass.rs | 26 ++++++++++++++++++++++++--
+ 2 files changed, 54 insertions(+), 4 deletions(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..aa7b6de3 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -701,6 +701,8 @@ pub struct UnifiedConstraints {
+     pub direction: Option<BidiDirection>,
+     pub text_orientation: TextOrientation,
+     pub text_align: TextAlign,
++    // +spec:line-breaking-p042 - §6.3 text-align-last: alignment for last line and lines before forced breaks
++    pub text_align_last: TextAlign,
+     pub text_justify: JustifyContent,
+     pub line_height: f32,
+     pub vertical_align: VerticalAlign,
+@@ -743,6 +745,7 @@ impl Default for UnifiedConstraints {
+             direction: None, // Will default to LTR if not specified
+             text_orientation: TextOrientation::default(),
+             text_align: TextAlign::default(),
++            text_align_last: TextAlign::default(),
+             text_justify: JustifyContent::default(),
+             line_height: 16.0, // A more sensible default
+             vertical_align: VerticalAlign::default(),
+@@ -776,6 +779,7 @@ impl Hash for UnifiedConstraints {
+         self.direction.hash(state);
+         self.text_orientation.hash(state);
+         self.text_align.hash(state);
++        self.text_align_last.hash(state);
+         self.text_justify.hash(state);
+         (self.line_height.round() as usize).hash(state);
+         self.vertical_align.hash(state);
+@@ -804,6 +808,7 @@ impl PartialEq for UnifiedConstraints {
+             && self.direction == other.direction
+             && self.text_orientation == other.text_orientation
+             && self.text_align == other.text_align
++            && self.text_align_last == other.text_align_last
+             && self.text_justify == other.text_justify
+             && round_eq(self.line_height, other.line_height)
+             && self.vertical_align == other.vertical_align
+@@ -6279,14 +6284,37 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+                 )));
+             }
+ 
++            // +spec:line-breaking-p042 - §6.3 text-align-last: determine if this line
++            // uses text-align-last (last line of block, or line right before forced break)
++            let is_last_line = cursor.is_done() && !was_hyphenated;
++            let ends_with_forced_break = line_items.last()
++                .map(|item| matches!(item, ShapedItem::Break { .. }))
++                .unwrap_or(false);
++            let effective_align = if is_last_line || ends_with_forced_break {
++                let tal = fragment_constraints.text_align_last;
++                // text-align-last: auto (default Left) means use text-align,
++                // except when text-align is justify, use start instead
++                if tal == TextAlign::Left && tal == TextAlign::default() {
++                    if fragment_constraints.text_align == TextAlign::Justify {
++                        TextAlign::Start
++                    } else {
++                        fragment_constraints.text_align
++                    }
++                } else {
++                    tal
++                }
++            } else {
++                fragment_constraints.text_align
++            };
++
+             let (mut line_pos_items, line_height) = position_one_line(
+                 line_items,
+                 &line_constraints,
+                 line_top_y,
+                 line_index,
+-                fragment_constraints.text_align,
++                effective_align,
+                 base_direction,
+-                cursor.is_done() && !was_hyphenated,
++                is_last_line,
+                 fragment_constraints,
+                 debug_messages,
+                 fonts,
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..49469120 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -374,8 +374,30 @@ fn position_lines_from_breaks(
+         let mut extra_per_space = 0.0;
+         let line_width: f32 = line_items.iter().map(|i| get_item_measure(i, false)).sum();
+ 
++        // +spec:line-breaking-p042 - §6.3 text-align-last: use text_align_last for
++        // the last line and lines ending with a forced break
++        let ends_with_forced_break = line_nodes.iter().any(|n| matches!(
++            n, LayoutNode::Penalty { penalty, .. } if *penalty <= -INFINITY_BADNESS
++        ));
++        let effective_align = if is_last_line || ends_with_forced_break {
++            let tal = constraints.text_align_last;
++            if tal == TextAlign::Left && tal == TextAlign::default() {
++                if constraints.text_align == TextAlign::Justify {
++                    TextAlign::Start
++                } else {
++                    constraints.text_align
++                }
++            } else {
++                tal
++            }
++        } else {
++            constraints.text_align
++        };
++
++        // +spec:line-breaking-p042 - §6.3 text-align-last: justify last line if text-align-last is Justify
+         let should_justify = constraints.text_justify != JustifyContent::None
+-            && (!is_last_line || constraints.text_align == TextAlign::JustifyAll);
++            && (!is_last_line || constraints.text_align == TextAlign::JustifyAll
++                || effective_align == TextAlign::Justify || effective_align == TextAlign::JustifyAll);
+ 
+         // Get the available width as f32 for calculations
+         // For MinContent/MaxContent, we use the actual computed line_width
+@@ -425,7 +447,7 @@ fn position_lines_from_breaks(
+         // +spec:containing-block-p037 - §6.1 text-align: alignment is w.r.t. line box start/end sides, NOT viewport or containing block
+         // Resolve the physical alignment here, inside the function,
+         // just like in position_one_line
+-        let physical_align = match (constraints.text_align, base_direction) {
++        let physical_align = match (effective_align, base_direction) {
+             (TextAlign::Start, BidiDirection::Ltr) => TextAlign::Left,
+             (TextAlign::Start, BidiDirection::Rtl) => TextAlign::Right,
+             (TextAlign::End, BidiDirection::Ltr) => TextAlign::Right,
+-- 
+2.39.5 (Apple Git-154)
+

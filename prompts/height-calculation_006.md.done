@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=74
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:height-calculation-p006` markers at §10.6.1 (inline non-replaced height based on font metrics, height property does not apply) and §10.6.3 (block-level non-replaced in normal flow with overflow:visible, including the overflow-propagated-to-viewport case) implementation sites. Existing p006 markers already covered §10.6 tentative height note, §10.6.2 replaced element rules, and auto margin=0 handling.

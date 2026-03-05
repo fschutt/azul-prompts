@@ -1,0 +1,43 @@
+From 38852d1786c3a5e9870c0eba732cc9cfb131a81a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 12:55:38 +0100
+Subject: [PATCH] =?UTF-8?q?spec(margin-collapsing):=20annotate=20=C2=A74.5?=
+ =?UTF-8?q?=20automatic=20minimum=20size=20of=20flex=20items=20(margin-col?=
+ =?UTF-8?q?lapsing-p044)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/taffy_bridge.rs | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/layout/src/solver3/taffy_bridge.rs b/layout/src/solver3/taffy_bridge.rs
+index 64a71234..533f4553 100644
+--- a/layout/src/solver3/taffy_bridge.rs
++++ b/layout/src/solver3/taffy_bridge.rs
+@@ -656,6 +656,9 @@ impl<'a, 'b, T: ParsedFontTrait> TaffyBridge<'a, 'b, T> {
+             height: taffy_height,
+         };
+ 
++        // +spec:margin-collapsing-p044 - Flexbox §4.5: overflow:hidden/scroll/auto on a flex item
++        // sets automatic minimum size to 0 (overriding the content-based minimum),
++        // preventing the item from expanding beyond its explicit size.
+         // Overflow — CRITICAL for scroll containers.
+         // Without this, Taffy's flexbox algorithm uses content size as automatic
+         // minimum size, causing flex containers with overflow:auto/scroll to
+@@ -670,6 +673,10 @@ impl<'a, 'b, T: ParsedFontTrait> TaffyBridge<'a, 'b, T> {
+         };
+ 
+         // Min/Max Size
++        // +spec:margin-collapsing-p044 - Flexbox §4.5 automatic minimum size of flex items:
++        // min-width/min-height:auto resolves to content-based minimum (specified size suggestion,
++        // transferred size suggestion, or content size suggestion). Taffy handles the algorithm;
++        // we map Auto to Dimension::Auto so Taffy applies §4.5 correctly.
+         // NOTE: In CSS, the default min-width/min-height for flex items is `auto`
+         // (which resolves to `min-content`), preventing them from shrinking below
+         // their content size. We must map Auto to Dimension::Auto, NOT to 0px.
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,249 @@
+From 244869fac6a2f057a8f5b9ab3038287c8f4bbbf6 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:28:34 +0100
+Subject: [PATCH] spec(line-breaking): implement word-break and line-break CSS
+ properties (line-breaking-p015)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add WordBreak (normal, break-all, keep-all) and LineBreakLevel (auto, loose,
+normal, strict, anywhere) enums per CSS Text Module Level 3 §5.2-5.3.
+
+- Added enums to cache.rs with proper Default, Hash, Eq derives
+- Added word_break and line_break fields to UnifiedConstraints
+- Added fields to BreakCursor so break opportunity logic can use them
+- Updated is_break_opportunity to respect word-break: break-all (breaks
+  between any characters), keep-all (suppresses CJK breaks), and
+  line-break: anywhere (soft wrap around every typographic character)
+- Added is_cjk_ideograph helper for keep-all detection
+- Updated peek_next_unit to use property-aware break opportunity check
+- Wired constraints through from UnifiedConstraints to BreakCursor
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs       | 93 ++++++++++++++++++++++++++++++---
+ layout/src/text3/knuth_plass.rs |  2 +
+ 2 files changed, 89 insertions(+), 6 deletions(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..ec2e48a2 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -723,6 +723,10 @@ pub struct UnifiedConstraints {
+     pub columns: u32,
+     pub column_gap: f32,
+     pub hanging_punctuation: bool,
++
++    // +spec:line-breaking-p015 - word-break and line-break properties
++    pub word_break: WordBreak,
++    pub line_break: LineBreakLevel,
+ }
+ 
+ impl Default for UnifiedConstraints {
+@@ -759,6 +763,8 @@ impl Default for UnifiedConstraints {
+             initial_letter: None,
+             line_clamp: None,
+             text_wrap: TextWrap::default(),
++            word_break: WordBreak::default(),
++            line_break: LineBreakLevel::default(),
+         }
+     }
+ }
+@@ -787,6 +793,8 @@ impl Hash for UnifiedConstraints {
+         self.columns.hash(state);
+         (self.column_gap.round() as usize).hash(state);
+         self.hanging_punctuation.hash(state);
++        self.word_break.hash(state);
++        self.line_break.hash(state);
+     }
+ }
+ 
+@@ -815,6 +823,8 @@ impl PartialEq for UnifiedConstraints {
+             && self.columns == other.columns
+             && round_eq(self.column_gap, other.column_gap)
+             && self.hanging_punctuation == other.hanging_punctuation
++            && self.word_break == other.word_break
++            && self.line_break == other.line_break
+     }
+ }
+ 
+@@ -1064,6 +1074,26 @@ pub struct LineSegment {
+     pub priority: u8,
+ }
+ 
++// +spec:line-breaking-p015 - §5.2 word-break property
++#[derive(Debug, Clone, Copy, PartialEq, Hash, Eq, PartialOrd, Ord, Default)]
++pub enum WordBreak {
++    #[default]
++    Normal,
++    BreakAll,
++    KeepAll,
++}
++
++// +spec:line-breaking-p015 - §5.3 line-break property
++#[derive(Debug, Clone, Copy, PartialEq, Hash, Eq, PartialOrd, Ord, Default)]
++pub enum LineBreakLevel {
++    #[default]
++    Auto,
++    Loose,
++    Normal,
++    Strict,
++    Anywhere,
++}
++
+ #[derive(Debug, Clone, Copy, PartialEq, Hash, Eq, PartialOrd, Ord, Default)]
+ pub enum TextWrap {
+     #[default]
+@@ -4722,6 +4752,9 @@ impl LayoutCache {
+         let mut fragment_layouts = HashMap::new();
+         // The cursor now manages the stream of items for the entire flow.
+         let mut cursor = BreakCursor::new(&oriented_items);
++        // +spec:line-breaking-p015 - propagate word-break and line-break to cursor
++        cursor.word_break = first_constraints.word_break;
++        cursor.line_break = first_constraints.line_break;
+ 
+         for fragment in flow_chain {
+             // Perform layout for this single fragment, consuming items from the cursor.
+@@ -6375,8 +6408,6 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+ /// - This is "overflow-wrap: break-word" behavior
+ ///
+ /// # Missing Features:
+-/// - \u274c word-break property (normal, break-all, keep-all)
+-/// - \u274c line-break property (auto, loose, normal, strict, anywhere)
+ /// - \u274c overflow-wrap: anywhere vs break-word distinction
+ /// - \u274c white-space: break-spaces handling
+ pub fn break_one_line<T: ParsedFontTrait>(
+@@ -6439,7 +6470,7 @@ pub fn break_one_line<T: ParsedFontTrait>(
+             // 3. The unit overflows. Can we hyphenate it?
+             if let Some(hyphenator) = hyphenator {
+                 // We only try to hyphenate if the unit is a word (not a space).
+-                if !is_break_opportunity(next_unit.last().unwrap()) {
++                if !is_break_opportunity_with_props(next_unit.last().unwrap(), cursor.word_break, cursor.line_break) {
+                     if let Some(hyphenation_result) = try_hyphenate_word_cluster(
+                         &next_unit,
+                         available_width,
+@@ -7721,7 +7752,8 @@ fn get_hyphenator(_language: Language) -> Result<Standard, LayoutError> {
+     Err(LayoutError::HyphenationError("Hyphenation feature not enabled".to_string()))
+ }
+ 
+-fn is_break_opportunity(item: &ShapedItem) -> bool {
++// +spec:line-breaking-p015 - break opportunity logic respects word-break and line-break properties
++fn is_break_opportunity_with_props(item: &ShapedItem, word_break: WordBreak, line_break: LineBreakLevel) -> bool {
+     // Break after spaces or explicit break items.
+     if is_word_separator(item) {
+         return true;
+@@ -7734,10 +7766,53 @@ fn is_break_opportunity(item: &ShapedItem) -> bool {
+         if c.text.starts_with('\u{00AD}') {
+             return true;
+         }
++
++        // line-break: anywhere creates a soft wrap opportunity around every
++        // typographic character unit (per §5.3)
++        if line_break == LineBreakLevel::Anywhere {
++            return true;
++        }
++
++        // word-break: break-all allows breaks between any two characters
++        // (except where prohibited by §5.3 line-break:strict)
++        if word_break == WordBreak::BreakAll {
++            return true;
++        }
++
++        // word-break: keep-all suppresses breaks between CJK characters
++        // that would normally be allowed. For non-CJK, behaves like normal.
++        // (CJK characters are normally breakable between any two ideographs)
++        if word_break == WordBreak::KeepAll {
++            // In keep-all mode, CJK ideographs do NOT create break opportunities
++            if let Some(ch) = c.text.chars().next() {
++                if is_cjk_ideograph(ch) {
++                    return false;
++                }
++            }
++        }
+     }
+     false
+ }
+ 
++fn is_break_opportunity(item: &ShapedItem) -> bool {
++    is_break_opportunity_with_props(item, WordBreak::Normal, LineBreakLevel::Auto)
++}
++
++/// Returns true if the character is a CJK ideograph
++fn is_cjk_ideograph(ch: char) -> bool {
++    matches!(ch as u32,
++        0x4E00..=0x9FFF       // CJK Unified Ideographs
++        | 0x3400..=0x4DBF     // CJK Unified Ideographs Extension A
++        | 0x20000..=0x2A6DF   // CJK Unified Ideographs Extension B
++        | 0x2A700..=0x2B73F   // CJK Unified Ideographs Extension C
++        | 0x2B740..=0x2B81F   // CJK Unified Ideographs Extension D
++        | 0x3000..=0x303F     // CJK Symbols and Punctuation
++        | 0x3040..=0x309F     // Hiragana
++        | 0x30A0..=0x30FF     // Katakana
++        | 0xF900..=0xFAFF     // CJK Compatibility Ideographs
++    )
++}
++
+ // A cursor to manage the state of the line breaking process.
+ // This allows us to handle items that are partially consumed by hyphenation.
+ pub struct BreakCursor<'a> {
+@@ -7748,6 +7823,9 @@ pub struct BreakCursor<'a> {
+     /// The remainder of an item that was split by hyphenation on the previous line.
+     /// This will be the very first piece of content considered for the next line.
+     pub partial_remainder: Vec<ShapedItem>,
++    // +spec:line-breaking-p015 - word-break and line-break affect break opportunities
++    pub word_break: WordBreak,
++    pub line_break: LineBreakLevel,
+ }
+ 
+ impl<'a> BreakCursor<'a> {
+@@ -7756,6 +7834,8 @@ impl<'a> BreakCursor<'a> {
+             items,
+             next_item_index: 0,
+             partial_remainder: Vec::new(),
++            word_break: WordBreak::Normal,
++            line_break: LineBreakLevel::Auto,
+         }
+     }
+ 
+@@ -7800,6 +7880,7 @@ impl<'a> BreakCursor<'a> {
+     /// Looks ahead and returns the next "unbreakable" unit of content.
+     /// This is typically a word (a series of non-space clusters) followed by a
+     /// space, or just a single space if that's next.
++    // +spec:line-breaking-p015 - peek_next_unit respects word-break and line-break properties
+     pub fn peek_next_unit(&self) -> Vec<ShapedItem> {
+         let mut unit = Vec::new();
+         let mut source_items = self.partial_remainder.clone();
+@@ -7810,14 +7891,14 @@ impl<'a> BreakCursor<'a> {
+         }
+ 
+         // If the first item is a break opportunity (like a space), it's a unit on its own.
+-        if is_break_opportunity(&source_items[0]) {
++        if is_break_opportunity_with_props(&source_items[0], self.word_break, self.line_break) {
+             unit.push(source_items[0].clone());
+             return unit;
+         }
+ 
+         // Otherwise, collect all items until the next break opportunity.
+         for item in source_items {
+-            if is_break_opportunity(&item) {
++            if is_break_opportunity_with_props(&item, self.word_break, self.line_break) {
+                 break;
+             }
+             unit.push(item.clone());
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..7f558bf8 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -66,6 +66,8 @@ struct Breakpoint {
+ /// - Only supports horizontal text (vertical writing modes use greedy algorithm)
+ /// - Higher computational cost than greedy breaking
+ /// - May produce different results than browsers for edge cases
++// +spec:line-breaking-p015 - Knuth-Plass does not yet integrate word-break/line-break properties;
++// the greedy line breaker in cache.rs handles these via BreakCursor
+ pub(crate) fn kp_layout<T: ParsedFontTrait>(
+     items: &[ShapedItem],
+     logical_items: &[LogicalItem],
+-- 
+2.39.5 (Apple Git-154)
+

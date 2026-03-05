@@ -1,0 +1,46 @@
+From b76f76892db2bc82079d6e5defde2d6138908a7f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:49:38 +0100
+Subject: [PATCH] spec(box-model): annotate flex container line-sizing width
+ calculation
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark the code paths implementing §9.2 line-sizing: the available width
+for a flex container is its containing block's width minus the container's
+own margin, border, and padding in the horizontal dimension.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs     | 1 +
+ layout/src/solver3/sizing.rs | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 74b79038..a6a4e04a 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -417,6 +417,7 @@ fn layout_flex_grid<T: ParsedFontTrait>(
+     node_index: usize,
+     constraints: &LayoutConstraints,
+ ) -> Result<BfcLayoutResult> {
++    // +spec:box-model-p037 - §9.2 line-sizing: available space for flex layout derived from containing block minus container's margin/border/padding (already subtracted in sizing.rs)
+     // Available space comes directly from constraints - margins are handled by Taffy
+     let available_space = TaffySize {
+         width: AvailableSpace::Definite(constraints.available_size.width),
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index aae768c6..8aa156a8 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1088,6 +1088,7 @@ pub fn calculate_used_size_for_node(
+                     // 'auto' width fills the containing block (minus margins, borders, padding).
+                     // CSS 2.1 Section 10.3.3: width = containing_block_width - margin_left -
+                     // margin_right - border_left - border_right - padding_left - padding_right
++                    // +spec:box-model-p037 - §9.2 line-sizing: flex container available width = containing block width minus flex container margin, border, padding in horizontal dimension
+                     //
+                     // Note: Flex/Grid CONTAINERS behave like blocks for sizing purposes.
+                     // Flex/Grid ITEMS have different sizing, but that's handled by Taffy
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=56
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Verified that §10.6.4's margin resolution for absolutely positioned non-replaced elements (when none of top/height/bottom are auto) is correctly implemented in `positioning.rs:317-346`. All four cases (both margins auto → equal split, one margin auto → solve for it, over-constrained → ignore bottom) match the spec. Added an entry-point marker comment.

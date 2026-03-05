@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=3
+elapsed_secs=246
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `css/src/props/layout/dimensions.rs`, `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Fixed `LayoutHeight::MinContent` to resolve to automatic size (equivalent to `max_content_height`) per css-sizing-3 §3.2 which says block-axis min-content/max-content are equivalent to the automatic size. Added `FitContent(PixelValue)` variant to both `LayoutWidth` and `LayoutHeight` with parsing support and the spec formula `min(max-content, max(min-content, <arg>))`. Added non-negative inner size floor (`.max(0.0)`) on both `resolved_width` and `resolved_height`.

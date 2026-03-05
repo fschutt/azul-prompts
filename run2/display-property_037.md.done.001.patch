@@ -1,0 +1,52 @@
+From a0c30a8648f8d3f6fd20cfefc57271a2a4fa309f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:50:06 +0100
+Subject: [PATCH] =?UTF-8?q?spec(display-property):=20annotate=20=C2=A75=20?=
+ =?UTF-8?q?run-in=20layout=20fixup=20points=20(display-property-p037)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add p037 marker at process_block_children where run-in sequence fixup
+should occur before CSS2§9.2 anonymous block/inline fixup. Expand the
+FC dispatch marker to detail reparenting rules (after ::marker, before
+::before) and anonymous block wrapping fallback.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 12 ++++++++----
+ 1 file changed, 8 insertions(+), 4 deletions(-)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..f429addc 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -957,6 +957,9 @@ impl LayoutTreeBuilder {
+     // +spec:display-property-p018 - anonymous block boxes: inline content chunks around block-level elements get wrapped in anonymous block boxes (CSS2§9.2.1.1)
+     // +spec:display-property-p017 - if a block container has a block-level box inside it, force it to have only block-level boxes by wrapping inline runs in anonymous block boxes (CSS2§9.2.1.1)
+     // +spec:display-property-p032 - boxes which blockify their contents can't directly contain inline-level content; inline runs wrapped in anonymous block container (CSS-DISPLAY-3 Appendix C)
++    // +spec:display-property-p037 - run-in fixup should occur here before CSS2§9.2 anonymous block/inline fixup;
++    // run-in sequence followed by non-BFC block should be reparented into it, otherwise wrapped in
++    // anonymous block. Currently unimplemented: run-in falls back to block (CSS-DISPLAY-3 §5).
+     /// Handles children of a block-level element, creating anonymous block
+     /// wrappers for consecutive runs of inline-level children if necessary.
+     fn process_block_children(
+@@ -2402,10 +2405,11 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         LayoutDisplay::Grid | LayoutDisplay::InlineGrid => FormattingContext::Grid,
+ 
+         // These less common display types default to block behavior
+-        // +spec:display-property-p037 - run-in layout: spec says run-in sequence followed by
+-        // a non-BFC block box should be reparented into that block; otherwise an anonymous block
+-        // wraps the run-in and following inline content. Currently unimplemented; run-in falls
+-        // back to block (no browser fully implements run-in reparenting either).
++        // +spec:display-property-p037 - run-in layout fallback: spec says run-in box inlinifies
++        // its contents and run-in sequence followed by a non-BFC block is reparented into it
++        // (after ::marker, before ::before); otherwise anonymous block wraps run-in + inline
++        // content. Fixup occurs before CSS2§9.2 anonymous block fixup. Currently unimplemented;
++        // run-in falls back to block FC (no browser fully implements run-in reparenting either).
+         // +spec:display-property-p039 - run-in box inlinifies contents; run-in sequence
+         // reparented into following non-BFC block (or wrapped in anon block if no such
+         // block follows). Unimplemented: falls back to block FC.
+-- 
+2.39.5 (Apple Git-154)
+

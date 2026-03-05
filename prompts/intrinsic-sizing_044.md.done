@@ -1,0 +1,11 @@
+action=FIXED
+patches=1
+slot=7
+elapsed_secs=128
+
+--- AGENT OUTPUT ---
+Commit succeeded (the error is just from the stray `parameter` tag).
+
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Fixed flex container intrinsic size computation in `calculate_node_intrinsic_sizes_stub` — min-content contributions are now tracked separately from max-content, and single-line flex correctly sums min-content widths instead of taking the max. Added `+spec:intrinsic-sizing-p044` markers at the stub function, the fallback dispatch in `calculate_node_intrinsic_sizes`, and both horizontal/vertical branches.

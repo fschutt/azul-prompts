@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=104
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/positioning.rs`, `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Added `+spec:positioning-p050` markers at 6 implementation sites covering §9.8.3 (float shortens line boxes, clear property pushes sibling below float) and §9.8.4 (absolute positioning uses nearest positioned ancestor as CB, position:relative makes box serve as CB, top/left offsets relative to CB, fallback to initial CB).

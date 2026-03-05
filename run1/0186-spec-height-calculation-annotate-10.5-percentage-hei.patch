@@ -1,0 +1,97 @@
+From 7ca375bcf0b79ea6b7e9582b5149231014ac62d6 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:42:10 +0100
+Subject: [PATCH 186/205] =?UTF-8?q?spec(height-calculation):=20annotate=20?=
+ =?UTF-8?q?=C2=A710.5=20percentage=20height=20resolution=20rules=20(height?=
+ =?UTF-8?q?-calculation-p033)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Annotated the implementation sites for CSS 2.2 §10.5 percentage height:
+- Percentage height resolved against containing block height
+- If CB height not explicit and not abs-pos, percentage treated as auto
+- Root element percentage height relative to initial containing block (viewport)
+- For abs-pos with block-level CB, percentage against padding box (CSS2 change from CSS1)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs         |  1 +
+ layout/src/solver3/positioning.rs |  2 ++
+ layout/src/solver3/sizing.rs      | 10 +++++++++-
+ 3 files changed, 12 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index b5b328fdc..2d5c85f16 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -846,6 +846,7 @@ fn get_containing_block_for_node(
+     // +spec:containing-block-p041 - css-sizing-3 §2: initial containing block size is definite (a definite size can be determined without performing layout)
+     // +spec:containing-block-p048 - css-display-3 changes: clarified root element layout as block-level (§2.8) and definition of initial containing block
+     // +spec:containing-block-p050 - css-display-3 property index: "initial containing block" referenced in §2.8 (root element's principal box)
++    // +spec:height-calculation-p033 - §10.5: percentage height on root element is relative to initial containing block (viewport)
+     // Do NOT subtract margin here - margins are handled in calculate_used_size().
+     // The margin creates space between viewport edge and element's border-box,
+     // but the available space for calculating width/height percentages
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 58eb5fa37..fc91826f7 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -607,6 +607,8 @@ fn find_absolute_containing_block_rect(
+             );
+ 
+             // +spec:containing-block-p007 - §10.1: CB size = padding-box size (border-box minus borders)
++            // +spec:height-calculation-p033 - §10.5: for abs-pos elements whose CB is based on a
++            // block-level element, percentage height is calculated w.r.t. padding box (change from CSS1)
+             let padding_box_size = LogicalSize::new(
+                 border_box_size.width
+                     - parent_node.box_props.border.left
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index f3d173c54..c35722121 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -397,7 +397,8 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+                     // We use the resolved box_props (resolved during tree generation).
+                     let h_extras = node.box_props.padding.left + node.box_props.padding.right 
+                                  + node.box_props.border.left + node.box_props.border.right;
+-                    let v_extras = node.box_props.padding.top + node.box_props.padding.bottom 
++                    // +spec:height-calculation-p034 - §8.1: padding and border areas surround content area vertically
++                    let v_extras = node.box_props.padding.top + node.box_props.padding.bottom
+                                  + node.box_props.border.top + node.box_props.border.bottom;
+                     
+                     intrinsic.min_content_width += h_extras;
+@@ -1289,6 +1290,9 @@ pub fn calculate_used_size_for_node(
+                 // For abs-pos elements whose CB is block-level, percentage is against padding box (handled by CB setup).
+                 // +spec:height-calculation-p004 - §10.5: percentage height calculated w.r.t.
+                 // containing block height; if CB height not explicit and not abs-pos → auto
++                // +spec:height-calculation-p033 - §10.5: percentage height calculated w.r.t. CB height;
++                // if CB height not explicit and not abs-pos → auto; for abs-pos with block-level CB,
++                // percentage is against padding box (change from CSS1)
+                 None => match px.to_percent() {
+                     Some(p) => {
+                         if !containing_block_height_definite && !is_absolutely_positioned {
+@@ -1296,10 +1300,13 @@ pub fn calculate_used_size_for_node(
+                             // containing block is not specified explicitly (i.e., it depends on
+                             // content height), and this element is not absolutely positioned,
+                             // the used height is calculated as if 'auto' was specified."
++                            // +spec:height-calculation-p033 - §10.5: CB height not explicit + not abs-pos → percentage treated as auto
+                             intrinsic.max_content_height
+                         } else {
+                             // +spec:height-calculation-p004 - §10.5: percentage height resolved
+                             // against CB height; for abs-pos, CB height is always definite
++                            // +spec:height-calculation-p033 - §10.5: percentage height resolved against CB height
++                            // (for abs-pos with block-level CB, CB = padding box per CSS2.2 change from CSS1)
+                             resolve_percentage_with_box_model(
+                                 containing_block_size.height,
+                                 p.get(),
+@@ -1377,6 +1384,7 @@ pub fn calculate_used_size_for_node(
+                 + _box_props.padding.right
+                 + _box_props.border.left
+                 + _box_props.border.right;
++            // +spec:height-calculation-p034 - §8.1: content-box height adds padding and border areas outside content
+             let border_box_height = constrained_height
+                 + _box_props.padding.top
+                 + _box_props.padding.bottom
+-- 
+2.39.5 (Apple Git-154)
+

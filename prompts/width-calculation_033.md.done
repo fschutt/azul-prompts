@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=4
+elapsed_secs=150
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added RTL over-constrained handling for §10.3.3 block-level non-replaced elements. When no margins are auto and values are over-constrained, LTR ignores margin-right (positions at margin-left, unchanged), while RTL now ignores margin-left and positions from the right edge using margin-right. Added `+spec:width-calculation-p033` marker at the implementation site.

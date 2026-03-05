@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=136
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:display-property-p032` marker comments at `process_block_children` (which wraps inline-level content in anonymous block containers when a box blockifies its contents) and `establishes_new_block_formatting_context` (which ensures only block-level box types can establish independent formatting contexts, not non-replaced inlines). The existing implementation correctly handles the CSS-DISPLAY-3 Appendix C guidelines.

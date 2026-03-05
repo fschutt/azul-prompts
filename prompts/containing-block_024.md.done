@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=38
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Added `+spec:containing-block-p024` marker at `layout_document()` entry point for §9.1's description that the visual formatting model generates boxes and layout is governed by box dimensions/type, positioning scheme, relationships, and external information (viewport). Existing markers at lines 748-750 and 799 already covered §9.1.2 containing block semantics.

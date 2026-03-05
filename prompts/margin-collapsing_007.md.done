@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=74
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:margin-collapsing-p007` markers at two sites: the replaced element intrinsic size calculation (where aspect ratios determine width/height from one known dimension) and the `apply_width_constraints` function (where the §10.4 constraint violation table should implement cross-dimension transfer via aspect ratio, currently only simple clamping).

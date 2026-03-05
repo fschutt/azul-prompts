@@ -1,0 +1,38 @@
+From 59df0aea1a8f2d14bc76f90319c579ce61895e9d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:03:15 +0100
+Subject: [PATCH] =?UTF-8?q?spec(height-calculation):=20annotate=20=C2=A78.?=
+ =?UTF-8?q?3=20margin=20property=20applicability=20and=20percentage=20reso?=
+ =?UTF-8?q?lution=20(height-calculation-p042)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..53cec418 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1965,6 +1965,7 @@ fn collect_box_props(
+     // +spec:box-model-p018 - §17.5: internal table elements do not have margins
+     // +spec:box-model-p019 - §17.5: internal table elements do not have margins; cells have padding, boxes have content and borders
+     // +spec:height-calculation-p048 - §8.3: margin properties apply to all elements except internal table display types (not table-caption, table, inline-table)
++    // +spec:height-calculation-p042 - §8.3: margin applies to all elements except table display types other than table-caption, table, inline-table
+     // "These boxes have content and borders and cells have padding as well.
+     //  Internal table elements do not have margins."
+     let display_type = get_display_type(styled_dom, dom_id);
+@@ -1983,6 +1984,7 @@ fn collect_box_props(
+         },
+         // +spec:height-calculation-p032 - §8.3: vertical margins have no effect on non-replaced inline elements
+         // +spec:height-calculation-p048 - §8.3: margin-top/margin-bottom have no effect on non-replaced inline elements
++        // +spec:height-calculation-p042 - §8.3: margin-top/margin-bottom have no effect on non-replaced inline elements
+         // "These properties apply to all elements, but vertical margins will not have
+         //  any effect on non-replaced inline elements."
+         LayoutDisplay::Inline => {
+-- 
+2.39.5 (Apple Git-154)
+

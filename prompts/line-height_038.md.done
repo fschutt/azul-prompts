@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=52
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/glyphs.rs`
+- **DESCRIPTION**: Added `+spec:line-height-p038` markers at all four baseline calculation sites in glyphs.rs, documenting that the "baseline" term is defined by [CSS-INLINE-3] as referenced in the cross-reference index paragraph.

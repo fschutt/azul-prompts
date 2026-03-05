@@ -1,0 +1,49 @@
+From 173944103fee19b35bafd17ce594dbbfa2b296ee Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:46:35 +0100
+Subject: [PATCH] =?UTF-8?q?spec(containing-block):=20annotate=20=C2=A72=20?=
+ =?UTF-8?q?css-sizing-3=20definite/indefinite=20size=20terminology=20(cont?=
+ =?UTF-8?q?aining-block-p041)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/cache.rs  | 4 ++++
+ layout/src/solver3/sizing.rs | 1 +
+ 2 files changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/cache.rs b/layout/src/solver3/cache.rs
+index 1d287b93..7e05919e 100644
+--- a/layout/src/solver3/cache.rs
++++ b/layout/src/solver3/cache.rs
+@@ -100,9 +100,13 @@ pub enum AvailableWidthType {
+     // +spec:containing-block-p041 - css-sizing-3 §2: definite size = determined without layout (length, percentage resolved against definite, or initial CB size)
+     /// A definite pixel value (or percentage resolved to pixels).
+     Definite,
++    // +spec:containing-block-p041 - css-sizing-3 §2: indefinite size = not definite; indefinite available space is essentially infinite
+     /// Shrink-to-fit: the smallest size that doesn't cause overflow.
++    /// This represents an indefinite available space per css-sizing-3 §2.
+     MinContent,
++    // +spec:containing-block-p041 - css-sizing-3 §2: indefinite size = not definite; indefinite available space is essentially infinite
+     /// Use all available space: the largest size the content can use.
++    /// This represents an indefinite available space per css-sizing-3 §2.
+     MaxContent,
+ }
+ 
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..b4ffa8b0 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1125,6 +1125,7 @@ pub fn calculate_used_size_for_node(
+     // Whether the containing block's height is explicitly specified (not auto/content-dependent).
+     // +spec:height-calculation-p004 - §10.5: percentage height requires CB height to be explicit;
+     // if CB height depends on content and element is not abs-pos, percentage → auto
++    // +spec:containing-block-p041 - css-sizing-3 §2: a percentage resolved solely against definite sizes is itself definite; if CB height is indefinite, percentage is not definite
+     containing_block_height_definite: bool,
+ ) -> Result<LogicalSize> {
+     let Some(id) = dom_id else {
+-- 
+2.39.5 (Apple Git-154)
+

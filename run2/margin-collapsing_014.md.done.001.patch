@@ -1,0 +1,38 @@
+From 997a50e969853025bd1c089a547d07967c2a1267 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:51:46 +0100
+Subject: [PATCH] =?UTF-8?q?spec(margin-collapsing):=20annotate=20=C2=A79.1?=
+ =?UTF-8?q?.1=20viewport=20governs=20layout=20and=20initial=20containing?=
+ =?UTF-8?q?=20block=20(margin-collapsing-p014)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index e3bc9e34..acea2bce 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -445,6 +445,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+         debug_messages,
+         counters: &mut counter_values,
+         // +spec:floats-p019 - §9.1: external information (viewport size) governs layout
++        // +spec:margin-collapsing-p014 - §9.1.1: viewport size governs document layout; layout changes when viewport is resized
+         viewport_size: viewport.size,
+         fragmentation_context: None,
+         cursor_is_visible,
+@@ -831,6 +832,7 @@ fn get_containing_block_for_node(
+     }
+     
+     // +spec:containing-block-p042 - css-sizing-3 cross-references "initial containing block" term defined in CSS2 §10.1
++    // +spec:margin-collapsing-p014 - §9.1.1: initial containing block dimensions derived from viewport; layout changes when viewport is resized
+     // +spec:containing-block-p010 - §9.1.1: initial containing block dimensions derived from viewport; layout changes when viewport is resized
+     // +spec:containing-block-p003 - §10.1: initial containing block has dimensions of viewport, anchored at canvas origin
+     // +spec:box-model-p011 - §10.1: initial containing block = viewport dimensions, anchored at canvas origin
+-- 
+2.39.5 (Apple Git-154)
+

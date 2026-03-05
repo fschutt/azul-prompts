@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=90
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`, `layout/src/solver3/fc.rs`, `layout/src/solver3/cache.rs`
+- **DESCRIPTION**: Added `+spec:positioning-p041` markers at implementation sites where CSS-POSITION-3 terms (position property, static position, relative positioning, top/right/bottom/left offsets) referenced by css-flexbox-1's cross-reference index are used in the layout engine.

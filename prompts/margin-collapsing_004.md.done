@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=62
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:margin-collapsing-p004` markers at the box-sizing conversion code (sizing.rs:1417, 1429) which correctly ensures used values refer to the border box, matching CSS Sizing 3 §3.3's requirement that used values exposed through getComputedStyle() refer to the border box.

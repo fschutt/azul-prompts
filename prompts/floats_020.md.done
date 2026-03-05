@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=60
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Added `+spec:floats-p020` markers at the box generation entry point (`generate_layout_tree`) and the layout orchestration site in `mod.rs`, supplementing the three existing markers in `fc.rs`. The §9.1 intro paragraph describes that layout is governed by box type, positioning scheme (normal flow, float, absolute), element relationships, and external info (viewport) — all of which are correctly implemented across these sites.

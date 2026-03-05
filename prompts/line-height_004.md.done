@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=210
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/text3/glyphs.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:line-height-p004` markers at all implementation sites for CSS 2.2 §10.8.1 (leading, half-leading, vertical-align). Documented known deviations: half-leading not applied to alignment box for inline non-replaced elements, text-top/text-bottom use line box edges instead of parent's content area, baseline fallback for elements without a baseline not implemented, and `<percentage>`/`<length>` vertical-align values not parsed at CSS level.

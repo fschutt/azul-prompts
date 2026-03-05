@@ -1,0 +1,344 @@
+From a074e034777099fc75f24df264755324f9e04017 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:14:56 +0100
+Subject: [PATCH] =?UTF-8?q?spec(table-layout):=20fix=20=C2=A717.2.1=20anon?=
+ =?UTF-8?q?ymous=20table=20object=20generation=20(table-layout-p021)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Three bugs fixed in the anonymous table box generation per CSS 2.2 §17.2.1:
+
+1. process_table_children: was only wrapping TableCell children in anonymous
+   rows, but spec says ALL non-proper-table-children should be wrapped.
+   Added is_proper_table_child() helper matching the spec definition
+   (row-group, header-group, footer-group, row, column, column-group, caption).
+
+2. process_table_row_group_children: was delegating to process_table_children
+   which checked for TableCell. Now has own logic that correctly wraps
+   non-TableRow children in anonymous rows per spec.
+
+3. process_table_row_children: was creating a SEPARATE anonymous cell per
+   non-cell child. Spec says consecutive non-cell siblings should be grouped
+   into ONE anonymous table-cell box. Fixed to accumulate and batch.
+
+Also fixed dispatch: InlineTable now routes to process_table_children,
+and TableHeaderGroup/TableFooterGroup now route to process_table_row_group_children.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 195 ++++++++++++++++++++----------
+ 1 file changed, 133 insertions(+), 62 deletions(-)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668e..753f80ca2 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -912,10 +912,14 @@ impl LayoutTreeBuilder {
+             | LayoutDisplay::ListItem => {
+                 self.process_block_children(styled_dom, dom_id, node_idx, debug_messages)?
+             }
+-            LayoutDisplay::Table => {
++            // +spec:table-layout-p021 - §17.2.1: table and inline-table dispatch to same child wrapper logic
++            LayoutDisplay::Table | LayoutDisplay::InlineTable => {
+                 self.process_table_children(styled_dom, dom_id, node_idx, debug_messages)?
+             }
+-            LayoutDisplay::TableRowGroup => {
++            // +spec:table-layout-p021 - §17.2.1: all row group types use same anonymous row wrapping
++            LayoutDisplay::TableRowGroup
++            | LayoutDisplay::TableHeaderGroup
++            | LayoutDisplay::TableFooterGroup => {
+                 self.process_table_row_group_children(styled_dom, dom_id, node_idx, debug_messages)?
+             }
+             LayoutDisplay::TableRow => {
+@@ -1240,17 +1244,14 @@ impl LayoutTreeBuilder {
+         Ok(())
+     }
+ 
++    // +spec:table-layout-p021 - §17.2.1 Stage 2: generate missing child wrappers for table/inline-table
+     /// CSS 2.2 Section 17.2.1 - Anonymous box generation for tables:
+-    /// "Generate missing child wrappers. If a child C of a table-row parent P is not a
+-    /// table-cell, then generate an anonymous table-cell box around C and all consecutive
+-    /// siblings of C that are not table-cells."
+-    ///
+-    /// Handles children of a `display: table`, inserting anonymous `table-row`
+-    /// wrappers for any direct `table-cell` children.
++    /// "If a child C of a 'table' or 'inline-table' box is not a proper table child,
++    /// then generate an anonymous 'table-row' box around C and all consecutive siblings
++    /// of C that are not proper table children."
+     ///
+-    /// Per CSS 2.2 Section 17.2.1, Stage 2 & 3:
+-    /// - Stage 2: Wrap consecutive table-cell children in anonymous table-rows
+-    /// - Stage 1 (implemented here): Skip whitespace-only text nodes
++    /// Proper table children are: table-row-group, table-header-group,
++    /// table-footer-group, table-row, table-column, table-column-group, table-caption.
+     fn process_table_children(
+         &mut self,
+         styled_dom: &StyledDom,
+@@ -1259,68 +1260,61 @@ impl LayoutTreeBuilder {
+         debug_messages: &mut Option<Vec<LayoutDebugMessage>>,
+     ) -> Result<()> {
+         let parent_display = get_display_type(styled_dom, parent_dom_id);
+-        let mut row_children = Vec::new();
++        // +spec:table-layout-p021 - §17.2.1 Stage 1: remove irrelevant boxes (whitespace-only between table elements)
++        let mut non_proper_children = Vec::new();
+ 
+         for child_id in parent_dom_id.az_children(&styled_dom.node_hierarchy.as_container()) {
+             // CSS 2.2 Section 17.2.1, Stage 1: Skip whitespace-only text nodes
+-            // "Remove all irrelevant boxes. These are boxes that do not contain table-related
+-            // boxes and do not themselves have 'display' set to a table-related value."
+             if should_skip_for_table_structure(styled_dom, child_id, parent_display) {
+                 continue;
+             }
+ 
+             let child_display = get_display_type(styled_dom, child_id);
+ 
+-            // CSS 2.2 Section 17.2.1, Stage 2:
+-            // "Generate missing child wrappers"
+-            if child_display == LayoutDisplay::TableCell {
+-                // Accumulate consecutive table-cell children
+-                row_children.push(child_id);
+-            } else {
+-                // CSS 2.2 Section 17.2.1, Stage 2:
+-                // If we have accumulated cells, wrap them in an anonymous table-row
+-                if !row_children.is_empty() {
++            // +spec:table-layout-p021 - §17.2.1 Stage 2: proper table children pass through; non-proper get wrapped in anonymous table-row
++            if is_proper_table_child(child_display) {
++                // Flush accumulated non-proper children into an anonymous table-row
++                if !non_proper_children.is_empty() {
+                     let anon_row_idx = self.create_anonymous_node(
+                         parent_idx,
+                         AnonymousBoxType::TableRow,
+                         FormattingContext::TableRow,
+                     );
+ 
+-                    for cell_id in row_children.drain(..) {
+-                        self.process_node(styled_dom, cell_id, Some(anon_row_idx), debug_messages)?;
++                    for npc_id in non_proper_children.drain(..) {
++                        self.process_node(styled_dom, npc_id, Some(anon_row_idx), debug_messages)?;
+                     }
+                 }
+ 
+-                // Process non-cell child (could be row, row-group, caption, etc.)
++                // Process proper table child directly
+                 self.process_node(styled_dom, child_id, Some(parent_idx), debug_messages)?;
++            } else {
++                // Accumulate consecutive non-proper-table-children
++                non_proper_children.push(child_id);
+             }
+         }
+ 
+-        // CSS 2.2 Section 17.2.1, Stage 2:
+-        // Flush any remaining accumulated cells
+-        if !row_children.is_empty() {
++        // Flush any remaining non-proper children
++        if !non_proper_children.is_empty() {
+             let anon_row_idx = self.create_anonymous_node(
+                 parent_idx,
+                 AnonymousBoxType::TableRow,
+                 FormattingContext::TableRow,
+             );
+ 
+-            for cell_id in row_children {
+-                self.process_node(styled_dom, cell_id, Some(anon_row_idx), debug_messages)?;
++            for npc_id in non_proper_children {
++                self.process_node(styled_dom, npc_id, Some(anon_row_idx), debug_messages)?;
+             }
+         }
+ 
+         Ok(())
+     }
+ 
++    // +spec:table-layout-p021 - §17.2.1 Stage 2: generate missing child wrappers for row group boxes
+     /// CSS 2.2 Section 17.2.1 - Anonymous box generation:
+-    /// Handles children of a `display: table-row-group`, `table-header-group`,
+-    /// or `table-footer-group`, inserting anonymous `table-row` wrappers as needed.
+-    ///
+-    /// The logic is identical to process_table_children per CSS 2.2 Section 17.2.1:
+-    /// "If a child C of a table-row-group parent P is not a table-row, then generate
+-    /// an anonymous table-row box around C and all consecutive siblings of C that are
+-    /// not table-rows."
++    /// "If a child C of a row group box is not a 'table-row' box, then generate an
++    /// anonymous 'table-row' box around C and all consecutive siblings of C that are
++    /// not 'table-row' boxes."
+     fn process_table_row_group_children(
+         &mut self,
+         styled_dom: &StyledDom,
+@@ -1328,18 +1322,58 @@ impl LayoutTreeBuilder {
+         parent_idx: usize,
+         debug_messages: &mut Option<Vec<LayoutDebugMessage>>,
+     ) -> Result<()> {
+-        // CSS 2.2 Section 17.2.1: Row groups need the same anonymous box generation
+-        // as tables (wrapping consecutive non-row children in anonymous rows)
+-        self.process_table_children(styled_dom, parent_dom_id, parent_idx, debug_messages)
++        let parent_display = get_display_type(styled_dom, parent_dom_id);
++        let mut non_row_children = Vec::new();
++
++        for child_id in parent_dom_id.az_children(&styled_dom.node_hierarchy.as_container()) {
++            // +spec:table-layout-p021 - §17.2.1 Stage 1: skip whitespace-only text in row groups
++            if should_skip_for_table_structure(styled_dom, child_id, parent_display) {
++                continue;
++            }
++
++            let child_display = get_display_type(styled_dom, child_id);
++
++            // +spec:table-layout-p021 - §17.2.1 Stage 2: non-table-row children of row group get wrapped in anonymous table-row
++            if child_display == LayoutDisplay::TableRow {
++                // Flush accumulated non-row children into an anonymous table-row
++                if !non_row_children.is_empty() {
++                    let anon_row_idx = self.create_anonymous_node(
++                        parent_idx,
++                        AnonymousBoxType::TableRow,
++                        FormattingContext::TableRow,
++                    );
++                    for nrc_id in non_row_children.drain(..) {
++                        self.process_node(styled_dom, nrc_id, Some(anon_row_idx), debug_messages)?;
++                    }
++                }
++                // Process table-row child directly
++                self.process_node(styled_dom, child_id, Some(parent_idx), debug_messages)?;
++            } else {
++                // Accumulate consecutive non-row children
++                non_row_children.push(child_id);
++            }
++        }
++
++        // Flush remaining non-row children
++        if !non_row_children.is_empty() {
++            let anon_row_idx = self.create_anonymous_node(
++                parent_idx,
++                AnonymousBoxType::TableRow,
++                FormattingContext::TableRow,
++            );
++            for nrc_id in non_row_children {
++                self.process_node(styled_dom, nrc_id, Some(anon_row_idx), debug_messages)?;
++            }
++        }
++
++        Ok(())
+     }
+ 
++    // +spec:table-layout-p021 - §17.2.1 Stage 2: generate missing child wrappers for table-row
+     /// CSS 2.2 Section 17.2.1 - Anonymous box generation, Stage 2:
+-    /// "Generate missing child wrappers. If a child C of a table-row parent P is not a
+-    /// table-cell, then generate an anonymous table-cell box around C and all consecutive
+-    /// siblings of C that are not table-cells."
+-    ///
+-    /// Handles children of a `display: table-row`, inserting anonymous `table-cell` wrappers
+-    /// for any non-cell children.
++    /// "If a child C of a 'table-row' box is not a 'table-cell', then generate an
++    /// anonymous 'table-cell' box around C and all consecutive siblings of C that
++    /// are not 'table-cell' boxes."
+     fn process_table_row_children(
+         &mut self,
+         styled_dom: &StyledDom,
+@@ -1348,33 +1382,50 @@ impl LayoutTreeBuilder {
+         debug_messages: &mut Option<Vec<LayoutDebugMessage>>,
+     ) -> Result<()> {
+         let parent_display = get_display_type(styled_dom, parent_dom_id);
++        let mut non_cell_children = Vec::new();
+ 
+         for child_id in parent_dom_id.az_children(&styled_dom.node_hierarchy.as_container()) {
+-            // CSS 2.2 Section 17.2.1, Stage 1: Skip whitespace-only text nodes
++            // +spec:table-layout-p021 - §17.2.1 Stage 1: skip whitespace-only text in table rows
+             if should_skip_for_table_structure(styled_dom, child_id, parent_display) {
+                 continue;
+             }
+ 
+             let child_display = get_display_type(styled_dom, child_id);
+ 
+-            // CSS 2.2 Section 17.2.1, Stage 2:
+-            // "If a child C of a table-row parent P is not a table-cell, then generate
+-            // an anonymous table-cell box around C"
++            // +spec:table-layout-p021 - §17.2.1 Stage 2: consecutive non-table-cell children get wrapped in one anonymous table-cell
+             if child_display == LayoutDisplay::TableCell {
+-                // Normal table cell - process directly
++                // Flush accumulated non-cell children into an anonymous table-cell
++                if !non_cell_children.is_empty() {
++                    let anon_cell_idx = self.create_anonymous_node(
++                        parent_idx,
++                        AnonymousBoxType::TableCell,
++                        FormattingContext::Block {
++                            establishes_new_context: true,
++                        },
++                    );
++                    for ncc_id in non_cell_children.drain(..) {
++                        self.process_node(styled_dom, ncc_id, Some(anon_cell_idx), debug_messages)?;
++                    }
++                }
++                // Process table-cell child directly
+                 self.process_node(styled_dom, child_id, Some(parent_idx), debug_messages)?;
+             } else {
+-                // CSS 2.2 Section 17.2.1, Stage 2:
+-                // Non-cell child must be wrapped in an anonymous table-cell
+-                let anon_cell_idx = self.create_anonymous_node(
+-                    parent_idx,
+-                    AnonymousBoxType::TableCell,
+-                    FormattingContext::Block {
+-                        establishes_new_context: true,
+-                    },
+-                );
++                // Accumulate consecutive non-cell children
++                non_cell_children.push(child_id);
++            }
++        }
+ 
+-                self.process_node(styled_dom, child_id, Some(anon_cell_idx), debug_messages)?;
++        // Flush remaining non-cell children
++        if !non_cell_children.is_empty() {
++            let anon_cell_idx = self.create_anonymous_node(
++                parent_idx,
++                AnonymousBoxType::TableCell,
++                FormattingContext::Block {
++                    establishes_new_context: true,
++                },
++            );
++            for ncc_id in non_cell_children {
++                self.process_node(styled_dom, ncc_id, Some(anon_cell_idx), debug_messages)?;
+             }
+         }
+ 
+@@ -2064,6 +2115,7 @@ fn collect_box_props(
+     CollectedBoxProps { unresolved, resolved }
+ }
+ 
++// +spec:table-layout-p021 - §17.2.1 Stage 1: whitespace-only anonymous inline detection
+ /// CSS 2.2 Section 17.2.1 - Anonymous box generation, Stage 1:
+ /// "Remove all irrelevant boxes. These are boxes that do not contain table-related boxes
+ /// and do not themselves have 'display' set to a table-related value. In this context,
+@@ -2085,6 +2137,24 @@ fn is_whitespace_only_text(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     false
+ }
+ 
++// +spec:table-layout-p021 - §17.2.1 proper table child definition
++/// CSS 2.2 Section 17.2.1: A "proper table child" of a 'table' or 'inline-table'
++/// box is a table-row-group, table-header-group, table-footer-group, table-row,
++/// table-column, table-column-group, or table-caption box.
++fn is_proper_table_child(display: LayoutDisplay) -> bool {
++    matches!(
++        display,
++        LayoutDisplay::TableRowGroup
++            | LayoutDisplay::TableHeaderGroup
++            | LayoutDisplay::TableFooterGroup
++            | LayoutDisplay::TableRow
++            | LayoutDisplay::TableColumn
++            | LayoutDisplay::TableColumnGroup
++            | LayoutDisplay::TableCaption
++    )
++}
++
++// +spec:table-layout-p021 - §17.2.1 Stage 1: skip whitespace-only text between table structural elements
+ /// CSS 2.2 Section 17.2.1 - Anonymous box generation, Stage 1:
+ /// Determines if a node should be skipped in table structure generation.
+ /// Whitespace-only text nodes are "irrelevant" and should not generate boxes
+@@ -2109,6 +2179,7 @@ fn should_skip_for_table_structure(
+     ) && is_whitespace_only_text(styled_dom, node_id)
+ }
+ 
++// +spec:table-layout-p021 - §17.2.1 Stage 3: generate missing parents for misparented table elements
+ /// CSS 2.2 Section 17.2.1 - Anonymous box generation, Stage 3:
+ /// "Generate missing parents. For each table-cell box C in a sequence of consecutive
+ /// table-cell boxes (that are not part of a table-row), an anonymous table-row box
+-- 
+2.39.5 (Apple Git-154)
+

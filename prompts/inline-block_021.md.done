@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=46
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:inline-block-p021` markers at three implementation sites where CSS-DISPLAY-3 terms "atomic inline", "block", and "block container" (referenced by the CSS-TEXT-3 index) are implemented: the inline-block formatting context dispatch in `fc.rs`, the anonymous box type definitions in `layout_tree.rs`, and the inline-level/atomic inline type classification in `layout_tree.rs`.

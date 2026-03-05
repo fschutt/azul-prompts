@@ -1,0 +1,46 @@
+From 3eebbfdad5a98e328efdcd0b55cd4b51f72e5b08 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:01:20 +0100
+Subject: [PATCH] =?UTF-8?q?spec(height-calculation):=20annotate=20=C2=A710?=
+ =?UTF-8?q?.5=20example=20=E2=80=94=20explicit=20height=20sets=20content?=
+ =?UTF-8?q?=20height=20directly=20(height-calculation-p025)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..4907dde6 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -723,6 +723,7 @@ fn resolve_explicit_dimension_height<T: ParsedFontTrait>(
+                 id,
+                 &ctx.styled_dom.styled_nodes.as_container()[id].styled_node_state,
+             );
++            // +spec:height-calculation-p025 - §10.5 example: explicit height (e.g. "p { height: 100px }") sets content height directly
+             match height.unwrap_or_default() {
+                 LayoutHeight::Auto => (None, false),
+                 LayoutHeight::Px(px) => {
+@@ -5717,6 +5718,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+                             false, // inline-block elements are not absolutely positioned
+                         )
+                     }
++                    // +spec:height-calculation-p025 - §10.5 example: explicit height value sets content height directly
+                     _ => tentative_size.height,
+                 };
+ 
+@@ -6139,6 +6141,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+                         false, // inline-block elements are not absolutely positioned
+                     )
+                 }
++                // +spec:height-calculation-p025 - §10.5 example: explicit height value sets content height directly
+                 // For explicit height, calculate_used_size_for_node already gave us the correct border-box height
+                 _ => tentative_size.height,
+             };
+-- 
+2.39.5 (Apple Git-154)
+

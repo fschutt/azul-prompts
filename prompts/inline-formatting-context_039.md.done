@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=164
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/mod.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:inline-formatting-context-p039` markers at 6 implementation sites covering: anonymous block box generation when inline content is interrupted by block-level elements (`process_block_children`), anonymous box property inheritance from enclosing non-anonymous box (two sites in `fc.rs`), anonymous block boxes skipped for percentage resolution (`mod.rs`), inline-level element classification including text nodes as anonymous inline boxes (`is_inline_level`), and atomic inline-level box handling for `inline-block` (`FormattingContext::InlineBlock`).

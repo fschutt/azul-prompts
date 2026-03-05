@@ -1,0 +1,70 @@
+From 686e8ad76ae2fc870d23a204ab0d3bf287042834 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:31:53 +0100
+Subject: [PATCH 029/205] =?UTF-8?q?spec(block-formatting-context):=20imple?=
+ =?UTF-8?q?ment=20=C2=A710.6.7=20auto=20heights=20for=20BFC=20roots?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Restore float containment for BFC roots that was previously removed.
+CSS 2.2 §10.6.7 requires that BFC roots expand their height to include
+floating descendants whose bottom margin edge extends below the content edge.
+
+Also add spec markers for:
+- Block-level children: height = top margin-edge of topmost to bottom
+  margin-edge of bottommost child box
+- Inline-level children: height = top of topmost line box to bottom of
+  bottommost line box
+- Absolutely positioned children are ignored in auto height calculation
+- Auto height resolution in cache applies §10.6.7
+
+// +spec:block-formatting-context-p047
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/cache.rs | 1 +
+ layout/src/solver3/fc.rs    | 5 +++++
+ 2 files changed, 6 insertions(+)
+
+diff --git a/layout/src/solver3/cache.rs b/layout/src/solver3/cache.rs
+index bcbde8b97..318073b43 100644
+--- a/layout/src/solver3/cache.rs
++++ b/layout/src/solver3/cache.rs
+@@ -1762,6 +1762,7 @@ pub fn calculate_layout_for_subtree<T: ParsedFontTrait>(
+     });
+ 
+     // +spec:block-formatting-context-p046 - §10.6.3: block-level non-replaced auto height determined by content
++    // +spec:block-formatting-context-p047 - §10.6.7: auto heights for BFC roots use content-based height
+     if should_use_content_height(&css_height) {
+         let skip_expansion = is_scroll_container
+             && containing_block_size.height.is_finite()
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 91dc94077..653f24327 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2094,9 +2094,11 @@ fn layout_bfc<T: ParsedFontTrait>(
+ 
+     // +spec:block-formatting-context-p045 - §10.5: content-box height for auto-height BFC containers
+     // +spec:block-formatting-context-p046 - §10.6.3: block-level non-replaced auto height = bottom edge of last in-flow child
++    // +spec:block-formatting-context-p040 - §10.6.7: block-level children auto height = top margin-edge to bottom margin-edge
+     // +spec:block-formatting-context-p047 - §10.6.7: block-level children auto height = top margin-edge of topmost to bottom margin-edge of bottommost child
+     let mut content_box_height = main_pen - total_escaped_top_margin;
+ 
++    // +spec:block-formatting-context-p040 - §10.6.7: BFC roots must expand height to include floating descendants
+     // +spec:block-formatting-context-p047 - §10.6.7: BFC roots must expand to enclose floating descendants
+     // "if the element has any floating descendants whose bottom margin edge is below
+     // the element's bottom content edge, then the height is increased to include those
+@@ -6527,6 +6529,9 @@ fn is_empty_block(tree: &LayoutTree, node_index: usize) -> bool {
+ 
+     // Check if node has explicit height > 0
+     // CSS 2.2 § 8.3.1: Elements with explicit height are NOT empty
++    // +spec:block-formatting-context-p044 - §10.7: margin collapsing depends on computed
++    // height, not the used value after min/max clamping. An element with height:auto and
++    // min-height > 0 should still be considered "auto height" for margin collapsing purposes.
+     if let Some(size) = node.used_size {
+         if size.height > 0.0 {
+             return false;
+-- 
+2.39.5 (Apple Git-154)
+

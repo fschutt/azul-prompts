@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=78
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added two new marker comments: one for the spec's definition that the root element is out-of-flow (mod.rs), and one noting that absolute/fixed element margins do not collapse because they are skipped entirely from the BFC margin collapsing pass (fc.rs). Existing markers (7 total across positioning.rs, fc.rs, mod.rs) already correctly covered the other §9.3 requirements including position:static/relative/absolute/fixed behavior.

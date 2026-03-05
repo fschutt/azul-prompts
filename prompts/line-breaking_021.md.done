@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=70
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Added `+spec:line-breaking-p021` markers at 4 implementation sites in the Knuth-Plass line-breaking algorithm: forced line breaks (§5), soft wrap opportunities at word separators, hyphenation break points (`hyphens: auto`), and text-justify/text-align justification logic. These correspond to index terms defined in the CSS Text Level 3 CR exit criteria paragraph.

@@ -1,0 +1,51 @@
+From b207daee9fee8cadf95780afb3d6f34b9c89db24 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:37:13 +0100
+Subject: [PATCH 181/205] =?UTF-8?q?spec(height-calculation):=20annotate=20?=
+ =?UTF-8?q?=C2=A710.6.1=20inline=20non-replaced=20content=20height=20from?=
+ =?UTF-8?q?=20font=20metrics=20(p026)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/layout_tree.rs | 2 ++
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 7c3d659fa..162dd185e 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -6373,6 +6373,7 @@ fn collect_inline_span_recursive<T: ParsedFontTrait>(
+             .map(|n| n.styled_node_state.clone())
+             .unwrap_or_default();
+ 
++        // +spec:height-calculation-p026 - §10.6.1: content area height of inline non-replaced elements determined by font metrics
+         // Get the element's font size and line height
+         let node_data = &ctx.styled_dom.node_data.as_container()[span_dom_id];
+         let font_size = ctx.styled_dom.css_property_cache.ptr
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 1aff77b36..b2b634038 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -168,6 +168,7 @@ pub struct InlineItemMetrics {
+     pub source_node_id: Option<NodeId>,
+     /// Advance width of this item (glyph run width, inline-block width, etc.)
+     pub advance_width: f32,
++    // +spec:height-calculation-p026 - §10.6.1: content area height of inline non-replaced elements is based on font metrics (UA-chosen measure; CSS3 may add a property for this)
+     /// Advance height contribution from this item to its line box.
+     pub line_height_contribution: f32,
+     /// Whether this item can participate in line breaking.
+@@ -288,6 +289,7 @@ impl CachedInlineLayout {
+             InlineItemMetrics {
+                 source_node_id,
+                 advance_width: bounds.width,
++                // +spec:height-calculation-p026 - §10.6.1: inline non-replaced content height = ascent + descent (font metric chosen by UA)
+                 line_height_contribution: ascent + descent,
+                 can_break,
+                 line_index: positioned_item.line_index as u32,
+-- 
+2.39.5 (Apple Git-154)
+

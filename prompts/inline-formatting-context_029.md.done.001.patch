@@ -1,0 +1,50 @@
+From 24b89d84bacde4abcf97cc53349ffbc13d75983b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:02:50 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A717.5=20table=20cell=20vertical-align=20and=20baseline=20a?=
+ =?UTF-8?q?lignment=20(inline-formatting-context-p029)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..a5280055 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3121,6 +3121,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+     let overflow_behaviour = get_overflow_x(styled_dom, id, node_state).unwrap_or_default();
+ 
+     // +spec:block-formatting-context-p039 - vertical-align property retrieval for inline elements
++    // +spec:inline-formatting-context-p029 - §17.5: vertical-align property used for inline content alignment (also applies within table cells)
+     // Get vertical-align from CSS property cache (defaults to Baseline per CSS spec)
+     let vertical_align = match get_vertical_align_property(styled_dom, id, node_state) {
+         MultiValue::Exact(v) => v,
+@@ -5364,6 +5365,7 @@ fn position_table_cells<T: ParsedFontTrait>(
+             table_ctx.row_heights
+         );
+ 
++        // +spec:inline-formatting-context-p029 - §17.5: vertical-align on table cells positions inline content vertically within the cell
+         // Apply vertical-align to cell content if it has inline layout
+         if let Some(ref cached_layout) = cell_node.inline_layout_result {
+             let inline_result = &cached_layout.layout;
+@@ -5400,7 +5402,10 @@ fn position_table_cells<T: ParsedFontTrait>(
+                 StyleVerticalAlign::Top => 0.0,
+                 StyleVerticalAlign::Middle => 0.5,
+                 StyleVerticalAlign::Bottom => 1.0,
+-                // For inline text alignments within table cells, default to middle
++                // +spec:inline-formatting-context-p029 - §17.5: baseline alignment in table cells
++                // NOTE: CSS 2.2 §17.5.3 says baseline should align cell baselines across the row,
++                // but here we approximate baseline/sub/super/text-top/text-bottom as middle (0.5)
++                // since full cross-cell baseline alignment requires a separate row-level pass.
+                 StyleVerticalAlign::Baseline
+                 | StyleVerticalAlign::Sub
+                 | StyleVerticalAlign::Superscript
+-- 
+2.39.5 (Apple Git-154)
+

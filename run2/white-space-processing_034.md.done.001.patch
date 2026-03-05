@@ -1,0 +1,202 @@
+From a7563aa813fe07340e0d58139d27ed432fd25f23 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 14:04:24 +0100
+Subject: [PATCH] =?UTF-8?q?spec(white-space-processing):=20implement=20lin?=
+ =?UTF-8?q?e-break=20property=20=C2=A75.3=20(white-space-processing-p034)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add LineBreakStrictness enum (Loose, Normal, Strict, Anywhere) to cache.rs
+and wire it into the break_one_line function.
+
+For line-break: anywhere, every typographic character unit is treated as a
+soft wrap opportunity (peek_next_single_item returns one item at a time
+instead of collecting whole words). Hyphenation is disabled when anywhere
+is active, per spec.
+
+Loose/Normal/Strict currently map to the same UA default behavior, which
+the spec explicitly allows ("The precise set of rules in effect for each
+of loose, normal, and strict is up to the UA").
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 89 ++++++++++++++++++++++++++++++---------
+ 1 file changed, 70 insertions(+), 19 deletions(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 664036436..d14290296 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -720,6 +720,8 @@ pub struct UnifiedConstraints {
+ 
+     // text-wrap: balance
+     pub text_wrap: TextWrap,
++    // +spec:white-space-processing-p034 - §5.3 line-break property
++    pub line_break: LineBreakStrictness,
+     pub columns: u32,
+     pub column_gap: f32,
+     pub hanging_punctuation: bool,
+@@ -759,6 +761,7 @@ impl Default for UnifiedConstraints {
+             initial_letter: None,
+             line_clamp: None,
+             text_wrap: TextWrap::default(),
++            line_break: LineBreakStrictness::default(),
+         }
+     }
+ }
+@@ -787,6 +790,7 @@ impl Hash for UnifiedConstraints {
+         self.columns.hash(state);
+         (self.column_gap.round() as usize).hash(state);
+         self.hanging_punctuation.hash(state);
++        self.line_break.hash(state);
+     }
+ }
+ 
+@@ -815,6 +819,7 @@ impl PartialEq for UnifiedConstraints {
+             && self.columns == other.columns
+             && round_eq(self.column_gap, other.column_gap)
+             && self.hanging_punctuation == other.hanging_punctuation
++            && self.line_break == other.line_break
+     }
+ }
+ 
+@@ -1072,6 +1077,25 @@ pub enum TextWrap {
+     NoWrap,
+ }
+ 
++// +spec:white-space-processing-p034 - §5.3 line-break property strictness levels
++/// CSS Text Module Level 3 § 5.3: the line-break property.
++/// Controls the set of line-breaking restrictions to use.
++#[derive(Debug, Clone, Copy, PartialEq, Hash, Eq, PartialOrd, Ord, Default)]
++pub enum LineBreakStrictness {
++    /// Use the least restrictive set of line-breaking rules.
++    Loose,
++    /// Use the most common set of line-breaking rules.
++    #[default]
++    Normal,
++    /// Use the most stringent set of line-breaking rules.
++    Strict,
++    /// Soft wrap opportunity around every typographic character unit,
++    /// including around punctuation or preserved white spaces,
++    /// disregarding any prohibition against line breaks.
++    /// Hyphenation is not applied.
++    Anywhere,
++}
++
+ // initial-letter
+ #[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
+ pub struct InitialLetter {
+@@ -6254,7 +6278,7 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+             // "When an inline box exceeds the logical width of a line box, it is split
+             // into several fragments, which are partitioned across multiple line boxes."
+             let (mut line_items, was_hyphenated) =
+-                break_one_line(cursor, &line_constraints, false, hyphenator.as_ref(), fonts);
++                break_one_line(cursor, &line_constraints, false, hyphenator.as_ref(), fonts, fragment_constraints.line_break);
+             // +spec:box-model-p032 - §9.4.2: empty line boxes (no text, no in-flow content)
+             // are treated as not existing — skip them entirely
+             if line_items.is_empty() {
+@@ -6376,15 +6400,17 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+ ///
+ /// # Missing Features:
+ /// - \u274c word-break property (normal, break-all, keep-all)
+-/// - \u274c line-break property (auto, loose, normal, strict, anywhere)
++/// - \u26a0\ufe0f line-break property: anywhere implemented; loose/normal/strict use UA defaults
+ /// - \u274c overflow-wrap: anywhere vs break-word distinction
+ /// - \u274c white-space: break-spaces handling
++// +spec:white-space-processing-p034 - §5.3 line-break property dispatch in break_one_line
+ pub fn break_one_line<T: ParsedFontTrait>(
+     cursor: &mut BreakCursor,
+     line_constraints: &LineConstraints,
+     is_vertical: bool,
+     hyphenator: Option<&Standard>,
+     fonts: &LoadedFonts<T>,
++    line_break: LineBreakStrictness,
+ ) -> (Vec<ShapedItem>, bool) {
+     let mut line_items = Vec::new();
+     let mut current_width = 0.0;
+@@ -6411,8 +6437,15 @@ pub fn break_one_line<T: ParsedFontTrait>(
+     }
+ 
+     loop {
++        // +spec:white-space-processing-p034 - §5.3 line-break: anywhere treats every
++        // typographic character unit as a soft wrap opportunity; hyphenation is not applied
+         // 1. Identify the next unbreakable unit (word) or break opportunity.
+-        let next_unit = cursor.peek_next_unit();
++        // For LineBreakStrictness::Anywhere, each cluster is its own unit.
++        let next_unit = if line_break == LineBreakStrictness::Anywhere {
++            cursor.peek_next_single_item()
++        } else {
++            cursor.peek_next_unit()
++        };
+         if next_unit.is_empty() {
+             break; // End of content
+         }
+@@ -6436,23 +6469,27 @@ pub fn break_one_line<T: ParsedFontTrait>(
+             current_width += unit_width;
+             cursor.consume(next_unit.len());
+         } else {
++            // +spec:white-space-processing-p034 - §5.3 line-break: anywhere disables hyphenation
+             // 3. The unit overflows. Can we hyphenate it?
+-            if let Some(hyphenator) = hyphenator {
+-                // We only try to hyphenate if the unit is a word (not a space).
+-                if !is_break_opportunity(next_unit.last().unwrap()) {
+-                    if let Some(hyphenation_result) = try_hyphenate_word_cluster(
+-                        &next_unit,
+-                        available_width,
+-                        is_vertical,
+-                        hyphenator,
+-                        fonts,
+-                    ) {
+-                        line_items.extend(hyphenation_result.line_part);
+-                        // Consume the original full word from the cursor.
+-                        cursor.consume(next_unit.len());
+-                        // Put the remainder back for the next line.
+-                        cursor.partial_remainder = hyphenation_result.remainder_part;
+-                        return (line_items, true);
++            // Per spec, hyphenation is not applied when line-break: anywhere.
++            if line_break != LineBreakStrictness::Anywhere {
++                if let Some(hyphenator) = hyphenator {
++                    // We only try to hyphenate if the unit is a word (not a space).
++                    if !is_break_opportunity(next_unit.last().unwrap()) {
++                        if let Some(hyphenation_result) = try_hyphenate_word_cluster(
++                            &next_unit,
++                            available_width,
++                            is_vertical,
++                            hyphenator,
++                            fonts,
++                        ) {
++                            line_items.extend(hyphenation_result.line_part);
++                            // Consume the original full word from the cursor.
++                            cursor.consume(next_unit.len());
++                            // Put the remainder back for the next line.
++                            cursor.partial_remainder = hyphenation_result.remainder_part;
++                            return (line_items, true);
++                        }
+                     }
+                 }
+             }
+@@ -7824,6 +7861,20 @@ impl<'a> BreakCursor<'a> {
+         }
+         unit
+     }
++
++    // +spec:white-space-processing-p034 - §5.3 line-break: anywhere returns each item individually
++    /// Like `peek_next_unit`, but returns only a single item as its own unit.
++    /// Used by `line-break: anywhere` where every typographic character unit
++    /// is a soft wrap opportunity.
++    pub fn peek_next_single_item(&self) -> Vec<ShapedItem> {
++        if !self.partial_remainder.is_empty() {
++            return vec![self.partial_remainder[0].clone()];
++        }
++        if self.next_item_index < self.items.len() {
++            return vec![self.items[self.next_item_index].clone()];
++        }
++        Vec::new()
++    }
+ }
+ 
+ // A structured result from a hyphenation attempt.
+-- 
+2.39.5 (Apple Git-154)
+

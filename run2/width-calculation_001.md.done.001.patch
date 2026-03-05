@@ -1,0 +1,170 @@
+From c0fec55e66969a89c22c3c894d2d58bd0bfe104d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:34:39 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20implement=20=C2=A710?=
+ =?UTF-8?q?.3.8=20abs-pos=20horizontal=20constraint=20and=20fix=20=C2=A710?=
+ =?UTF-8?q?.3.9=20inline-block=20shrink-to-fit=20(width-calculation-p001)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+§10.3.8 - Absolutely positioned, replaced elements:
+- Implemented full horizontal constraint equation in positioning.rs
+  (left + margin-left + border-box-width + margin-right + right = CB width)
+- Handle both-auto left/right: set left to static position (LTR)
+- Handle auto margins: replace with 0 when left/right are auto
+- Handle both margins auto: solve with equal values (negative check)
+- Handle over-constrained: ignore right in LTR
+
+§10.3.9 - Inline-block, non-replaced:
+- Fixed shrink-to-fit formula: was using max_content_width directly,
+  now uses min(max(preferred_minimum, available), preferred) matching
+  the float formula per spec
+
+§10.3.10 - Inline-block, replaced:
+- Annotated: uses intrinsic width (same as inline replaced)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs    |  1 +
+ layout/src/solver3/positioning.rs | 77 ++++++++++++++++++++++++++++---
+ layout/src/solver3/sizing.rs      | 23 +++++++--
+ 3 files changed, 91 insertions(+), 10 deletions(-)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2bf..a4b7c7383 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -157,6 +157,7 @@ impl UnresolvedMargin {
+             // +spec:height-calculation-p014 - §10.6.2/§10.6.3: if margin-top or margin-bottom are auto, their used value is 0
+             // +spec:height-calculation-p008 - §10.6: auto vertical margins resolve to 0 for most box categories (§10.6.2-§10.6.3, §10.6.6)
+             // +spec:height-calculation-p023 - §10.6: auto margin-top/margin-bottom used value is 0 for non-absolutely-positioned elements
++            // +spec:width-calculation-p001 - §10.3.9: for inline-block, auto margin-left/margin-right becomes used value of 0
+             UnresolvedMargin::Auto => 0.0, // Auto is handled separately in layout
+             UnresolvedMargin::Length(pv) => pv.resolve_with_context(ctx, PropertyContext::Margin),
+         }
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e033..d5ebef091 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -406,13 +406,76 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             // +spec:floats-p044 - §9.8.4: left offset positions abs element relative to CB left edge (e.g. left:-1em for change bars)
+             // +spec:containing-block-p012 - §9.8.4: top/left offsets position box relative to its containing block
+             // +spec:containing-block-p022 - §9.8.4: top/left offsets position the box relative to its containing block (e.g. top:200px, left:200px from CB edges)
+-            // Horizontal Positioning
+-            if let Some(left) = offsets.left {
+-                final_pos.x = containing_block_rect.origin.x + left;
+-            } else if let Some(right) = offsets.right {
+-                final_pos.x = containing_block_rect.origin.x + containing_block_rect.size.width
+-                    - element_size.width
+-                    - right;
++            // +spec:width-calculation-p001 - §10.3.7/§10.3.8: horizontal constraint for abs-pos elements:
++            // left + margin-left + border-left + padding-left + width + padding-right + border-right + margin-right + right = CB width
++            // Horizontal Positioning with full constraint equation
++            let margin_left = node_for_margin.box_props.margin.left;
++            let margin_right = node_for_margin.box_props.margin.right;
++            let margin_left_auto = node_for_margin.box_props.margin_auto.left;
++            let margin_right_auto = node_for_margin.box_props.margin_auto.right;
++            let cb_width = containing_block_rect.size.width;
++            let border_box_width = element_size.width;
++            let left_val = offsets.left;
++            let right_val = offsets.right;
++            let left_is_auto = left_val.is_none();
++            let right_is_auto = right_val.is_none();
++
++            // +spec:width-calculation-p001 - §10.3.8: if both left and right are auto, set left to static position (LTR)
++            let (left_resolved, right_resolved, mut ml_auto, mut mr_auto) = {
++                let mut l = left_val;
++                let mut r = right_val;
++                let mut ml = margin_left_auto;
++                let mut mr = margin_right_auto;
++
++                // Step 1: If both left and right are auto, set one to static position
++                if left_is_auto && right_is_auto {
++                    // direction is LTR by default (TODO: check direction of static-position CB)
++                    l = Some(static_pos.x - containing_block_rect.origin.x);
++                }
++
++                // Step 2: If left or right are auto, replace any auto margins with 0
++                if l.is_none() || r.is_none() {
++                    if ml { ml = false; } // treat as 0
++                    if mr { mr = false; } // treat as 0
++                }
++
++                (l, r, ml, mr)
++            };
++
++            let used_ml = if ml_auto { 0.0 } else { margin_left };
++            let used_mr = if mr_auto { 0.0 } else { margin_right };
++
++            if ml_auto && mr_auto {
++                // +spec:width-calculation-p001 - §10.3.8: both margins auto, solve with equal values
++                let left = left_resolved.unwrap_or(0.0);
++                let right = right_resolved.unwrap_or(0.0);
++                let remaining = cb_width - left - border_box_width - right;
++                let each_margin = if remaining < 0.0 {
++                    // Negative: set margin-left to 0 in LTR, solve for margin-right
++                    0.0 // margin-left = 0, margin-right = remaining (negative)
++                } else {
++                    remaining / 2.0
++                };
++                final_pos.x = containing_block_rect.origin.x + left + each_margin;
++            } else if let (Some(left), Some(right)) = (left_resolved, right_resolved) {
++                if ml_auto {
++                    // Solve for margin-left
++                    let solved_ml = cb_width - left - border_box_width - used_mr - right;
++                    final_pos.x = containing_block_rect.origin.x + left + solved_ml;
++                } else if mr_auto {
++                    // Solve for margin-right (doesn't affect x position)
++                    final_pos.x = containing_block_rect.origin.x + left + used_ml;
++                } else {
++                    // +spec:width-calculation-p001 - §10.3.8: over-constrained, ignore right (LTR)
++                    final_pos.x = containing_block_rect.origin.x + left + used_ml;
++                }
++            } else if let Some(left) = left_resolved {
++                // right is auto, solve for right
++                final_pos.x = containing_block_rect.origin.x + left + used_ml;
++            } else if let Some(right) = right_resolved {
++                // left is auto, solve for left
++                let solved_left = cb_width - used_ml - border_box_width - used_mr - right;
++                final_pos.x = containing_block_rect.origin.x + solved_left + used_ml;
+             } else {
+                 final_pos.x = static_pos.x;
+             }
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6fd..69d737c5b 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1212,9 +1212,26 @@ pub fn calculate_used_size_for_node(
+                     available_width.max(0.0)
+                 }
+                 // +spec:inline-block-p001 - inline-block uses shrink-to-fit width as atomic inline-level box (CSS2§9.2.4)
+-                LayoutDisplay::Inline | LayoutDisplay::InlineBlock => {
+-                    // For inline-level elements, 'auto' width is the shrink-to-fit width,
+-                    // which is the max-content width
++                // +spec:width-calculation-p001 - §10.3.9: inline-block non-replaced with auto width uses shrink-to-fit width
++                LayoutDisplay::InlineBlock => {
++                    // CSS 2.2 §10.3.9: If 'width' is 'auto', the used value is the
++                    // shrink-to-fit width as for floating elements.
++                    // shrink-to-fit = min(max(preferred_minimum, available), preferred)
++                    let available_width = (containing_block_size.width
++                        - _box_props.margin.left
++                        - _box_props.margin.right
++                        - _box_props.border.left
++                        - _box_props.border.right
++                        - _box_props.padding.left
++                        - _box_props.padding.right)
++                        .max(0.0);
++                    let preferred_minimum = intrinsic.min_content_width;
++                    let preferred = intrinsic.max_content_width;
++                    preferred_minimum.max(available_width).min(preferred).max(0.0)
++                }
++                // +spec:width-calculation-p001 - §10.3.10: inline-block replaced uses intrinsic width (same as inline replaced)
++                LayoutDisplay::Inline => {
++                    // For inline elements, 'auto' width is the intrinsic/max-content width
+                     intrinsic.max_content_width
+                 }
+                 // Table and other display types use intrinsic sizing
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,114 @@
+From 85f661d15f881c43e7d7a7a558a5dc158f33ad15 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:02:27 +0100
+Subject: [PATCH] =?UTF-8?q?spec(positioning):=20fix=20relative=20positioni?=
+ =?UTF-8?q?ng=20to=20use=20containing=20block's=20direction,=20annotate=20?=
+ =?UTF-8?q?=C2=A79.4.3=20(positioning-p023)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bug fix: The over-constrained resolution for left/right offsets on
+relatively positioned elements was using the element's own 'direction'
+property instead of the containing block's direction. The spec says:
+"If the 'direction' property of the containing block is 'ltr', the
+value of 'left' wins and 'right' becomes -'left'."
+
+Before: get_direction_property(ctx, node_dom_id, node_state)
+After:  get_direction_property(ctx, parent_dom_id, parent_state)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs         |  1 +
+ layout/src/solver3/positioning.rs | 33 ++++++++++++++++++++-----------
+ 2 files changed, 22 insertions(+), 12 deletions(-)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index e3bc9e34..00481cf5 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -690,6 +690,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+     // absolutely positioned descendants. If we adjust relative positions after
+     // positioning absolute elements, the absolute elements will be positioned
+     // relative to the wrong (pre-adjustment) position of their containing block.
++    // +spec:positioning-p023 - §9.4.3: relative positioning applied AFTER normal flow layout; following boxes not re-positioned after offset
+     // +spec:containing-block-p023 - §9.3: relative positioning applied AFTER normal flow layout, so following boxes are calculated as though B were not offset
+     // Pass the viewport to correctly resolve percentage offsets for the root element.
+     positioning::adjust_relative_positions(
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..91a52109 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -439,6 +439,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+         let node = &tree.nodes[node_index];
+         let position_type = get_position_type(ctx.styled_dom, node.dom_node_id);
+ 
++        // +spec:positioning-p023 - §9.4.3: only position:relative boxes are shifted; others skip
+         // +spec:floats-p022 - §9.8.4: relative positioning shifts box from normal flow position (used with absolute for change bars example)
+         // +spec:floats-p044 - §9.8.4: relative positioning offsets paragraph from left edge of CB (e.g. left:10px shifts it right, reserving margin)
+         // +spec:containing-block-p023 - §9.3: position:static is normal flow, top/right/bottom/left do not apply (skipped here)
+@@ -447,6 +448,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+             continue;
+         }
+ 
++        // +spec:positioning-p023 - §9.4.3: relatively positioned box keeps normal flow size; only position shifts
+         // +spec:containing-block-p003 - §10.1: for relative/static, CB is content edge of nearest block container or formatting context ancestor
+         // +spec:box-model-p009 - §10.1: for relative/static, CB is content edge of nearest block container
+         // +spec:block-formatting-context-p009 - §10.1: for relative/static, CB is content edge of nearest block container
+@@ -489,6 +491,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+         //   - In LTR: if both specified, `left` wins and `right` is ignored
+         //   - In RTL: if both specified, `right` wins and `left` is ignored
+ 
++        // +spec:positioning-p023 - §9.4.3: top moves boxes down, bottom moves up;
+         // +spec:block-formatting-context-p016 - §9.4.3: top moves boxes down, bottom moves up;
+         // both auto → 0; one auto → negative of other; neither auto → bottom ignored (top wins)
+         // Vertical positioning: `top` takes precedence over `bottom`
+@@ -498,19 +501,25 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+             delta_y = -bottom;
+         }
+ 
+-        // Horizontal positioning: depends on direction
+-        // Get the direction for this element
+-        let node_dom_id = node.dom_node_id.unwrap_or(NodeId::ZERO);
+-        let node_state = &ctx.styled_dom.styled_nodes.as_container()[node_dom_id].styled_node_state;
+-
++        // +spec:positioning-p023 - §9.4.3: horizontal offset depends on CONTAINING BLOCK's direction
++        // Spec: "If the 'direction' property of the containing block is 'ltr', the value of 'left' wins"
++        // Get the direction of the containing block (parent), not the element itself
+         use azul_css::props::style::StyleDirection;
+-        let direction = match get_direction_property(ctx.styled_dom, node_dom_id, node_state) {
+-            MultiValue::Exact(v) => v,
+-            _ => StyleDirection::Ltr,
+-        };
+-        match direction {
++        let cb_direction = node.parent
++            .and_then(|parent_idx| tree.get(parent_idx))
++            .map(|parent_node| {
++                let parent_dom_id = parent_node.dom_node_id.unwrap_or(NodeId::ZERO);
++                let parent_state =
++                    &ctx.styled_dom.styled_nodes.as_container()[parent_dom_id].styled_node_state;
++                match get_direction_property(ctx.styled_dom, parent_dom_id, parent_state) {
++                    MultiValue::Exact(v) => v,
++                    _ => StyleDirection::Ltr,
++                }
++            })
++            .unwrap_or(StyleDirection::Ltr);
++        match cb_direction {
+             StyleDirection::Ltr => {
+-                // In LTR mode: `left` takes precedence over `right`
++                // +spec:positioning-p023 - §9.4.3: LTR over-constrained → left wins, right = -left
+                 if let Some(left) = offsets.left {
+                     delta_x = left;
+                 } else if let Some(right) = offsets.right {
+@@ -518,7 +527,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+                 }
+             }
+             StyleDirection::Rtl => {
+-                // In RTL mode: `right` takes precedence over `left`
++                // +spec:positioning-p023 - §9.4.3: RTL over-constrained → right wins, left ignored
+                 if let Some(right) = offsets.right {
+                     delta_x = -right;
+                 } else if let Some(left) = offsets.left {
+-- 
+2.39.5 (Apple Git-154)
+

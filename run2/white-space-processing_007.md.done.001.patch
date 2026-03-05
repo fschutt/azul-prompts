@@ -1,0 +1,88 @@
+From 78b9b5f8ad9ecd74f7948ba4a2f629cfeafa6400 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:23:17 +0100
+Subject: [PATCH] =?UTF-8?q?spec(white-space-processing):=20annotate=20?=
+ =?UTF-8?q?=C2=A74.1.1=20Phase=20I=20collapsing=20and=20transformation=20(?=
+ =?UTF-8?q?white-space-processing-p007)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Annotated implementation sites for CSS Text Level 3 §4.1.1 Phase I:
+- fc.rs: tab-to-space conversion and consecutive space collapsing for normal/nowrap
+- fc.rs: pre/pre-wrap/break-spaces preserve spaces as non-breaking sequences
+- fc.rs: pre-line collapses whitespace but honors newlines
+- cache.rs: collapsed spaces retain soft wrap opportunity (is_word_separator)
+- cache.rs: documented missing break-spaces (wrap after every space/tab) and
+  pre-wrap (wrap only at end of space sequence) behaviors in break_one_line
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 7 +++++--
+ layout/src/text3/cache.rs | 3 +++
+ 2 files changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..c8b9a0488 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -7152,6 +7152,7 @@ pub fn split_text_for_whitespace(
+     // CSS Text Level 3: "Newlines in the source will be honored as forced line breaks."
+     match white_space {
+         StyleWhiteSpace::Pre | StyleWhiteSpace::PreWrap | StyleWhiteSpace::BreakSpaces => {
++            // +spec:white-space-processing-p007 - §4.1.1: for pre/pre-wrap/break-spaces, spaces are non-collapsible (treated as non-breaking sequences)
+             // Pre, pre-wrap, break-spaces: preserve whitespace and honor newlines
+             // Split by newlines and insert LineBreak between parts
+             // Also handle tab characters (\t) by inserting InlineContent::Tab
+@@ -7190,6 +7191,7 @@ pub fn split_text_for_whitespace(
+             }
+         }
+         StyleWhiteSpace::PreLine => {
++            // +spec:white-space-processing-p007 - §4.1.1: pre-line collapses tabs→spaces and consecutive spaces (collapsible whitespace)
+             // Pre-line: collapse whitespace but honor newlines
+             let mut lines = text.split('\n').peekable();
+             let mut content_index = 0;
+@@ -7219,6 +7221,7 @@ pub fn split_text_for_whitespace(
+             }
+         }
+         StyleWhiteSpace::Normal | StyleWhiteSpace::Nowrap => {
++            // +spec:white-space-processing-p007 - §4.1.1 Phase I: collapsible tabs converted to spaces, consecutive collapsible spaces collapsed
+             // CSS Text Level 3, Section 4.1.1 - Phase I: Collapsing and Transformation
+             // https://www.w3.org/TR/css-text-3/#white-space-phase-1
+             //
+@@ -7227,9 +7230,9 @@ pub fn split_text_for_whitespace(
+             // 2. Any sequence of consecutive spaces/tabs is collapsed to a single space
+             // 3. Leading/trailing spaces at line boundaries are handled during line layout
+             //
+-            // Note: We perform basic collapsing here. Full inter-element collapsing 
++            // Note: We perform basic collapsing here. Full inter-element collapsing
+             // (removing spaces at start/end of lines) happens during line breaking.
+-            
++
+             // Step 1: Replace all whitespace (including newlines, tabs) with spaces
+             // Step 2: Collapse consecutive spaces to a single space
+             let collapsed: String = text
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 664036436..d8ab7ff35 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6379,6 +6379,8 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+ /// - \u274c line-break property (auto, loose, normal, strict, anywhere)
+ /// - \u274c overflow-wrap: anywhere vs break-word distinction
+ /// - \u274c white-space: break-spaces handling
++/// - \u274c white-space: pre-wrap soft wrap only at end of space sequence (spec §4.1.1)
++// +spec:white-space-processing-p007 - §4.1.1: break-spaces needs soft wrap after every space/tab; pre-wrap needs soft wrap only at end of space sequence (NOT YET IMPLEMENTED)
+ pub fn break_one_line<T: ParsedFontTrait>(
+     cursor: &mut BreakCursor,
+     line_constraints: &LineConstraints,
+@@ -7370,6 +7372,7 @@ fn is_arabic_cluster(cluster: &ShapedCluster) -> bool {
+     cluster.glyphs.iter().any(|g| g.script == Script::Arabic)
+ }
+ 
++// +spec:white-space-processing-p007 - §4.1.1: collapsed spaces retain soft wrap opportunity
+ /// Helper to identify if an item is a word separator (like a space).
+ pub fn is_word_separator(item: &ShapedItem) -> bool {
+     if let ShapedItem::Cluster(c) = item {
+-- 
+2.39.5 (Apple Git-154)
+

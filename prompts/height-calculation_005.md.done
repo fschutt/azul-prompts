@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=72
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:height-calculation-p005` markers at the §10.6.1 inline non-replaced height handling site (fc.rs:6393, height property does not apply, height based on font) and at the §10.6 tentative height min/max constraint site (sizing.rs:1406). Existing markers at the dispatch site (sizing.rs:1276), replaced element intrinsic height (sizing.rs:209), and auto margin→0 resolution (geometry.rs:153) were already present and correct.

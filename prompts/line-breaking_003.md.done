@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=56
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Added `+spec:line-breaking-p003` marker comments at three implementation sites in the Knuth-Plass algorithm: soft wrap opportunities at word separators (line break §5), hyphenation opportunity detection (§5.4), and forced line breaks with `-INFINITY` penalty (forced line break §5). The existing implementation correctly maps these CSS Text 3 defined terms to the Box/Glue/Penalty model.

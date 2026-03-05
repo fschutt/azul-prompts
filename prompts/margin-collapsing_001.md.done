@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=5
+elapsed_secs=194
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Fixed margin collapsing incorrectly escaping through BFC-establishing elements (e.g., `overflow:hidden` without border/padding). Added `is_bfc_root` check to `parent_has_top_blocker` and `parent_has_bottom_blocker` so margins cannot collapse across independent formatting context boundaries, per CSS Display 3 Appendix A. Added `+spec:margin-collapsing-p001` markers at four implementation sites.

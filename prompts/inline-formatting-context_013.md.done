@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=6
+elapsed_secs=74
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Fixed `sub/super/text-top/text-bottom` vertical-align values in table cells incorrectly falling back to middle (0.5) instead of baseline per §17.5.3. Annotated row height calculation (minimum content height, rowspan distribution) and cell vertical alignment positioning with `+spec:inline-formatting-context-p013` markers.

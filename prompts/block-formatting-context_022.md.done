@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=98
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Fixed malformed marker comments (two markers concatenated on single lines) at fc.rs lines 6161 and 6563, and added `+spec:block-formatting-context-p022` marker to the vertical-align top/bottom implementation in text3/cache.rs. The inline-block baseline logic (last in-flow line box, or bottom margin edge if overflow != visible or no line boxes) and vertical-align top/bottom alignment are correctly implemented across three sites in fc.rs and one in text3/cache.rs.

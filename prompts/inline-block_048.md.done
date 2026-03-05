@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=4
+elapsed_secs=152
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added Unicode line breaking control character handling per CSS Text Level 3 Issue 8972. Break-forcing controls (ZWSP, LS, PS) now create break opportunities even adjacent to atomic inlines, while break-suppressing controls (WJ, ZWJ, ZWNBSP) glue adjacent items into the same unbreakable unit, preventing breaks. NBSP is intentionally excluded per spec. Three helper functions added, `is_break_opportunity` and `peek_next_unit` updated with `+spec:inline-block-p048` markers.

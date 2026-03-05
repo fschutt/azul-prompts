@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=72
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added `+spec:positioning-p038` markers at the four key implementation sites where CSS-POSITION-3 terms (`position`, `relative`, `static`, `static position`, `top`, `right`, `bottom`, `left`) are implemented: the `get_position_type` function (position property lookup), `resolve_position_offsets` (top/right/bottom/left resolution), `adjust_relative_positions` (relative positioning), and `position_out_of_flow_elements` (absolute/fixed positioning with static position concept).

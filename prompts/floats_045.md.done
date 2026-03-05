@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=60
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The spec paragraph about line boxes spanning containing block width but being shortened by floats, and varying in height, was already correctly implemented in `available_line_box_space()` (lines 271-325). Added a marker for the height variation aspect at the line height calculation site (line 3102).

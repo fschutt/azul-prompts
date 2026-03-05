@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=46
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Added cross-reference marker in `get_containing_block_for_node` pointing to the implementation in `positioning.rs::find_absolute_containing_block_rect`, which correctly computes the containing block as the padding edge of the nearest positioned ancestor for absolutely positioned elements (padding-box origin = margin-box + border, padding-box size = border-box minus borders). Three existing markers in `positioning.rs` were already correct.

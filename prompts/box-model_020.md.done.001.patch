@@ -1,0 +1,30 @@
+From 460dd61841ace74564f75540e2577cca0d566434 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:40:41 +0100
+Subject: [PATCH] =?UTF-8?q?spec(box-model):=20annotate=20=C2=A79.4.2=20inl?=
+ =?UTF-8?q?ine=20box=20split=20suppresses=20margins,=20borders,=20padding?=
+ =?UTF-8?q?=20at=20break=20points=20(box-model-p020)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2b..e403d3ee 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -43,6 +43,7 @@ pub struct PositionedRectangle {
+ // +spec:box-model-p002 - §8.1: each box has four edges (content, padding, border, margin) with top/right/bottom/left
+ // +spec:box-model-p003 - each edge (margin, padding, border) broken down into top, right, bottom, left
+ // +spec:box-model-p006 - §8.1: margin, border, padding broken into top, right, bottom, left segments
++// +spec:box-model-p020 - §9.4.2: when an inline box is split across lines, margin/border/padding edges are suppressed at split points (via InlineBorderInfo fragment flags)
+ // +spec:box-model-p023 - §10.8: empty inline elements still have margins, padding, borders that influence line height
+ // +spec:box-model-p050 - css-box-4 defines the terms: margin, padding, border (referenced by css-text-3)
+ // +spec:height-calculation-p013 - §8.1: margin/border/padding broken down into top, right, bottom, left segments
+-- 
+2.39.5 (Apple Git-154)
+

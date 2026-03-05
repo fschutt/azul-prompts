@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=74
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`, `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added `+spec:block-formatting-context-p008` markers at the three key implementation sites for §10.1 "Definition of containing block": the `get_containing_block_for_node()` function (static/relative CB + initial CB fallback) in `mod.rs`, and the fixed/absolute CB determination logic + `find_absolute_containing_block_rect()` in `positioning.rs`. The existing implementation correctly handles all cases described in the spec paragraph.

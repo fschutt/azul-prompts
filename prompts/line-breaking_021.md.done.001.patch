@@ -1,0 +1,60 @@
+From c521f36a9087f7b4c5897e8a7077f115c31199cb Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:27:36 +0100
+Subject: [PATCH] spec(line-breaking): annotate CR exit criteria index terms in
+ knuth_plass.rs (line-breaking-p021)
+
+Mark implementation sites for CSS Text Level 3 index terms:
+- forced line break: ShapedItem::Break mapped to -infinity penalty
+- soft wrap opportunities: word separators as Glue + Penalty nodes
+- hyphens (auto): hyphenation break opportunities via hyphenator
+- text-justify / text-align: justification and alignment logic
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/knuth_plass.rs | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..6afdbb5a 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -105,7 +105,8 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+ 
+     while let Some(item) = item_iter.next() {
+         match item {
+-            item if is_word_separator(item) => {
++            // +spec:line-breaking-p021 - soft wrap opportunity at word separators (collapsible white space)
++        item if is_word_separator(item) => {
+                 let width = get_item_measure(item, is_vertical);
+                 nodes.push(LayoutNode::Glue {
+                     item: item.clone(),
+@@ -132,6 +133,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     }
+                 }
+ 
++                // +spec:line-breaking-p021 - hyphens (auto): hyphenation break opportunities within words
+                 // 2. Try to find all hyphenation opportunities for this word.
+                 let hyphenation_breaks = hyphenator.and_then(|h| {
+                     crate::text3::cache::find_all_hyphenation_breaks(
+@@ -204,7 +206,8 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     shrink: bounds.width * 0.33,
+                 });
+             }
+-            ShapedItem::Break { .. } => {
++            // +spec:line-breaking-p021 - forced line break (§5): mapped to -infinity penalty
++        ShapedItem::Break { .. } => {
+                 nodes.push(LayoutNode::Penalty {
+                     item: None,
+                     width: 0.0,
+@@ -374,6 +377,7 @@ fn position_lines_from_breaks(
+         let mut extra_per_space = 0.0;
+         let line_width: f32 = line_items.iter().map(|i| get_item_measure(i, false)).sum();
+ 
++        // +spec:line-breaking-p021 - text-justify (distribute) and text-align (center, end, justify-all)
+         let should_justify = constraints.text_justify != JustifyContent::None
+             && (!is_last_line || constraints.text_align == TextAlign::JustifyAll);
+ 
+-- 
+2.39.5 (Apple Git-154)
+

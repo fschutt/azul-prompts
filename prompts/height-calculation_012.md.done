@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=60
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: §10.6.3 block-level non-replaced elements are already correctly implemented across multiple sites: auto vertical margins resolve to 0 (`geometry.rs:160`), and auto height is computed from content/children (`sizing.rs:1301`, `fc.rs:2324`, `cache.rs:1788`). Refined the p012 marker in `geometry.rs` for specificity.

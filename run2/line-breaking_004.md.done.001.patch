@@ -1,0 +1,61 @@
+From 8b38be4707e6ef0cb7d5626a39711376a0f70191 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:23:33 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-breaking):=20annotate=20=C2=A75/?=
+ =?UTF-8?q?=C2=A75.1=20line=20breaking=20properties=20and=20forced=20line?=
+ =?UTF-8?q?=20break=20handling=20(line-breaking-p004)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs       | 4 ++--
+ layout/src/text3/knuth_plass.rs | 2 ++
+ 2 files changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..8e1c5176 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -4945,7 +4945,7 @@ pub fn create_logical_items(
+                     }
+                 }
+             }
+-            // Handle explicit line breaks (from white-space: pre or <br>)
++            // +spec:line-breaking-p004 - §5.1 preserved segment breaks and BK/NL classes must be treated as forced line breaks
+             InlineContent::LineBreak(break_info) => {
+                 if let Some(msgs) = debug_messages {
+                     msgs.push(LayoutDebugMessage::info(format!(
+@@ -6417,7 +6417,7 @@ pub fn break_one_line<T: ParsedFontTrait>(
+             break; // End of content
+         }
+ 
+-        // Handle hard breaks immediately.
++        // +spec:line-breaking-p004 - §5.1 preserved segment breaks and BK/NL classes treated as forced line breaks
+         if let Some(ShapedItem::Break { .. }) = next_unit.first() {
+             line_items.push(next_unit[0].clone());
+             cursor.consume(1);
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..c358b360 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -132,6 +132,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     }
+                 }
+ 
++                // +spec:line-breaking-p004 - §5 hyphens property: automatic hyphenation controlled by hyphenator
+                 // 2. Try to find all hyphenation opportunities for this word.
+                 let hyphenation_breaks = hyphenator.and_then(|h| {
+                     crate::text3::cache::find_all_hyphenation_breaks(
+@@ -204,6 +205,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     shrink: bounds.width * 0.33,
+                 });
+             }
++            // +spec:line-breaking-p004 - §5.1 preserved segment breaks and BK/NL line breaking classes treated as forced line breaks
+             ShapedItem::Break { .. } => {
+                 nodes.push(LayoutNode::Penalty {
+                     item: None,
+-- 
+2.39.5 (Apple Git-154)
+

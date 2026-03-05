@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=44
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added p050 marker for the `run-in` display keyword at the run-in handling site (line 932). The other four p050 markers (principal box, block-level box, inline-level box, display dispatch) were already in place.

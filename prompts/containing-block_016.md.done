@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=48
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added `+spec:containing-block-p016` marker comments at 4 implementation sites covering the containing block resolution for absolutely positioned elements: nearest positioned ancestor walk, `!= Static` check for relative/absolute/fixed ancestors, initial containing block (viewport) fallback, and top/left offset application relative to the containing block.

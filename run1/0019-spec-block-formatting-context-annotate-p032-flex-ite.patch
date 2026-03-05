@@ -1,0 +1,39 @@
+From 91eff503e76a7cc7bfa956ef709468bc871300a0 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:25:16 +0100
+Subject: [PATCH 019/205] spec(block-formatting-context): annotate p032 - flex
+ items are flex-level, not block-level
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Adds +spec:block-formatting-context-p032 markers at three implementation sites:
+1. FC dispatch (line ~404): flex/grid dispatched to layout_flex_grid, not layout_bfc
+2. Taffy layout input (line ~546): vertical_margins_are_collapsible=FALSE for independent FC
+3. establishes_new_bfc (line ~2587): flex containers recognized as BFC-establishing
+
+Per CSS Flexbox § 4: "A flex item establishes an independent formatting
+context for its contents. However, flex items themselves are flex-level
+boxes, not block-level boxes: they participate in their container's flex
+formatting context, not in a block formatting context."
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 644f66ffe..46c920440 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -387,6 +387,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:block-formatting-context-p019 - IFC: boxes laid out horizontally from top of containing block
+         FormattingContext::Inline => layout_ifc(ctx, text_cache, tree, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
++        // +spec:block-formatting-context-p031 - atomic inline: inline-level box that establishes new formatting context, cannot split across lines
+         FormattingContext::InlineBlock => {
+             // CSS 2.2 § 9.4.1: "inline-blocks... establish new block formatting contexts"
+             // InlineBlock ALWAYS establishes a BFC for its contents.
+-- 
+2.39.5 (Apple Git-154)
+

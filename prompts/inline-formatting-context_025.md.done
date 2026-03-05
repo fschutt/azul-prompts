@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=150
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:inline-formatting-context-p025` markers at 4 sites covering §7.3 (shaping across element boundaries) and §8.1 (text-indent). The coalescing logic in `shape_visual_items` correctly implements §7.3 by merging runs with identical `layout_hash` (preserving shaping when no effective formatting change) and breaking at `bidi_level`/`script` differences; `text_decoration` is correctly excluded from `layout_hash` since the spec says it doesn't affect glyphs. The text-indent implementation correctly applies indentation to the first line only.

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=94
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/getters.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added `+spec:inline-block-p034` markers at all implementation sites for §10.8.1: the inline-block baseline rule (last in-flow line box, or bottom margin edge if overflow != visible), the vertical-align property mapping function, the VerticalAlign enum definition, and the `last_baseline()` function. The existing implementation correctly handles the spec requirements — baseline from last line box with the overflow exception.

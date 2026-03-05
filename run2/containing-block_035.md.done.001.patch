@@ -1,0 +1,83 @@
+From f639084a1a37f1eff296bc2ad30491786023052a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:59:46 +0100
+Subject: [PATCH] spec(containing-block): implement root element blockification
+ and add p035 markers
+
+The root element's display type must always be blockified per CSS Display 3
+Section 2.8. Added blockify_display() to convert inline-level display types
+to their block-level equivalents when processing the root element. Added
++spec:containing-block-p035 markers at all three implementation sites:
+- Root display blockification in process_node
+- Root BFC establishment in establishes_new_block_formatting_context
+- Initial containing block fallback in get_containing_block_for_node
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 21 ++++++++++++++++++++-
+ layout/src/solver3/mod.rs         |  3 ++-
+ 2 files changed, 22 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index c2de5502..0c192bae 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -860,7 +860,12 @@ impl LayoutTreeBuilder {
+     ) -> Result<usize> {
+         let node_data = &styled_dom.node_data.as_container()[dom_id];
+         let node_idx = self.create_node_from_dom(styled_dom, dom_id, parent_idx, debug_messages)?;
+-        let display_type = get_display_type(styled_dom, dom_id);
++        // +spec:containing-block-p035 - root element's display type is always blockified
++        let display_type = if parent_idx.is_none() {
++            blockify_display(get_display_type(styled_dom, dom_id))
++        } else {
++            get_display_type(styled_dom, dom_id)
++        };
+ 
+         // If this is a list-item, inject a ::marker pseudo-element as its first child
+         // Per CSS spec, the ::marker is generated as the first child of the list-item
+@@ -1911,6 +1916,19 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+     get_display_property(styled_dom, Some(node_id)).unwrap_or(LayoutDisplay::Inline)
+ }
+ 
++// +spec:containing-block-p035 - blockification for root element display type
++/// Blockify a display type per CSS Display 3 Section 2.7.
++/// Inline-level display types become their block-level equivalents.
++fn blockify_display(display: LayoutDisplay) -> LayoutDisplay {
++    match display {
++        LayoutDisplay::Inline => LayoutDisplay::Block,
++        LayoutDisplay::InlineBlock => LayoutDisplay::Block,
++        LayoutDisplay::InlineTable => LayoutDisplay::Table,
++        // Already block-level types remain unchanged
++        other => other,
++    }
++}
++
+ /// **Corrected:** Checks for all conditions that create a new Block Formatting Context.
+ /// A BFC contains floats and prevents margin collapse.
+ fn establishes_new_block_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+@@ -1949,6 +1967,7 @@ fn establishes_new_block_formatting_context(styled_dom: &StyledDom, node_id: Nod
+         }
+     }
+ 
++    // +spec:containing-block-p035 - root element always establishes an independent formatting context
+     // The root element (<html>) also establishes a BFC.
+     if styled_dom.root.into_crate_internal() == Some(node_id) {
+         return true;
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index 3a62bc6b..f3516a42 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -775,7 +775,8 @@ fn get_containing_block_for_node(
+         }
+     }
+     
+-    // For ROOT nodes: the containing block is the viewport.
++    // +spec:containing-block-p035 - root element's containing block is the initial containing block
++    // For ROOT nodes: the containing block is the viewport (initial containing block).
+     // Do NOT subtract margin here - margins are handled in calculate_used_size().
+     // The margin creates space between viewport edge and element's border-box,
+     // but the available space for calculating width/height percentages
+-- 
+2.39.5 (Apple Git-154)
+

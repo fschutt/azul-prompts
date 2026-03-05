@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=116
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:white-space-processing-p037` markers at 4 sites in `fc.rs`: the `split_text_for_whitespace` function declaration (Appendix A order — Phase I runs pre-wrapping), the `Normal`/`Nowrap` branch (§4.1.1 Phase I collapsing), the `PreLine` branch (Phase I with forced line breaks), and the IFC layout Phase 1 collection step (confirming collapsing happens before wrapping per Appendix A).

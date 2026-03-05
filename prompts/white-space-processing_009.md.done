@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=40
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The `split_text_for_whitespace` function correctly implements §4.1.3 segment break transformation: for `pre`, `pre-wrap`, `break-spaces`, and `pre-line`, segment breaks (newlines) are not collapsed but instead transformed into preserved line feeds via `InlineContent::LineBreak` with `BreakType::Hard`. Added `+spec:white-space-processing-p009` markers at both match arms (lines 7154 and 7193).

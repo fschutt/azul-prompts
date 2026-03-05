@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=66
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The spec requirement that `float` and `clear` do not apply to flex items is correctly handled by architecture — flex containers dispatch to `layout_flex_grid` (Taffy) rather than `layout_bfc`, so the float/clear processing code in `layout_bfc` is never reached for flex item children. Added `+spec:floats-p015` markers at the formatting context dispatch (line 381) and at the BFC-only float check (line 941).

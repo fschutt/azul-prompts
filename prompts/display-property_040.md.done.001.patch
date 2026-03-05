@@ -1,0 +1,27 @@
+From fafeeeffbd8bf1833c3915218defc5c8fdceb03a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:50:54 +0100
+Subject: [PATCH] spec(display-property): fix malformed p040 marker comment on
+ process_node (display-property-p040)
+
+---
+ layout/src/solver3/layout_tree.rs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..c6435e1b 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -880,7 +880,8 @@ impl LayoutTreeBuilder {
+     /// This function dispatches to specialized handlers based on the node's
+     /// `display` property to correctly generate anonymous boxes.
+     // +spec:block-formatting-context-p029 - CSS 2.2 § 9.1: each element generates zero or more boxes according to the box model
+-    // +spec:display-property-p040 - property index: dispatches by display value to generate boxes per §2 box layout modes    pub fn process_node(
++    // +spec:display-property-p040 - property index: dispatches by display value to generate boxes per §2 box layout modes
++    pub fn process_node(
+         &mut self,
+         styled_dom: &StyledDom,
+         dom_id: NodeId,
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=80
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:width-calculation-p021` markers at three implementation sites for CSS 2.2 §10.3.3 "Computing widths and margins": auto width resolution for block-level elements (sizing.rs), percentage width resolution against containing block (sizing.rs), and auto margin centering in BFC layout (fc.rs). The existing implementation correctly handles the constraint equation and auto margin distribution.

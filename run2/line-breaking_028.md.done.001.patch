@@ -1,0 +1,72 @@
+From a1ddae136baf7dc5e008f5de360c1836931819d8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:30:38 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-breaking):=20annotate=20=C2=A75.5=20o?=
+ =?UTF-8?q?verflow-wrap:=20break-word=20and=20min-content=20exclusion=20(l?=
+ =?UTF-8?q?ine-breaking-p028)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Spec paragraph covers:
+- overflow-wrap: break-word introduces soft wrap opportunities only when
+  a word overflows an otherwise unbreakable line
+- break-word soft wrap opportunities are NOT considered when calculating
+  min-content intrinsic sizes
+- word-wrap is a legacy alias for overflow-wrap
+
+The codebase correctly implements these behaviors:
+- Emergency breaking in break_one_line() forces one item when line is empty
+  (break-word behavior)
+- MinContent sizing uses f32::MAX/2.0 available width, preventing emergency
+  breaks from triggering during min-content measurement
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs       | 3 +++
+ layout/src/text3/knuth_plass.rs | 1 +
+ 2 files changed, 4 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..fa406c41 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6090,6 +6090,7 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+     // Instead, we use a large width but track the is_min_content flag to force word-level
+     // line breaks in the line breaker. The actual min-content width is the width of the
+     // widest resulting line (typically the widest word).
++    // +spec:line-breaking-p028 - break-word soft wrap opportunities excluded from min-content intrinsic sizes (large width prevents emergency breaks)
+     let is_min_content = matches!(fragment_constraints.available_width, AvailableSpace::MinContent);
+     let is_max_content = matches!(fragment_constraints.available_width, AvailableSpace::MaxContent);
+     
+@@ -6373,6 +6374,7 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+ /// - If line is empty and word doesn't fit, forces at least one item
+ /// - Prevents infinite loop
+ /// - This is "overflow-wrap: break-word" behavior
++/// +spec:line-breaking-p028 - overflow-wrap: break-word emergency breaking
+ ///
+ /// # Missing Features:
+ /// - \u274c word-break property (normal, break-all, keep-all)
+@@ -6458,6 +6460,7 @@ pub fn break_one_line<T: ParsedFontTrait>(
+             }
+ 
+             // +spec:floats-p048 - §9.5: if shortened line box too small for any content, force one item (overflow) to prevent infinite loop; line will advance and recompute width
++            // +spec:line-breaking-p028 - overflow-wrap: break-word forces at least one item when line is empty (emergency break)
+             // 4. Cannot hyphenate or fit. The line is finished.
+             // If the line is empty, we must force at least one item to avoid an infinite loop.
+             if line_items.is_empty() {
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..a3203395 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -230,6 +230,7 @@ fn find_optimal_breakpoints(nodes: &[LayoutNode], constraints: &UnifiedConstrain
+     let line_width = match constraints.available_width {
+         AvailableSpace::Definite(w) => w,
+         AvailableSpace::MaxContent => f32::MAX / 2.0,
++        // +spec:line-breaking-p028 - break-word soft wrap opportunities excluded from min-content (large width prevents emergency breaks)
+         // For MinContent: use a large width and let the greedy line breaker
+         // break after each word. We DON'T use 0.0 because that breaks after
+         // every character (including mid-word).
+-- 
+2.39.5 (Apple Git-154)
+

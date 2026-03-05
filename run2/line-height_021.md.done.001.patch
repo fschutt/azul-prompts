@@ -1,0 +1,66 @@
+From d023cb4b8b96af095f2ca2c5ec573e839905629e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:44:06 +0100
+Subject: [PATCH] spec(line-height): apply half-leading model for non-replaced
+ inline elements (line-height-p021)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+§10.8.1: On a non-replaced inline element, 'line-height' specifies the
+height used in line box height calculation via the half-leading model.
+
+Before: get_item_vertical_metrics() for Cluster items returned raw font
+ascent/descent, ignoring the CSS line-height property entirely.
+
+After: Apply half-leading model: leading = line-height - (ascent + descent),
+then add half-leading to both ascent and descent. This ensures the inline
+box's contribution to line box height equals line-height as spec requires.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 14 ++++++++++----
+ 1 file changed, 10 insertions(+), 4 deletions(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..79d6415b 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5915,6 +5915,7 @@ fn get_item_vertical_align(item: &ShapedItem) -> Option<VerticalAlign> {
+ // +spec:box-model-p026 - §10.6.1: inline non-replaced box uses only font ascent/descent for line box height, not vertical padding/border/margin
+ // +spec:box-model-p031 - §10.8.1: margins, borders, padding of non-replaced elements do not enter into line box calculation
+ // +spec:height-calculation-p030 - §10.8.1: margins, borders, padding of non-replaced inline elements do not enter line box height calculation; only font metrics (ascent/descent) are used for text clusters
++// +spec:line-height-p021 - §10.8.1: on a non-replaced inline element, line-height specifies the height used in line box height calculation (half-leading model)
+ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+     // (ascent, descent)
+     match item {
+@@ -5923,9 +5924,8 @@ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+                 // For an empty text cluster, use the line height from its style as a fallback.
+                 return (c.style.line_height, 0.0);
+             }
+-            // CORRECTED: Iterate through ALL glyphs in the cluster to find the true max
+-            // ascent/descent.
+-            c.glyphs
++            // Get the max font ascent/descent across all glyphs in the cluster
++            let (font_ascent, font_descent) = c.glyphs
+                 .iter()
+                 .fold((0.0f32, 0.0f32), |(max_asc, max_desc), glyph| {
+                     let metrics = &glyph.font_metrics;
+@@ -5938,7 +5938,13 @@ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+                     // distance.
+                     let item_desc = (-metrics.descent * scale).max(0.0);
+                     (max_asc.max(item_asc), max_desc.max(item_desc))
+-                })
++                });
++            // +spec:line-height-p021 - §10.8.1: half-leading model: leading = line-height - (ascent + descent),
++            // split equally above and below to produce the inline box height used for line box calculation
++            let content_height = font_ascent + font_descent;
++            let line_height = c.style.line_height;
++            let half_leading = (line_height - content_height) / 2.0;
++            (font_ascent + half_leading, font_descent + half_leading)
+         }
+         ShapedItem::Object {
+             bounds,
+-- 
+2.39.5 (Apple Git-154)
+

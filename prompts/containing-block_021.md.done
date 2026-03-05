@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=74
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:containing-block-p021` markers at the width resolution code (§10.2: width specifies content width, percentages w.r.t. containing block) and at the inline display handling (§10.2: width does not apply to non-replaced inline elements). Existing markers in `mod.rs:760` (§10.1 normal-flow CB chain) and `positioning.rs:562` (§10.1 abspos CB = nearest positioned ancestor) were already in place.

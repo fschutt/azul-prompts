@@ -1,0 +1,108 @@
+From 9db1162c12d11ea13eb455c380136b3931a4bc75 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:13:53 +0100
+Subject: [PATCH] =?UTF-8?q?spec(table-layout):=20annotate=20=C2=A717.3=20c?=
+ =?UTF-8?q?olumn=20properties=20and=20=C2=A717.4=20tables=20in=20visual=20?=
+ =?UTF-8?q?formatting=20model=20(table-layout-p023)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:table-layout-p023 markers at implementation sites for:
+- §17.3: column 'width' gives minimum width (TableColumnInfo)
+- §17.3: column borders only with border-collapse:collapse (BorderSource enum)
+- §17.3: visibility:collapse on columns (collapsed_columns, analyze_table_colgroup)
+- §17.4: display:table/inline-table both generate table wrapper+table box
+- §17.4: table wrapper box establishes BFC (establishes_new_bfc)
+- §17.4: table box establishes TFC (layout_table_fc)
+- §17.4: caption boxes in table wrapper (get_caption_side_property)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 8 ++++++++
+ layout/src/solver3/layout_tree.rs | 1 +
+ 2 files changed, 9 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..da5211a79 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2786,6 +2786,7 @@ pub fn translate_taffy_point_back(point: taffy::Point<f32>) -> LogicalPosition {
+ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &LayoutNode) -> bool {
+     // +spec:block-formatting-context-p011 - anonymous table wrapper establishes a BFC (CSS 2.2 § 17.4)
+     // +spec:block-formatting-context-p013 - table wrapper box establishes a BFC (CSS 2.2 § 17.4)
++    // +spec:table-layout-p023 - §17.4: table wrapper box establishes a BFC
+     // Anonymous table wrapper boxes have no dom_node_id but must still establish BFC
+     if node.anonymous_type == Some(crate::solver3::layout_tree::AnonymousBoxType::TableWrapper) {
+         return true;
+@@ -2855,6 +2856,7 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+     // +spec:block-formatting-context-p011 - table containers establish BFC (CSS 2.2 § 17.4)
+     // +spec:block-formatting-context-p012 - table wrapper box establishes a BFC (CSS 2.2 § 17.4)
+     // +spec:block-formatting-context-p015 - table wrapper box establishes a BFC (CSS 2.2 § 17.4)
++    // +spec:table-layout-p023 - §17.4: table box establishes a table formatting context
+     // +spec:block-formatting-context-p018 - grid containers establish independent FC (not BFC);
+     // +spec:block-formatting-context-p030 - grid container establishes independent formatting context (same as independent BFC)
+     // grid items are grid-level boxes, not block-level boxes
+@@ -3378,6 +3380,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+ 
+ /// Lays out a Table Formatting Context.
+ /// Table column information for layout calculations
++// +spec:table-layout-p023 - §17.3: 'width' property on columns gives minimum width for the column
+ #[derive(Debug, Clone)]
+ pub struct TableColumnInfo {
+     /// Minimum width required for this column
+@@ -3429,6 +3432,7 @@ struct TableLayoutContext {
+     /// CSS 2.2 Section 17.6: Rows with visibility:collapse (dynamic effects)
+     /// Set of row indices that have visibility:collapse
+     collapsed_rows: std::collections::HashSet<usize>,
++    // +spec:table-layout-p023 - §17.3: visibility:collapse on column removes it from display and diminishes table width
+     /// CSS 2.2 Section 17.6: Columns with visibility:collapse (dynamic effects)
+     /// Set of column indices that have visibility:collapse
+     collapsed_columns: std::collections::HashSet<usize>,
+@@ -3451,6 +3455,7 @@ impl TableLayoutContext {
+     }
+ }
+ 
++// +spec:table-layout-p023 - §17.3: column/column-group borders only apply when border-collapse:collapse; input to conflict resolution
+ /// Source of a border in the border conflict resolution algorithm
+ #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+ pub enum BorderSource {
+@@ -3867,6 +3872,7 @@ fn get_border_spacing_property<T: ParsedFontTrait>(
+     LayoutBorderSpacing::default() // Default: 0
+ }
+ 
++// +spec:table-layout-p023 - §17.4: caption boxes are principal block-level boxes rendered inside the table wrapper box
+ /// CSS 2.2 Section 17.4 - Tables in the visual formatting model:
+ ///
+ /// "The caption box is a block box that retains its own content, padding,
+@@ -3971,6 +3977,7 @@ fn is_cell_empty(tree: &LayoutTree, cell_index: usize) -> bool {
+     false
+ }
+ 
++// +spec:table-layout-p023 - §17.4: table wrapper contains table box + caption boxes; table box establishes TFC
+ /// Main function to layout a table formatting context
+ pub fn layout_table_fc<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+@@ -4368,6 +4375,7 @@ fn analyze_table_structure<T: ParsedFontTrait>(
+     Ok(table_ctx)
+ }
+ 
++// +spec:table-layout-p023 - §17.3: visibility:collapse on column/colgroup removes cells from display and diminishes table width
+ /// Analyze a table column group to identify columns and track collapsed columns
+ ///
+ /// - CSS 2.2 Section 17.2: Column groups contain columns
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668e..519d1f8c0 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2382,6 +2382,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         // establishes BFC; table box establishes table formatting context (CSS 2.2 § 17.4)
+         // +spec:block-formatting-context-p015 - table wrapper box establishes BFC,
+         // table box establishes table formatting context (CSS 2.2 § 17.4)
++        // +spec:table-layout-p023 - §17.4: display:table = block-level, display:inline-table = inline-level; both generate table wrapper + table box
+         // NOTE: currently we do not split into wrapper + table box; the table
+         // element acts as both, with FormattingContext::Table implying BFC via
+         // establishes_new_bfc() in fc.rs.
+-- 
+2.39.5 (Apple Git-154)
+

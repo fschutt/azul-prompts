@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=4
+elapsed_secs=190
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Added `text_align_last` field to `UnifiedConstraints` and wired it into both the greedy and Knuth-Plass layout paths. The last line of a block and lines before forced breaks now use `text-align-last` for alignment, with `auto` behavior falling back to `text-align` (or `start` when `text-align` is `justify`).

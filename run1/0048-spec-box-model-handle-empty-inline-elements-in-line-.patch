@@ -1,0 +1,82 @@
+From 3a84bba7e3dfa68bc64110c7c2c9e434c2952b08 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:48:14 +0100
+Subject: [PATCH 048/205] spec(box-model): handle empty inline elements in line
+ height calculations
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Empty inline elements (e.g., <span></span>) must still generate inline
+boxes with margins, padding, borders and line height that influence
+line box calculations per CSS 2.2 §10.8. Previously, empty spans were
+silently skipped in collect_inline_span_recursive, producing no
+InlineContent and thus having no effect on line height.
+
+Now emits a zero-width InlineShape for empty inline spans carrying
+their computed line-height plus vertical padding+border so they
+participate in line box height calculations.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs       | 20 +++++++++++---------
+ layout/src/solver3/geometry.rs |  1 +
+ 2 files changed, 12 insertions(+), 9 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index e59c89887..496963a88 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2299,6 +2299,8 @@ fn layout_ifc<T: ParsedFontTrait>(
+         inline_content.len()
+     );
+ 
++    // +spec:box-model-p032 - §9.4.2: when an IFC has no inline content at all,
++    // no line boxes are generated; they are treated as not existing
+     if inline_content.is_empty() {
+         debug_warning!(ctx, "inline_content is empty, returning default output!");
+         return Ok(LayoutOutput::default());
+@@ -6173,19 +6175,19 @@ fn collect_inline_span_recursive<T: ParsedFontTrait>(
+             .and_then(|v| v.get_property().cloned())
+             .map(|v| v.inner.get().to_pixels(DEFAULT_FONT_SIZE))
+             .unwrap_or(DEFAULT_FONT_SIZE);
+-        let line_height = get_line_height_value(ctx.styled_dom, span_dom_id, &node_state)
++        let line_height = crate::solver3::getters::get_line_height_value(ctx.styled_dom, span_dom_id, &node_state)
+             .map(|lh| lh.inner.normalized() * font_size)
+             .unwrap_or(font_size * 1.2);
+ 
+         // Get vertical padding + border (these affect the inline box height per spec)
+-        let padding_top = get_css_padding_top(ctx.styled_dom, span_dom_id, &node_state)
+-            .resolve_or_zero().to_pixels(font_size);
+-        let padding_bottom = get_css_padding_bottom(ctx.styled_dom, span_dom_id, &node_state)
+-            .resolve_or_zero().to_pixels(font_size);
+-        let border_top = get_css_border_top_width(ctx.styled_dom, span_dom_id, &node_state)
+-            .resolve_or_zero().to_pixels(font_size);
+-        let border_bottom = get_css_border_bottom_width(ctx.styled_dom, span_dom_id, &node_state)
+-            .resolve_or_zero().to_pixels(font_size);
++        let padding_top = crate::solver3::getters::get_css_padding_top(ctx.styled_dom, span_dom_id, &node_state)
++            .exact().map(|pv| pv.to_pixels_internal(0.0, font_size)).unwrap_or(0.0);
++        let padding_bottom = crate::solver3::getters::get_css_padding_bottom(ctx.styled_dom, span_dom_id, &node_state)
++            .exact().map(|pv| pv.to_pixels_internal(0.0, font_size)).unwrap_or(0.0);
++        let border_top = crate::solver3::getters::get_css_border_top_width(ctx.styled_dom, span_dom_id, &node_state)
++            .exact().map(|pv| pv.to_pixels_internal(0.0, font_size)).unwrap_or(0.0);
++        let border_bottom = crate::solver3::getters::get_css_border_bottom_width(ctx.styled_dom, span_dom_id, &node_state)
++            .exact().map(|pv| pv.to_pixels_internal(0.0, font_size)).unwrap_or(0.0);
+ 
+         let total_height = line_height + padding_top + padding_bottom + border_top + border_bottom;
+ 
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 3986372ae..f35223d00 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -35,6 +35,7 @@ pub struct PositionedRectangle {
+ // +spec:box-model-p002 - §8.1: each box has four edges (content, padding, border, margin) with top/right/bottom/left
+ // +spec:box-model-p003 - each edge (margin, padding, border) broken down into top, right, bottom, left
+ // +spec:box-model-p006 - §8.1: margin, border, padding broken into top, right, bottom, left segments
++// +spec:box-model-p023 - §10.8: empty inline elements still have margins, padding, borders that influence line height
+ /// Represents the four edges of a box for properties like margin, padding, border.
+ #[derive(Debug, Clone, Copy, Default)]
+ pub struct EdgeSizes {
+-- 
+2.39.5 (Apple Git-154)
+

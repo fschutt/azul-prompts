@@ -1,0 +1,57 @@
+From 31aa2fce65d7df0cd810c219c73c8cf1a442a148 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:13:46 +0100
+Subject: [PATCH 144/205] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.8.3?=
+ =?UTF-8?q?=20float:right=20+=20clear:right=20and=20=C2=A79.8.4=20absolute?=
+ =?UTF-8?q?=20positioning=20CB=20(floats-p024)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 3 +++
+ layout/src/solver3/positioning.rs | 1 +
+ 2 files changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 41baced3f..e53c4b215 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -291,11 +291,13 @@ impl FloatingContext {
+                     + float.margin.cross_start(wm) + float.margin.cross_end(wm);
+ 
+                 if float.kind == LayoutFloat::Left {
++                    // +spec:floats-p027 - §9.5: content to the left of a left float is displaced and reflowed down its right side
+                     // +spec:floats-p014 - §9.5: content flows down the right side of a left-floated box
+                     // +spec:floats-p011 - §9.5.1: content flows on the right side of a left float (cross_start pushed past float)
+                     // "line-left", i.e., cross-start
+                     available_cross_start = available_cross_start.max(float_cross_end);
+                 } else {
++                    // +spec:floats-p028 - §9.5.1: float:right — content flows on the left side of the box, starting at the top
+                     // +spec:floats-p014 - §9.5: content flows down the left side of a right-floated box
+                     // +spec:floats-p024 - §9.8.3: line boxes to the left of float:right are shortened (cross_end clamped)
+                     // Float::Right, i.e., cross-end
+@@ -765,6 +767,7 @@ fn position_float(
+                 // +spec:block-formatting-context-p043 - left outer edge of left float may not be to the left of containing block left edge
+                 break avail_start + margin.cross_start(wm);
+             } else {
++                // +spec:floats-p028 - §9.5.1: float:right — box is floated to the right (positioned at right edge of available space)
+                 // +spec:floats-p023 - §9.8.3: float:right positions box at right margin of containing block
+                 // +spec:floats-p024 - §9.8.3: float:right positions box at right margin of containing block
+                 // +spec:floats-p003 - Rule 1 (analogous): "right outer edge of right-floating box may not be to the right of the right edge of its containing block"
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 7b4dc084a..2e0fc79ed 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -121,6 +121,7 @@ fn resolve_position_offsets(
+ }
+ 
+ // +spec:floats-p022 - §9.8.4: absolute positioning positions box w.r.t. its containing block (nearest positioned ancestor or initial CB)
++// +spec:floats-p024 - §9.8.4: absolute positioning: CB established by nearest positioned ancestor or initial CB; position:relative makes box serve as CB
+ // +spec:box-model-p014 - §9.6/§9.6.1: absolute positioning removes box from normal flow,
+ // establishes new containing block; fixed positioning uses viewport as containing block
+ // +spec:containing-block-p027 - §9.6: absolutely positioned box removed from normal flow, establishes new CB for normal flow children and absolutely (but not fixed) positioned descendants
+-- 
+2.39.5 (Apple Git-154)
+

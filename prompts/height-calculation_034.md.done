@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=94
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`, `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:height-calculation-p034` markers to `ResolvedBoxProps` struct (the resolved box model with margin/padding/border areas) and `resolve_percentage_with_box_model` function (which receives box model areas as parameters). These join 4 existing markers covering the §8.1 box dimensions definition across the codebase.

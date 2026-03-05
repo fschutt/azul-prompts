@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=100
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:inline-block-p006` markers at 5 implementation sites covering the CSS-DISPLAY-3 glossary definitions for "atomic inline" (inline-block establishes new FC, cannot split across lines), "block container" (contains only inline-level or only block-level boxes, generates anonymous block boxes, establishes IFC or BFC), and the formatting context determination logic. The existing marker at `fc.rs:461` was already correct. The code correctly implements all three glossary concepts.

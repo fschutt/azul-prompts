@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=0
+elapsed_secs=130
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Implemented CSS Text Level 3 §4.1.3 segment break transformation rules. Added `is_east_asian_wide()` and `transform_segment_breaks()` so that segment breaks between two East Asian (CJK) characters are removed entirely (rather than converted to spaces), matching the spec's requirement for proper Chinese/Japanese/Korean line breaking in source. Also annotated the existing tab-size implementation (§4.2) in cache.rs.

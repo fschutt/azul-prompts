@@ -1,0 +1,56 @@
+From 266345084f5d53c45284fe8e5004f4d05b4497c6 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:08:46 +0100
+Subject: [PATCH] =?UTF-8?q?spec(table-layout):=20annotate=20CSS-DISPLAY-3?=
+ =?UTF-8?q?=20=C2=A72.2/=C2=A72.4=20table=20display=20type=20definitions?=
+ =?UTF-8?q?=20(table-layout-p006)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ core/src/dom.rs                   | 1 +
+ css/src/props/layout/display.rs   | 1 +
+ layout/src/solver3/layout_tree.rs | 1 +
+ 3 files changed, 3 insertions(+)
+
+diff --git a/core/src/dom.rs b/core/src/dom.rs
+index 43e7164dd..e90bbb52e 100644
+--- a/core/src/dom.rs
++++ b/core/src/dom.rs
+@@ -804,6 +804,7 @@ pub enum FormattingContext {
+     Float(LayoutFloat),
+     /// Absolutely positioned (out of flow)
+     OutOfFlow(LayoutPosition),
++    // +spec:table-layout-p006 - CSS-DISPLAY-3 §2.2/§2.4: table formatting context variants
+     /// Table formatting context (container)
+     Table,
+     /// Table row group formatting context (thead, tbody, tfoot)
+diff --git a/css/src/props/layout/display.rs b/css/src/props/layout/display.rs
+index 909a424f6..b2b76fafe 100644
+--- a/css/src/props/layout/display.rs
++++ b/css/src/props/layout/display.rs
+@@ -21,6 +21,7 @@ pub enum LayoutDisplay {
+     Flex,
+     InlineFlex,
+ 
++    // +spec:table-layout-p006 - CSS-DISPLAY-3 §2.2/§2.4: table display type keywords
+     // Table layout
+     Table,
+     InlineTable,
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668e..1577ac3f7 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2385,6 +2385,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         // NOTE: currently we do not split into wrapper + table box; the table
+         // element acts as both, with FormattingContext::Table implying BFC via
+         // establishes_new_bfc() in fc.rs.
++        // +spec:table-layout-p006 - CSS-DISPLAY-3 §2.2/§2.4: map table display keywords to formatting contexts
+         LayoutDisplay::Table | LayoutDisplay::InlineTable => FormattingContext::Table,
+         LayoutDisplay::TableRowGroup
+         | LayoutDisplay::TableHeaderGroup
+-- 
+2.39.5 (Apple Git-154)
+

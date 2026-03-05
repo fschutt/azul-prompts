@@ -1,0 +1,43 @@
+From 1f48179cce833fd9b3b71792dc318c8d4418fa47 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 12:54:00 +0100
+Subject: [PATCH] =?UTF-8?q?spec(margin-collapsing):=20annotate=20=C2=A79.4?=
+ =?UTF-8?q?.3=20relative=20positioning=20does=20not=20affect=20subsequent?=
+ =?UTF-8?q?=20boxes=20(margin-collapsing-p032)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs         | 1 +
+ layout/src/solver3/positioning.rs | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index e3bc9e34..eab25a12 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -691,6 +691,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+     // positioning absolute elements, the absolute elements will be positioned
+     // relative to the wrong (pre-adjustment) position of their containing block.
+     // +spec:containing-block-p023 - §9.3: relative positioning applied AFTER normal flow layout, so following boxes are calculated as though B were not offset
++    // +spec:margin-collapsing-p032 - §9.4.3: relative positioning may cause boxes to overlap; applied after layout so subsequent boxes unaffected
+     // Pass the viewport to correctly resolve percentage offsets for the root element.
+     positioning::adjust_relative_positions(
+         &mut ctx,
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..cadb4443 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -428,6 +428,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+ /// This function now correctly resolves percentage-based offsets for `top`, `left`, etc.
+ /// According to the CSS spec, for relatively positioned elements, these percentages are
+ /// relative to the dimensions of the parent element's content box.
++// +spec:margin-collapsing-p032 - §9.4.3: relative positioning applied as separate pass after normal flow; offsetting B1 does not affect B2's position (B2 laid out as if B1 not offset)
+ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     tree: &LayoutTree,
+-- 
+2.39.5 (Apple Git-154)
+

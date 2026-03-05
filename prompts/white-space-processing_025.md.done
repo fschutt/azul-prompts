@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=6
+elapsed_secs=176
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Fixed `is_break_opportunity()` to return `true` for `ShapedItem::Object` and `ShapedItem::CombinedBlock`, implementing the CSS Text 3 §5.1 requirement that there be a soft wrap opportunity before and after each replaced element or atomic inline. Also annotated forced line break handling for preserved segment breaks and BK/NL characters.

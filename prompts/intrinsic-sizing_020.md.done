@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=150
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`, `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:intrinsic-sizing-p020` markers at all implementation sites referenced by the css-sizing-3 Issues Index: `IntrinsicSizes` struct fields (§5.1 min/max-content sizes), intrinsic size calculation entry point (§5.2 contributions), percentage-as-auto handling (§5.2.1), replaced element intrinsic sizes (§5.1/§5.2.2), min-content/max-content keyword resolution (§3.2), preferred size properties (§3.1.1), box-sizing property (§3.3), and min/max constraint application (§2.3). The code correctly implements these concepts; §5.2.2 (compressible replaced elements) is noted as not yet implemented.

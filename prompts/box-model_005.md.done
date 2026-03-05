@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=178
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `geometry.rs`, `fc.rs`, `cache.rs`, `positioning.rs`
+- **DESCRIPTION**: Added `+spec:box-model-p005` markers at all implementation sites for §10.6.3 (auto margin-top/bottom → 0, auto height from content, only normal-flow children) and §10.6.4 (absolute positioning vertical constraints). Noted that the §10.6.4 implementation in `positioning.rs` is incomplete — it handles simple top/bottom/static-position cases but does not implement the full 6-rule constraint equation (auto margin distribution, over-constrained bottom-ignore, solving for height when both top and bottom are set).

@@ -1,0 +1,45 @@
+# Spec Paragraph Review: Display Property — paragraph 5/50
+
+You are reviewing a CSS layout engine against ONE specific W3C spec paragraph.
+Read the source files listed below, then check whether the code correctly
+implements what this paragraph requires.
+
+## Feature Context
+
+**Display Property** (id: `display-property`): Box generation and display types
+
+## Source Files to Read
+
+- `layout/src/solver3/layout_tree.rs` (2423 lines)
+
+## Spec Paragraph to Verify
+
+**Source**: Property Index (from `css-display-3.html`)
+**Section ID**: `property-index`
+**Matched keywords**: display, block-level, inline-level, block box, inline box, principal box
+
+> 2.8. The Root Element’s Principal Box Appendix A: Glossary (2) HTML Elements Appendix C: Box Construction Guidelines for Spec Authors Info about the 'inline-level' definition. #inline-level Referenced in: 2. Box Layout Modes: the display property (2) (3) (4) (5) Appendix A: Glossary (2) Appendix C: Box Construction Guidelines for Spec Authors (2) Info about the 'block-level' definition. #block-level Referenced in: 2. Box Layout Modes: the display property (2) (3) (4) (5) Appendix A: Glossary (2) Appendix C: Box Construction Guidelines for Spec Authors Changes Since 2020 Candidate Recommendation Info about the 'inline box' definition. #inline-box Referenced in: 1. Introduction 2. Box Layout Modes: the display property (2) (3) 2.2. Inner Display Layout Models: the flow, flow-root, table, flex, grid, and ruby keywords 2.7. Automatic Box Type Transformations Appendix A: Glossary (2) (3) (4) Info about the 'block container' definition. #block-container Referenced in: 2. Box Layout Modes: the display property (2) (3) 2.2. Inner Display Layout Models: the flow, flow-root, table, flex, grid, and ruby keywords (2) (3) 2.7. Automatic Box Type Transformations Appendix A: Glossary (2) (3) (4) (5) (6) (7) (8) (9) Appendix C: Box Construction Guidelines for Spec Authors Info about the 'block box' definition. #block-box Referenced in: 1. Introduction 2. Box Layout Modes: the display property (2) (3)
+
+**Full spec**: https://www.w3.org/TR/CSS22/visuren.html#display-prop, https://www.w3.org/TR/css-display-3/
+
+## Instructions
+
+1. Read the source files above
+2. Find the code that implements (or should implement) what this paragraph describes
+3. Check:
+   - Is the requirement from this paragraph implemented at all?
+   - If yes, does the implementation match the spec exactly?
+   - Are edge cases from the paragraph handled?
+   - Are there TODO/FIXME/HACK comments near the relevant code?
+
+## Response Format
+
+**IMPLEMENTED**: yes | partially | no
+
+**LOCATION**: file:line where this is (or should be) implemented
+
+**VERDICT**: `PASS` | `MINOR_ISSUES` | `NEEDS_CHANGES` | `NOT_IMPLEMENTED`
+
+**DETAILS**: Explain what the code does vs what the paragraph requires.
+Quote specific lines. If there are issues, describe the fix.
+

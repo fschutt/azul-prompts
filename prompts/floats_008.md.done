@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=56
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added explicit C1/C2 formula detail from the spec's clearance computation example (C1 = H - M2, C2 = max(M1,M2) - M1 - M2, spec proves C2 < C1 so C = C1). The implementation was already correct and well-marked at all 6 key sites: `clearance_offset()`, constraint #10 for floats, clearance introduction for blocks, parent-child and sibling margin collapsing inhibition, and `get_clear_property()`.

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=50
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/taffy_bridge.rs`, `layout/src/solver3/getters.rs`, `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: Added `+spec:box-model-p041` markers at align-self center/baseline mappings in taffy_bridge.rs, align-items/align-self getter declarations in getters.rs, and the `cross_start()` method in geometry.rs which implements the "cross-start margin edge" concept referenced by the baseline alignment spec.

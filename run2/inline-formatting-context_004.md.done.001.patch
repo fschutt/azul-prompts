@@ -1,0 +1,146 @@
+From 83e6b5db91166f95a47d8938be9041a8a72593d8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 07:59:07 +0100
+Subject: [PATCH] spec(inline-formatting-context): implement two-pass line box
+ height for top/bottom vertical-align (inline-formatting-context-p004)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Per CSS 2.2 §10.8, inline-level boxes with vertical-align: top or bottom
+must be aligned to minimize line box height. The previous implementation
+used a single-pass max ascent/descent over ALL items, which could produce
+unnecessarily tall line boxes.
+
+New algorithm:
+1. Pass 1: compute line box height from baseline-aligned items only
+   (baseline, sub, super, middle, text-top, text-bottom, offset)
+2. Pass 2: check if top/bottom-aligned items exceed the line box height
+   from pass 1, expanding only as needed in the aligned direction
+
+Also annotates the vertical alignment positioning code with spec markers.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 81 ++++++++++++++++++++++++++++++++++-----
+ 1 file changed, 72 insertions(+), 9 deletions(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..a0512557 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5966,16 +5966,74 @@ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+ 
+ /// Calculates the maximum ascent and descent for an entire line of items.
+ /// This determines the "line box" used for vertical alignment.
++///
++// +spec:inline-formatting-context-p004 - §10.8: two-pass line box height calculation
+ // +spec:box-model-p026 - §10.6.1: only line-height (via font metrics) used for line box height, not vertical padding/border/margin of inline non-replaced boxes
+ // +spec:height-calculation-p030 - §10.8.1: line box height derived from item vertical metrics which exclude inline non-replaced margin/border/padding; if line-height < content height, backgrounds may bleed into adjoining line boxes
+-fn calculate_line_metrics(items: &[ShapedItem]) -> (f32, f32) {
+-    // (max_ascent, max_descent)
+-    items
+-        .iter()
+-        .fold((0.0f32, 0.0f32), |(max_asc, max_desc), item| {
+-            let (item_asc, item_desc) = get_item_vertical_metrics(item);
+-            (max_asc.max(item_asc), max_desc.max(item_desc))
+-        })
++///
++/// Per CSS 2.2 §10.8: Inline-level boxes aligned 'top' or 'bottom' must be aligned
++/// so as to minimize the line box height. The algorithm is:
++/// 1. First pass: compute line box height from baseline-aligned items only
++///    (baseline, sub, super, middle, text-top, text-bottom, offset).
++/// 2. Second pass: check if any top/bottom-aligned items are taller than the
++///    line box from pass 1, and expand if necessary.
++fn calculate_line_metrics(
++    items: &[ShapedItem],
++    default_vertical_align: VerticalAlign,
++) -> (f32, f32) {
++    // +spec:inline-formatting-context-p004 - §10.8: pass 1 - line box from baseline-aligned items
++    // First pass: calculate from non-top/non-bottom items (these participate in baseline alignment)
++    let (mut max_asc, mut max_desc) =
++        items
++            .iter()
++            .fold((0.0f32, 0.0f32), |(max_asc, max_desc), item| {
++                let effective_align = get_item_vertical_align(item)
++                    .unwrap_or(default_vertical_align);
++                match effective_align {
++                    VerticalAlign::Top | VerticalAlign::Bottom => {
++                        // Skip top/bottom items in first pass
++                        (max_asc, max_desc)
++                    }
++                    _ => {
++                        let (item_asc, item_desc) = get_item_vertical_metrics(item);
++                        (max_asc.max(item_asc), max_desc.max(item_desc))
++                    }
++                }
++            });
++
++    // +spec:inline-formatting-context-p004 - §10.8: pass 2 - expand for top/bottom aligned items to minimize height
++    // Second pass: check if top/bottom aligned items require expanding the line box.
++    // These items are aligned to the line box edges, so they only grow the line box
++    // if their total height exceeds the current line box height.
++    let line_box_height = max_asc + max_desc;
++    for item in items {
++        let effective_align = get_item_vertical_align(item)
++            .unwrap_or(default_vertical_align);
++        match effective_align {
++            VerticalAlign::Top | VerticalAlign::Bottom => {
++                let (item_asc, item_desc) = get_item_vertical_metrics(item);
++                let item_height = item_asc + item_desc;
++                if item_height > line_box_height {
++                    // Expand line box to fit this item, distributing the extra
++                    // space proportionally to maintain the baseline position
++                    let extra = item_height - line_box_height;
++                    // For top-aligned: item top touches line top, may extend descent
++                    // For bottom-aligned: item bottom touches line bottom, may extend ascent
++                    // To minimize height, we expand in the direction the item is aligned to
++                    if effective_align == VerticalAlign::Top {
++                        // Top-aligned item extends downward from line top
++                        max_desc = max_desc.max(item_height - max_asc);
++                    } else {
++                        // Bottom-aligned item extends upward from line bottom
++                        max_asc = max_asc.max(item_height - max_desc);
++                    }
++                }
++            }
++            _ => {} // Already handled in first pass
++        }
++    }
++
++    (max_asc, max_desc)
+ }
+ 
+ /// Performs layout for a single fragment, consuming items from a `BreakCursor`.
+@@ -6762,8 +6820,11 @@ pub fn position_one_line<T: ParsedFontTrait>(
+     let mut positioned = Vec::new();
+     let is_vertical = constraints.is_vertical();
+ 
++    // +spec:inline-formatting-context-p004 - §10.8: vertical alignment and line box height minimization
+     // The line box is calculated once for all items on the line, regardless of segment.
+-    let (line_ascent, line_descent) = calculate_line_metrics(&line_items);
++    // Per CSS 2.2 §10.8, top/bottom aligned items are handled in a second pass to
++    // minimize line box height; baseline-aligned items determine the initial height.
++    let (line_ascent, line_descent) = calculate_line_metrics(&line_items, constraints.vertical_align);
+     let line_box_height = line_ascent + line_descent;
+ 
+     // The baseline for the entire line is determined by its tallest item.
+@@ -6899,6 +6960,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             0.0
+         };
+ 
++        // +spec:inline-formatting-context-p004 - §10.8: inline-level boxes aligned vertically per vertical-align property
+         // +spec:block-formatting-context-p039 - vertical-align positioning per CSS 2.2 § 10.8.1
+         // 4. Position the items belonging to this segment.
+         //
+@@ -6915,6 +6977,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             let effective_align = get_item_vertical_align(&item)
+                 .unwrap_or(constraints.vertical_align);
+             // +spec:block-formatting-context-p039 - all vertical-align keyword values
++            // +spec:inline-formatting-context-p004 - §10.8: top/bottom aligned to minimize line box height; baseline undefined if tall enough
+             let item_baseline_pos = match effective_align {
+                 // top: Align the top of the aligned subtree with the top of the line box.
+                 VerticalAlign::Top => line_top_y + item_ascent,
+-- 
+2.39.5 (Apple Git-154)
+

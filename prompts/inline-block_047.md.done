@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=120
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:inline-block-p047` markers at three sites: (1) `get_display_type()` which handles automatic box type transformations including blockification and documents the inlinification rule, (2) the `InlineBlock` formatting context mapping in `get_formatting_context()` where inlinified block boxes resolve to `FormattingContext::InlineBlock`, and (3) the `InlineBlock` dispatch in `layout_formatting_context()` which establishes BFC (flow-root inner display) ensuring the inlinified block remains a block container. The existing code correctly handles the inlinification result — `display: inline-block` maps to `FormattingContext::InlineBlock` which always establishes a BFC, matching the spec requirement that the inner display type is `flow-root`.

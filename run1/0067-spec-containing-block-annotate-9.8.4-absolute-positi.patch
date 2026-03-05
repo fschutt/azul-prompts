@@ -1,0 +1,41 @@
+From 2014d4993631f8353f64964dc0865d59ac674da6 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:55:03 +0100
+Subject: [PATCH 067/205] =?UTF-8?q?spec(containing-block):=20annotate=20?=
+ =?UTF-8?q?=C2=A79.8.4=20absolute=20positioning=20CB=20resolution?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark code paths implementing spec paragraph p012: the containing block
+for a positioned box is established by the nearest positioned ancestor,
+or if none exists, the initial containing block. Offsets (top/left)
+position the box relative to its containing block.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 4cfe2166a..a37cccbc1 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -335,6 +335,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 final_pos.y = static_pos.y;
+             }
+ 
++            // +spec:containing-block-p012 - §9.8.4: top/left offsets position box relative to its containing block
+             // Horizontal Positioning
+             if let Some(left) = offsets.left {
+                 final_pos.x = containing_block_rect.origin.x + left;
+@@ -534,5 +535,6 @@ fn find_absolute_containing_block_rect(
+     // +spec:containing-block-p004 - §10.1: if no positioned ancestor, CB = initial containing block
+     // +spec:containing-block-p008 - §10.1: if there is no positioned ancestor, the containing block is the initial containing block
+     // +spec:containing-block-p009 - §10.1: when no positioned ancestor boxes exist, CB becomes the initial containing block
++    // +spec:containing-block-p012 - §9.8.4: if no positioned ancestor exists, use initial containing block
+     Ok(viewport)
+ }
+-- 
+2.39.5 (Apple Git-154)
+

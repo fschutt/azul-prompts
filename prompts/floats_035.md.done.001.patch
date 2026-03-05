@@ -1,0 +1,30 @@
+From 9036fba309c047b4b173336e05784c0adfa46dfa Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:55:21 +0100
+Subject: [PATCH] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.8.3=20clear:?=
+ =?UTF-8?q?right=20prevents=20position=20next=20to=20right=20floats=20(flo?=
+ =?UTF-8?q?ats-p035)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..4bed90d4 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -367,6 +367,7 @@ impl FloatingContext {
+ 
+         for float in &self.floats {
+             let should_clear_this_float = (check_left && float.kind == LayoutFloat::Left)
++                // +spec:floats-p035 - §9.8.3: clear:right means box won't accept position next to right floats
+                 || (check_right && float.kind == LayoutFloat::Right);
+ 
+             if should_clear_this_float {
+-- 
+2.39.5 (Apple Git-154)
+

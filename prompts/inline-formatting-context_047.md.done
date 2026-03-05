@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=54
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:inline-formatting-context-p047` markers at three implementation sites: the `FormattingContext::Inline` dispatch in `fc.rs:454`, the IFC root inline box (IFC ID) generation in `fc.rs:5517`, and the `!has_block_child` branch in `layout_tree.rs:1006` that establishes an IFC when a block container contains only inline-level content. The existing implementation correctly matches the spec paragraph.

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=136
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Annotated three implementation sites that together ensure the spec's §10.8.1 note holds: when all inline boxes share the same font and line-height, `calculate_line_metrics` returns constant metrics, `line_top_y` advances uniformly, and baselines are exactly line-height apart across successive lines.

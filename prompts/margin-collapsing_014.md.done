@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=54
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Added `+spec:margin-collapsing-p014` markers at the two sites where viewport size feeds into layout: the `LayoutContext` construction in `layout_document()` and the initial containing block fallback in `find_containing_block()`. The spec paragraph (§9.1.1) describes how the viewport governs document layout, which is correctly implemented via `viewport_size` in `LayoutContext` and the viewport-sized initial containing block.

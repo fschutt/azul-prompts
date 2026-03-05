@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=106
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`, `layout/src/solver3/fc.rs`, `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Added `+spec:positioning-p008` markers at all implementation sites for §9.3 positioning schemes: the `position` property getter (static|relative|absolute|fixed with static as initial), skipping absolute/fixed elements during normal flow (both sizing and positioning passes), establishing BFC for absolute/fixed elements (which prevents margin collapsing per spec), the fixed-to-viewport CB logic, and the relative-then-absolute ordering in the main layout pipeline. The existing implementation correctly handles all requirements from this spec paragraph.

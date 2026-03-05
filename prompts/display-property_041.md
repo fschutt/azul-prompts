@@ -1,0 +1,45 @@
+# Spec Paragraph Review: Display Property — paragraph 41/50
+
+You are reviewing a CSS layout engine against ONE specific W3C spec paragraph.
+Read the source files listed below, then check whether the code correctly
+implements what this paragraph requires.
+
+## Feature Context
+
+**Display Property** (id: `display-property`): Box generation and display types
+
+## Source Files to Read
+
+- `layout/src/solver3/layout_tree.rs` (2423 lines)
+
+## Spec Paragraph to Verify
+
+**Source**: Terms defined by this specification (from `css-grid-1.html`)
+**Section ID**: `index-defined-here`
+**Matched keywords**: display, block-level, block box, anonymous
+
+> trash token , in § 7.3 unoccupied , in § 8.5 Terms defined by reference [CSS-ALIGN-3] defines the following terms: align-content align-items align-self alignment baseline alignment context baseline alignment baseline set baseline-sharing group box alignment properties center column-gap content-distribution properties distributed alignment fallback alignment gap generate baselines grid-column-gap grid-gap grid-row-gap gutter justify-content justify-items justify-self normal (for align-self) normal (for justify-content) place-content row-gap self-alignment properties space-around space-between space-evenly start stretch (for align-content) stretch (for align-self) stretch (for justify-self) synthesize baseline [CSS-BOX-4] defines the following terms: content box margin [CSS-BREAK-4] defines the following terms: fragmentation container fragmentation context [CSS-CASCADE-5] defines the following terms: computed value shorthand specified value sub-property used value [CSS-DISPLAY-4] defines the following terms: anonymous block box block container block formatting context block layout block-level blockify containing block display establishes an independent formatting context flow layout
+
+**Full spec**: https://www.w3.org/TR/CSS22/visuren.html#display-prop, https://www.w3.org/TR/css-display-3/
+
+## Instructions
+
+1. Read the source files above
+2. Find the code that implements (or should implement) what this paragraph describes
+3. Check:
+   - Is the requirement from this paragraph implemented at all?
+   - If yes, does the implementation match the spec exactly?
+   - Are edge cases from the paragraph handled?
+   - Are there TODO/FIXME/HACK comments near the relevant code?
+
+## Response Format
+
+**IMPLEMENTED**: yes | partially | no
+
+**LOCATION**: file:line where this is (or should be) implemented
+
+**VERDICT**: `PASS` | `MINOR_ISSUES` | `NEEDS_CHANGES` | `NOT_IMPLEMENTED`
+
+**DETAILS**: Explain what the code does vs what the paragraph requires.
+Quote specific lines. If there are issues, describe the fix.
+

@@ -1,0 +1,30 @@
+From d444714cb4d91abc5f66411cf9954714837e8b19 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:02:23 +0100
+Subject: [PATCH] =?UTF-8?q?spec(height-calculation):=20annotate=20Flexbox?=
+ =?UTF-8?q?=20=C2=A71.1=20flex=20layout=20entry=20point=20for=20equal-heig?=
+ =?UTF-8?q?ht=20items=20(height-calculation-p035)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..33cdc68a 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -519,6 +519,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+ /// - Resolves explicit CSS dimensions to pixel values for `known_dimensions`
+ /// - Uses `InherentSize` mode when explicit dimensions are set
+ /// - Uses `ContentSize` mode for auto-sizing (shrink-to-fit)
++// +spec:height-calculation-p035 - Flexbox §1.1: flex containers give items equal height (via stretch) and auto margins absorb free space
+ fn layout_flex_grid<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     tree: &mut LayoutTree,
+-- 
+2.39.5 (Apple Git-154)
+

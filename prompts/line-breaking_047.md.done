@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=5
+elapsed_secs=76
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Added soft wrap opportunities after U+002D HYPHEN-MINUS and U+2010 HYPHEN characters. These create line break opportunities without inserting an extra hyphen glyph (the character is always visible), matching CSS Text 3 §5.4. Updated `break_opportunity_after()`, `is_break_opportunity()`, and the Knuth-Plass `convert_items_to_nodes()` to handle this correctly.

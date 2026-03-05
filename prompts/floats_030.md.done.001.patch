@@ -1,0 +1,29 @@
+From ac5a0acbfe2872636fa131d0c168859464ef68bc Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:55:22 +0100
+Subject: [PATCH] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.5.1=20float?=
+ =?UTF-8?q?=20containment=20constraint=20in=20available=5Fline=5Fbox=5Fspa?=
+ =?UTF-8?q?ce=20(floats-p030)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..2449d63d 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -276,6 +276,7 @@ impl FloatingContext {
+         wm: LayoutWritingMode,
+     ) -> (f32, f32) {
+         // +spec:floats-p045 - §9.4.2: default line box edges touch left/right edges of containing block
++        // +spec:floats-p030 - §9.5.1: avail_start=0 ensures left float outer edge >= containing block left edge; avail_end=bfc_cross_size ensures right float outer edge <= containing block right edge
+         let mut available_cross_start = 0.0_f32;
+         let mut available_cross_end = bfc_cross_size;
+ 
+-- 
+2.39.5 (Apple Git-154)
+

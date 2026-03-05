@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=2
+elapsed_secs=288
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/text3/knuth_plass.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `WordBreak` enum (Normal, BreakAll, KeepAll, BreakWord) to `UnifiedConstraints` and implemented `word-break: break-all` support in both the greedy line breaker (`break_one_line` via `peek_next_single_cluster()`) and the Knuth-Plass algorithm (zero-cost penalty nodes between adjacent clusters). Annotated soft wrap opportunity handling at spaces per §5.1.

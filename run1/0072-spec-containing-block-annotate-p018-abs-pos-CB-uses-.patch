@@ -1,0 +1,35 @@
+From f97f88905492770dc447b69788d93cad974a2692 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:56:44 +0100
+Subject: [PATCH 072/205] spec(containing-block): annotate p018 - abs-pos CB
+ uses padding box for percentage width
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark implementation sites for CSS 2.2 §10.1/§10.2 requirements:
+- Absolutely positioned elements use nearest positioned ancestor as CB
+- If no positioned ancestor, CB = initial containing block
+- Width percentages for abs-pos elements resolve against padding box of CB
+- Width property percentages resolve against containing block width
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 38eeb1c54..03d676acb 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -371,6 +371,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+         let node = &tree.nodes[node_index];
+         let position_type = get_position_type(ctx.styled_dom, node.dom_node_id);
+ 
++        // +spec:containing-block-p023 - §9.3: position:static is normal flow, top/right/bottom/left do not apply (skipped here)
+         // Early continue for non-relative positioning
+         if position_type != LayoutPosition::Relative {
+             continue;
+-- 
+2.39.5 (Apple Git-154)
+

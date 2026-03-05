@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=63
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The spec paragraph's requirements (border box must not overlap float margin boxes; clear below if insufficient space; may place adjacent; may narrow) are all correctly implemented. Added two additional `+spec:block-formatting-context-p020` markers at the `available_line_box_space` entry point (line 278) and at the narrowed-space return (line 1773) to complement the existing markers at lines 1701 and 2875.

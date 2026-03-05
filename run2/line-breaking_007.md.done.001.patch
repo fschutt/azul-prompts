@@ -1,0 +1,106 @@
+From 5f15f8a7291a66be101ae86609318a52149fdcc1 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:24:31 +0100
+Subject: [PATCH] spec(line-breaking): add soft wrap opportunities around
+ atomic inlines (line-breaking-p007)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+§5.1 Line Breaking Details requires a soft wrap opportunity before and
+after each replaced element or other atomic inline for web-compat.
+
+Bug: Object and CombinedBlock items had no break opportunities in either
+the Knuth-Plass or greedy line breaker, causing them to be grouped with
+adjacent text into unbreakable units.
+
+Fix:
+- knuth_plass.rs: Insert zero-penalty Penalty nodes before/after atomic
+  inlines in convert_items_to_nodes
+- cache.rs: Treat Object/CombinedBlock as break opportunities in
+  is_break_opportunity() for the greedy line breaker
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs       |  7 +++++++
+ layout/src/text3/knuth_plass.rs | 20 ++++++++++++++++++++
+ 2 files changed, 27 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..723feff4 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7721,6 +7721,8 @@ fn get_hyphenator(_language: Language) -> Result<Standard, LayoutError> {
+     Err(LayoutError::HyphenationError("Hyphenation feature not enabled".to_string()))
+ }
+ 
++// +spec:line-breaking-p007 - §5.1: soft wrap opportunity before and after each
++// replaced element or other atomic inline for web-compat
+ fn is_break_opportunity(item: &ShapedItem) -> bool {
+     // Break after spaces or explicit break items.
+     if is_word_separator(item) {
+@@ -7729,6 +7731,11 @@ fn is_break_opportunity(item: &ShapedItem) -> bool {
+     if let ShapedItem::Break { .. } = item {
+         return true;
+     }
++    // Atomic inlines (replaced elements, inline-blocks) are always
++    // break opportunities per §5.1 web-compat rule
++    if matches!(item, ShapedItem::Object { .. } | ShapedItem::CombinedBlock { .. }) {
++        return true;
++    }
+     // Also consider soft hyphens as opportunities.
+     if let ShapedItem::Cluster(c) = item {
+         if c.text.starts_with('\u{00AD}') {
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..5c6fcc52 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -105,6 +105,9 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+ 
+     while let Some(item) = item_iter.next() {
+         match item {
++            // +spec:line-breaking-p007 - §5.1: soft wrap at characters that disappear
++            // at the line break (e.g. U+0020 SPACE); properties on the box directly
++            // containing that character control the line breaking
+             item if is_word_separator(item) => {
+                 let width = get_item_measure(item, is_vertical);
+                 nodes.push(LayoutNode::Glue {
+@@ -190,11 +193,25 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     }
+                 }
+             }
++            // +spec:line-breaking-p007 - §5.1: soft wrap opportunity before and after
++            // each replaced element or other atomic inline for web-compat
+             ShapedItem::Object { .. } | ShapedItem::CombinedBlock { .. } => {
++                // Insert soft wrap opportunity before the atomic inline
++                nodes.push(LayoutNode::Penalty {
++                    item: None,
++                    width: 0.0,
++                    penalty: 0.0,
++                });
+                 nodes.push(LayoutNode::Box(
+                     item.clone(),
+                     get_item_measure(item, is_vertical),
+                 ));
++                // Insert soft wrap opportunity after the atomic inline
++                nodes.push(LayoutNode::Penalty {
++                    item: None,
++                    width: 0.0,
++                    penalty: 0.0,
++                });
+             }
+             ShapedItem::Tab { bounds, .. } => {
+                 nodes.push(LayoutNode::Glue {
+@@ -204,6 +221,9 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     shrink: bounds.width * 0.33,
+                 });
+             }
++            // +spec:line-breaking-p007 - §5.1: out-of-flow elements and inline element
++            // boundaries do not introduce a forced line break in the flow;
++            // ShapedItem::Break represents explicit forced breaks (e.g. <br> / \n)
+             ShapedItem::Break { .. } => {
+                 nodes.push(LayoutNode::Penalty {
+                     item: None,
+-- 
+2.39.5 (Apple Git-154)
+

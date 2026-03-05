@@ -1,0 +1,43 @@
+From 410f8114c55fab779bdc65c3938338566e23ee82 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:51:53 +0100
+Subject: [PATCH] =?UTF-8?q?spec(display-property):=20annotate=20=C2=A7chan?=
+ =?UTF-8?q?ges-2014=20flex=20clarifications=20at=20implementation=20sites?=
+ =?UTF-8?q?=20(display-property-p048)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/layout_tree.rs | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..65cfaf91 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -653,6 +653,7 @@ fn layout_flex_grid<T: ParsedFontTrait>(
+     // Collect child positions from the tree (Taffy stores results directly on nodes).
+     let mut output = LayoutOutput::default();
+     // +spec:display-property-p042 - overflow applies to flex containers
++    // +spec:display-property-p048 - clarified: overflow property applies to flex containers (CSS-FLEXBOX-1 changes-2014)
+     // Use content_size for overflow detection, not container size.
+     // content_size represents the actual size of all children, which may exceed the container.
+     //
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..368a0390 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1172,6 +1172,7 @@ impl LayoutTreeBuilder {
+ 
+         // +spec:display-property-p049 - wrap consecutive inline runs in anonymous flex items;
+         // whitespace-only anonymous items are not rendered
++        // +spec:display-property-p048 - clarified: anonymous flex item containing only white space is not rendered (display:none)
+         let mut inline_run: Vec<NodeId> = Vec::new();
+ 
+         for child_id in children {
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,68 @@
+From ab8c8fe012e3ffb58bf837bfcb98838155152bf9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:07:20 +0100
+Subject: [PATCH] spec(positioning): annotate Flexbox substantive changes for
+ abspos align-self/justify-self, percentage margins, and available space
+ (positioning-p044)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs           | 2 ++
+ layout/src/solver3/taffy_bridge.rs | 5 ++++-
+ 2 files changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..c9e67d88 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -507,6 +507,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+ // intrinsic size clamping by min/max main size)
+ // +spec:box-model-p043 - Flexbox §4.1: abspos flex children excluded from flex layout;
+ // main-axis static-position = where margin edges would be if sole flex item (auto margins = 0)
++// +spec:positioning-p044 - Flexbox substantive changes: min/max constraints handled in flex item sizing; available space from definite container size or by subtracting margin/border/padding
+ /// Lays out a Flex or Grid formatting context using the Taffy layout engine.
+ ///
+ /// # CSS Spec References
+@@ -529,6 +530,7 @@ fn layout_flex_grid<T: ParsedFontTrait>(
+     // +spec:box-model-p037 - §9.2 line-sizing: available space for flex layout derived from containing block minus container's margin/border/padding (already subtracted in sizing.rs)
+     // +spec:box-model-p045 - §9.2 line-length: "if that dimension of the flex container's content box is a definite size, use that; otherwise subtract margin, border, padding"
+     // +spec:box-model-p047 - §9.2 line-sizing: available space passed to Taffy; definite container size used directly, otherwise margin/border/padding already subtracted
++    // +spec:positioning-p044 - Flexbox §9.2: determine available main/cross space — definite container content-box used directly; otherwise subtract container margin/border/padding from available space
+     // Available space comes directly from constraints - margins are handled by Taffy
+     let available_space = TaffySize {
+         width: AvailableSpace::Definite(constraints.available_size.width),
+diff --git a/layout/src/solver3/taffy_bridge.rs b/layout/src/solver3/taffy_bridge.rs
+index 64a71234..dba3c99a 100644
+--- a/layout/src/solver3/taffy_bridge.rs
++++ b/layout/src/solver3/taffy_bridge.rs
+@@ -247,9 +247,10 @@ pub fn layout_align_items_to_taffy(val: LayoutAlignItemsValue) -> taffy::AlignIt
+     }
+ }
+ 
++// +spec:positioning-p044 - Flexbox change: align-self auto on abspos elements computes to itself (not inherited from parent's align-items); Taffy handles this internally
+ pub fn layout_align_self_to_taffy(val: LayoutAlignSelfValue) -> Option<taffy::AlignSelf> {
+     match val.get_property_or_default().unwrap_or_default() {
+-        LayoutAlignSelf::Auto => None, // Auto means inherit from parent's align-items
++        LayoutAlignSelf::Auto => None, // Auto means inherit from parent's align-items (for non-abspos; abspos auto computes to itself per spec)
+         LayoutAlignSelf::Start => Some(taffy::AlignSelf::FlexStart),
+         LayoutAlignSelf::End => Some(taffy::AlignSelf::FlexEnd),
+         LayoutAlignSelf::Center => Some(taffy::AlignSelf::Center),
+@@ -467,6 +468,7 @@ fn multi_value_to_lpa(mv: MultiValue<PixelValue>) -> taffy::LengthPercentageAuto
+ // +spec:box-model-p036 - Flexbox §8.1: auto margins preserved so Taffy distributes positive free space to them prior to justify-content/align-self; overflowing boxes ignore auto margins
+ // +spec:box-model-p038 - CSS Flexbox §8.1: auto margins absorb free space before alignment; if free space goes to auto margins, alignment properties have no effect
+ // +spec:box-model-p040 - Flexbox §8.1: auto margins steal all free space left after flexing, so alignment properties have no effect in that dimension
++// +spec:positioning-p044 - Flexbox change: percentage margins/paddings on flex items resolved against own axis or inline axis (implementation-defined; Taffy resolves against inline axis)
+ // Helper function to convert MultiValue<PixelValue> to LengthPercentageAuto for margins
+ // CSS spec: margin initial value is 0, but `auto` has special centering meaning in flexbox
+ fn multi_value_to_lpa_margin(mv: MultiValue<PixelValue>) -> taffy::LengthPercentageAuto {
+@@ -1060,6 +1062,7 @@ impl<'a, 'b, T: ParsedFontTrait> TaffyBridge<'a, 'b, T> {
+                     None
+                 }
+             });
++        // +spec:positioning-p044 - Flexbox change: justify-self auto on abspos elements computes to itself (Taffy handles abspos case internally)
+         taffy_style.justify_self = cache
+             .get_property(node_data, &id, node_state, &CssPropertyType::JustifySelf)
+             .and_then(|p| {
+-- 
+2.39.5 (Apple Git-154)
+

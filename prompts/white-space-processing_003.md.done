@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=6
+elapsed_secs=94
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added `+spec:white-space-processing-p003` markers at three implementation sites: Phase I whitespace preservation (pre/pre-wrap/break-spaces), Phase I collapsing (normal/nowrap), and Phase II leading whitespace removal. Fixed a bug where preserved tabs with `tab-size: 0` were still rendered — they are now skipped per §4.1.2 ("If the tab size is zero, preserved tabs are not rendered").

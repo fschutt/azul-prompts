@@ -1,0 +1,14 @@
+action=IMPLEMENTED
+patches=1
+slot=6
+elapsed_secs=181
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: The spec paragraph (CSS 2.2 §9.4) states that boxes in normal flow belong to a formatting context: block-level boxes participate in a BFC, inline-level boxes in an IFC, and table boxes in a table FC. This is correctly implemented in two places: `determine_formatting_context()` (`layout_tree.rs:1973`) maps `LayoutDisplay` types to the appropriate `FormattingContext` enum variants, and `layout_formatting_context()` (`fc.rs:365`) dispatches layout to `layout_bfc`, `layout_ifc`, or `layout_table_fc` based on the node's formatting context. Added `+spec:block-formatting-context-p005` markers at all 5 implementation sites.
+
+**IMPLEMENTED**: yes  
+**LOCATION**: `fc.rs:365` (dispatch), `layout_tree.rs:1973` (determination)  
+**VERDICT**: `PASS`  
+**DETAILS**: The `FormattingContext` enum has distinct variants for `Block`, `Inline`, and `Table` (plus extensions for Flex/Grid). The `determine_formatting_context()` function correctly maps `LayoutDisplay::Block/FlowRoot/ListItem` → `FormattingContext::Block`, `LayoutDisplay::Inline` → `FormattingContext::Inline`, and `LayoutDisplay::Table/InlineTable` → `FormattingContext::Table`. The `layout_formatting_context()` dispatcher routes each variant to its corresponding layout algorithm. All three formatting context types from CSS 2.2 are handled.

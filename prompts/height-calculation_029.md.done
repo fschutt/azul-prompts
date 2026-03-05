@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=48
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: The spec paragraph's requirements (percentage min/max-height resolved against CB height; treated as '0'/'none' when CB height is not explicit and element is not absolutely positioned) are already correctly implemented in `apply_height_constraints()`. Added more granular `+spec:height-calculation-p029` marker comments at each branch point to improve traceability.

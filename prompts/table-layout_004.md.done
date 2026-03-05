@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=6
+elapsed_secs=78
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added a check in `adjust_relative_positions()` to skip table-internal elements (`table-row-group`, `table-header-group`, `table-footer-group`, `table-row`, `table-column-group`, `table-column`, `table-cell`, `table-caption`) when applying `position:relative` offsets, since §9.3.1 declares this behavior undefined. Added `// +spec:table-layout-p004` marker at the implementation site.

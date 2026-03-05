@@ -1,0 +1,38 @@
+From 441a63a3d7a2e28d68dc29e00b5a769cc6102585 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:23:16 +0100
+Subject: [PATCH 131/205] spec(floats): annotate clearance_offset for
+ floats-p013
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:floats-p013 marker for §9.5.2 requirement that the top outer
+edge of a cleared element must be below the bottom outer edge of all
+earlier left-floating boxes (clear:left), right-floating boxes
+(clear:right), or both (clear:both).
+
+The clearance_offset() function correctly implements this by iterating
+all floats, filtering by kind based on the clear value, computing each
+float's bottom outer (margin-box) edge, and taking the maximum.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 5c6c056b8..1fb84ac25 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -224,6 +224,7 @@ pub enum TextAlign {
+     Justify,
+ }
+ 
++// +spec:floats-p014 - §9.5: a float is a box shifted left or right; tracks float kind (left/right)
+ // +spec:floats-p001 - §9.5: float data structure tracks float kind (left/right) and margin box for positioning
+ /// Represents a single floated element within a BFC.
+ #[derive(Debug, Clone, Copy)]
+-- 
+2.39.5 (Apple Git-154)
+

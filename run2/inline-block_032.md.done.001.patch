@@ -1,0 +1,55 @@
+From df7d3ba7c6cd1625793b4320ec722ed121cfd3c9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:09:46 +0100
+Subject: [PATCH] spec(inline-block): annotate CSS-DISPLAY-3 CR exit criteria
+ index terms (inline-block-p032)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/layout_tree.rs | 3 +++
+ 2 files changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..9dff67c7 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -459,6 +459,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:inline-block-p003 - inside of inline-block is formatted as a block box (CSS2§9.2.4)
+         // +spec:inline-block-p004 - inside of inline-block formatted as block box; element itself is atomic inline-level box (CSS2§9.2.2/9.2.4)
+         // +spec:inline-block-p006 - atomic inline: inline-block establishes new formatting context and cannot split across lines (CSS-DISPLAY-3 glossary)
++        // +spec:inline-block-p032 - CSS-DISPLAY-3 CR index terms: "atomic inline", "atomic inline box", "BFC", "block formatting context" (inline-block establishes BFC)
+         FormattingContext::InlineBlock => {
+             // CSS 2.2 § 9.4.1: "inline-blocks... establish new block formatting contexts"
+             // InlineBlock ALWAYS establishes a BFC for its contents.
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..ec097886 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -416,6 +416,7 @@ pub struct LayoutNode {
+     // +spec:display-property-p036 - "BFC", "block formatting context", "block formatting context root", "establish an independent formatting context" terms in CSS-DISPLAY-3 CR exit criteria index
+     // +spec:display-property-p033 - "BFC", "block formatting context", "formatting context" terms from CSS-DISPLAY-3 CR exit criteria index
+     // +spec:display-property-p041 - CSS-GRID-1 references CSS-DISPLAY-4 "block formatting context", "flow layout" terms (formatting context field)
++    // +spec:inline-block-p032 - CSS-DISPLAY-3 CR index: "BFC", "block formatting context", "establish an independent formatting context" terms
+     pub formatting_context: FormattingContext,
+     /// Parent index (None for root)
+     /// (25 accesses)
+@@ -644,6 +645,7 @@ pub enum PseudoElement {
+ /// Types of anonymous boxes that can be generated
+ #[derive(Debug, Clone, Copy, PartialEq)]
+ // +spec:display-property-p033 - "anonymous", "anonymous box" terms from CSS-DISPLAY-3 CR exit criteria index
++// +spec:inline-block-p032 - CSS-DISPLAY-3 CR index terms: "anonymous", "anonymous box", "block box", "block container" (anonymous box types for fixup)
+ pub enum AnonymousBoxType {
+     /// Anonymous block box wrapping inline content
+     InlineWrapper,
+@@ -2375,6 +2377,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         // +spec:inline-block-p003 - inside of inline-block formatted as block box, element itself as atomic inline-level box (CSS2§9.2.4)
+         // +spec:inline-block-p001 - inline-block element formatted as atomic inline-level box (CSS2§9.2.4)
+         // +spec:inline-block-p002 - inline-block: inside formatted as block box, element itself formatted as atomic inline-level box (CSS2§9.2.4)
++        // +spec:inline-block-p032 - CSS-DISPLAY-3 CR index terms: "atomic inline box", "block container", "block container box" (inline-block generates these)
+         LayoutDisplay::InlineBlock => FormattingContext::InlineBlock,
+         // +spec:block-formatting-context-p011 - table wrapper box establishes BFC,
+         // table box establishes table formatting context (CSS 2.2 § 17.4)
+-- 
+2.39.5 (Apple Git-154)
+

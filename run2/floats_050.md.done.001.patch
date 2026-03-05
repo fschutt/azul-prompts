@@ -1,0 +1,26 @@
+From cf4d7f085853eaecf9cc4f6f2b07d0f1edb3d114 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:57:41 +0100
+Subject: [PATCH] spec(floats): annotate float/clear exclusion for flex items
+ at BFC float handling site (floats-p050)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..6e22e48c 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1117,6 +1117,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         // +spec:floats-p025 - §9.8.3: float element is pulled out of normal flow and positioned per float rules
+         // +spec:floats-p019 - §9.1: positioning scheme dispatch — float positioning scheme
+         // +spec:floats-p011 - §9.5.1: float:left generates a block box floated to the left; content flows on right side starting at top (subject to clear)
++        // +spec:floats-p050 - this float handling only runs in BFC; flex items never reach here (routed via FormattingContext::Flex)
+         // Check if this child is a float - if so, position it at current main_pen
+         let is_float = if let Some(node_id) = child_dom_id {
+             let float_type = get_float_property(ctx.styled_dom, Some(node_id));
+-- 
+2.39.5 (Apple Git-154)
+

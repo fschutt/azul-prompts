@@ -1,0 +1,81 @@
+From 3849ce7e77da6230718ac2d977516b45c7b85338 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:01:06 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A710.8.1=20vertical-align=20top/bottom=20and=20inline-block?=
+ =?UTF-8?q?=20baseline=20rules=20(inline-formatting-context-p017)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 14 +++++++++-----
+ layout/src/text3/cache.rs |  3 +++
+ 2 files changed, 12 insertions(+), 5 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..c9c80e5a 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -5727,8 +5727,8 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+ 
+                 // +spec:block-formatting-context-p022 - inline-block baseline: use last line box
+                 // +spec:block-formatting-context-p039 - inline-block baseline per § 10.8.1:
+-                // baseline of last in-flow line box, or bottom margin edge if overflow != visible
+-                // or no in-flow line boxes
++                // +spec:inline-formatting-context-p017 - inline-block baseline is last in-flow line box,
++                // or bottom margin edge if overflow != visible or no in-flow line boxes
+                 let overflow_x = get_overflow_x(ctx.styled_dom, dom_id, &styled_node_state);
+                 let overflow_y = get_overflow_y(ctx.styled_dom, dom_id, &styled_node_state);
+                 let overflow_not_visible = !matches!(
+@@ -6158,8 +6158,10 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+             // Update the node in the tree with its now-known used size.
+             tree.get_mut(child_index).unwrap().used_size = Some(final_size);
+ 
+-            // +spec:block-formatting-context-p039 - inline-block baseline per § 10.8.1            // +spec:block-formatting-context-p022 - inline-block baseline: use last line box
+-            // baseline unless overflow != visible or no in-flow line boxes (CSS 2.2 § 10.8.1)
++            // +spec:block-formatting-context-p039 - inline-block baseline per § 10.8.1
++            // +spec:block-formatting-context-p022 - inline-block baseline: use last line box
++            // +spec:inline-formatting-context-p017 - inline-block baseline is last in-flow line box,
++            // or bottom margin edge if overflow != visible or no in-flow line boxes
+             //
+             // `layout_result.output.baseline` returns the Y-position of the baseline measured
+             // from the TOP of the content box. `baseline_offset` is distance from BOTTOM.
+@@ -6560,7 +6562,9 @@ fn collect_inline_span_recursive<T: ParsedFontTrait>(
+                 let final_size = LogicalSize::new(width, final_height);
+ 
+                 tree.get_mut(child_index).unwrap().used_size = Some(final_size);
+-                // +spec:block-formatting-context-p039 - inline-block baseline per § 10.8.1                // +spec:block-formatting-context-p022 - inline-block baseline: use last line box
++                // +spec:block-formatting-context-p039 - inline-block baseline per § 10.8.1
++                // +spec:block-formatting-context-p022 - inline-block baseline: use last line box
++                // +spec:inline-formatting-context-p017 - inline-block baseline: last line box or bottom margin edge
+                 // baseline unless overflow != visible or no in-flow line boxes
+                 let overflow_x = get_overflow_x(ctx.styled_dom, child_dom_id, &styled_node_state);
+                 let overflow_y = get_overflow_y(ctx.styled_dom, child_dom_id, &styled_node_state);
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..e9df6991 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6915,8 +6915,10 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             let effective_align = get_item_vertical_align(&item)
+                 .unwrap_or(constraints.vertical_align);
+             // +spec:block-formatting-context-p039 - all vertical-align keyword values
++            // +spec:inline-formatting-context-p017 - top/bottom align the aligned subtree with the line box
+             let item_baseline_pos = match effective_align {
+                 // top: Align the top of the aligned subtree with the top of the line box.
++                // +spec:inline-formatting-context-p017 - vertical-align:top aligns top of aligned subtree with top of line box
+                 VerticalAlign::Top => line_top_y + item_ascent,
+                 // middle: Align vertical midpoint of box with baseline of parent plus half x-height.
+                 // Approximation: x-height ≈ 0.5 * ascent (no direct x-height metric available).
+@@ -6925,6 +6927,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+                     line_baseline_y + half_x_height - (item_ascent + item_descent) / 2.0 + item_ascent
+                 }
+                 // bottom: Align bottom of aligned subtree with bottom of line box.
++                // +spec:inline-formatting-context-p017 - vertical-align:bottom aligns bottom of aligned subtree with bottom of line box
+                 VerticalAlign::Bottom => line_top_y + line_box_height - item_descent,
+                 // sub: Lower baseline to proper subscript position.
+                 // Typical subscript offset is ~0.3em (approximated from ascent).
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,30 @@
+From 146b1f72bca7175e6fb71c7252fcfcb5749a1160 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:01:44 +0100
+Subject: [PATCH] =?UTF-8?q?spec(height-calculation):=20annotate=20=C2=A710?=
+ =?UTF-8?q?.8.1=20inline=20box=20rendering=20despite=20not=20affecting=20l?=
+ =?UTF-8?q?ine=20box=20height=20(height-calculation-p030)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ layout/src/solver3/display_list.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 276c5650..ffd80aef 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -3436,7 +3436,7 @@ where
+                     run_bounds.size.height += top_inset + bottom_inset;
+                 }
+ 
+-                // Use unified inline background/border painting
++                // +spec:height-calculation-p030 - §10.8.1: inline box margins/borders/padding are still rendered even though they don't enter line box height calculation; may bleed into adjoining line boxes
+                 builder.push_inline_backgrounds_and_border(
+                     run_bounds,
+                     glyph_run.background_color,
+-- 
+2.39.5 (Apple Git-154)
+

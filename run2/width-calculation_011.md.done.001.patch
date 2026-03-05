@@ -1,0 +1,87 @@
+From 41fb97e4e4c48dde69f89b68b587b4093bb74257 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:37:46 +0100
+Subject: [PATCH] spec(width-calculation): fix auto margin overconstrained
+ check to include child border+padding (width-calculation-p011)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+§10.3.3: "If 'width' is not 'auto' and border-left-width + padding-left + width +
+padding-right + border-right-width (plus any non-auto margins) is larger than the
+containing block width, then auto margins are treated as zero."
+
+Bug: The remaining space calculation in layout_bfc's centering code used only the
+child's content-box width (child_cross_size) but didn't subtract the child's border
+and padding. This meant the overconstrained check (.max(0.0)) wouldn't trigger when
+border+padding+content exceeded the containing block, causing incorrect centering
+instead of treating auto margins as zero.
+
+Fix: Extract child_border and child_padding from box_props and subtract them from
+the remaining space calculation, so the .max(0.0) clamp correctly fires when the
+child's border-box (plus non-auto margins) exceeds the containing block width.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 20 +++++++++++++++-----
+ 1 file changed, 15 insertions(+), 5 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..eaafb0213 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1793,13 +1793,15 @@ fn layout_bfc<T: ParsedFontTrait>(
+             (start, end, available)
+         };
+ 
+-        // Get child's margin, margin_auto, size, and formatting context
+-        let (child_margin_cloned, child_margin_auto, child_used_size, is_inline_fc, child_dom_id_for_debug) = {
++        // Get child's margin, margin_auto, size, border, padding, and formatting context
++        let (child_margin_cloned, child_margin_auto, child_used_size, child_border, child_padding, is_inline_fc, child_dom_id_for_debug) = {
+             let child_node = tree.get(child_index).ok_or(LayoutError::InvalidTree)?;
+             (
+                 child_node.box_props.margin.clone(),
+                 child_node.box_props.margin_auto,
+                 child_node.used_size.unwrap_or_default(),
++                child_node.box_props.border.clone(),
++                child_node.box_props.padding.clone(),
+                 child_node.formatting_context == FormattingContext::Inline,
+                 child_node.dom_node_id,
+             )
+@@ -1852,13 +1854,20 @@ fn layout_bfc<T: ParsedFontTrait>(
+                 child_margin_auto.right
+             );
+             
++            // +spec:width-calculation-p011 - §10.3.3: if width is not auto and border+padding+width+border+padding+(non-auto margins) > CB width, auto margins treated as zero
+             // CSS 2.2 § 10.3.3: If both margin-left and margin-right are auto,
+             // center the element within the available space
+             // +spec:box-model-p027 - §10.3.3: if width is not auto and total exceeds containing block, auto margins treated as zero (achieved via .max(0.0) clamp on remaining space)
+             // +spec:box-model-p036 - §8.1 auto margins: positive free space distributed to auto margins; overflowing boxes ignore auto margins (.max(0.0))
++            //
++            // The child's border-box width = content_width + border_left + padding_left + border_right + padding_right.
++            // Remaining space must account for the full border-box, not just content-box.
++            let child_border_padding_cross = child_border.left + child_padding.left
++                + child_border.right + child_padding.right;
+             let cross_pos = if child_margin_auto.left && child_margin_auto.right {
+-                // Center: (available - child_width) / 2
+-                let remaining_space = (available_cross - child_cross_size).max(0.0);
++                // Center: (available - child_border_box_width) / 2
++                // +spec:width-calculation-p011 - §10.3.3: remaining space uses border-box width; .max(0.0) treats auto margins as zero when overconstrained
++                let remaining_space = (available_cross - child_cross_size - child_border_padding_cross).max(0.0);
+                 debug_info!(
+                     ctx,
+                     "[layout_bfc] Child {} CENTERING: remaining_space={}, cross_pos={}",
+@@ -1869,8 +1878,9 @@ fn layout_bfc<T: ParsedFontTrait>(
+                 remaining_space / 2.0
+             } else if child_margin_auto.left {
+                 // +spec:box-model-p027 - §10.3.3: only margin-left auto; .max(0.0) ensures auto margin is zero when over-constrained
++                // +spec:width-calculation-p011 - §10.3.3: remaining space includes child border+padding; auto margin zero when overconstrained
+                 // Only left is auto: push element to the right
+-                let remaining_space = (available_cross - child_cross_size - child_margin.right).max(0.0);
++                let remaining_space = (available_cross - child_cross_size - child_border_padding_cross - child_margin.right).max(0.0);
+                 debug_info!(
+                     ctx,
+                     "[layout_bfc] Child {} margin-left:auto only, pushing right: remaining_space={}",
+-- 
+2.39.5 (Apple Git-154)
+

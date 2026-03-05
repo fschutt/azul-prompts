@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=124
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:table-layout-p040` markers at 6 locations covering §17.5.1 table layer painting order (`BorderSource` enum), column group/row group layer geometry, empty-cells transparency in separated borders model, border-spacing background attribution, and missing cell handling (noted that anonymous table-cell box generation for missing grid slots is not yet implemented).

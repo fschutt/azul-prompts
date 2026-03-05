@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=1
+elapsed_secs=128
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED` + `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Fixed baseline vertical-align in table cells from incorrectly using middle alignment (0.5 factor) to top alignment (0.0 factor), which better matches §17.5.3's spec that baseline-aligned cells should position on their baseline (near top for single-line text). Added `+spec:inline-formatting-context-p032` markers at 6 implementation sites covering §17.5.3 (row height algorithm, vertical-align positioning), §17.5.4 (text-align on cells), §17.5.5 (visibility:collapse), §17.6 (border-collapse), and §17.6.1 (border-spacing).

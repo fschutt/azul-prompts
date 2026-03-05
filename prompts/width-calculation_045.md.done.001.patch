@@ -1,0 +1,62 @@
+From e80abeae142fee67475d07a20fc590bfd934e818 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:45:24 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20annotate=20=C2=A79.8?=
+ =?UTF-8?q?.4=20absolute=20positioning=20width/CB=20resolution=20(width-ca?=
+ =?UTF-8?q?lculation-p045)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e033..267139fa0 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -225,6 +225,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             let element_size = if let Some(size) = node.used_size {
+                 size
+             } else {
++                // +spec:width-calculation-p045 - §9.8.4: abs-pos element width resolved against CB (e.g. width:130px on inner with abs-pos)
+                 // Element hasn't been sized yet - calculate it now using containing block
+                 let intrinsic = node.intrinsic_sizes.unwrap_or_default();
+                 let size = crate::solver3::sizing::calculate_used_size_for_node(
+@@ -406,6 +407,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             // +spec:floats-p044 - §9.8.4: left offset positions abs element relative to CB left edge (e.g. left:-1em for change bars)
+             // +spec:containing-block-p012 - §9.8.4: top/left offsets position box relative to its containing block
+             // +spec:containing-block-p022 - §9.8.4: top/left offsets position the box relative to its containing block (e.g. top:200px, left:200px from CB edges)
++            // +spec:width-calculation-p045 - §9.8.4: abs-pos horizontal positioning uses specified left/right offsets and explicit width (e.g. left:200px, width:200px)
+             // Horizontal Positioning
+             if let Some(left) = offsets.left {
+                 final_pos.x = containing_block_rect.origin.x + left;
+@@ -441,6 +443,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+ 
+         // +spec:floats-p022 - §9.8.4: relative positioning shifts box from normal flow position (used with absolute for change bars example)
+         // +spec:floats-p044 - §9.8.4: relative positioning offsets paragraph from left edge of CB (e.g. left:10px shifts it right, reserving margin)
++        // +spec:width-calculation-p045 - §9.8.4: position:relative with margin-right+left creates offset context (change bars example: margin-right:10px, left:10px)
+         // +spec:containing-block-p023 - §9.3: position:static is normal flow, top/right/bottom/left do not apply (skipped here)
+         // Early continue for non-relative positioning
+         if position_type != LayoutPosition::Relative {
+@@ -564,6 +567,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+ // +spec:containing-block-p030 - §10.1 example: positioning an element makes its CB the nearest positioned ancestor (e.g., positioning "em1" makes its CB "div1")
+ // +spec:containing-block-p041 - css-sizing-3 §2: the size of the containing block of an absolutely positioned element is always definite with respect to that element
+ // +spec:floats-p022 - §9.8.4: CB for absolutely positioned box = nearest positioned ancestor; if none, initial CB
++// +spec:width-calculation-p045 - §9.8.4: CB for abs-pos box determines reference for width/left/right resolution
+ fn find_absolute_containing_block_rect(
+     tree: &LayoutTree,
+     node_index: usize,
+@@ -627,6 +631,7 @@ fn find_absolute_containing_block_rect(
+ 
+     // +spec:floats-p022 - §9.8.4: if we do not position the outer box, the CB for inner becomes the initial containing block
+     // +spec:floats-p021 - §9.8.4: if outer box is not positioned, CB for inner becomes the initial containing block
++    // +spec:width-calculation-p045 - §9.8.4: when no positioned ancestor, CB = initial CB (width resolution uses viewport width)
+     // +spec:containing-block-p018 - §10.1: no positioned ancestor means abs-pos CB = initial containing block
+     // +spec:containing-block-p004 - §10.1: if no positioned ancestor, CB = initial containing block
+     // +spec:containing-block-p008 - §10.1: if there is no positioned ancestor, the containing block is the initial containing block
+-- 
+2.39.5 (Apple Git-154)
+

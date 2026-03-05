@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=66
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/glyphs.rs`
+- **DESCRIPTION**: Added `+spec:line-height-p036` markers at all four baseline computation sites in glyphs.rs where the CSS baseline concept (cross-referenced from CSS-INLINE-3/CSS-BOX-4 in the spec's index of defined terms) is used to position glyphs relative to the text baseline.

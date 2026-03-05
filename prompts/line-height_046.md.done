@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=0
+elapsed_secs=234
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/text3/glyphs.rs`
+- **DESCRIPTION**: Fixed `vertical-align: baseline` in table cells — it was incorrectly treated as `middle` (0.5 factor). Now properly computes per-row baselines from each cell's first inline item ascent and offsets baseline-aligned cells so their first-line baselines align across the row, per CSS 2.2 §17.5.3. Added `row_baselines` tracking to `TableLayoutContext`.

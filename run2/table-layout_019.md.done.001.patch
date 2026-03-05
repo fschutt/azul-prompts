@@ -1,0 +1,118 @@
+From ec6a421b97eebc9b66107a21bcb6fd59726ffc0e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:13:02 +0100
+Subject: [PATCH] =?UTF-8?q?spec(table-layout):=20annotate=20=C2=A717.2=20C?=
+ =?UTF-8?q?SS=20table=20model=20display=20types=20and=20fix=20table-column?=
+ =?UTF-8?q?=20FC=20mapping=20(table-layout-p019)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Fix: LayoutDisplay::TableColumn was incorrectly mapped to FormattingContext::Block,
+but per CSS 2.2 §17.2, elements with display:table-column are "not rendered
+(exactly as if they had display:none)" — they exist only for column styling.
+Changed to map to FormattingContext::TableColumnGroup (used for style only).
+
+Annotated all implementation sites for the §17.2 table model:
+- Display-to-FormattingContext mapping for all table display types
+- Table structure analysis (caption, column groups, rows, row groups, cells)
+- BFC establishment for table-cells and table-captions
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          |  6 ++++++
+ layout/src/solver3/layout_tree.rs | 11 ++++++++++-
+ 2 files changed, 16 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..01864a788 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2818,6 +2818,7 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+     }
+ 
+     // +spec:inline-block-p004 - inline-blocks are block containers that are not block boxes, so they establish BFC (CSS2§9.4.1/9.2.2)
++    // +spec:table-layout-p019 - table-cells and table-captions establish BFC (§17.2: they are block containers)
+     // 3. Inline-blocks, table-cells, table-captions establish BFC
+     let display = get_display_property(ctx.styled_dom, Some(dom_id));
+     if matches!(
+@@ -4312,10 +4313,12 @@ fn analyze_table_structure<T: ParsedFontTrait>(
+ 
+     let table_node = tree.get(table_index).ok_or(LayoutError::InvalidTree)?;
+ 
++    // +spec:table-layout-p019 - traverse table children identifying caption, column groups, rows, row groups (§17.2)
+     // CSS 2.2 Section 17.4: A table may have one table-caption child.
+     // Traverse children to find caption, columns/colgroups, rows, and row groups
+     for &child_idx in tree.children(table_index) {
+         if let Some(child) = tree.get(child_idx) {
++            // +spec:table-layout-p019 - table-caption: all captions must be rendered (§17.2, §17.4)
+             // Check if this is a table caption
+             if matches!(child.formatting_context, FormattingContext::TableCaption) {
+                 debug_log!(ctx, "Found table caption at index {}", child_idx);
+@@ -4323,6 +4326,7 @@ fn analyze_table_structure<T: ParsedFontTrait>(
+                 continue;
+             }
+ 
++            // +spec:table-layout-p019 - table-column-group: not rendered but used for column styling (§17.2)
+             // CSS 2.2 Section 17.2: Check for column groups
+             if matches!(
+                 child.formatting_context,
+@@ -4332,6 +4336,7 @@ fn analyze_table_structure<T: ParsedFontTrait>(
+                 continue;
+             }
+ 
++            // +spec:table-layout-p019 - table-row and table-row-group (incl header/footer groups) dispatch (§17.2)
+             // Check if this is a table row or row group
+             match child.formatting_context {
+                 FormattingContext::TableRow => {
+@@ -4429,6 +4434,7 @@ fn analyze_table_row<T: ParsedFontTrait>(
+ 
+     for &cell_idx in tree.children(row_index) {
+         if let Some(cell) = tree.get(cell_idx) {
++            // +spec:table-layout-p019 - table-cell: represents a table cell (§17.2)
+             if matches!(cell.formatting_context, FormattingContext::TableCell) {
+                 // Get colspan and rowspan (TODO: from CSS properties)
+                 let colspan = 1; // TODO: Get from CSS
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668e..ffb220833 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2385,17 +2385,23 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         // NOTE: currently we do not split into wrapper + table box; the table
+         // element acts as both, with FormattingContext::Table implying BFC via
+         // establishes_new_bfc() in fc.rs.
++        // +spec:table-layout-p019 - display:table / display:inline-table map to Table FC (§17.2)
+         LayoutDisplay::Table | LayoutDisplay::InlineTable => FormattingContext::Table,
++        // +spec:table-layout-p019 - table-row-group, table-header-group, table-footer-group all map to TableRowGroup FC (§17.2)
+         LayoutDisplay::TableRowGroup
+         | LayoutDisplay::TableHeaderGroup
+         | LayoutDisplay::TableFooterGroup => FormattingContext::TableRowGroup,
++        // +spec:table-layout-p019 - display:table-row maps to TableRow FC (§17.2)
+         LayoutDisplay::TableRow => FormattingContext::TableRow,
++        // +spec:table-layout-p019 - display:table-cell maps to TableCell FC (§17.2)
+         LayoutDisplay::TableCell => FormattingContext::TableCell,
+         // +spec:display-property-p013 - display:none causes element to generate no boxes; element and content removed from formatting structure entirely
+         // +spec:inline-block-p002 - display:none creates no box at all; descendants do not generate boxes either (CSS2§9.2.4)
+         LayoutDisplay::None => FormattingContext::None,
+         LayoutDisplay::Flex | LayoutDisplay::InlineFlex => FormattingContext::Flex,
++        // +spec:table-layout-p019 - display:table-column-group maps to TableColumnGroup FC; not rendered but may carry style (§17.2)
+         LayoutDisplay::TableColumnGroup => FormattingContext::TableColumnGroup,
++        // +spec:table-layout-p019 - display:table-caption maps to TableCaption FC; all captions must be rendered (§17.2, §17.4)
+         LayoutDisplay::TableCaption => FormattingContext::TableCaption,
+         // +spec:block-formatting-context-p027 - inline-grid floated/abs-positioned computes to grid (both map to same FC)
+         // +spec:display-property-p046 - grid container establishes grid FC; sized per formatting context rules (CSS Grid 5.2)
+@@ -2410,7 +2416,10 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         // reparented into following non-BFC block (or wrapped in anon block if no such
+         // block follows). Unimplemented: falls back to block FC.
+         // +spec:display-property-p035 - run-in sequence not followed by block generates anonymous block box around run-in + inline content
+-        LayoutDisplay::TableColumn | LayoutDisplay::RunIn | LayoutDisplay::Marker => {
++        // +spec:table-layout-p019 - display:table-column is not rendered (as if display:none) but may carry style (§17.2)
++        // table-column elements are used only for column styling, not for generating boxes
++        LayoutDisplay::TableColumn => FormattingContext::TableColumnGroup,
++        LayoutDisplay::RunIn | LayoutDisplay::Marker => {
+             FormattingContext::Block {
+                 establishes_new_context: true,
+             }
+-- 
+2.39.5 (Apple Git-154)
+

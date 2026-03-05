@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=140
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Annotated §4.1.3 segment break transformation (already correctly implemented in fc.rs for all white-space values) and documented missing §4.1.2 Phase II hanging space behavior in `break_one_line` and `position_one_line` (preserved trailing spaces should hang and be excluded from line fit measurement and alignment width calculation).

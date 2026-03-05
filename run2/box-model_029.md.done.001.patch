@@ -1,0 +1,30 @@
+From fd8a6598027e4389199f2e8d0212101eb6861c69 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:41:38 +0100
+Subject: [PATCH] =?UTF-8?q?spec(box-model):=20annotate=20=C2=A78.6=20inlin?=
+ =?UTF-8?q?e=20box=20model=20in=20bidirectional=20context=20(box-model-p02?=
+ =?UTF-8?q?9)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 276c5650..0119ff92 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -1001,6 +1001,7 @@ impl DisplayListBuilder {
+ 
+         // Paint border if present
+         // +spec:box-model-p020 - §9.4.2: suppress left/right border at inline box split points
++        // +spec:box-model-p029 - §8.6: in bidi context, RTL first fragment has right edge, last has left edge
+         // +spec:box-model-p039 - §8.6: in bidi context, render margins/borders/padding in visual order;
+         // LTR: first fragment has left edge, last has right edge
+         // RTL: first fragment has right edge, last has left edge
+-- 
+2.39.5 (Apple Git-154)
+

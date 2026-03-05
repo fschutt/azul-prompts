@@ -1,0 +1,29 @@
+From 4b4b742af5b4176718e073e0b65454e7ad8e4dae Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:48:10 +0100
+Subject: [PATCH] =?UTF-8?q?spec(display-property):=20annotate=20=C2=A79.2.?=
+ =?UTF-8?q?2.1=20anonymous=20inline=20boxes=20-=20text=20without=20inline?=
+ =?UTF-8?q?=20element=20(display-property-p019)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..c943dbf7 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1156,6 +1156,7 @@ impl LayoutTreeBuilder {
+         }
+ 
+         // +spec:display-property-p049 - consecutive inline content wrapped in anonymous block box (anonymous flex item)
++        // +spec:display-property-p019 - text nodes without associated inline element are anonymous inline boxes (CSS2§9.2.2.1)
+         // Check if there are any inline-level children or text nodes that need wrapping
+         let has_inline_content = children.iter().any(|&id| {
+             let node_data = &styled_dom.node_data.as_container()[id];
+-- 
+2.39.5 (Apple Git-154)
+

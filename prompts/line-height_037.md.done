@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=62
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/glyphs.rs`
+- **DESCRIPTION**: Added `+spec:line-height-p037` markers at all four baseline calculation sites in glyphs.rs where `get_item_vertical_metrics` is used to derive the baseline position from font ascent — the concrete implementation of the `baseline` term cross-referenced in the spec's index.

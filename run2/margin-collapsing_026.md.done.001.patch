@@ -1,0 +1,43 @@
+From ddb7d8eabb3adba82d7c0236b398f4ebe194df08 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 12:53:55 +0100
+Subject: [PATCH] =?UTF-8?q?spec(margin-collapsing):=20annotate=20=C2=A75.4?=
+ =?UTF-8?q?=20flex=20item=20source=20order=20preservation=20(margin-collap?=
+ =?UTF-8?q?sing-p026)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Flex items are by default displayed in source document order. The codebase
+delegates flex layout to Taffy, which defaults order:0 for all items,
+preserving source order. Annotated child_ids() (source-order iteration)
+and translate_style_to_taffy() (default order property) in taffy_bridge.rs.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/taffy_bridge.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/taffy_bridge.rs b/layout/src/solver3/taffy_bridge.rs
+index 64a71234..c7086017 100644
+--- a/layout/src/solver3/taffy_bridge.rs
++++ b/layout/src/solver3/taffy_bridge.rs
+@@ -902,6 +902,7 @@ impl<'a, 'b, T: ParsedFontTrait> TaffyBridge<'a, 'b, T> {
+         }
+ 
+         // Flexbox
++        // +spec:margin-collapsing-p026 - Flexbox §5.4: order property not explicitly set; Taffy default order:0 preserves source document order
+         taffy_style.flex_direction = match get_flex_direction(styled_dom, id, node_state) {
+             MultiValue::Exact(v) => layout_flex_direction_to_taffy(CssPropertyValue::Exact(v)),
+             _ => taffy::FlexDirection::Row,
+@@ -1313,6 +1314,7 @@ impl<'a, 'b, T: ParsedFontTrait> TraversePartialTree for TaffyBridge<'a, 'b, T>
+     where
+         Self: 'c;
+ 
++    // +spec:margin-collapsing-p026 - Flexbox §5.4: children returned in source document order (default order:0 for all items)
+     fn child_ids(&self, node_id: taffy::NodeId) -> Self::ChildIter<'_> {
+         let node_idx: usize = node_id.into();
+         let children = self.get_layout_children(node_idx);
+-- 
+2.39.5 (Apple Git-154)
+

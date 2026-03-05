@@ -1,0 +1,188 @@
+From 17b0ca8a517d47380b6ae38f9bbf90f4f3044044 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:17:49 +0100
+Subject: [PATCH] =?UTF-8?q?spec(intrinsic-sizing):=20implement=20flex=20co?=
+ =?UTF-8?q?ntainer=20intrinsic=20sizes=20per=20css-flexbox-1=20=C2=A79.9.1?=
+ =?UTF-8?q?=20(intrinsic-sizing-p027)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add calculate_flex_intrinsic_sizes method that correctly computes flex
+container intrinsic sizes:
+- max-content main size = sum of items' max-content contributions
+- min-content main size (single-line/nowrap) = sum of items' min-content contributions
+- min-content main size (multi-line/wrap) = largest item's min-content contribution
+- Cross axis sizes = max of items' cross sizes
+- Respects flex-direction (row vs column) for axis mapping
+- Auto margins on flex items treated as 0
+
+Previously, flex containers fell through to block intrinsic sizing which
+incorrectly used vertical stacking semantics (max width, sum height) for
+all flex containers regardless of direction.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 118 ++++++++++++++++++++++++++++++++++-
+ 1 file changed, 116 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..2c06c013 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -17,7 +17,7 @@ use azul_css::{
+     css::CssPropertyValue,
+     props::{
+         basic::PixelValue,
+-        layout::{LayoutDisplay, LayoutFloat, LayoutHeight, LayoutPosition, LayoutWidth, LayoutWritingMode},
++        layout::{LayoutDisplay, LayoutFlexDirection, LayoutFlexWrap, LayoutFloat, LayoutHeight, LayoutPosition, LayoutWidth, LayoutWritingMode},
+         property::{CssProperty, CssPropertyType},
+     },
+     LayoutDebugMessage,
+@@ -38,7 +38,7 @@ use crate::{
+         geometry::{BoxProps, BoxSizing, IntrinsicSizes},
+         getters::{
+             get_css_box_sizing, get_css_height, get_css_width, get_display_property,
+-            get_float, get_position, get_style_properties, get_writing_mode, MultiValue,
++            get_flex_direction, get_float, get_position, get_style_properties, get_writing_mode, MultiValue,
+         },
+         layout_tree::{AnonymousBoxType, LayoutNode, LayoutTree, get_display_type},
+         positioning::get_position_type,
+@@ -424,6 +424,10 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             FormattingContext::Table => {
+                 self.calculate_table_intrinsic_sizes(tree, node_index, child_intrinsics)
+             }
++            // +spec:intrinsic-sizing-p027 - flex container intrinsic sizes per css-flexbox-1 §9.9.1
++            FormattingContext::Flex => {
++                self.calculate_flex_intrinsic_sizes(tree, node_index, child_intrinsics)
++            }
+             _ => self.calculate_block_intrinsic_sizes(tree, node_index, child_intrinsics),
+         }
+     }
+@@ -628,6 +632,115 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+         })
+     }
+ 
++    // +spec:intrinsic-sizing-p027 - css-flexbox-1 §9.9.1: intrinsic sizes of flex containers
++    // The max-content main size is the sum of items' max-content contributions.
++    // The min-content main size of a single-line flex container is the sum of items'
++    // min-content contributions. For multi-line, it is the largest min-content contribution.
++    // Auto margins on flex items are treated as 0 for this computation.
++    fn calculate_flex_intrinsic_sizes(
++        &mut self,
++        tree: &LayoutTree,
++        node_index: usize,
++        child_intrinsics: &BTreeMap<usize, IntrinsicSizes>,
++    ) -> Result<IntrinsicSizes> {
++        let node = tree.get(node_index).ok_or(LayoutError::InvalidTree)?;
++
++        // Determine flex-direction to know if main axis is horizontal or vertical
++        let is_row = if let Some(dom_id) = node.dom_node_id {
++            let node_state =
++                &self.ctx.styled_dom.styled_nodes.as_container()[dom_id].styled_node_state;
++            match get_flex_direction(self.ctx.styled_dom, dom_id, node_state) {
++                MultiValue::Exact(dir) => matches!(dir, LayoutFlexDirection::Row | LayoutFlexDirection::RowReverse),
++                _ => true, // default is row
++            }
++        } else {
++            true // default flex-direction is row
++        };
++
++        // +spec:intrinsic-sizing-p027 - auto margins on flex items treated as 0
++        // (we use children's intrinsic sizes directly, which don't include margins)
++
++        let mut sum_main_min: f32 = 0.0;
++        let mut sum_main_max: f32 = 0.0;
++        let mut max_main_min: f32 = 0.0;
++        let mut max_cross_min: f32 = 0.0;
++        let mut max_cross_max: f32 = 0.0;
++
++        for &child_index in tree.children(node_index) {
++            if let Some(child_intrinsic) = child_intrinsics.get(&child_index) {
++                let (child_main_min, child_main_max, child_cross_min, child_cross_max) = if is_row {
++                    (
++                        child_intrinsic.min_content_width,
++                        child_intrinsic.max_content_width,
++                        child_intrinsic.min_content_height,
++                        child_intrinsic.max_content_height,
++                    )
++                } else {
++                    (
++                        child_intrinsic.min_content_height,
++                        child_intrinsic.max_content_height,
++                        child_intrinsic.min_content_width,
++                        child_intrinsic.max_content_width,
++                    )
++                };
++
++                // +spec:intrinsic-sizing-p027 - max-content main size = sum of items' max-content contributions
++                sum_main_max += child_main_max;
++                // +spec:intrinsic-sizing-p027 - min-content main size (single-line) = sum of items' min-content contributions
++                sum_main_min += child_main_min;
++                // For multi-line min-content, track the largest single item
++                max_main_min = max_main_min.max(child_main_min);
++
++                // Cross axis: largest child determines the container's cross size
++                max_cross_min = max_cross_min.max(child_cross_min);
++                max_cross_max = max_cross_max.max(child_cross_max);
++            }
++        }
++
++        // For single-line (nowrap), min-content = sum; for multi-line (wrap), min-content = max
++        // Default flex-wrap is nowrap (single-line)
++        let is_single_line = if let Some(dom_id) = node.dom_node_id {
++            let node_state =
++                &self.ctx.styled_dom.styled_nodes.as_container()[dom_id].styled_node_state;
++            let wrap_prop = crate::solver3::getters::get_flex_wrap_prop(
++                self.ctx.styled_dom, dom_id, node_state,
++            );
++            match wrap_prop {
++                Some(val) => matches!(
++                    val.get_property_or_default().unwrap_or_default(),
++                    LayoutFlexWrap::NoWrap
++                ),
++                None => true, // default is nowrap
++            }
++        } else {
++            true
++        };
++
++        // +spec:intrinsic-sizing-p027 - single-line: min-content = sum; multi-line: min-content = largest item
++        let min_main = if is_single_line { sum_main_min } else { max_main_min };
++        let max_main = sum_main_max;
++
++        if is_row {
++            Ok(IntrinsicSizes {
++                min_content_width: min_main,
++                max_content_width: max_main,
++                preferred_width: None,
++                min_content_height: max_cross_min,
++                max_content_height: max_cross_max,
++                preferred_height: None,
++            })
++        } else {
++            Ok(IntrinsicSizes {
++                min_content_width: max_cross_min,
++                max_content_width: max_cross_max,
++                preferred_width: None,
++                min_content_height: min_main,
++                max_content_height: max_main,
++                preferred_height: None,
++            })
++        }
++    }
++
+     fn calculate_inline_intrinsic_sizes(
+         &mut self,
+         tree: &LayoutTree,
+@@ -1054,6 +1167,7 @@ fn calculate_node_intrinsic_sizes_stub<T: ParsedFontTrait>(
+     // "horizontal" means children are laid out side-by-side (inline, flex-row).
+     // "vertical" means children stack top-to-bottom (block, flex-column).
+     let is_horizontal = match &_node.formatting_context {
++        // +spec:intrinsic-sizing-p027 - flex container intrinsic sizes (stub path, assumes row)
+         FormattingContext::Flex => {
+             // Flex containers: check if the main axis is horizontal.
+             // We don't have direct access to flex-direction here, but flex
+-- 
+2.39.5 (Apple Git-154)
+

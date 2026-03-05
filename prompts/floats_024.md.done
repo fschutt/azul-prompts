@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=50
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:floats-p024` marker at the BFC layout call site where floats are positioned and pulled out of normal flow (line 1196). The implementation already correctly handles all §9.8.3 requirements: float:right positioning at the right margin via `position_float()`, line box shortening via `available_line_box_space()`, and clear:right pushing siblings below via `clearance_offset()`. Multiple existing markers were already in place at the core functions.

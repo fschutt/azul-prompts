@@ -1,0 +1,62 @@
+From b85dd30b4f361df3fa41197f1da5bfa8f89c9beb Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:30:10 +0100
+Subject: [PATCH] =?UTF-8?q?spec(white-space-processing):=20annotate=20?=
+ =?UTF-8?q?=C2=A73=20white-space=20summary=20table=20(white-space-processi?=
+ =?UTF-8?q?ng-p042)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark implementation sites for the informative summary table of white-space
+property values covering: new lines (collapse/preserve), spaces and tabs
+(collapse/preserve), and text wrapping (wrap/no-wrap) columns.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e0..a1cac7a42 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3213,7 +3213,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             get_element_font_size(styled_dom, id, node_state)
+         });
+ 
+-    // Map white-space CSS property to TextWrap
++    // +spec:white-space-processing-p042 - summary table "Text wrapping" column: map white-space to wrap/no-wrap
+     let text_wrap = match get_white_space_property(styled_dom, id, node_state) {
+         MultiValue::Exact(ws) => match ws {
+             StyleWhiteSpace::Normal => text3::cache::TextWrap::Wrap,
+@@ -7152,7 +7152,7 @@ pub fn split_text_for_whitespace(
+     // CSS Text Level 3: "Newlines in the source will be honored as forced line breaks."
+     match white_space {
+         StyleWhiteSpace::Pre | StyleWhiteSpace::PreWrap | StyleWhiteSpace::BreakSpaces => {
+-            // Pre, pre-wrap, break-spaces: preserve whitespace and honor newlines
++            // +spec:white-space-processing-p042 - summary table: pre/pre-wrap/break-spaces preserve newlines and spaces/tabs
+             // Split by newlines and insert LineBreak between parts
+             // Also handle tab characters (\t) by inserting InlineContent::Tab
+             let mut lines = text.split('\n').peekable();
+@@ -7190,7 +7190,7 @@ pub fn split_text_for_whitespace(
+             }
+         }
+         StyleWhiteSpace::PreLine => {
+-            // Pre-line: collapse whitespace but honor newlines
++            // +spec:white-space-processing-p042 - summary table: pre-line preserves newlines but collapses spaces/tabs
+             let mut lines = text.split('\n').peekable();
+             let mut content_index = 0;
+             
+@@ -7219,7 +7219,7 @@ pub fn split_text_for_whitespace(
+             }
+         }
+         StyleWhiteSpace::Normal | StyleWhiteSpace::Nowrap => {
+-            // CSS Text Level 3, Section 4.1.1 - Phase I: Collapsing and Transformation
++            // +spec:white-space-processing-p042 - summary table: normal/nowrap collapse newlines and spaces/tabs
+             // https://www.w3.org/TR/css-text-3/#white-space-phase-1
+             //
+             // For `white-space: normal` and `nowrap`:
+-- 
+2.39.5 (Apple Git-154)
+

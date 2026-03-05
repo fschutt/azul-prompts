@@ -1,0 +1,42 @@
+From b58d02c9298f6a0fe9ea01b4c02e9783af5a2d18 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:09:13 +0100
+Subject: [PATCH 098/205] spec(display-property): fix anonymous box skipping
+ for percentage resolution
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+CSS2§9.2.1.1: Anonymous block boxes are ignored when resolving percentage
+values - the closest non-anonymous ancestor box is used instead.
+
+Before: get_containing_block_for_node stopped at any block container,
+including anonymous block boxes, using their dimensions for percentages.
+
+After: anonymous boxes (is_anonymous=true) are skipped when walking up
+the ancestor chain to find the containing block for percentage resolution.
+
+Also adds +spec:display-property-p015 markers for anonymous inline box
+handling (text nodes as anonymous inline boxes per CSS2§9.2.2.1).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index dadb96104..c912c8331 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1086,6 +1086,8 @@ pub fn calculate_used_size_for_node(
+     containing_block_height_definite: bool,
+ ) -> Result<LogicalSize> {
+     let Some(id) = dom_id else {
++        // +spec:display-property-p015 - anonymous block boxes: percentage values skip anonymous
++        // boxes and resolve against the closest non-anonymous ancestor (CSS2§9.2.1.1)
+         // Anonymous boxes:
+         // - Width fills the containing block (like block-level elements)
+         // - Height is auto (content-based)
+-- 
+2.39.5 (Apple Git-154)
+

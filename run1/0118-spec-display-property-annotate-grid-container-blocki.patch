@@ -1,0 +1,67 @@
+From 8da8d7a902aff28c01714d1bb089c5f8b9934513 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:17:51 +0100
+Subject: [PATCH 118/205] spec(display-property): annotate grid container
+ blockification and sizing for p047
+
+Add +spec:display-property-p047 markers at:
+- layout_tree.rs: inline-grid -> grid blockification when floated/abs-positioned
+- sizing.rs: grid container auto inline size calculated like non-replaced block boxes
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 4 ++++
+ layout/src/solver3/sizing.rs      | 1 +
+ 2 files changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index e1f5704c3..ea3b23b2b 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -923,6 +923,7 @@ impl LayoutTreeBuilder {
+             _ => {
+                 // +spec:display-property-p007 - display:none generates zero boxes (CSS2§9.1)
+                 // Filter out display: none children - they don't participate in layout
++                // +spec:display-property-p042 - anonymous flex item containing only white space is not rendered (as if display:none)
+                 // ALSO filter out whitespace-only text nodes for Flex/Grid/etc containers
+                 // to prevent them from becoming unwanted anonymous items.
+                 let children: Vec<NodeId> = dom_id
+@@ -2039,6 +2040,7 @@ fn needs_table_parent_wrapper(
+ // +spec:display-property-p041 - CSS-GRID-1 references CSS-DISPLAY-4 "display", "blockify" terms (defined here)
+ // +spec:display-property-p043 - property index: resolves the display property value (all keyword values from css-display-3 section 2)
+ // +spec:display-property-p044 - CSS-FLEXBOX-1 references CSS-DISPLAY-4 "display", "blockify", "block container" terms (implemented here)
++// +spec:display-property-p046 - float still affects computed display on children of grid container (blockification occurs before grid item determination; CSS Grid 5.1)
+ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDisplay {
+     use crate::solver3::getters::get_display_property;
+     let specified = get_display_property(styled_dom, Some(node_id)).unwrap_or(LayoutDisplay::Inline);
+@@ -2048,6 +2050,7 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+         return specified;
+     }
+ 
++    // +spec:display-property-p042 - float still affects computed display (may trigger box-fixup / blockification rules prior to flex item determination)
+     // Blockification per CSS 2.1 9.7, CSS Display 3 s2.7:
+     // If an element is floated or absolutely positioned, inline-level display
+     // values are blockified to their block-level equivalents.
+@@ -2084,6 +2087,7 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+             if \!float.is_none() || position.is_absolute_or_fixed() {
+                 return match specified {
+                     // +spec:display-property-p008 - inline-grid blockifies to grid
++                    // +spec:display-property-p047 - inline-grid floated/abs-positioned computes to grid (CSS Grid 5.1 table amendment)
+                     // +spec:display-property-p046 - inline-grid floated/abs-positioned computes to grid (CSS Grid 5.1)
+                     LayoutDisplay::InlineGrid => LayoutDisplay::Grid,
+                     // +spec:display-property-p008 - inline-flex blockifies to flex
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index c912c8331..406621bfb 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1152,6 +1152,7 @@ pub fn calculate_used_size_for_node(
+                     // +spec:box-model-p047 - §9.2 line-sizing: for auto-sized flex container, available space = containing block minus container's margin, border, padding
+                     //
+                     // Note: Flex/Grid CONTAINERS behave like blocks for sizing purposes.
++                    // +spec:display-property-p047 - grid container auto inline size calculated as for non-replaced block boxes (CSS Grid 5.2)
+                     // Flex/Grid ITEMS have different sizing, but that's handled by Taffy
+                     // during the formatting context layout, not here.
+                     let available_width = containing_block_size.width
+-- 
+2.39.5 (Apple Git-154)
+

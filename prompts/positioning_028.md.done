@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=86
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added `+spec:positioning-p028` markers at 5 implementation sites covering all requirements of §9.3.1: absolutely positioned boxes are taken out of normal flow (fc.rs skip logic in Pass 1 and Pass 2), their position/size is specified via top/right/bottom/left as offsets w.r.t. the containing block (positioning.rs offset resolution), and their margins exist but do not collapse with any other margins (positioning.rs constraint equation uses margins directly, never through collapse logic).

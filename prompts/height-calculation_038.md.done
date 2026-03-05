@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=72
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:height-calculation-p038` marker at the flex/grid layout dispatch site in `fc.rs`. The spec paragraph describes how `margin-top: auto` on flex items pushes them to the bottom by absorbing free space — this is correctly handled by delegating to Taffy with auto margins preserved (already annotated in `taffy_bridge.rs` and `geometry.rs`).

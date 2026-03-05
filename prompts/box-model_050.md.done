@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=56
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: Added `+spec:box-model-p050` marker at `ResolvedBoxProps` struct (line 304) to complement existing markers at `EdgeSizes` (line 47) and `UnresolvedBoxProps` (line 261). The spec paragraph is a cross-reference index establishing that css-box-4 defines the terms "margin", "padding", and "border" — all correctly implemented as the three edge-size fields in these structs.

@@ -1,0 +1,84 @@
+From 75f2afe5eb20755390d19c318b9879c78e484416 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 07:57:17 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-block):=20annotate=20=C2=A78.2.1=20?=
+ =?UTF-8?q?hanging-punctuation=20overflow=20on=20block=20container=20(inli?=
+ =?UTF-8?q?ne-block-p045)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Annotate existing hanging-punctuation infrastructure with spec markers:
+- fc.rs: where hanging_punctuation is read from block container CSS
+- cache.rs: is_hanging_punctuation() helper, UnifiedConstraints field,
+  and line-breaking TODOs noting that hanging punctuation can trigger
+  overflow when the block container has insufficient padding.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  |  3 ++-
+ layout/src/text3/cache.rs | 13 +++++++++----
+ 2 files changed, 11 insertions(+), 5 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..74013c47 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3253,7 +3253,8 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         .and_then(|s| s.get_property())
+         .and_then(|lc| std::num::NonZeroUsize::new(lc.max_lines));
+ 
+-    // Get hanging-punctuation for hanging punctuation marks
++    // +spec:inline-block-p045 - §8.2.1: hanging-punctuation read from block container;
++    // if insufficient padding on block container, hanging punctuation can trigger overflow
+     let hanging_punctuation = styled_dom
+         .css_property_cache
+         .ptr
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..cd28584b 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -663,7 +663,7 @@ pub struct CursorBoundsError {
+ /// - `text_indent`: \u2705 First line indentation
+ /// - `text_justify`: \u2705 Justification algorithm (auto, inter-word, inter-character)
+ /// - `hyphenation`: \u2705 Automatic hyphenation
+-/// - `hanging_punctuation`: \u2705 Hanging punctuation at line edges
++/// - `hanging_punctuation`: \u2705 Hanging punctuation at line edges (+spec:inline-block-p045)
+ ///
+ /// ## CSS Text Level 4
+ /// - `text_wrap`: \u2705 balance, pretty, stable
+@@ -722,6 +722,8 @@ pub struct UnifiedConstraints {
+     pub text_wrap: TextWrap,
+     pub columns: u32,
+     pub column_gap: f32,
++    // +spec:inline-block-p045 - §8.2.1: when enabled, punctuation at line edges hangs
++    // outside the content box into padding; can trigger overflow if padding is insufficient
+     pub hanging_punctuation: bool,
+ }
+ 
+@@ -5614,7 +5616,9 @@ pub fn shape_visual_items<T: ParsedFontTrait>(
+     Ok(shaped)
+ }
+ 
+-/// Helper to check if a cluster contains only hanging punctuation.
++/// +spec:inline-block-p045 - §8.2.1: helper to identify hanging punctuation marks;
++/// these hang outside the content box into the padding area of the block container,
++/// and can trigger overflow if the block container has insufficient padding
+ fn is_hanging_punctuation(item: &ShapedItem) -> bool {
+     if let ShapedItem::Cluster(c) = item {
+         if c.glyphs.len() == 1 {
+@@ -6359,8 +6363,9 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+ ///
+ /// ## \u00a7 5.3 Breaking Rules for Punctuation
+ /// \u26a0\ufe0f PARTIAL: Basic punctuation handling
+-/// - \u274c TODO: hanging-punctuation is declared in UnifiedConstraints but not used here
+-/// - \u274c TODO: Should implement punctuation trimming at line edges
++/// - \u274c TODO: hanging-punctuation is declared in UnifiedConstraints but not used here (+spec:inline-block-p045)
++/// - \u274c TODO: Should implement punctuation trimming at line edges (+spec:inline-block-p045)
++/// - Note per §8.2.1: if insufficient padding on block container, hanging-punctuation triggers overflow
+ ///
+ /// ## \u00a7 5.4 Hyphenation
+ /// \u2705 IMPLEMENTED: Automatic hyphenation with hyphenator library
+-- 
+2.39.5 (Apple Git-154)
+

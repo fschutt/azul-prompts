@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=1
+elapsed_secs=94
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: Fixed a bug where explicit CSS `width` on inline non-replaced elements (e.g. `<span>`) was incorrectly honored — now overridden to `Auto` per §10.3.1. Also annotated the existing auto-margin → 0 resolution in `geometry.rs` with the `+spec:width-calculation-p008` marker.

@@ -1,0 +1,88 @@
+From 55fe08de594a324358ed5ea4f40fbd57201db323 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 07:57:50 +0100
+Subject: [PATCH] spec(inline-block): fix IFC root min-content block size to
+ equal max-content block size (inline-block-p049)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+css-sizing-3 §2.1: "The min-content size in the block axis. For block
+containers, tables, and inline boxes, this is equivalent to the
+max-content block size."
+
+Previously calculate_ifc_root_intrinsic_sizes used the min-layout height
+for min_content_height and max-layout height for max_content_height.
+Per the spec, these must be equal for block containers (including IFC
+roots). Now both use the max-content layout height.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 23 +++++++++++------------
+ 1 file changed, 11 insertions(+), 12 deletions(-)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..f8018155 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -512,16 +512,10 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             .map(|l| l.bounds().width)
+             .unwrap_or(0.0);
+ 
+-        // CSS Intrinsic & Extrinsic Sizing Module Level 3:
+-        // min-content height is the height when content is laid out at min-content width
+-        // max-content height is the height when content is laid out at max-content width
+-        // These can differ when text wraps differently at different widths.
+-        let min_content_height = min_layout
+-            .fragment_layouts
+-            .get("min")
+-            .map(|l| l.bounds().height)
+-            .unwrap_or(0.0);
+-
++        // +spec:inline-block-p049 - css-sizing-3 §2.1: for block containers (including
++        // IFC roots), the min-content block size equals the max-content block size.
++        // We use the max-content layout height (height with no wrapping constraints)
++        // as the canonical block size for both min and max content contributions.
+         let max_content_height = max_layout
+             .fragment_layouts
+             .get("max")
+@@ -532,7 +526,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             min_content_width: min_width,
+             max_content_width: max_width,
+             preferred_width: None,
+-            min_content_height,
++            min_content_height: max_content_height,
+             max_content_height,
+             preferred_height: None,
+         })
+@@ -603,6 +597,8 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             }
+         }
+ 
++        // +spec:inline-block-p049 - css-sizing-3 §2.1: for block containers, the min-content
++        // block size is equivalent to the max-content block size (both are total_main_size)
+         let (min_width, max_width, min_height, max_height) = match writing_mode {
+             LayoutWritingMode::HorizontalTb => (
+                 max_child_min_cross,
+@@ -739,7 +735,8 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             .map(|l| l.bounds().width)
+             .unwrap_or(0.0);
+ 
+-        // The height is typically calculated at the max_content_width.
++        // +spec:inline-block-p049 - css-sizing-3 §2.1: for inline boxes, min-content block
++        // size equals max-content block size — use the max-content layout height for both
+         let height = max_layout
+             .fragment_layouts
+             .get("max")
+@@ -756,6 +753,8 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+         })
+     }
+ 
++    // +spec:inline-block-p049 - css-sizing-3 §2.1: for tables, min-content block size
++    // equals max-content block size (both default to 0.0 here, trivially correct)
+     fn calculate_table_intrinsic_sizes(
+         &self,
+         _tree: &LayoutTree,
+-- 
+2.39.5 (Apple Git-154)
+

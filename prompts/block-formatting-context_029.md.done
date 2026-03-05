@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=42
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Added `+spec:block-formatting-context-p029` marker at the positioning scheme orchestration in `layout_document()` (mod.rs:684), complementing existing markers in `fc.rs:442` (box dimensions/type dispatch) and `layout_tree.rs:882` (box generation from document tree).

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=164
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`, `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:intrinsic-sizing-p010` markers at all implementation sites for CSS-SIZING-3 defined terms (min-content size, max-content size, fit-content size, intrinsic size contribution, automatic size, available space, definite/indefinite, inner/outer size, preferred size, stretch-fit size) across the `IntrinsicSizes` struct, intrinsic size calculation functions, and used size resolution logic.

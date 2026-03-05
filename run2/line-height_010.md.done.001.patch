@@ -1,0 +1,99 @@
+From f783d45d14d75afdd46dbd57fbb018f854fc08b3 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:41:22 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-height):=20implement=20=C2=A710.8.1?=
+ =?UTF-8?q?=20half-leading=20in=20get=5Fitem=5Fvertical=5Fmetrics=20(line-?=
+ =?UTF-8?q?height-p010)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Previously, get_item_vertical_metrics returned raw font ascent/descent
+without applying CSS line-height leading. Per §10.8.1, the leading
+L = line-height - AD must be split equally (half-leading = L/2) and
+added above the ascent and below the descent to form the inline box.
+
+This means when line-height > font content height, space is distributed
+equally above and below (not all below as before). When line-height <
+content height, negative half-leading correctly shrinks the inline box.
+
+Also annotated all 4 baseline recovery sites in glyphs.rs where
+item_ascent (now including half-leading) is used to recover baseline_y.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs  | 11 +++++++++--
+ layout/src/text3/glyphs.rs |  7 ++++---
+ 2 files changed, 13 insertions(+), 5 deletions(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..868dfc16 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5925,7 +5925,7 @@ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+             }
+             // CORRECTED: Iterate through ALL glyphs in the cluster to find the true max
+             // ascent/descent.
+-            c.glyphs
++            let (font_ascent, font_descent) = c.glyphs
+                 .iter()
+                 .fold((0.0f32, 0.0f32), |(max_asc, max_desc), glyph| {
+                     let metrics = &glyph.font_metrics;
+@@ -5938,7 +5938,14 @@ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+                     // distance.
+                     let item_desc = (-metrics.descent * scale).max(0.0);
+                     (max_asc.max(item_asc), max_desc.max(item_desc))
+-                })
++                });
++            // +spec:line-height-p010 - §10.8.1 half-leading: L = line-height - AD,
++            // distribute L/2 above ascent and L/2 below descent to form the inline box.
++            // Half-leading can be negative per spec (inline box smaller than content area).
++            let ad = font_ascent + font_descent;
++            let line_height = c.style.line_height;
++            let half_leading = (line_height - ad) / 2.0;
++            (font_ascent + half_leading, font_descent + half_leading)
+         }
+         ShapedItem::Object {
+             bounds,
+diff --git a/layout/src/text3/glyphs.rs b/layout/src/text3/glyphs.rs
+index 0d7f595f..45f59508 100644
+--- a/layout/src/text3/glyphs.rs
++++ b/layout/src/text3/glyphs.rs
+@@ -77,6 +77,7 @@ pub fn get_glyph_runs_simple(layout: &UnifiedLayout) -> Vec<SimpleGlyphRun> {
+     let mut current_run: Option<SimpleGlyphRun> = None;
+ 
+     for item in &layout.items {
++        // +spec:line-height-p010 - §10.8.1: baseline recovered from item position + ascent (includes half-leading)
+         let (item_ascent, _) = get_item_vertical_metrics(&item.item);
+         let baseline_y = item.position.y + item_ascent;
+ 
+@@ -185,7 +186,7 @@ pub fn get_glyph_runs<T: ParsedFontTrait>(
+     let mut current_run: Option<GlyphRun<T>> = None;
+ 
+     for item in &layout.items {
+-        // We need the ascent of the item to find its baseline from its top-left position.
++        // +spec:line-height-p010 - §10.8.1: baseline recovered from item position + ascent (includes half-leading)
+         let (item_ascent, _) = get_item_vertical_metrics(&item.item);
+         let baseline_y = item.position.y + item_ascent;
+ 
+@@ -371,7 +372,7 @@ pub fn get_glyph_runs_pdf<T: ParsedFontTrait>(
+             continue;
+         }
+ 
+-        // Calculate the baseline position for this cluster
++        // +spec:line-height-p010 - §10.8.1: baseline recovered from item position + ascent (includes half-leading)
+         let (item_ascent, _) = get_item_vertical_metrics(&positioned_item.item);
+         let baseline_y = positioned_item.position.y + item_ascent;
+ 
+@@ -524,7 +525,7 @@ pub fn get_glyph_positions(layout: &UnifiedLayout) -> Vec<PositionedGlyph> {
+     let mut final_glyphs = Vec::new();
+ 
+     for item in &layout.items {
+-        // We need the ascent of the item to find its baseline from its top-left position.
++        // +spec:line-height-p010 - §10.8.1: baseline recovered from item position + ascent (includes half-leading)
+         let (item_ascent, _) = get_item_vertical_metrics(&item.item);
+         let baseline_y = item.position.y + item_ascent;
+ 
+-- 
+2.39.5 (Apple Git-154)
+

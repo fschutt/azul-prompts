@@ -1,0 +1,67 @@
+From 82bfc86becab9121f2bbf5c31e988b1e043d2436 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 12:59:00 +0100
+Subject: [PATCH] =?UTF-8?q?spec(positioning):=20annotate=20Flexbox=20?=
+ =?UTF-8?q?=C2=A74.1=20abspos=20flex=20children=20and=20=C2=A74.2=20flex?=
+ =?UTF-8?q?=20item=20margins=20(positioning-p009)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs           | 1 +
+ layout/src/solver3/taffy_bridge.rs | 4 ++++
+ 2 files changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..447c6a17 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -634,6 +634,7 @@ fn layout_flex_grid<T: ParsedFontTrait>(
+         // context for their contents (CSS Flexbox § 4)
+         // context for their contents (not a block formatting context)
+         // Flex and Grid containers establish a new BFC, preventing margin collapse.
++        // +spec:positioning-p009 - Flexbox §4.2: margins of adjacent flex items do not collapse
+         vertical_margins_are_collapsible: Line::FALSE,
+     };
+ 
+diff --git a/layout/src/solver3/taffy_bridge.rs b/layout/src/solver3/taffy_bridge.rs
+index 64a71234..9f2d647c 100644
+--- a/layout/src/solver3/taffy_bridge.rs
++++ b/layout/src/solver3/taffy_bridge.rs
+@@ -169,6 +169,7 @@ pub fn layout_display_to_taffy(val: LayoutDisplayValue) -> taffy::Display {
+ pub fn layout_position_to_taffy(val: LayoutPositionValue) -> taffy::Position {
+     match val.get_property_or_default().unwrap_or_default() {
+         // +spec:box-model-p043 - abspos flex child does not participate in flex layout (Flexbox §4.1)
++        // +spec:positioning-p009 - Flexbox §4.1: absolutely-positioned flex children taken out of flow
+         LayoutPosition::Absolute => taffy::Position::Absolute,
+         LayoutPosition::Fixed => taffy::Position::Absolute, // Taffy kennt kein Fixed
+         LayoutPosition::Relative => taffy::Position::Relative,
+@@ -467,6 +468,7 @@ fn multi_value_to_lpa(mv: MultiValue<PixelValue>) -> taffy::LengthPercentageAuto
+ // +spec:box-model-p036 - Flexbox §8.1: auto margins preserved so Taffy distributes positive free space to them prior to justify-content/align-self; overflowing boxes ignore auto margins
+ // +spec:box-model-p038 - CSS Flexbox §8.1: auto margins absorb free space before alignment; if free space goes to auto margins, alignment properties have no effect
+ // +spec:box-model-p040 - Flexbox §8.1: auto margins steal all free space left after flexing, so alignment properties have no effect in that dimension
++// +spec:positioning-p009 - Flexbox §4.2: percentage margins on flex items resolve against inline size of containing block (passed to Taffy as percent)
+ // Helper function to convert MultiValue<PixelValue> to LengthPercentageAuto for margins
+ // CSS spec: margin initial value is 0, but `auto` has special centering meaning in flexbox
+ fn multi_value_to_lpa_margin(mv: MultiValue<PixelValue>) -> taffy::LengthPercentageAuto {
+@@ -1051,6 +1053,7 @@ impl<'a, 'b, T: ParsedFontTrait> TaffyBridge<'a, 'b, T> {
+             flex_basis_slow_path(cache, node_data, &id, node_state, &mut taffy_style)
+         };
+         // +spec:box-model-p041 - §8.3: set align-self on flex item to override parent's align-items
++        // +spec:positioning-p009 - Flexbox §4.1: align-self on abspos flex child centers it in cross axis via auto offsets
+         taffy_style.align_self = cache
+             .get_property(node_data, &id, node_state, &CssPropertyType::AlignSelf)
+             .and_then(|p| {
+@@ -2014,6 +2017,7 @@ fn from_layout_position(val: LayoutPosition) -> Position {
+         LayoutPosition::Static => Position::Relative, // Taffy treats Static as Relative
+         LayoutPosition::Relative => Position::Relative,
+         // +spec:box-model-p043 - abspos flex child does not participate in flex layout (Flexbox §4.1)
++        // +spec:positioning-p009 - Flexbox §4.1: absolutely-positioned flex children taken out of flow
+         LayoutPosition::Absolute => Position::Absolute,
+         LayoutPosition::Fixed => Position::Absolute, // Taffy doesn't distinguish Fixed
+         LayoutPosition::Sticky => Position::Relative, // Sticky = Relative for Taffy
+-- 
+2.39.5 (Apple Git-154)
+

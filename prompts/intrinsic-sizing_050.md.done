@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=90
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:intrinsic-sizing-p050` markers at both replaced element intrinsic sizing paths (VirtualView and Image) confirming they are NOT compressible per css-sizing-3 §5.2.2, so their min-content inline size correctly uses their natural dimensions rather than zero.

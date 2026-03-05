@@ -1,0 +1,31 @@
+From 6c2479eff589c6e8c75ac82bb143e0cf9df5eb45 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:52:45 +0100
+Subject: [PATCH] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.5.2=20cleara?=
+ =?UTF-8?q?nce=20C=3Dmax(C1,C2)=20proof=20and=20constraint=20#10=20(floats?=
+ =?UTF-8?q?-p005)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..a861fb2c 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -339,6 +339,8 @@ impl FloatingContext {
+     // +spec:containing-block-p027 - §9.5.2: clearance computation; clearance = distance_to_clear - margin-top (can be negative, e.g. -1em)
+     // +spec:floats-p009 - §9.5.2: clearance_offset computes bottom outer edge of lowest float to be cleared;
+     //   uses the "simpler alternative" allowed by spec: clearance placed exactly at float bottom outer edge.
++    // +spec:floats-p005 - §9.5.2: spec proves C2 < C1 (since max(M1,M2) < M1+H implies C2 < H-M2 = C1),
++    //   so C = max(C1,C2) = C1; this implementation uses C1 directly (place border edge at float bottom)
+     // to place top border edge below bottom outer edge of relevant floats.
+     // CSS 2.2 § 9.5.2: clear:left requires below left floats, clear:right below
+     // right floats, clear:both below all floats. Does not consider floats inside
+-- 
+2.39.5 (Apple Git-154)
+

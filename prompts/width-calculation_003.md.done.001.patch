@@ -1,0 +1,45 @@
+From c41ed8e995112a22bec6925e93d9eb0b8f2aef32 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:33:35 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20annotate=20=C2=A710.?=
+ =?UTF-8?q?3.5=20shrink-to-fit=20width=20for=20floating=20non-replaced=20e?=
+ =?UTF-8?q?lements=20(width-calculation-p003)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6fd..37ec93259 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1162,11 +1162,13 @@ pub fn calculate_used_size_for_node(
+     let resolved_width = match css_width.unwrap_or_default() {
+         LayoutWidth::Auto => {
+             // +spec:box-model-p035 - §10.3.5: floating non-replaced elements with auto width use shrink-to-fit
++            // +spec:width-calculation-p003 - §10.3.5: shrink-to-fit width for floating non-replaced elements
+             // CSS 2.2 §10.3.5: For floats, the available width for shrink-to-fit is the
+             // containing block width minus used margins, borders, padding (and scrollbars).
+             // shrink-to-fit = min(max(preferred minimum width, available width), preferred width)
+             if float_prop != LayoutFloat::None {
+                 // +spec:box-model-p035 - available width = CB width - margins - borders - padding
++                // +spec:width-calculation-p003 - §10.3.5: available width = CB width - used margins - borders - padding
+                 // +spec:box-model-p047 - §9.2 line-sizing example: floated auto-sized flex container available width = CB width minus container's margin, border, padding in horizontal dimension
+                 let available_width = (containing_block_size.width
+                     - _box_props.margin.left
+@@ -1176,7 +1178,7 @@ pub fn calculate_used_size_for_node(
+                     - _box_props.padding.left
+                     - _box_props.padding.right)
+                     .max(0.0);
+-                // shrink-to-fit = min(max(preferred_minimum, available), preferred)
++                // +spec:width-calculation-p003 - §10.3.5: shrink-to-fit = min(max(preferred minimum width, available width), preferred width)
+                 let preferred_minimum = intrinsic.min_content_width;
+                 let preferred = intrinsic.max_content_width;
+                 preferred_minimum.max(available_width).min(preferred).max(0.0)
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,24 @@
+action=IMPLEMENTED
+patches=1
+slot=0
+elapsed_secs=143
+
+--- AGENT OUTPUT ---
+**ACTION**: `ANNOTATED`
+
+**FILES**: `layout/src/solver3/fc.rs`
+
+**DESCRIPTION**: Added `+spec:block-formatting-context-p002` markers at 7 implementation sites covering the glossary definitions: `establishes_new_bfc()` for BFC root detection, `layout_bfc()` as the BFC layout entry point, out-of-flow handling for absolutely positioned and floated boxes (both Pass 1 and Pass 2), float exclusion for new BFC children, and margin collapse suppression in Flex/Grid contexts.
+
+---
+
+**IMPLEMENTED**: yes  
+**LOCATION**: `fc.rs:2416` (BFC root), `fc.rs:747` (BFC layout), `fc.rs:866`/`fc.rs:937` (out-of-flow), `fc.rs:1441` (float exclusion), `fc.rs:520` (margin collapse suppression)  
+**VERDICT**: `PASS`  
+**DETAILS**: The glossary paragraph defines BFC, BFC root, out-of-flow, in-flow, and document order. The code correctly implements all behavioral aspects:
+- `establishes_new_bfc()` checks all CSS 2.2 § 9.4.1 conditions (floats, abspos, inline-blocks, table-cells, table-captions, flow-root, overflow != visible/clip, flex/grid/table)
+- `layout_bfc()` performs block-level box layout within a BFC with margin collapsing
+- Out-of-flow boxes (absolutely positioned at lines 866-868/937-938, floats at line 945) are correctly identified and handled separately from in-flow content
+- New BFC children exclude external floats (line 1441-1478)
+- Margin collapsing is suppressed across BFC boundaries (line 520 for flex/grid, parent-child collapse blockers throughout)
+- The note about float inhibition in certain formatting contexts is implicitly handled: Taffy manages flex/grid children where CSS `float` is ignored per spec

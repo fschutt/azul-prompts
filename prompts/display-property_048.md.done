@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=60
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:display-property-p048` markers at the actual implementation sites — whitespace-only anonymous flex item suppression in `process_flex_children` and overflow-applies-to-flex-containers in `fc.rs`. The existing markers in the `get_display_type` comment block (lines 2189-2192) were already present; the new markers tie the spec clarifications to the concrete code paths.

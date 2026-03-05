@@ -1,0 +1,77 @@
+From 90041581261a1ae7436c11da170d73540d9c9d7a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:09:02 +0100
+Subject: [PATCH 096/205] spec(display-property): annotate p017 - anonymous
+ block boxes and inline-level elements
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark implementation sites for CSS2§9.2.1.1 anonymous block box generation
+(mixed inline/block content wrapping), anonymous box property inheritance
+(non-inherited properties get initial value), percentage resolution skipping
+anonymous boxes, and CSS2§9.2.2 inline-level element classification.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 3 +++
+ layout/src/solver3/mod.rs         | 8 +++++++-
+ 2 files changed, 10 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 5d9aea93b..11f5c3db8 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -926,6 +926,7 @@ impl LayoutTreeBuilder {
+     // +spec:block-formatting-context-p031 - block container generates anonymous block boxes to ensure only-inline or only-block constraint (CSS2§9.2.1.1)
+     // +spec:block-formatting-context-p033 - block container contains only inline-level or only block-level boxes (CSS-DISPLAY-3 glossary)
+     // +spec:display-property-p004 - anonymous block boxes: block container with mixed inline/block content wraps inline runs in anonymous block boxes (CSS2§9.2.1.1)
++    // +spec:display-property-p018 - anonymous block boxes: inline content chunks around block-level elements get wrapped in anonymous block boxes (CSS2§9.2.1.1)
+     // +spec:display-property-p017 - if a block container has a block-level box inside it, force it to have only block-level boxes by wrapping inline runs in anonymous block boxes (CSS2§9.2.1.1)
+     /// Handles children of a block-level element, creating anonymous block
+     /// wrappers for consecutive runs of inline-level children if necessary.
+@@ -1248,6 +1249,7 @@ impl LayoutTreeBuilder {
+         let index = self.nodes.len();
+ 
+     // +spec:display-property-p004 - anonymous box properties: inherited from enclosing non-anonymous box; non-inherited properties get initial value (CSS2§9.2.1.1)
++    // +spec:display-property-p018 - anonymous box properties: inherited from enclosing non-anonymous box; non-inherited have initial value (CSS2§9.2.1.1)
+     // +spec:display-property-p017 - properties of anonymous boxes inherited from enclosing non-anonymous box; non-inherited properties (e.g. margins) have initial value (CSS2§9.2.1.1)
+         // CSS 2.2 Section 17.2.1: Anonymous boxes inherit properties from their
+         // enclosing non-anonymous box
+@@ -1478,6 +1480,7 @@ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+ // +spec:display-property-p011 - inline-level boxes: inline, inline-block, inline-table, inline-flex, inline-grid per CSS-DISPLAY-3 glossary
+ // +spec:display-property-p019 - anonymous inline boxes: bare text in block-level element without associated inline element generates anonymous inline boxes (CSS2§9.2.2.1)
+ // +spec:display-property-p014 - inline box (display:inline non-replaced) vs atomic inline-level box (inline-block, inline-table, replaced inline-level) (CSS2§9.2.2)
++// +spec:display-property-p017 - inline-level elements: inline, inline-table, inline-block make an element inline-level (CSS2§9.2.2)
+ // +spec:display-property-p013 - anonymous inline boxes: text nodes are implicitly inline-level; they inherit inheritable properties from their block parent (CSS2§9.2.2.1)
+ // +spec:display-property-p018 - inline-level elements: 'inline', 'inline-table', 'inline-block' make an element inline-level (CSS2§9.2.2)
+ // +spec:display-property-p018 - anonymous inline boxes: text directly in a block container is treated as anonymous inline element (CSS2§9.2.2.1)
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index 79f76a085..be181f4a8 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -768,6 +768,10 @@ fn get_containing_block_for_node(
+ ) -> (LogicalPosition, LogicalSize) {
+     // +spec:containing-block-p036 - walk up ancestors to find nearest block container or
+     // formatting context establisher; inline ancestors (e.g. <span>) are skipped per spec
++    // +spec:display-property-p015 - anonymous block boxes are skipped when resolving percentage
++    // values; the closest non-anonymous ancestor box is used instead (CSS2§9.2.1.1)
++    // +spec:display-property-p017 - anonymous block boxes ignored when resolving percentage values; closest non-anonymous ancestor box used instead (CSS2§9.2.1.1)
++    // +spec:display-property-p018 - anonymous block boxes ignored for percentage resolution; closest non-anonymous ancestor used (CSS2§9.2.1.1)
+     let mut ancestor_idx = tree.get(node_idx).and_then(|n| n.parent);
+     while let Some(idx) = ancestor_idx {
+         if let Some(ancestor_node) = tree.get(idx) {
+@@ -778,7 +782,9 @@ fn get_containing_block_for_node(
+                 FormattingContext::Inline | FormattingContext::None
+             );
+ 
+-            if is_block_container_or_fc {
++            // +spec:display-property-p015 - anonymous block boxes are ignored for percentage
++            // resolution; CSS 2.2 §9.2.1.1: "the closest non-anonymous ancestor box is used"
++            if is_block_container_or_fc && !ancestor_node.is_anonymous {
+                 let pos = calculated_positions
+                     .get(idx)
+                     .copied()
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,73 @@
+From 5e6b281bbc7a34ae40234a746440c7a19e2e6826 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:50:45 +0100
+Subject: [PATCH] =?UTF-8?q?spec(box-model):=20annotate=20=C2=A79.4.2=20IFC?=
+ =?UTF-8?q?=20horizontal=20margin/border/padding=20handling?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark implementation sites for box-model-p033 (CSS 2.2 §9.4.2): inline
+formatting context boxes laid out horizontally with horizontal margins,
+borders, and padding respected between them.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 3 +++
+ layout/src/text3/cache.rs | 3 +++
+ 2 files changed, 6 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 74b79038..67d80dbd 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -366,6 +366,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         FormattingContext::Block { .. } => {
+             layout_bfc(ctx, tree, text_cache, node_index, constraints, float_cache)
+         }
++        // +spec:box-model-p033 - §9.4.2: IFC established by block container with no block-level boxes; boxes laid out horizontally
+         FormattingContext::Inline => layout_ifc(ctx, text_cache, tree, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
+         FormattingContext::InlineBlock => {
+@@ -5261,6 +5262,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+ 
+                 let baseline_offset = layout_result.output.baseline.unwrap_or(final_height);
+ 
++                // +spec:box-model-p033 - §9.4.2: horizontal margins respected between inline-level boxes
+                 // Get margins for inline-block positioning in the inline flow
+                 // The margin-box size is used so text3 positions inline-blocks with proper spacing
+                 let margin = &box_props.margin;
+@@ -5702,6 +5704,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+                 baseline_offset
+             );
+ 
++            // +spec:box-model-p033 - §9.4.2: horizontal margins respected between inline-level boxes
+             // Get margins for inline-block positioning
+             // For inline-blocks, we need to include margins in the shape size
+             // so that text3 positions them correctly with spacing
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5ca9dffe..b21ad204 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1518,6 +1518,7 @@ pub enum ObjectFit {
+ /// This stores the resolved border properties needed for rendering inline element borders.
+ /// Unlike block elements which render borders via paint_node_background_and_border(),
+ /// inline element borders must be rendered per glyph-run to handle line breaks correctly.
++// +spec:box-model-p033 - §9.4.2: horizontal borders and padding respected between inline boxes
+ #[derive(Debug, Clone, PartialEq)]
+ pub struct InlineBorderInfo {
+     /// Border widths in pixels for each side
+@@ -1574,8 +1575,10 @@ impl InlineBorderInfo {
+             || self.padding_left > 0.0
+     }
+ 
++    // +spec:box-model-p033 - §9.4.2: horizontal borders and padding respected between inline boxes
+     /// Total left inset (border + padding)
+     pub fn left_inset(&self) -> f32 { self.left + self.padding_left }
++    // +spec:box-model-p033 - §9.4.2: horizontal borders and padding respected between inline boxes
+     /// Total right inset (border + padding)
+     pub fn right_inset(&self) -> f32 { self.right + self.padding_right }
+     /// Total top inset (border + padding)
+-- 
+2.39.5 (Apple Git-154)
+

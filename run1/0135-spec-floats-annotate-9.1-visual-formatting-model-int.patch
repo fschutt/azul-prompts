@@ -1,0 +1,87 @@
+From 753b74b4af124931eafc5f9ccf51c5f28882b0dc Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:25:14 +0100
+Subject: [PATCH 135/205] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.1=20?=
+ =?UTF-8?q?visual=20formatting=20model=20intro=20(floats-p018)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark implementation sites for CSS 2.2 §9.1 which establishes that floats
+are one of three positioning schemes (normal flow, floats, absolute).
+Markers added at formatting context dispatch, float position_float(),
+and the float-out-of-normal-flow logic in layout_bfc().
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 6 ++++++
+ layout/src/solver3/mod.rs | 2 ++
+ 2 files changed, 8 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index a1c3b7371..bdc41c16c 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -403,9 +403,11 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         constraints.available_size
+     );
+ 
++    // +spec:floats-p018 - §9.1: layout governed by positioning scheme (normal flow, floats, absolute); float is one of the three schemes
+     // +spec:block-formatting-context-p029 - CSS 2.2 § 9.1: layout governed by box dimensions/type and positioning scheme
+     // +spec:block-formatting-context-p035 - § 9.1: box type determines formatting context dispatch (BFC, IFC, table, flex, grid)
+     // +spec:block-formatting-context-p023 - dispatches "block formatting context", "inline formatting context", "flow layout" terms
++    // +spec:floats-p020 - §9.1: layout governed by positioning scheme including float; float is one of three schemes (normal flow, float, absolute)
+     match node.formatting_context {
+         // +spec:block-formatting-context-p017 - normal flow includes block formatting of block-level boxes
+         FormattingContext::Block { .. } => {
+@@ -697,6 +699,7 @@ fn resolve_explicit_dimension_height<T: ParsedFontTrait>(
+         .unwrap_or((None, false))
+ }
+ 
++// +spec:floats-p018 - §9.1: float positioning scheme — float box shifted left/right within containing block
+ // +spec:floats-p014 - §9.5: a float is a box shifted to the left or right on the current line
+ // +spec:floats-p001 - §9.5: float positioning (float:left positions at line-left, content flows to the right)
+ // +spec:floats-p003 - §9.5.1: implements position_float covering Rules 1-8 for float placement
+@@ -704,6 +707,7 @@ fn resolve_explicit_dimension_height<T: ParsedFontTrait>(
+ // +spec:block-formatting-context-p041 - §9.5: float positioning (float:left positions at line-left, content flows to the right)
+ // +spec:floats-p010 - §9.5: float shifted left/right until outer edge touches containing block edge or another float; if not enough room, shifted downward
+ // +spec:floats-p017 - §9.5.1 Positioning the float: the 'float' property
++// +spec:floats-p020 - §9.1: float is one of three positioning schemes governing box layout
+ /// Position a float within a BFC, considering existing floats.
+ /// Returns the LogicalRect (margin box) for the float.
+ fn position_float(
+@@ -1140,9 +1144,11 @@ fn layout_bfc<T: ParsedFontTrait>(
+                     main_pen
+                 );
+ 
++                // +spec:floats-p018 - §9.1: floats are a distinct positioning scheme; floated boxes are out of normal flow
+                 // +spec:floats-p001 - §9.5: floats taken out of normal flow, don't advance block positioning pen
+                 // +spec:block-formatting-context-p035 - § 9.1: positioning scheme (float) - floats taken out of normal flow
+                 // +spec:floats-p010 - §9.5: non-positioned block boxes flow vertically as if float did not exist (float does not advance main_pen)
++                // +spec:floats-p020 - §9.1: float positioning scheme takes box out of normal flow
+                 // Floats are taken out of normal flow - DON'T advance main_pen
+                 // Continue to next child
+                 continue;
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index fb4cb7f8a..cdca17a77 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -680,6 +680,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+         break;
+     }
+ 
++    // +spec:floats-p019 - §9.1: layout governed by positioning scheme (normal flow, float, absolute positioning)
+     // +spec:block-formatting-context-p017 - normal flow includes relative positioning of block-level and inline-level boxes
+     // +spec:containing-block-p022 - §9.8.4: relative positioning applied first so relatively positioned boxes serve as CB for absolutely positioned descendants
+     // --- Step 3: Adjust Relatively Positioned Elements ---
+@@ -697,6 +698,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+         viewport,
+     )?;
+ 
++    // +spec:floats-p019 - §9.1: absolute positioning is one of the three positioning schemes
+     // --- Step 3.5: Position Out-of-Flow Elements ---
+     // This must be done AFTER adjusting relative positions, so that absolutely
+     // positioned elements are positioned relative to the final (post-adjustment)
+-- 
+2.39.5 (Apple Git-154)
+

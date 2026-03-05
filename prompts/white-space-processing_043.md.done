@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=66
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:white-space-processing-p043` markers at the two key branches in `split_text_for_whitespace()` — the `Pre|PreWrap|BreakSpaces` arm where white space survives processing (preserved white space), and the `Normal|Nowrap` arm where it is collapsed/removed (not preserved).

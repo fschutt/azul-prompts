@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=108
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added `+spec:inline-formatting-context-p041` markers at 6 implementation sites covering §9.4.3 relative positioning (top/bottom resolution with top=-bottom invariant) and §9.5 float behavior (float shifting, line box shortening with "next to" conditions a-d, zero-height float exemption, block boxes flowing as if float absent, BFC elements must not overlap float margin boxes). All spec requirements are correctly implemented in the existing code.

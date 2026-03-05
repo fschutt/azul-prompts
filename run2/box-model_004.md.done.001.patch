@@ -1,0 +1,44 @@
+From af4755d245a86a68eb9249cb76b5176d897f8f48 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:39:25 +0100
+Subject: [PATCH] =?UTF-8?q?spec(box-model):=20annotate=20=C2=A710.6.2=20in?=
+ =?UTF-8?q?trinsic=20ratio=20fallback=20and=20=C2=A710.6.3=20zero-height?=
+ =?UTF-8?q?=20case=20(box-model-p004)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs     | 2 +-
+ layout/src/solver3/sizing.rs | 1 +
+ 2 files changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..eb9ee92f 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2316,7 +2316,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+     // +spec:block-formatting-context-p046 - §10.6.3: block-level non-replaced auto height = bottom edge of last in-flow child
+     // +spec:block-formatting-context-p040 - §10.6.7: block-level children auto height = top margin-edge to bottom margin-edge
+     // +spec:block-formatting-context-p047 - §10.6.7: block-level children auto height = top margin-edge of topmost to bottom margin-edge of bottommost child
+-    // +spec:box-model-p004 - §10.6.3: auto height = top content edge to bottom edge of last in-flow child (floats/abspos ignored)
++    // +spec:box-model-p004 - §10.6.3: auto height = top content edge to bottom edge of last in-flow child (floats/abspos ignored); zero if no in-flow children
+     // +spec:box-model-p025 - §10.6.3: auto height depends on block-level children and padding/borders
+     // +spec:height-calculation-p012 - §10.6.3: auto height for block-level non-replaced depends on block-level children and padding/borders
+     // +spec:containing-block-p025 - §10.6.3: block non-replaced auto height = bottom edge of last in-flow child; only normal flow children count
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6f..2fd28070 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -244,6 +244,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+                 let (width, height) = if size.width > 0.0 && size.height > 0.0 {
+                     (size.width, size.height)
+                 } else if size.width > 0.0 {
++                    // +spec:box-model-p004 - §10.6.2: height auto + no intrinsic height but has intrinsic ratio → (used width) / ratio; fallback 2:1
+                     // Has intrinsic width but no height — use width as-is, height from aspect ratio or fallback
+                     (size.width, size.width / 2.0)
+                 } else if size.height > 0.0 {
+-- 
+2.39.5 (Apple Git-154)
+

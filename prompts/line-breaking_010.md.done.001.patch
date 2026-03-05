@@ -1,0 +1,62 @@
+From 9d60685ff6d81c94f05aabc39d0bbb12c9c85cef Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:24:05 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-breaking):=20annotate=20=C2=A75=20lin?=
+ =?UTF-8?q?e=20breaking,=20word=20boundaries,=20and=20hyphenation=20in=20k?=
+ =?UTF-8?q?nuth=5Fplass.rs=20(line-breaking-p010)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/knuth_plass.rs | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..69f4cbbe 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -93,6 +93,7 @@ pub(crate) fn kp_layout<T: ParsedFontTrait>(
+     Ok(final_layout)
+ }
+ 
++// +spec:line-breaking-p010 - §5 line breaking: converts items into Box/Glue/Penalty model with soft wrap opportunities at word boundaries
+ /// Converts a slice of ShapedItems into the Box/Glue/Penalty model.
+ fn convert_items_to_nodes<T: ParsedFontTrait>(
+     items: &[ShapedItem],
+@@ -105,6 +106,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+ 
+     while let Some(item) = item_iter.next() {
+         match item {
++            // +spec:line-breaking-p010 - §5.1 line breaking details: word separators create soft wrap opportunities (Glue + zero-width Penalty)
+             item if is_word_separator(item) => {
+                 let width = get_item_measure(item, is_vertical);
+                 nodes.push(LayoutNode::Glue {
+@@ -132,6 +134,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     }
+                 }
+ 
++                // +spec:line-breaking-p010 - §5.4 hyphenation: find hyphenation break opportunities within words
+                 // 2. Try to find all hyphenation opportunities for this word.
+                 let hyphenation_breaks = hyphenator.and_then(|h| {
+                     crate::text3::cache::find_all_hyphenation_breaks(
+@@ -204,6 +207,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     shrink: bounds.width * 0.33,
+                 });
+             }
++            // +spec:line-breaking-p010 - §5.1 forced line breaks: hard breaks get negative-infinity penalty (mandatory break)
+             ShapedItem::Break { .. } => {
+                 nodes.push(LayoutNode::Penalty {
+                     item: None,
+@@ -217,6 +221,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+     nodes
+ }
+ 
++// +spec:line-breaking-p010 - §5 line breaking and word boundaries: optimal breakpoint selection via Knuth-Plass DP
+ /// Uses dynamic programming to find the optimal set of line breaks.
+ fn find_optimal_breakpoints(nodes: &[LayoutNode], constraints: &UnifiedConstraints) -> Vec<usize> {
+     // For Knuth-Plass, we need a definite line width.
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,44 @@
+From 57a346b9787a78eff022f059f07da1991b402179 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 07:55:23 +0100
+Subject: [PATCH] spec(inline-block): annotate inline-block as block container
+ establishing new BFC (inline-block-p044)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..d81dca73 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -459,6 +459,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:inline-block-p003 - inside of inline-block is formatted as a block box (CSS2§9.2.4)
+         // +spec:inline-block-p004 - inside of inline-block formatted as block box; element itself is atomic inline-level box (CSS2§9.2.2/9.2.4)
+         // +spec:inline-block-p006 - atomic inline: inline-block establishes new formatting context and cannot split across lines (CSS-DISPLAY-3 glossary)
++        // +spec:inline-block-p044 - inline-block is a block container that establishes a new BFC for its contents (CSS-DISPLAY-3 glossary)
+         FormattingContext::InlineBlock => {
+             // CSS 2.2 § 9.4.1: "inline-blocks... establish new block formatting contexts"
+             // InlineBlock ALWAYS establishes a BFC for its contents.
+@@ -2818,6 +2819,7 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+     }
+ 
+     // +spec:inline-block-p004 - inline-blocks are block containers that are not block boxes, so they establish BFC (CSS2§9.4.1/9.2.2)
++    // +spec:inline-block-p044 - inline-block is a block container that establishes a new BFC for its contents (CSS-DISPLAY-3 glossary)
+     // 3. Inline-blocks, table-cells, table-captions establish BFC
+     let display = get_display_property(ctx.styled_dom, Some(dom_id));
+     if matches!(
+@@ -6092,7 +6094,8 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+             let child_constraints = LayoutConstraints {
+                 available_size: LogicalSize::new(content_box_size.width, f32::INFINITY),
+                 writing_mode,
+-                // Inline-blocks establish a new BFC, so no state is passed in.
++                // +spec:inline-block-p044 - inline-block is a block container that establishes a new BFC for its contents (CSS-DISPLAY-3 glossary)
++            // Inline-blocks establish a new BFC, so no state is passed in.
+                 bfc_state: None,
+                 // Does not affect size/baseline of the container.
+                 text_align: TextAlign::Start,
+-- 
+2.39.5 (Apple Git-154)
+

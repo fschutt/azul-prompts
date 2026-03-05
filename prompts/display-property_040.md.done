@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=56
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Fixed a malformed `+spec:display-property-p040` marker comment where `pub fn process_node(` was appended to the end of the comment line instead of being on its own line. Four existing p040 markers already cover the key implementation sites: anonymous box definition (line 642), process_node display dispatch (line 883), is_block_level classification (line 1618), and display property with automatic box type transformations (line 2193).

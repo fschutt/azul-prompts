@@ -1,0 +1,29 @@
+action=IMPLEMENTED
+patches=1
+slot=1
+elapsed_secs=139
+
+--- AGENT OUTPUT ---
+**IMPLEMENTED**: yes
+
+**LOCATION**: 
+- `fc.rs:365` — block layout dispatch to BFC
+- `fc.rs:372` — inline-block establishes new BFC
+- `fc.rs:2416` — `establishes_new_bfc()` — BFC root determination (checks floats, abs/fixed, inline-block, table-cell, flow-root, overflow, flex/grid)
+- `fc.rs:866-869` — out-of-flow exclusion (Pass 1)
+- `fc.rs:939-941` — out-of-flow exclusion (Pass 2)
+- `fc.rs:945` — float as out-of-flow with separate positioning
+- `layout_tree.rs:1915` — `establishes_new_block_formatting_context()` — BFC root during tree construction
+
+**VERDICT**: `PASS`
+
+**DETAILS**: The glossary paragraph defines terminology (block layout, BFC root, BFC, out-of-flow, in-flow) rather than behavioral requirements. All concepts are correctly implemented:
+
+- **Block layout** is dispatched via `layout_formatting_context()` matching `FormattingContext::Block` → `layout_bfc()`.
+- **BFC root** detection exists in two places: `establishes_new_bfc()` (fc.rs:2430) for layout-time decisions and `establishes_new_block_formatting_context()` (layout_tree.rs:1917) for tree construction. Both check all required conditions (floats, abs/fixed, inline-block, table-cell, flow-root, overflow != visible).
+- **Out-of-flow** boxes (absolute/fixed positioned and floats) are correctly excluded from normal BFC flow — absolute/fixed are skipped entirely in both passes, floats get separate positioning logic.
+- **In-flow** is implicit: all children not skipped are laid out in normal flow.
+
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added 7 `+spec:block-formatting-context-p001` marker comments at all implementation sites. All glossary definitions are correctly implemented — no code changes needed.

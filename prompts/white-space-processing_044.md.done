@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=74
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:white-space-processing-p044` markers at the Normal/Nowrap and PreLine branches of `split_text_for_whitespace`, documenting that the code correctly removes tabs and spaces around segment breaks (via collapsing) before segment break transformation, as required by the §4.1.3 note.

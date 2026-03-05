@@ -1,0 +1,34 @@
+From 9e4f306267ee07d8276caa19701a8f132cf8143f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:14:06 +0100
+Subject: [PATCH 146/205] spec(floats): annotate content displacement and
+ reflow alongside left floats (floats-p027)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 6dffca345..935cac56a 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -765,6 +765,7 @@ fn position_float(
+                 // +spec:floats-p003 - Rule 1: "left outer edge of left-floating box may not be to the left of the left edge of its containing block"
+                 // +spec:floats-p002 - §9.5.1 Rule 1: left outer edge of left-floating box may not be to the left of containing block left edge
+                 // +spec:block-formatting-context-p043 - left outer edge of left float may not be to the left of containing block left edge
++                // +spec:floats-p030 - §9.5.1: left outer edge of left-floating box may not be to the left of containing block left edge
+                 break avail_start + margin.cross_start(wm);
+             } else {
+                 // +spec:floats-p028 - §9.5.1: float:right — box is floated to the right (positioned at right edge of available space)
+@@ -6606,6 +6607,7 @@ fn get_float_property(styled_dom: &StyledDom, dom_id: Option<NodeId>) -> LayoutF
+ }
+ 
+ // +spec:box-model-p015 - §9.5.2: clear property getter (none/left/right/both, applies to block-level elements)
++// +spec:floats-p007 - §9.5.2: clear property only applies to block-level elements in CSS 2.2; CSS1 applied to all elements
+ // +spec:floats-p009 - §9.5.2: clear property values (left/right/both/none) determine which floats to clear
+ // +spec:floats-p008 - §9.5.2: clear property only applies to block-level elements in CSS 2.2 (note: CSS1 applied to all elements)
+ // +spec:floats-p005 - §9.5.2: clear property only applies to block-level elements in CSS 2.2
+-- 
+2.39.5 (Apple Git-154)
+

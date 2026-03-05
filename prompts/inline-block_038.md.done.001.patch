@@ -1,0 +1,57 @@
+From 735a41c46a08a32e041eb562932e4d4fe8cd96dc Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 07:54:08 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-block):=20annotate=20=C2=A79.2=20bl?=
+ =?UTF-8?q?ock-level=20vs=20block=20container=20distinction=20and=20anonym?=
+ =?UTF-8?q?ous=20block=20boxes=20(inline-block-p038)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668..50152558 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -645,6 +645,7 @@ pub enum PseudoElement {
+ #[derive(Debug, Clone, Copy, PartialEq)]
+ // +spec:display-property-p033 - "anonymous", "anonymous box" terms from CSS-DISPLAY-3 CR exit criteria index
+ pub enum AnonymousBoxType {
++    // +spec:inline-block-p038 - §9.2.1.1: anonymous block box wraps inline content when block container has mixed inline/block children
+     /// Anonymous block box wrapping inline content
+     InlineWrapper,
+     /// Anonymous box for a list item marker (bullet or number)
+@@ -904,8 +905,10 @@ impl LayoutTreeBuilder {
+         // +spec:inline-block-p003 - display:inline-block causes element to generate principal inline-level block container (CSS2§9.2.4)
+         // +spec:inline-block-p004 - display:inline-block generates principal inline-level block container (CSS2§9.2.4)
+         // +spec:inline-block-p005 - principal box generation: element generates principal box containing descendant boxes and generated content (glossary)
++        // +spec:inline-block-p038 - §9.2: element generates principal box containing descendant boxes and generated content; display dispatches box type
+         match display_type {
+         // +spec:display-property-p043 - property index: principal box generation dispatched by display keyword
++        // +spec:inline-block-p038 - §9.2.1: block/list-item/inline-block generate block containers; inline-block is block container but NOT block-level
+             LayoutDisplay::Block
+             | LayoutDisplay::InlineBlock
+             | LayoutDisplay::FlowRoot
+@@ -953,6 +956,7 @@ impl LayoutTreeBuilder {
+     // +spec:block-formatting-context-p031 - block container generates anonymous block boxes to ensure only-inline or only-block constraint (CSS2§9.2.1.1)
+     // +spec:block-formatting-context-p033 - block container contains only inline-level or only block-level boxes (CSS-DISPLAY-3 glossary)
+     // +spec:inline-block-p005 - block container generates anonymous block boxes to ensure only-inline or only-block constraint (glossary: "possibly generating anonymous block boxes")
++    // +spec:inline-block-p038 - §9.2.1: block container contains only block-level or only inline-level boxes; mixed content triggers anonymous block box creation
+     // +spec:display-property-p004 - anonymous block boxes: block container with mixed inline/block content wraps inline runs in anonymous block boxes (CSS2§9.2.1.1)
+     // +spec:display-property-p018 - anonymous block boxes: inline content chunks around block-level elements get wrapped in anonymous block boxes (CSS2§9.2.1.1)
+     // +spec:display-property-p017 - if a block container has a block-level box inside it, force it to have only block-level boxes by wrapping inline runs in anonymous block boxes (CSS2§9.2.1.1)
+@@ -1620,6 +1624,7 @@ impl LayoutTreeBuilder {
+ // +spec:display-property-p044 - CSS-FLEXBOX-1 references CSS-DISPLAY-4 "block-level" and "block-level box" terms (implemented here)
+ // +spec:display-property-p050 - glossary defines "block-level box": boxes with outer display type "block" (CSS-DISPLAY-3 property index / glossary)
+ // +spec:inline-block-p005 - block-level: content that participates in block layout (block-level boxes) (glossary)
++// +spec:inline-block-p038 - §9.2.1: block-level elements generate block-level principal box; display:block/list-item/table are block-level; inline-block is NOT block-level
+ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     matches!(
+         get_display_type(styled_dom, node_id),
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,40 @@
+From fe3aed9df327a3d9b10570fc4677992e3cedc230 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 12:53:20 +0100
+Subject: [PATCH] =?UTF-8?q?spec(margin-collapsing):=20annotate=20=C2=A711.?=
+ =?UTF-8?q?3=20grid=20track=20sizing=20algorithm=20delegation=20to=20Taffy?=
+ =?UTF-8?q?=20(margin-collapsing-p025)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..0d637e7c 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -513,6 +513,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+ ///
+ /// - CSS Flexbox § 9: Flex Layout Algorithm
+ /// - CSS Grid § 12: Grid Layout Algorithm
++/// - CSS Grid § 11.3: Track Sizing Algorithm (base size / growth limit, delegated to Taffy)
+ ///
+ /// # Implementation Notes
+ ///
+@@ -634,6 +635,9 @@ fn layout_flex_grid<T: ParsedFontTrait>(
+         // context for their contents (CSS Flexbox § 4)
+         // context for their contents (not a block formatting context)
+         // Flex and Grid containers establish a new BFC, preventing margin collapse.
++        // +spec:margin-collapsing-p025 - CSS Grid §11.3: track sizing algorithm (base size,
++        // growth limit, 5-step process) is delegated entirely to Taffy; vertical margins
++        // are not collapsible within flex/grid containers
+         vertical_margins_are_collapsible: Line::FALSE,
+     };
+ 
+-- 
+2.39.5 (Apple Git-154)
+

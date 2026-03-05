@@ -1,0 +1,61 @@
+From 7b225f81e85af18697b806a19c78629fcf1110ab Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:33:50 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-breaking):=20annotate=20=C2=A74.1.2?=
+ =?UTF-8?q?=20Phase=20II=20non-hanging=20space=20before=20forced=20line=20?=
+ =?UTF-8?q?break=20(line-breaking-p044)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Trailing space before a forced line break that does not overflow is NOT
+trimmed/hung — it is included in the line width for alignment purposes,
+so centering works as expected. Annotated the relevant code paths in both
+the greedy line breaker (break_one_line) and Knuth-Plass layout, plus the
+alignment calculation in position_one_line.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs       | 5 +++++
+ layout/src/text3/knuth_plass.rs | 2 ++
+ 2 files changed, 7 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..65051b1f 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6417,6 +6417,9 @@ pub fn break_one_line<T: ParsedFontTrait>(
+             break; // End of content
+         }
+ 
++        // +spec:line-breaking-p044 - §4.1.2 Phase II: trailing space before a forced line break
++        // that does not overflow is NOT trimmed (does not hang), so it is included in the
++        // line width for alignment (centering works as expected).
+         // Handle hard breaks immediately.
+         if let Some(ShapedItem::Break { .. }) = next_unit.first() {
+             line_items.push(next_unit[0].clone());
+@@ -6843,6 +6846,8 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             .sum();
+ 
+         // +spec:containing-block-p037 - §6.1 text-align: alignment is w.r.t. line box start/end sides, NOT viewport or containing block
++        // +spec:line-breaking-p044 - §4.1.2 Phase II: final_segment_width includes non-hanging
++        // trailing spaces (before forced breaks), so centering accounts for them correctly
+         // 3. Calculate alignment offset *within this segment*.
+         let remaining_space = segment.width - final_segment_width;
+ 
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..ec6d8291 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -204,6 +204,8 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     shrink: bounds.width * 0.33,
+                 });
+             }
++            // +spec:line-breaking-p044 - §4.1.2 Phase II: forced line break; preceding glue
++            // (space) that does not overflow is kept (not hung), preserving correct centering
+             ShapedItem::Break { .. } => {
+                 nodes.push(LayoutNode::Penalty {
+                     item: None,
+-- 
+2.39.5 (Apple Git-154)
+

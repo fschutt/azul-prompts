@@ -1,0 +1,241 @@
+From ec31f2b34d081146944aca698e7bbf6dbe324e7e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:38:58 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-height):=20annotate=20=C2=A710.8.1=20?=
+ =?UTF-8?q?leading,=20half-leading,=20and=20vertical-align=20positioning?=
+ =?UTF-8?q?=20(line-height-p004)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Annotated all implementation sites for CSS 2.2 §10.8.1:
+- VerticalAlign enum: all keyword values (baseline, sub, super, top, text-top,
+  middle, bottom, text-bottom) and Offset for <length>/<percentage>
+- Line-height resolution in fc.rs: number/em/percentage resolved relative to font-size
+- Vertical-align property retrieval and mapping (fc.rs)
+- position_one_line vertical alignment logic (cache.rs): each variant annotated
+- Baseline calculation in glyphs.rs (4 sites: simple, font-aware, PDF, positions)
+- get_item_vertical_metrics: documented half-leading gap vs spec
+- calculate_line_metrics: line box height determination
+
+Known deviations documented in comments:
+- Half-leading not applied to alignment box for inline non-replaced (uses raw
+  font metrics instead of line-height box)
+- text-top/text-bottom use line box edges instead of parent's content area
+- baseline fallback (no baseline → align bottom margin edge) not implemented
+- <percentage> and <length> vertical-align values not parsed at CSS level
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs   |  9 +++++--
+ layout/src/text3/cache.rs  | 52 ++++++++++++++++++++++----------------
+ layout/src/text3/glyphs.rs |  7 ++---
+ 3 files changed, 41 insertions(+), 27 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..46b7cb64 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3100,10 +3100,12 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         .unwrap_or_default();
+ 
+     // +spec:height-calculation-p039 - §10.8: line height calculation (line-height and vertical-align properties)
++    // +spec:line-height-p004 - §10.8.1 line-height: number/length/percentage all resolve relative to font-size
+     // Get font-size for resolving line-height
+     // Use helper function which checks dependency chain first
+     let font_size = get_element_font_size(styled_dom, id, node_state);
+ 
++    // +spec:line-height-p004 - §10.8.1: line-height: 1.2 (number), 1.2em (length), 120% (percentage) all produce same computed value for same font-size
+     let line_height_value = styled_dom
+         .css_property_cache
+         .ptr
+@@ -3121,6 +3123,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+     let overflow_behaviour = get_overflow_x(styled_dom, id, node_state).unwrap_or_default();
+ 
+     // +spec:block-formatting-context-p039 - vertical-align property retrieval for inline elements
++    // +spec:line-height-p004 - §10.8.1 vertical-align: initial value is baseline; applies to inline-level and table-cell elements
+     // Get vertical-align from CSS property cache (defaults to Baseline per CSS spec)
+     let vertical_align = match get_vertical_align_property(styled_dom, id, node_state) {
+         MultiValue::Exact(v) => v,
+@@ -3369,8 +3372,10 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             LayoutTextJustify::InterCharacter => text3::cache::JustifyContent::InterCharacter,
+             LayoutTextJustify::Distribute => text3::cache::JustifyContent::Distribute,
+         },
+-        line_height: line_height_value.inner.normalized() * font_size, /* Resolve line-height relative to font-size */
+-        vertical_align, // CSS vertical-align property (defaults to Baseline)
++        // +spec:line-height-p004 - §10.8.1: resolve line-height (number/em/%) relative to element's font-size
++        line_height: line_height_value.inner.normalized() * font_size,
++        // +spec:line-height-p004 - §10.8.1: vertical-align property (defaults to Baseline per spec initial value)
++        vertical_align,
+     }
+ }
+ 
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..9bfe6e6c 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -702,7 +702,9 @@ pub struct UnifiedConstraints {
+     pub text_orientation: TextOrientation,
+     pub text_align: TextAlign,
+     pub text_justify: JustifyContent,
++    // +spec:line-height-p004 - §10.8.1: resolved line-height value (distance between baselines)
+     pub line_height: f32,
++    // +spec:line-height-p004 - §10.8.1: vertical-align property (initial: baseline; not inherited)
+     pub vertical_align: VerticalAlign,
+ 
+     // Overflow handling
+@@ -1459,26 +1461,27 @@ impl Ord for ImageSource {
+     }
+ }
+ 
++// +spec:line-height-p004 - §10.8.1 vertical-align property values: baseline|sub|super|top|text-top|middle|bottom|text-bottom|<percentage>|<length>
+ #[derive(Default, Debug, Clone, Copy, PartialEq, PartialOrd)]
+ pub enum VerticalAlign {
+-    // Align image baseline with text baseline
++    // Align baseline of box with baseline of parent box
+     #[default]
+     Baseline,
+-    // Align image bottom with line bottom
++    // Align bottom of aligned subtree with bottom of line box
+     Bottom,
+-    // Align image top with line top
++    // Align top of aligned subtree with top of line box
+     Top,
+-    // Align image middle with text middle
++    // Align vertical midpoint of box with baseline of parent plus half x-height
+     Middle,
+-    // Align with tallest text in line
++    // Align top of box with top of parent's content area (font ascent)
+     TextTop,
+-    // Align with lowest text in line
++    // Align bottom of box with bottom of parent's content area (font descent)
+     TextBottom,
+-    // Subscript alignment
++    // Lower baseline to proper subscript position
+     Sub,
+-    // Superscript alignment
++    // Raise baseline to proper superscript position
+     Super,
+-    // Custom offset from baseline
++    // +spec:line-height-p004 - <percentage> refers to line-height; <length> is absolute offset; 0 means same as baseline
+     Offset(f32),
+ }
+ 
+@@ -5915,6 +5918,9 @@ fn get_item_vertical_align(item: &ShapedItem) -> Option<VerticalAlign> {
+ // +spec:box-model-p026 - §10.6.1: inline non-replaced box uses only font ascent/descent for line box height, not vertical padding/border/margin
+ // +spec:box-model-p031 - §10.8.1: margins, borders, padding of non-replaced elements do not enter into line box calculation
+ // +spec:height-calculation-p030 - §10.8.1: margins, borders, padding of non-replaced inline elements do not enter line box height calculation; only font metrics (ascent/descent) are used for text clusters
++// +spec:line-height-p004 - §10.8.1 half-leading: for inline non-replaced elements, the alignment box height = line-height, with half-leading = (line-height - (ascent+descent))/2 added to each side
++// NOTE: currently uses raw font metrics (ascent/descent) rather than line-height box with half-leading; this means the alignment box may differ from spec when line-height != normal
++// +spec:line-height-p004 - §10.8.1 alignment box: for all other elements (replaced, inline-block), the margin box is used for alignment
+ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+     // (ascent, descent)
+     match item {
+@@ -5968,6 +5974,7 @@ pub fn get_item_vertical_metrics(item: &ShapedItem) -> (f32, f32) {
+ /// This determines the "line box" used for vertical alignment.
+ // +spec:box-model-p026 - §10.6.1: only line-height (via font metrics) used for line box height, not vertical padding/border/margin of inline non-replaced boxes
+ // +spec:height-calculation-p030 - §10.8.1: line box height derived from item vertical metrics which exclude inline non-replaced margin/border/padding; if line-height < content height, backgrounds may bleed into adjoining line boxes
++// +spec:line-height-p004 - §10.8.1: when all inline boxes have same font and line-height, baselines of successive lines are exactly line-height apart
+ fn calculate_line_metrics(items: &[ShapedItem]) -> (f32, f32) {
+     // (max_ascent, max_descent)
+     items
+@@ -6900,10 +6907,9 @@ pub fn position_one_line<T: ParsedFontTrait>(
+         };
+ 
+         // +spec:block-formatting-context-p039 - vertical-align positioning per CSS 2.2 § 10.8.1
++        // +spec:line-height-p004 - §10.8.1 vertical-align positioning: each inline element specifies its own vertical-align
+         // 4. Position the items belonging to this segment.
+         //
+-        // Vertical alignment positioning (CSS vertical-align)
+-        //
+         // Per CSS 2.2 § 10.8.1, each inline element can specify its own
+         // `vertical-align`. For Object items (inline-blocks, images), we use
+         // their per-item alignment. For text clusters or items without a
+@@ -6914,32 +6920,34 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             // Use per-item alignment if available, otherwise fall back to global
+             let effective_align = get_item_vertical_align(&item)
+                 .unwrap_or(constraints.vertical_align);
+-            // +spec:block-formatting-context-p039 - all vertical-align keyword values
++            // +spec:line-height-p004 - §10.8.1 vertical-align keyword/value positioning
+             let item_baseline_pos = match effective_align {
+-                // top: Align the top of the aligned subtree with the top of the line box.
++                // +spec:line-height-p004 - top: align top of aligned subtree with top of line box
+                 VerticalAlign::Top => line_top_y + item_ascent,
+-                // middle: Align vertical midpoint of box with baseline of parent plus half x-height.
++                // +spec:line-height-p004 - middle: align vertical midpoint of box with baseline plus half x-height of parent
+                 // Approximation: x-height ≈ 0.5 * ascent (no direct x-height metric available).
+                 VerticalAlign::Middle => {
+                     let half_x_height = line_ascent * 0.25; // x-height ≈ 0.5 * ascent
+                     line_baseline_y + half_x_height - (item_ascent + item_descent) / 2.0 + item_ascent
+                 }
+-                // bottom: Align bottom of aligned subtree with bottom of line box.
++                // +spec:line-height-p004 - bottom: align bottom of aligned subtree with bottom of line box
+                 VerticalAlign::Bottom => line_top_y + line_box_height - item_descent,
+-                // sub: Lower baseline to proper subscript position.
++                // +spec:line-height-p004 - sub: lower baseline to proper subscript position of parent's box
+                 // Typical subscript offset is ~0.3em (approximated from ascent).
+                 VerticalAlign::Sub => line_baseline_y + line_ascent * 0.3,
+-                // super: Raise baseline to proper superscript position.
++                // +spec:line-height-p004 - super: raise baseline to proper superscript position of parent's box
+                 // Typical superscript offset is ~0.4em (approximated from ascent).
+                 VerticalAlign::Super => line_baseline_y - line_ascent * 0.4,
+-                // text-top: Align top of box with top of parent's content area.
++                // +spec:line-height-p004 - text-top: align top of box with top of parent's content area (§10.6.1)
++                // NOTE: currently uses line_top_y (line box top) instead of parent's font ascent area
+                 VerticalAlign::TextTop => line_top_y + item_ascent,
+-                // text-bottom: Align bottom of box with bottom of parent's content area.
++                // +spec:line-height-p004 - text-bottom: align bottom of box with bottom of parent's content area (§10.6.1)
++                // NOTE: currently uses line box bottom instead of parent's font descent area
+                 VerticalAlign::TextBottom => line_top_y + line_box_height - item_descent,
+-                // <length>/<percentage>: Raise (positive) or lower (negative) the box.
+-                // 0 means same as baseline.
++                // +spec:line-height-p004 - <percentage>/<length>: raise (positive) or lower (negative) the box; 0% means same as baseline
+                 VerticalAlign::Offset(offset) => line_baseline_y - offset,
+-                // baseline: Align baseline of box with baseline of parent box.
++                // +spec:line-height-p004 - baseline: align baseline of box with baseline of parent box
++                // NOTE: spec says "if box has no baseline, align bottom margin edge with parent's baseline" — fallback not yet implemented
+                 VerticalAlign::Baseline => line_baseline_y,
+             };
+ 
+diff --git a/layout/src/text3/glyphs.rs b/layout/src/text3/glyphs.rs
+index 0d7f595f..636d1aee 100644
+--- a/layout/src/text3/glyphs.rs
++++ b/layout/src/text3/glyphs.rs
+@@ -77,6 +77,7 @@ pub fn get_glyph_runs_simple(layout: &UnifiedLayout) -> Vec<SimpleGlyphRun> {
+     let mut current_run: Option<SimpleGlyphRun> = None;
+ 
+     for item in &layout.items {
++        // +spec:line-height-p004 - §10.8.1: baseline position derived from item ascent (font metrics); half-leading applied during line positioning
+         let (item_ascent, _) = get_item_vertical_metrics(&item.item);
+         let baseline_y = item.position.y + item_ascent;
+ 
+@@ -185,7 +186,7 @@ pub fn get_glyph_runs<T: ParsedFontTrait>(
+     let mut current_run: Option<GlyphRun<T>> = None;
+ 
+     for item in &layout.items {
+-        // We need the ascent of the item to find its baseline from its top-left position.
++        // +spec:line-height-p004 - §10.8.1: baseline position = item top + ascent; vertical-align offsets already applied during line positioning
+         let (item_ascent, _) = get_item_vertical_metrics(&item.item);
+         let baseline_y = item.position.y + item_ascent;
+ 
+@@ -371,7 +372,7 @@ pub fn get_glyph_runs_pdf<T: ParsedFontTrait>(
+             continue;
+         }
+ 
+-        // Calculate the baseline position for this cluster
++        // +spec:line-height-p004 - §10.8.1: baseline = item top + ascent for PDF glyph positioning
+         let (item_ascent, _) = get_item_vertical_metrics(&positioned_item.item);
+         let baseline_y = positioned_item.position.y + item_ascent;
+ 
+@@ -524,7 +525,7 @@ pub fn get_glyph_positions(layout: &UnifiedLayout) -> Vec<PositionedGlyph> {
+     let mut final_glyphs = Vec::new();
+ 
+     for item in &layout.items {
+-        // We need the ascent of the item to find its baseline from its top-left position.
++        // +spec:line-height-p004 - §10.8.1: baseline = item top + ascent for final glyph positioning
+         let (item_ascent, _) = get_item_vertical_metrics(&item.item);
+         let baseline_y = item.position.y + item_ascent;
+ 
+-- 
+2.39.5 (Apple Git-154)
+

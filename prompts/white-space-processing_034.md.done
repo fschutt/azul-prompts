@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=0
+elapsed_secs=218
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added `LineBreakStrictness` enum (`Loose`, `Normal`, `Strict`, `Anywhere`) and wired it into `break_one_line`. For `Anywhere`, each typographic character unit is a separate break opportunity (via `peek_next_single_item`) and hyphenation is disabled, per §5.3. `Loose`/`Normal`/`Strict` use UA-default rules as the spec permits. Added the field to `UnifiedConstraints` with `Hash`/`PartialEq` support.

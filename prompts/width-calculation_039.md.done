@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=82
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`, `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:width-calculation-p039` markers at implementation sites for CSS 2.2 §8.1 Box dimensions — the fundamental box model structure where each box has a content area with optional surrounding padding, border, and margin areas. Markers placed on `PositionedRectangle` (the box structure), `EdgeSizes` (per-side property storage), `ResolvedBoxProps::inner_size()` (content-edge calculation), and width calculation code in sizing.rs (horizontal padding+border extras, content-box to border-box conversion).

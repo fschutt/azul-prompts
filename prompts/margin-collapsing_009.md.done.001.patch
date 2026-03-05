@@ -1,0 +1,54 @@
+From 9c6ae6108ae6bb5b7ed245d010870113c77046f9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:50:40 +0100
+Subject: [PATCH] =?UTF-8?q?spec(margin-collapsing):=20annotate=20=C2=A79.5?=
+ =?UTF-8?q?=20clear=20property=20adds=20clearance=20above=20top=20margin?=
+ =?UTF-8?q?=20(margin-collapsing-p009)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..b909e956 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -329,6 +329,7 @@ impl FloatingContext {
+     // +spec:floats-p024 - §9.8.3: clear:right on sibling prevents position next to right floats; content begins below
+     // +spec:floats-p021 - §9.8.3: clear:right on sibling causes content to begin flowing below the float instead of alongside it
+     // +spec:floats-p014 - §9.5: content may be prohibited from flowing alongside a float by the 'clear' property
++    // +spec:margin-collapsing-p009 - §9.5: clear:left causes element to be "pushed down" below float; clearance added above top margin
+     // +spec:floats-p012 - §9.5: clear:left causes element to be "pushed down" below the float; clearance added above its top margin
+     // +spec:floats-p001 - §9.5: clear property prevents content from flowing next to a float ("pushed down" below float with clearance)
+     // +spec:floats-p005 - §9.5.2: clearance computation; C = max(C1, C2) where C1 places border edge below lowest float, C2 keeps hypothetical position; clearance can be negative (e.g. -1em)
+@@ -1375,6 +1376,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         }
+ 
+         // From here on: non-empty blocks only (or empty blocks with clear property)
++        // +spec:margin-collapsing-p009 - §9.5: clear property pushes element below float; clearance added above top margin
+         // +spec:floats-p012 - §9.5: clear:left pushes element below float; clearance added above top margin
+ 
+         // +spec:box-model-p014 - §9.5.2: clearance inhibits margin collapsing; clearance can be negative
+@@ -1434,6 +1436,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         // CSS 2.2 § 8.3.1: "The top margin of a box is adjacent to the top margin of its first
+         // in-flow child if the box has no top border, no top padding, and the child has no
+         // clearance." CSS 2.2 § 9.5.2: "Clearance inhibits margin collapsing"
++        // +spec:margin-collapsing-p009 - §9.5.2: clearance inhibits margin collapsing (§8.3.1); clear property adds clearance above top margin
+         // +spec:floats-p009 - §9.5.2: clearance inhibits margin collapsing per §8.3.1
+ 
+         if is_first_child {
+@@ -1610,6 +1613,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+                 );
+             }
+ 
++            // +spec:margin-collapsing-p009 - §9.5.2: clearance from clear property inhibits sibling margin collapsing
+             // +spec:box-model-p015 - §9.5.2: clearance inhibits margin collapsing (sibling)
+             // +spec:floats-p009 - §9.5.2: clearance inhibits sibling margin collapsing
+             // +spec:block-formatting-context-p003 - clearance inhibits sibling margin
+-- 
+2.39.5 (Apple Git-154)
+

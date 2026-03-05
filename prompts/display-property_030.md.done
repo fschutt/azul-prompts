@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=92
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `core/src/dom.rs`
+- **DESCRIPTION**: Added `+spec:display-property-p030` marker comments at 5 implementation sites covering the CSS Display 3 term index: block-level/inline-level classification (`is_block_level`, `is_inline_level`), inline formatting context establishment (`has_only_inline_children`), display-to-formatting-context mapping (`determine_formatting_context`), and the `FormattingContext` enum definition. The implementations correctly map the defined terms to their spec semantics.

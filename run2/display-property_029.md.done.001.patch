@@ -1,0 +1,71 @@
+From b0ac8c277f5fadf2c94ea37f929bcd2476258c90 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:13:34 +0100
+Subject: [PATCH] spec(display-property): annotate CSS-DISPLAY-3 term index
+ implementation sites (p029)
+
+Mark where CSS Display Level 3 defined terms (block-level, inline-level,
+text node, formatting context, display keywords) are implemented.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ core/src/dom.rs                   | 1 +
+ css/src/props/layout/display.rs   | 2 ++
+ layout/src/solver3/layout_tree.rs | 2 ++
+ 3 files changed, 5 insertions(+)
+
+diff --git a/core/src/dom.rs b/core/src/dom.rs
+index 43e7164d..db01ba8e 100644
+--- a/core/src/dom.rs
++++ b/core/src/dom.rs
+@@ -786,6 +786,7 @@ impl NodeType {
+     }
+ }
+ 
++// +spec:display-property-p029 - CSS-DISPLAY-3 "formatting context" terms: block, inline, flex, grid, table formatting contexts
+ /// Represents the CSS formatting context for an element
+ #[derive(Clone, PartialEq)]
+ pub enum FormattingContext {
+diff --git a/css/src/props/layout/display.rs b/css/src/props/layout/display.rs
+index 4e3a2120..909a424f 100644
+--- a/css/src/props/layout/display.rs
++++ b/css/src/props/layout/display.rs
+@@ -5,6 +5,7 @@ use crate::corety::AzString;
+ 
+ use crate::props::formatter::PrintAsCssValue;
+ 
++// +spec:display-property-p029 - CSS-DISPLAY-3 index: defines all display keyword values (none, block, inline, inline-block, flex, inline-flex, table, inline-table, grid, inline-grid, flow-root, list-item, run-in, layout-internal types)
+ /// Represents a `display` CSS property value
+ #[derive(Debug, Default, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+ #[repr(C)]
+@@ -66,6 +67,7 @@ impl LayoutDisplay {
+         matches!(self, LayoutDisplay::Table | LayoutDisplay::InlineTable)
+     }
+ 
++    // +spec:display-property-p029 - CSS-DISPLAY-3 "inline-level" term: elements with inline outer display type
+     pub fn is_inline_level(&self) -> bool {
+         matches!(
+             self,
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index c2de5502..32ca64f6 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1466,6 +1466,7 @@ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+             | LayoutDisplay::InlineBlock
+             | LayoutDisplay::InlineTable
+             | LayoutDisplay::InlineFlex
++// +spec:display-property-p029 - CSS-DISPLAY-3 "block-level" term: elements with block outer display type
+             | LayoutDisplay::InlineGrid
+     )
+ }
+@@ -1493,6 +1494,7 @@ fn has_only_inline_children(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     // Check all children
+     while let Some(child_id) = current_child {
+         let is_inline = is_inline_level(styled_dom, child_id);
++// +spec:display-property-p029 - CSS-DISPLAY-3 "inline-level box", "text node" terms: inline-level elements and text nodes
+ 
+         if !is_inline {
+             // Found a block-level child
+-- 
+2.39.5 (Apple Git-154)
+

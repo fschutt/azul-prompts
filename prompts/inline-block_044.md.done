@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=42
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:inline-block-p044` markers at three implementation sites confirming that inline-block is correctly treated as a block container that establishes a new BFC for its contents: the `FormattingContext::InlineBlock` dispatch (line ~462), the `establishes_new_bfc()` check (line ~2822), and the IFC inline-block layout path (line ~6095).

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=38
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:margin-collapsing-p047` marker at the existing implementation site where float/clear are suppressed for flex items (line 483), matching the Flexbox §3 `change-201603-clarify` clarification that float and clear have no effect on flex items.

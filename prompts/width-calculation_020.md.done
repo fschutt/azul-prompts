@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=2
+elapsed_secs=204
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Implemented the CSS 2.2 §17.5.2.1 fixed table layout algorithm. Previously `calculate_column_widths_fixed` just distributed width equally (with a TODO). Now it reads explicit CSS `width` from first-row cells, divides colspan cell widths across columns, gives remaining columns equal shares of leftover space, and distributes any extra table width. Also annotated the auto table layout (§17.5.2.2) MCW/max-content measurement functions and the fixed-vs-auto dispatch.

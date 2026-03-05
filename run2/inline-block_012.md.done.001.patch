@@ -1,0 +1,42 @@
+From 35c569c7f5c556f58c6cfec1c183f7133928ecbf Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:07:03 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-block):=20annotate=20=C2=A79.10=20b?=
+ =?UTF-8?q?idi=20treatment=20of=20atomic=20inline-level=20boxes=20as=20neu?=
+ =?UTF-8?q?tral=20characters=20(inline-block-p012)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..2dd9f2a6 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5002,6 +5002,8 @@ pub fn create_logical_items(
+ 
+ // --- Stage 2 Implementation ---
+ 
++// +spec:inline-block-p012 - §9.10: non-text items (atomic inline-level boxes) are skipped
++// when determining base direction, consistent with their neutral bidi treatment
+ pub fn get_base_direction_from_logical(logical_items: &[LogicalItem]) -> BidiDirection {
+     let first_strong = logical_items.iter().find_map(|item| {
+         if let LogicalItem::Text { text, .. } = item {
+@@ -5039,6 +5041,10 @@ pub fn reorder_logical_items(
+     let mut bidi_str = String::new();
+     let mut item_map = Vec::new();
+     for (idx, item) in logical_items.iter().enumerate() {
++        // +spec:inline-block-p012 - §9.10: all atomic inline-level boxes (inline-block, etc.)
++        // are treated as neutral characters in the bidi algorithm. Replaced elements with
++        // display:inline are also neutral unless unicode-bidi != normal (not yet implemented).
++        // U+FFFC (OBJECT REPLACEMENT CHARACTER) is a neutral bidi character.
+         let text = match item {
+             LogicalItem::Text { text, .. } => text.as_str(),
+             LogicalItem::CombinedText { text, .. } => text.as_str(),
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,46 @@
+# Spec Paragraph Review: Inline-Block — paragraph 27/50
+
+You are reviewing a CSS layout engine against ONE specific W3C spec paragraph.
+Read the source files listed below, then check whether the code correctly
+implements what this paragraph requires.
+
+## Feature Context
+
+**Inline-Block** (id: `inline-block`): Inline-block box generation and layout
+
+## Source Files to Read
+
+- `layout/src/solver3/fc.rs` (7279 lines)
+- `layout/src/solver3/layout_tree.rs` (2423 lines)
+
+## Spec Paragraph to Verify
+
+**Source**: CR exit criteria (from `css-display-3.html`)
+**Section ID**: `w3c-cr-exit-criteria`
+**Matched keywords**: atomic inline, block container
+
+> is not experimental (i.e., a version specifically designed to pass the test suite and is not intended for normal usage going forward). The specification will remain Candidate Recommendation for at least six months. Index Terms defined by this specification anonymous , in § 1 anonymous box , in § 1 atomic inline , in § Unnumbered section atomic inline box , in § Unnumbered section BFC , in § Unnumbered section block definition of , in § Unnumbered section value for display, <display-outside , in § 2.1 block box , in § Unnumbered section block container , in § Unnumbered section block container box , in § Unnumbered section block formatting context , in § Unnumbered section block formatting context root , in § Unnumbered section blockification , in § 2.7 blockify , in § 2.7 block layout , in § Unnumbered section block-level , in § Unnumbered section block-level box , in § 2.1 block-level content , in § Unnumbered section box , in § 1 box tree , in § 1 collapse , in § 4 collapsed , in § 4 containing block , in § Unnumbered section containing block chain , in § Unnumbered section contents , in § 2.5 display , in § 2 <display-box , in § 2 <display-inside , in § 2 <display-internal , in § 2 <display-legacy , in § 2 <display-listitem , in § 2 <display-outside , in § 2 display type , in § 2 document order , in § Unnumbered section element , in § 1 element tree , in § 1 establish an independent formatting context , in § Unnumbered section established an independent formatting context , in § Unnumbered section establishes an independent formatting context , in § Unnumbered section establishing an independent formatting context , in § Unnumbered section flex , in § 2.2 flow , in § 2.2 flow layout , in § 2.2 flow-root , in § 2.2 formatting context , in § Unnumbered section grid , in § 2.2 hidden , in § 4 independent formatting context , in § Unnumbered section
+
+**Full spec**: https://www.w3.org/TR/CSS22/visuren.html#inline-boxes
+
+## Instructions
+
+1. Read the source files above
+2. Find the code that implements (or should implement) what this paragraph describes
+3. Check:
+   - Is the requirement from this paragraph implemented at all?
+   - If yes, does the implementation match the spec exactly?
+   - Are edge cases from the paragraph handled?
+   - Are there TODO/FIXME/HACK comments near the relevant code?
+
+## Response Format
+
+**IMPLEMENTED**: yes | partially | no
+
+**LOCATION**: file:line where this is (or should be) implemented
+
+**VERDICT**: `PASS` | `MINOR_ISSUES` | `NEEDS_CHANGES` | `NOT_IMPLEMENTED`
+
+**DETAILS**: Explain what the code does vs what the paragraph requires.
+Quote specific lines. If there are issues, describe the fix.
+

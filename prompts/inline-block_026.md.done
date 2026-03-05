@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=78
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:inline-block-p026` markers at 6 implementation sites covering the CSS-DISPLAY-3 glossary definitions: atomic inline-level box (inline-block establishes new FC, can't split across lines), block container (contains only inline-level or block-level boxes, generates anonymous blocks), block container establishing BFC/IFC, and block box (block-level + block container, noting inline-blocks are block containers but not block-level). All concepts are correctly implemented in the existing code.

@@ -1,0 +1,41 @@
+From dd6910865ce427f331f31eba09345464a5aafc2e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:00:57 +0100
+Subject: [PATCH] spec(inline-formatting-context): annotate CSS-DISPLAY-4 and
+ CSS-INLINE-3 cross-reference terms (inline-formatting-context-p018)
+
+---
+ layout/src/solver3/fc.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..484a9bb1 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -451,6 +451,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:block-formatting-context-p017 - normal flow includes inline formatting of inline-level boxes
+         // +spec:block-formatting-context-p019 - IFC: boxes laid out horizontally from top of containing block
+         // +spec:box-model-p033 - §9.4.2: IFC established by block container with no block-level boxes; boxes laid out horizontally
++        // +spec:inline-formatting-context-p018 - CSS-DISPLAY-4 defines "inline formatting context" term; dispatched here for inline-level layout
+         FormattingContext::Inline => layout_ifc(ctx, text_cache, tree, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
+         // +spec:block-formatting-context-p031 - atomic inline: inline-level box that establishes new formatting context, cannot split across lines
+@@ -2666,6 +2667,7 @@ fn layout_ifc<T: ParsedFontTrait>(
+         }
+ 
+         // Extract the overall size and baseline for the IFC root.
++        // +spec:inline-formatting-context-p018 - CSS-INLINE-3 defines "baseline" and "synthesize baseline" terms; baseline extracted here for IFC root
+         // +spec:height-calculation-p008 - §10.6: auto height for inline-level children (§10.6.7) uses line box extents
+         // +spec:block-formatting-context-p047 - §10.6.7: inline-level children auto height = top of topmost line box to bottom of bottommost line box
+         output.overflow_size = LogicalSize::new(frag_bounds.width, frag_bounds.height);
+@@ -3121,6 +3123,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+     let overflow_behaviour = get_overflow_x(styled_dom, id, node_state).unwrap_or_default();
+ 
+     // +spec:block-formatting-context-p039 - vertical-align property retrieval for inline elements
++    // +spec:inline-formatting-context-p018 - CSS-INLINE-3 defines "vertical-align" term; retrieved here for inline box alignment
+     // Get vertical-align from CSS property cache (defaults to Baseline per CSS spec)
+     let vertical_align = match get_vertical_align_property(styled_dom, id, node_state) {
+         MultiValue::Exact(v) => v,
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,59 @@
+From 5b072c06974e0046137d6c5d2b21a503e2f12ed2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:30:50 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-breaking):=20annotate=20=C2=A7index-d?=
+ =?UTF-8?q?efined-here=20term=20implementations=20in=20knuth=5Fplass.rs=20?=
+ =?UTF-8?q?(line-breaking-p031)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark where CSS Text 3 defined terms (soft wrap opportunity, word separator,
+tab size/stop, segment break) are implemented in the Knuth-Plass algorithm.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/knuth_plass.rs | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..f7b44c7d 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -29,6 +29,7 @@ enum LayoutNode {
+         stretch: f32,
+         shrink: f32,
+     },
++    // +spec:line-breaking-p031 - soft wrap opportunity (§5): a Penalty node represents a potential soft wrap break point
+     /// A point where a line break is allowed, with an associated cost.
+     Penalty {
+         /// Optional item associated with the penalty (e.g., a hyphen glyph).
+@@ -105,7 +106,8 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+ 
+     while let Some(item) = item_iter.next() {
+         match item {
+-            item if is_word_separator(item) => {
++            // +spec:line-breaking-p031 - word separator (§7.1) and soft wrap opportunity (§5): word-separator characters produce glue + penalty for wrapping
++        item if is_word_separator(item) => {
+                 let width = get_item_measure(item, is_vertical);
+                 nodes.push(LayoutNode::Glue {
+                     item: item.clone(),
+@@ -196,6 +198,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     get_item_measure(item, is_vertical),
+                 ));
+             }
++            // +spec:line-breaking-p031 - tab size / tab stop (§4.1.2, §4.2): tabs treated as flexible glue
+             ShapedItem::Tab { bounds, .. } => {
+                 nodes.push(LayoutNode::Glue {
+                     item: item.clone(),
+@@ -204,6 +207,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     shrink: bounds.width * 0.33,
+                 });
+             }
++            // +spec:line-breaking-p031 - segment break (§4): forced line break mapped to negative-infinity penalty
+             ShapedItem::Break { .. } => {
+                 nodes.push(LayoutNode::Penalty {
+                     item: None,
+-- 
+2.39.5 (Apple Git-154)
+

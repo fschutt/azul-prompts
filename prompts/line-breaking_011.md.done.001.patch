@@ -1,0 +1,57 @@
+From 0e94874c93266c03254336ada58597e81b3ceb9f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:24:12 +0100
+Subject: [PATCH] =?UTF-8?q?spec(line-breaking):=20annotate=20=C2=A75=20lin?=
+ =?UTF-8?q?e=20breaking=20TOC=20structure=20(line-breaking-p011)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Annotated implementation sites in knuth_plass.rs corresponding to the
+CSS Text Level 3 table of contents sections: §5 Line Breaking entry point,
+§5.1 soft wrap opportunities and forced breaks, §5.4 hyphenation breaks.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/knuth_plass.rs | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..74820403 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -49,6 +49,7 @@ struct Breakpoint {
+     line: usize,
+ }
+ 
++// +spec:line-breaking-p011 - §5 Line Breaking and Word Boundaries: main entry for line-breaking algorithm
+ /// Main entry point for the Knuth-Plass layout algorithm.
+ ///
+ /// This implements optimal line-breaking as described in "Breaking Paragraphs into Lines"
+@@ -104,6 +105,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+     let mut item_iter = items.iter().peekable();
+ 
+     while let Some(item) = item_iter.next() {
++        // +spec:line-breaking-p011 - §5.1 Line Breaking Details: soft wrap opportunities at word separators
+         match item {
+             item if is_word_separator(item) => {
+                 let width = get_item_measure(item, is_vertical);
+@@ -132,6 +134,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     }
+                 }
+ 
++                // +spec:line-breaking-p011 - §5.4 Hyphenation: the hyphens property (hyphenation break opportunities)
+                 // 2. Try to find all hyphenation opportunities for this word.
+                 let hyphenation_breaks = hyphenator.and_then(|h| {
+                     crate::text3::cache::find_all_hyphenation_breaks(
+@@ -204,6 +207,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     shrink: bounds.width * 0.33,
+                 });
+             }
++            // +spec:line-breaking-p011 - §5.1 forced line breaks (mandatory break opportunities)
+             ShapedItem::Break { .. } => {
+                 nodes.push(LayoutNode::Penalty {
+                     item: None,
+-- 
+2.39.5 (Apple Git-154)
+

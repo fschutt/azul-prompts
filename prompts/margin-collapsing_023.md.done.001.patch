@@ -1,0 +1,38 @@
+From e48c40621ce9b199c153d1c81e133034071a7895 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 12:52:52 +0100
+Subject: [PATCH] =?UTF-8?q?spec(margin-collapsing):=20annotate=20=C2=A710.?=
+ =?UTF-8?q?1=20flex=20fragmentation=20algorithm=20(margin-collapsing-p023)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Flexbox §10.1 specifies that if a flex item causes a forced break,
+the flex layout algorithm should be rerun from Main Sizing Determination
+through Main-Axis Alignment using only remaining items. Forced breaks
+within flex items are ignored. This is not currently implemented as
+flex layout is delegated to Taffy without fragmentation support.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..b2659474 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -507,6 +507,10 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+ // intrinsic size clamping by min/max main size)
+ // +spec:box-model-p043 - Flexbox §4.1: abspos flex children excluded from flex layout;
+ // main-axis static-position = where margin edges would be if sole flex item (auto margins = 0)
++// +spec:margin-collapsing-p023 - Flexbox §10.1: flex fragmentation not implemented;
++// spec says if a flex item causes a forced break, rerun flex layout from Main Sizing
++// Determination through Main-Axis Alignment with remaining items, forced breaks
++// within flex items are ignored. Currently delegated to Taffy without fragmentation support.
+ /// Lays out a Flex or Grid formatting context using the Taffy layout engine.
+ ///
+ /// # CSS Spec References
+-- 
+2.39.5 (Apple Git-154)
+

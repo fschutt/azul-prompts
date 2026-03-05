@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=1
+elapsed_secs=134
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Fixed inline-block auto width to use shrink-to-fit formula per §10.3.9 (was incorrectly using raw `max_content_width` without constraining to available width). Annotated §10.1 containing block recognition of inline-block as block container, and §10.3.10/§10.6.2 replaced element handling.

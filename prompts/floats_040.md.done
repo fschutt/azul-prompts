@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=94
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added two additional `+spec:floats-p040` marker comments at the enforcement points: (1) at `available_line_box_space` where `avail_end` is initialized to `bfc_cross_size` (the containing block right edge bound), and (2) at the `available_width >= total_cross` check that enforces the float doesn't overflow right unless it must. The existing implementation correctly handles the "unless already as far to the left as possible" exception via the fallback path (line 839-844).

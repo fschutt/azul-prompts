@@ -1,0 +1,45 @@
+# Spec Paragraph Review: Height Calculation — paragraph 40/50
+
+You are reviewing a CSS layout engine against ONE specific W3C spec paragraph.
+Read the source files listed below, then check whether the code correctly
+implements what this paragraph requires.
+
+## Feature Context
+
+**Height Calculation** (id: `height-calculation`): Computing heights for different box types
+
+## Source Files to Read
+
+- `layout/src/solver3/sizing.rs` (1730 lines)
+- `layout/src/solver3/fc.rs` (7279 lines)
+
+## Spec Paragraph to Verify
+
+**Source**:  (from `css22-visudet.html`)
+**Matched keywords**: height, content height
+
+> previous next contents properties index 10 Visual formatting model details Contents 10.1 Definition of "containing block" 10.2 Content width: the 'width' property 10.3 Calculating widths and margins 10.3.1 Inline, non-replaced elements 10.3.2 Inline, replaced elements 10.3.3 Block-level, non-replaced elements in normal flow 10.3.4 Block-level, replaced elements in normal flow 10.3.5 Floating, non-replaced elements 10.3.6 Floating, replaced elements 10.3.7 Absolutely positioned, non-replaced elements 10.3.8 Absolutely positioned, replaced elements 10.3.9 'Inline-block', non-replaced elements in normal flow 10.3.10 'Inline-block', replaced elements in normal flow 10.4 Minimum and maximum widths: 'min-width' and 'max-width' 10.5 Content height: the 'height' property 10.6 Calculating heights and margins 10.6.1 Inline, non-replaced elements 10.6.2 Inline replaced elements, block-level replaced elements in normal flow, 'inline-block' replaced elements in normal flow and floating replaced elements 10.6.3 Block-level non-replaced elements in normal flow when 'overflow' computes to 'visible' 10.6.4 Absolutely positioned, non-replaced elements 10.6.5 Absolutely positioned, replaced elements 10.6.6 Complicated cases 10.6.7 'Auto' heights for block formatting context roots 10.7 Minimum and maximum heights: 'min-height' and 'max-height' 10.8 Line height calculations: the 'line-height' and 'vertical-align' properties 10.8.1 Leading and half-leading 10.1 Definition of "containing block" The position and size of an element's box(es) are sometimes calculated relative to a certain rectangle, called the containing block of the element. The containing block of an element is defined as follows: The containing block in which the root element lives is a rectangle called the initial containing block . For continuous media, it has the dimensions of the viewport and is anchored at the canvas origin; it is the page area for paged media. The 'direction' property of the initial containing block is the same as for the root element.
+
+**Full spec**: https://www.w3.org/TR/CSS22/visudet.html#Computing_heights_and_margins
+
+## Instructions
+
+1. Read the source files above
+2. Find the code that implements (or should implement) what this paragraph describes
+3. Check:
+   - Is the requirement from this paragraph implemented at all?
+   - If yes, does the implementation match the spec exactly?
+   - Are edge cases from the paragraph handled?
+   - Are there TODO/FIXME/HACK comments near the relevant code?
+
+## Response Format
+
+**IMPLEMENTED**: yes | partially | no
+
+**LOCATION**: file:line where this is (or should be) implemented
+
+**VERDICT**: `PASS` | `MINOR_ISSUES` | `NEEDS_CHANGES` | `NOT_IMPLEMENTED`
+
+**DETAILS**: Explain what the code does vs what the paragraph requires.
+Quote specific lines. If there are issues, describe the fix.
+

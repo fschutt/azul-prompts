@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=46
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The spec paragraph states that `float` and `clear` have no effect on flex items. The code correctly implements this by routing flex containers through `FormattingContext::Flex` (line 485) to Taffy, bypassing all BFC float logic. Added a third `+spec:floats-p050` marker at the BFC float handling site (line 1120) to make the exclusion explicit at the point where floats are actually processed.

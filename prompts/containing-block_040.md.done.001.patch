@@ -1,0 +1,43 @@
+From 140176651cc7536e3e0069ffa58a58c48693ea3d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:46:31 +0100
+Subject: [PATCH] =?UTF-8?q?spec(containing-block):=20annotate=20=C2=A710.5?=
+ =?UTF-8?q?=20percentage=20height=20resolution=20against=20containing=20bl?=
+ =?UTF-8?q?ock=20(containing-block-p040)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs         | 1 +
+ layout/src/solver3/positioning.rs | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index e3bc9e34..3fe5a96c 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -848,6 +848,7 @@ fn get_containing_block_for_node(
+     // +spec:containing-block-p048 - css-display-3 changes: clarified root element layout as block-level (§2.8) and definition of initial containing block
+     // +spec:containing-block-p050 - css-display-3 property index: "initial containing block" referenced in §2.8 (root element's principal box)
+     // +spec:height-calculation-p033 - §10.5: percentage height on root element is relative to initial containing block (viewport)
++    // +spec:containing-block-p040 - §10.5: percentage height on root element is relative to initial containing block (viewport dimensions)
+     // +spec:height-calculation-p049 - §10.1: initial containing block has dimensions of viewport, anchored at canvas origin; used for root element or when no block container ancestor found
+     // Do NOT subtract margin here - margins are handled in calculate_used_size().
+     // The margin creates space between viewport edge and element's border-box,
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..c95eb7b5 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -609,6 +609,7 @@ fn find_absolute_containing_block_rect(
+             );
+ 
+             // +spec:containing-block-p007 - §10.1: CB size = padding-box size (border-box minus borders)
++            // +spec:containing-block-p040 - §10.5: for abs-pos elements whose CB is block-level, percentage height is w.r.t. padding box (change from CSS1)
+             // +spec:height-calculation-p033 - §10.5: for abs-pos elements whose CB is based on a
+             // block-level element, percentage height is calculated w.r.t. padding box (change from CSS1)
+             let padding_box_size = LogicalSize::new(
+-- 
+2.39.5 (Apple Git-154)
+

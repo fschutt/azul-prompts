@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=54
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Added `+spec:line-breaking-p031` marker comments at four implementation sites in the Knuth-Plass algorithm where CSS Text 3 defined terms (soft wrap opportunity, word separator, tab size/tab stop, segment break) are realized as Box/Glue/Penalty nodes.

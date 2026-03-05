@@ -1,0 +1,30 @@
+From cf5ec9a2f04d168088dca81ee826668a6de0937f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 17:40:38 +0100
+Subject: [PATCH 184/205] =?UTF-8?q?spec(height-calculation):=20annotate=20?=
+ =?UTF-8?q?=C2=A710.6.5=20abs-pos=20replaced=20equal=20auto=20margins=20(h?=
+ =?UTF-8?q?eight-calculation-p027)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index b7cd4d2a7..58eb5fa37 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -326,6 +326,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 if margin_top_auto && margin_bottom_auto {
+                     // +spec:containing-block-p026 - §10.6.4: both margin-top and margin-bottom auto - solve with equal values
+                     // +spec:height-calculation-p028 - §10.6.4: both margin-top and margin-bottom auto, solve with equal values
++                    // +spec:height-calculation-p027 - §10.6.5: abs-pos replaced elements, both margin-top and margin-bottom auto, solve with equal values
+                     let each_margin = remaining / 2.0;
+                     final_pos.y = containing_block_rect.origin.y + top + each_margin;
+                 } else if margin_top_auto {
+-- 
+2.39.5 (Apple Git-154)
+

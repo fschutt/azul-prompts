@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=62
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Expanded the `+spec:height-calculation-p008` marker at the main dispatch point (sizing.rs:1152) to explicitly enumerate all 10 box categories from §10.6 (inline/block/float/abspos/inline-block × replaced/non-replaced) and their corresponding subsections (§10.6.1–§10.6.7). Existing markers at 5 other sites (fc.rs, positioning.rs, geometry.rs) were already correct and left unchanged.

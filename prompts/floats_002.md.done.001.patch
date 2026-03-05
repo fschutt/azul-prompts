@@ -1,0 +1,39 @@
+From e33bee33011912094d0b07d57e32e1e6bcb116a8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:52:32 +0100
+Subject: [PATCH] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.5=20float=20?=
+ =?UTF-8?q?stacking/paint-order=20and=20negative-margin=20overlap=20(float?=
+ =?UTF-8?q?s-p002)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..6916cf5d 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -227,6 +227,8 @@ pub enum TextAlign {
+     Justify,
+ }
+ 
++// +spec:floats-p002 - §9.5: float contents stacked as if floats generated new stacking contexts (paint order handled in display_list.rs)
++// +spec:floats-p002 - §9.5: floats rendered in front of non-positioned in-flow blocks, behind in-flow inlines (paint order in display_list.rs)
+ // +spec:floats-p014 - §9.5: a float is a box shifted left or right; tracks float kind (left/right)
+ // +spec:floats-p001 - §9.5: float data structure tracks float kind (left/right) and margin box for positioning
+ /// Represents a single floated element within a BFC.
+@@ -279,6 +281,7 @@ impl FloatingContext {
+         let mut available_cross_start = 0.0_f32;
+         let mut available_cross_end = bfc_cross_size;
+ 
++        // +spec:floats-p002 - §9.5: a float can overlap other boxes in the normal flow (e.g., when adjacent box has negative margins)
+         // +spec:block-formatting-context-p014 - use float margin box for overlap checks
+         // +spec:floats-p004 - floats with zero outer height do not shorten line boxes (zero-height floats naturally fail the overlap check below)
+         // +spec:floats-p010 - §9.5: line box "next to" float when vertical overlap exists (conditions a-d); floats with zero/negative outer height do not shorten line boxes
+-- 
+2.39.5 (Apple Git-154)
+

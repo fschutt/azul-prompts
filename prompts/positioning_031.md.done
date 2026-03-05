@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=70
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`, `layout/src/solver3/cache.rs`
+- **DESCRIPTION**: Added `+spec:positioning-p031` markers at 5 implementation sites covering the css-flexbox cross-reference index terms: `position` property lookup, `top`/`right`/`bottom`/`left` offset resolution, `relative` positioning pass, and `static position` usage for both absolute positioning and out-of-flow children.

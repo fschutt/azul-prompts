@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=60
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added `+spec:white-space-processing-p033` markers at three implementation sites: Phase I collapsing for `normal`/`nowrap` (fc.rs:7223), Phase I collapsing for `pre-line` (fc.rs:7194), and leading whitespace removal at line/block start (cache.rs:6397). The existing code correctly implements the Appendix A/B requirements that §4.1.1 Phase I collapsing is applied and collapsible whitespace at block beginnings or after forced breaks is removed.

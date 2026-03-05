@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=58
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:white-space-processing-p018` markers at all four implementation sites in `split_text_for_whitespace` (pre/pre-wrap/break-spaces, pre-line, normal/nowrap branches) and the TextWrap mapping. The implementation correctly matches the spec's white-space behavior table for all six values.

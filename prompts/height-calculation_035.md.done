@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=62
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:height-calculation-p035` marker to the `layout_flex_grid` function declaration, which is the entry point for flex layout that gives items equal height (via default stretch alignment) and supports `margin-top: auto` pushing items to the bottom. The actual flex behavior is delegated to Taffy and was already correctly implemented with markers at the auto-margin conversion (`taffy_bridge.rs:477`), margin style pass-through (`taffy_bridge.rs:723`), and flex dispatch (`fc.rs:484`).

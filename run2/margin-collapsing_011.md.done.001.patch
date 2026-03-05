@@ -1,0 +1,35 @@
+From 8d035df57069058934b9f0530f79a7bc55ebc408 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:51:41 +0100
+Subject: [PATCH] =?UTF-8?q?spec(margin-collapsing):=20annotate=20=C2=A73.1?=
+ =?UTF-8?q?=20order=20property=20only=20affects=20visual=20layout=20(margi?=
+ =?UTF-8?q?n-collapsing-p011)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The order property does not affect non-visual media or sequential
+navigation. This layout engine only handles visual rendering, so
+this constraint is inherently satisfied. Taffy handles the order
+property for flex/grid visual reordering only.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..70968b91 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -519,6 +519,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+ /// - Resolves explicit CSS dimensions to pixel values for `known_dimensions`
+ /// - Uses `InherentSize` mode when explicit dimensions are set
+ /// - Uses `ContentSize` mode for auto-sizing (shrink-to-fit)
++// +spec:margin-collapsing-p011 - §3.1 order-accessibility: order property only affects visual layout ordering (handled by Taffy); non-visual media and sequential navigation are not implemented by this layout engine
+ fn layout_flex_grid<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     tree: &mut LayoutTree,
+-- 
+2.39.5 (Apple Git-154)
+

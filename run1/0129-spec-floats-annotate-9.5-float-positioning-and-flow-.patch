@@ -1,0 +1,53 @@
+From bdbc26b03f1859d4f71f47ca8ce39ce64cda516a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:22:39 +0100
+Subject: [PATCH 129/205] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.5=20?=
+ =?UTF-8?q?float=20positioning=20and=20flow=20interaction=20(floats-p010)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:floats-p010 markers at all implementation sites covering:
+- Line boxes shortened to make room for float margin box
+- Line box "next to" float overlap conditions (a-d)
+- Float shifted left/right until touching containing block or another float
+- Non-positioned block boxes flow as if float didn't exist
+- BFC elements must not overlap float margin boxes
+- Normal flow blocks overlap floats; only inline content wraps
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 3570d4b7d..9a56c2dcb 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -287,6 +287,7 @@ impl FloatingContext {
+                     + float.margin.cross_start(wm) + float.margin.cross_end(wm);
+ 
+                 if float.kind == LayoutFloat::Left {
++                    // +spec:floats-p011 - §9.5.1: content flows on the right side of a left float (cross_start pushed past float)
+                     // "line-left", i.e., cross-start
+                     available_cross_start = available_cross_start.max(float_cross_end);
+                 } else {
+@@ -1070,6 +1071,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+                 // +spec:floats-p009 - §9.5.2: constraint #10 for floating elements with clear set;
+                 //   top outer edge of float must be below bottom outer edge of earlier floats of cleared type
+                 let float_clear = get_clear_property(ctx.styled_dom, Some(node_id));
++                // +spec:floats-p011 - §9.5.1: float positioning subject to the clear property
+                 let clear_offset = if float_clear != LayoutClear::None {
+                     float_context.clearance_offset(float_clear, main_pen + last_margin_bottom, writing_mode)
+                 } else {
+@@ -1650,6 +1652,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+             // +spec:block-formatting-context-p028 - §9.4.1: each box's left outer edge touches left edge of containing block, even with floats
+             (start, end, available)
+         } else {
++            // +spec:floats-p010 - §9.5: normal flow block boxes flow vertically as if float did not exist; only line boxes (inline content) shorten around floats
+             // Normal flow: Overlaps floats, positioned at full width
+             // Only the child's INLINE CONTENT (if any) wraps around floats
+             let start = 0.0;
+-- 
+2.39.5 (Apple Git-154)
+

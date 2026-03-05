@@ -1,0 +1,91 @@
+From f7ff38373671262b193430009b0a131582377b97 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 08:24:22 +0100
+Subject: [PATCH] spec(line-breaking): add soft wrap opportunities around
+ atomic inlines (line-breaking-p005)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Per CSS Text 3 §5.1, there must be a soft wrap opportunity before and
+after each replaced element or other atomic inline (Object/CombinedBlock).
+
+Knuth-Plass: Added Penalty nodes (penalty=0) before and after Object and
+CombinedBlock items so the optimal line-breaking algorithm can break
+around them.
+
+Greedy: Made is_break_opportunity() return true for Object and
+CombinedBlock items, so peek_next_unit() treats each atomic inline as
+its own breakable unit.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs       |  6 ++++++
+ layout/src/text3/knuth_plass.rs | 15 +++++++++++++++
+ 2 files changed, 21 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 66403643..b7691152 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7729,6 +7729,12 @@ fn is_break_opportunity(item: &ShapedItem) -> bool {
+     if let ShapedItem::Break { .. } = item {
+         return true;
+     }
++    // +spec:line-breaking-p005 - soft wrap opportunity before and after each atomic inline
++    // Per CSS Text 3 §5.1: "there is a soft wrap opportunity before and
++    // after each replaced element or other atomic inline"
++    if matches!(item, ShapedItem::Object { .. } | ShapedItem::CombinedBlock { .. }) {
++        return true;
++    }
+     // Also consider soft hyphens as opportunities.
+     if let ShapedItem::Cluster(c) = item {
+         if c.text.starts_with('\u{00AD}') {
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index 646c2646..63aecdd3 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -105,6 +105,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+ 
+     while let Some(item) = item_iter.next() {
+         match item {
++            // +spec:line-breaking-p005 - soft wrap opportunity at word separators (disappearing chars like U+0020)
+             item if is_word_separator(item) => {
+                 let width = get_item_measure(item, is_vertical);
+                 nodes.push(LayoutNode::Glue {
+@@ -190,11 +191,24 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     }
+                 }
+             }
++            // +spec:line-breaking-p005 - soft wrap opportunity before and after each atomic inline
+             ShapedItem::Object { .. } | ShapedItem::CombinedBlock { .. } => {
++                // Per CSS Text 3 §5.1: "there is a soft wrap opportunity before and
++                // after each replaced element or other atomic inline"
++                nodes.push(LayoutNode::Penalty {
++                    item: None,
++                    width: 0.0,
++                    penalty: 0.0,
++                });
+                 nodes.push(LayoutNode::Box(
+                     item.clone(),
+                     get_item_measure(item, is_vertical),
+                 ));
++                nodes.push(LayoutNode::Penalty {
++                    item: None,
++                    width: 0.0,
++                    penalty: 0.0,
++                });
+             }
+             ShapedItem::Tab { bounds, .. } => {
+                 nodes.push(LayoutNode::Glue {
+@@ -204,6 +218,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                     shrink: bounds.width * 0.33,
+                 });
+             }
++            // +spec:line-breaking-p005 - forced line breaks use infinite negative penalty
+             ShapedItem::Break { .. } => {
+                 nodes.push(LayoutNode::Penalty {
+                     item: None,
+-- 
+2.39.5 (Apple Git-154)
+

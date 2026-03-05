@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=6
+elapsed_secs=110
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Fixed vertical-align bug where `sub/super/text-top/text-bottom` in table cells incorrectly used middle alignment (0.5) instead of baseline (0.0) per CSS 2.2 §17.5.3 ("these values do not apply to cells; the cell is aligned at the baseline instead"). Added `+spec:inline-formatting-context-p033` markers at all implementation sites covering table height calculation, row height logic, cell minimum height, rowspan distribution, and vertical-align handling.

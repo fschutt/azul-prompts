@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=50
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Added `+spec:line-breaking-p035` markers at the two key implementation sites: forced line breaks via `-INFINITY_BADNESS` penalty for `ShapedItem::Break` (handling BK/NL line breaking classes per UAX14), and word separator breakpoints with penalty 0.0 vs hyphenation penalty 50.0 (implementing the spec's breakpoint prioritization requirement).

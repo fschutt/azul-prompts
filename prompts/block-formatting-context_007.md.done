@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=56
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Added `+spec:block-formatting-context-p007` markers at the `get_containing_block_for_node` function definition and at the initial containing block fallback (viewport return), covering the §10.1 definition of "containing block" — initial CB has viewport dimensions, anchored at canvas origin, direction same as root element.

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=50
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:containing-block-p037` marker at the `TextAlign` enum definition in `fc.rs`. The implementation is correct — text alignment is computed relative to line box edges (using `segment.width` and `remaining_space` within each line), not the viewport or containing block. Existing markers in `text3/cache.rs:6845` and `text3/knuth_plass.rs:425` already annotate the alignment offset calculation sites.

@@ -1,0 +1,54 @@
+From ef99ae61b803b704c025bd58c2bcae694aa7f726 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:55:28 +0100
+Subject: [PATCH] spec(containing-block): annotate initial containing block
+ (p014)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark the implementation sites for CSS 2.2 §10.1 initial containing block:
+- get_containing_block_for_node returns viewport origin/size for root nodes
+- LayoutContext.viewport_size stores the ICB dimensions
+
+The initial containing block has viewport dimensions for continuous media,
+page area for paged media, and inherits direction from the root element.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs | 11 +++++++----
+ 1 file changed, 7 insertions(+), 4 deletions(-)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index 3a62bc6b..ebe043ea 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -207,6 +207,7 @@ pub struct LayoutContext<'a, T: ParsedFontTrait> {
+     pub text_selections: &'a BTreeMap<DomId, TextSelection>,
+     pub debug_messages: &'a mut Option<Vec<LayoutDebugMessage>>,
+     pub counters: &'a mut HashMap<(usize, String), i32>,
++    // +spec:containing-block-p014 - Viewport dimensions used as initial containing block size
+     pub viewport_size: LogicalSize,
+     /// Fragmentation context for CSS Paged Media (PDF generation)
+     /// When Some, layout respects page boundaries and generates one DisplayList per page
+@@ -775,11 +776,13 @@ fn get_containing_block_for_node(
+         }
+     }
+     
+-    // For ROOT nodes: the containing block is the viewport.
++    // +spec:containing-block-p014 - Initial containing block: viewport dimensions, anchored at canvas origin
++    // For ROOT nodes: the containing block is the initial containing block (ICB).
++    // Per CSS 2.2 §10.1, for continuous media the ICB has the dimensions of the viewport
++    // and is anchored at the canvas origin. For paged media, the viewport passed here
++    // is the page area. The 'direction' property of the ICB is resolved from the root
++    // element's styles (handled in getters::get_writing_mode).
+     // Do NOT subtract margin here - margins are handled in calculate_used_size().
+-    // The margin creates space between viewport edge and element's border-box,
+-    // but the available space for calculating width/height percentages
+-    // is still the full viewport size.
+     (viewport.origin, viewport.size)
+ }
+ 
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=6
+elapsed_secs=208
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Fixed 6 bugs in anonymous table object generation (§17.2.1): added missing `InlineTable`/`TableHeaderGroup`/`TableFooterGroup` dispatch, corrected `process_table_children` to wrap all non-proper-table-children (not just `TableCell`), gave `process_table_row_group_children` its own logic for non-`TableRow` wrapping, made `process_table_row_children` batch consecutive non-cell siblings, and added Stage 1 rules for `table-column` child suppression and `table-column-group` non-column child filtering.

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=64
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added `+spec:display-property-p037` marker at `process_block_children` (where run-in sequence fixup should occur before CSS2§9.2 anonymous block fixup) and expanded the existing FC dispatch marker to detail the spec's reparenting rules (after `::marker`, before `::before`) and anonymous block wrapping fallback. Run-in remains unimplemented (falls back to block FC), consistent with browser behavior.

@@ -1,0 +1,68 @@
+From bcee8d2614404929279367532185a90e4c033a2a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:10:59 +0100
+Subject: [PATCH] =?UTF-8?q?spec(table-layout):=20annotate=20=C2=A79.2.4=20?=
+ =?UTF-8?q?display=20property=20table-related=20values=20(table-layout-p01?=
+ =?UTF-8?q?1)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Annotated the display-to-FormattingContext mapping for all table display
+values (table, inline-table, table-row-group, table-header-group,
+table-footer-group, table-row, table-column-group, table-column,
+table-cell, table-caption) and the blockification path for positioned/
+floating elements where computed value differs from specified value.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index 0af21668e..cf39c3225 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2257,6 +2257,7 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+                     // +spec:inline-block-p002 - computed value for positioned/floated elements per §9.7 (CSS2§9.2.4)
+                     LayoutDisplay::Inline | LayoutDisplay::InlineBlock => LayoutDisplay::Block,
+                     // +spec:display-property-p008 - layout-internal boxes blockify to block (inner becomes flow)
++                    // +spec:table-layout-p011 - §9.2.4 computed value same as specified except for positioned/floating elements (blockification per §9.7)
+                     LayoutDisplay::TableRowGroup
+                     | LayoutDisplay::TableHeaderGroup
+                     | LayoutDisplay::TableFooterGroup
+@@ -2349,6 +2350,7 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+ 
+     // +spec:display-property-p013 - display property values: block, inline, inline-block, list-item, none, table mapped to formatting contexts (CSS2§9.2.4)
+     // +spec:inline-block-p002 - §9.2.4 display property value meanings: block→block box, inline-block→inline-level block container, inline→inline boxes, none→no boxes, etc.
++    // +spec:table-layout-p011 - §9.2.4 display property: table, inline-table, table-row-group, table-header-group, table-footer-group, table-row, table-column-group, table-column, table-cell, table-caption cause element to behave like table element
+     match display_type {
+         LayoutDisplay::Inline => FormattingContext::Inline,
+ 
+@@ -2385,17 +2387,23 @@ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> Form
+         // NOTE: currently we do not split into wrapper + table box; the table
+         // element acts as both, with FormattingContext::Table implying BFC via
+         // establishes_new_bfc() in fc.rs.
++        // +spec:table-layout-p011 - §9.2.4 table/inline-table display values map to table formatting context
+         LayoutDisplay::Table | LayoutDisplay::InlineTable => FormattingContext::Table,
++        // +spec:table-layout-p011 - §9.2.4 table-row-group/header-group/footer-group display values map to TableRowGroup FC
+         LayoutDisplay::TableRowGroup
+         | LayoutDisplay::TableHeaderGroup
+         | LayoutDisplay::TableFooterGroup => FormattingContext::TableRowGroup,
++        // +spec:table-layout-p011 - §9.2.4 table-row display maps to TableRow FC
+         LayoutDisplay::TableRow => FormattingContext::TableRow,
++        // +spec:table-layout-p011 - §9.2.4 table-cell display maps to TableCell FC
+         LayoutDisplay::TableCell => FormattingContext::TableCell,
+         // +spec:display-property-p013 - display:none causes element to generate no boxes; element and content removed from formatting structure entirely
+         // +spec:inline-block-p002 - display:none creates no box at all; descendants do not generate boxes either (CSS2§9.2.4)
+         LayoutDisplay::None => FormattingContext::None,
+         LayoutDisplay::Flex | LayoutDisplay::InlineFlex => FormattingContext::Flex,
++        // +spec:table-layout-p011 - §9.2.4 table-column-group display maps to TableColumnGroup FC
+         LayoutDisplay::TableColumnGroup => FormattingContext::TableColumnGroup,
++        // +spec:table-layout-p011 - §9.2.4 table-caption display maps to TableCaption FC
+         LayoutDisplay::TableCaption => FormattingContext::TableCaption,
+         // +spec:block-formatting-context-p027 - inline-grid floated/abs-positioned computes to grid (both map to same FC)
+         // +spec:display-property-p046 - grid container establishes grid FC; sized per formatting context rules (CSS Grid 5.2)
+-- 
+2.39.5 (Apple Git-154)
+

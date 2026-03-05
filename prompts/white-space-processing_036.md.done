@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=6
+elapsed_secs=158
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Implemented CSS Text Level 3 §4.1.2 Phase II hanging behavior for preserved trailing spaces in `position_one_line()`. Trailing whitespace on soft-wrapped lines now unconditionally hangs (excluded from alignment width), while trailing whitespace before forced breaks conditionally hangs only when it would overflow the line box. Added `+spec:white-space-processing-p036` markers at both implementation sites.

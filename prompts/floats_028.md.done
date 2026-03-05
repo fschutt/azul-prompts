@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=104
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:floats-p028` markers at two implementation sites: (1) `position_float` where float:right boxes are positioned at the right edge of available space (line ~756), and (2) `available_cross_range` where content flow is constrained to the left side of the right-floated box by clamping `available_cross_end` (line ~297). Both behaviors correctly implement the spec requirement that float:right is analogous to float:left but mirrored.

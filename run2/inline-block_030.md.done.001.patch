@@ -1,0 +1,53 @@
+From 1462ce7081b6ba91a66a98ae8bccdf5197e359a0 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 19:09:52 +0100
+Subject: [PATCH] =?UTF-8?q?spec(inline-block):=20annotate=20=C2=A710.1=20c?=
+ =?UTF-8?q?ontaining=20block=20definition=20for=20inline-block=20elements?=
+ =?UTF-8?q?=20(inline-block-p030)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs         | 4 +++-
+ layout/src/solver3/positioning.rs | 1 +
+ 2 files changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index e3bc9e34..c4bf733a 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -765,6 +765,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+ // +spec:containing-block-p046 - css-display-3 glossary: "containing block" = rectangle w.r.t. which box positions/sizes are calculated
+ // +spec:containing-block-p050 - css-display-3 property index: cross-references "containing block", "initial containing block", and "formatting context" definitions
+ // +spec:height-calculation-p049 - §10.1: containing block determination (static/relative→content edge of nearest block container; absolute→nearest positioned ancestor; root→initial CB)
++// +spec:inline-block-p030 - §10.1: inline-block is a block container, so it establishes a containing block for its descendants (not excluded by Inline/None check)
+ fn get_containing_block_for_node(
+     tree: &LayoutTree,
+     styled_dom: &StyledDom,
+@@ -782,7 +783,8 @@ fn get_containing_block_for_node(
+     while let Some(idx) = ancestor_idx {
+         if let Some(ancestor_node) = tree.get(idx) {
+             use azul_core::dom::FormattingContext;
+-            // A block container or FC establisher is anything NOT purely inline/none
++            // +spec:inline-block-p030 - §10.1: for relative/static, CB = content edge of nearest block container or FC ancestor;
++            // inline-block (FormattingContext::InlineBlock) is a block container so it qualifies here
+             let is_block_container_or_fc = !matches!(
+                 &ancestor_node.formatting_context,
+                 FormattingContext::Inline | FormattingContext::None
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index cbd79e03..e326cf49 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -195,6 +195,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             // +spec:containing-block-p025 - §10.6.4: for fixed positioned elements, the containing block is the initial containing block
+             // +spec:containing-block-p033 - §10.1: position:fixed CB = viewport (continuous media) or page area (paged media)
+             // +spec:height-calculation-p049 - §10.1: position:fixed CB = viewport (continuous media) or page area (paged media)
++            // +spec:inline-block-p030 - §10.1: position:fixed CB = viewport (not affected by inline-block ancestors)
+             let containing_block_rect = if position_type == LayoutPosition::Fixed {
+                 // For paged media, use the page area instead of the viewport
+                 if let Some(ref frag_ctx) = ctx.fragmentation_context {
+-- 
+2.39.5 (Apple Git-154)
+

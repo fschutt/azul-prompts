@@ -1,0 +1,69 @@
+From 6bf81cf4c987ea97ad3214cc6478441c40c2d26a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 13:38:36 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20annotate=20=C2=A710.?=
+ =?UTF-8?q?2=20width=20property=20definition=20and=20negative=20value=20cl?=
+ =?UTF-8?q?amp=20(width-calculation-p016)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add spec markers for §10.2 width property:
+- Width specifies content width of boxes
+- Percentage calculated w.r.t. containing block width
+- Does not apply to non-replaced inline elements, table rows, row groups
+- Auto width depends on other properties (§10.3)
+- Negative values are illegal: add defensive .max(0.0) clamp after resolution
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index bfe15d6fd..ce7fad3b5 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -101,6 +101,7 @@ use crate::{
+ // +spec:containing-block-p018 - §10.2: percentage width calculated with respect to width of generated box's containing block
+ // +spec:containing-block-p044 - css-sizing-3 references "containing block" (from css-display-3) for percentage resolution
+ // +spec:containing-block-p049 - css-sizing-3 index: "containing block" term defined by css-display-3, used here for percentage resolution
++// +spec:width-calculation-p016 - §10.2: percentage width resolved against containing block dimension
+ pub fn resolve_percentage_with_box_model(
+     containing_block_dimension: f32,
+     percentage: f32,
+@@ -1157,9 +1158,13 @@ pub fn calculate_used_size_for_node(
+ 
+     // +spec:height-calculation-p039 - §10.2/§10.3: resolve CSS width property and calculate widths/margins
+     // +spec:containing-block-p018 - §10.2: width property specifies content width; percentages refer to containing block width (padding box for abs-pos per §10.3 note)
++    // +spec:width-calculation-p016 - §10.2: width property specifies content width of boxes;
++    // percentage calculated w.r.t. containing block width; does not apply to non-replaced
++    // inline elements, table rows, and row groups; auto width depends on other properties
+     // Step 1: Resolve the CSS `width` property into a concrete pixel value.
+     // Percentage values for `width` are resolved against the containing block's width.
+     let resolved_width = match css_width.unwrap_or_default() {
++        // +spec:width-calculation-p016 - §10.2: auto width depends on values of other properties (see §10.3)
+         LayoutWidth::Auto => {
+             // +spec:box-model-p035 - §10.3.5: floating non-replaced elements with auto width use shrink-to-fit
+             // CSS 2.2 §10.3.5: For floats, the available width for shrink-to-fit is the
+@@ -1222,6 +1227,7 @@ pub fn calculate_used_size_for_node(
+             }
+             }
+         }
++        // +spec:width-calculation-p016 - §10.2: <length> specifies content area width; <percentage> w.r.t. containing block width
+         LayoutWidth::Px(px) => {
+             // Resolve percentage or absolute pixel value
+             use azul_css::props::basic::{
+@@ -1265,6 +1271,9 @@ pub fn calculate_used_size_for_node(
+         LayoutWidth::Calc(_) => intrinsic.max_content_width, // TODO: resolve calc
+     };
+ 
++    // +spec:width-calculation-p016 - §10.2: negative values for 'width' are illegal; clamp to 0
++    let resolved_width = resolved_width.max(0.0);
++
+     // +spec:height-calculation-p039 - §10.5/§10.6: resolve CSS height property and calculate heights/margins
+     // +spec:block-formatting-context-p045 - §10.6: resolve CSS height property to used value
+     // +spec:height-calculation-p043 - §10.5: height property specifies content height; values are <length>|<percentage>|auto|inherit;
+-- 
+2.39.5 (Apple Git-154)
+

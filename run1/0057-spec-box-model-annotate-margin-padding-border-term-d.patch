@@ -1,0 +1,38 @@
+From 0188f6849a6bc857d654757cd26bc02149b7d29d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 12:52:06 +0100
+Subject: [PATCH 057/205] spec(box-model): annotate margin/padding/border term
+ definitions from css-box-4
+
+Add +spec:box-model-p050 markers at EdgeSizes and UnresolvedBoxProps to track
+that css-box-4 defines the margin, padding, and border terms referenced by
+css-text-3 and other CSS specifications.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 8d8ea404b..9dea92d02 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -38,6 +38,7 @@ pub struct PositionedRectangle {
+ // +spec:box-model-p003 - each edge (margin, padding, border) broken down into top, right, bottom, left
+ // +spec:box-model-p006 - §8.1: margin, border, padding broken into top, right, bottom, left segments
+ // +spec:box-model-p023 - §10.8: empty inline elements still have margins, padding, borders that influence line height
++// +spec:box-model-p050 - css-box-4 defines the terms: margin, padding, border (referenced by css-text-3)
+ /// Represents the four edges of a box for properties like margin, padding, border.
+ #[derive(Debug, Clone, Copy, Default)]
+ pub struct EdgeSizes {
+@@ -232,6 +233,7 @@ impl ResolutionParams {
+ // +spec:box-model-p006 - §8.1: each box has content area and optional surrounding padding, border, margin areas
+ // +spec:box-model-p046 - css-sizing-3 references: "margin", "margin properties", "padding", "padding properties" from css-box-4
+ // +spec:box-model-p049 - css-sizing-3 index: "margin", "margin properties", "padding", "padding properties" from css-box-4
++// +spec:box-model-p050 - css-box-4 margin/padding/border terms stored as unresolved box properties
+ /// Box properties with unresolved CSS values.
+ ///
+ /// This stores the raw CSS values as parsed, deferring resolution until
+-- 
+2.39.5 (Apple Git-154)
+

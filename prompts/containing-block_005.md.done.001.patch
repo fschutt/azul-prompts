@@ -1,0 +1,35 @@
+From 39ea429bd96249ed62cdb2cc4575ab7457befb3d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:43:42 +0100
+Subject: [PATCH] spec(containing-block): annotate glossary definitions for
+ containing block chain, initial CB, and formatting context
+ (containing-block-p005)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..9e6ce72f 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -441,6 +441,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+     // +spec:floats-p019 - §9.1: layout governed by box dimensions and type — formatting context dispatch by box type
+     // +spec:block-formatting-context-p029 - CSS 2.2 § 9.1: layout governed by box dimensions/type and positioning scheme
+     // +spec:block-formatting-context-p035 - § 9.1: box type determines formatting context dispatch (BFC, IFC, table, flex, grid)
++    // +spec:containing-block-p005 - glossary: different formatting contexts lay out boxes according to different rules (e.g. flex, block-and-inline)
+     // +spec:block-formatting-context-p023 - dispatches "block formatting context", "inline formatting context", "flow layout" terms
+     // +spec:floats-p020 - §9.1: layout governed by positioning scheme including float; float is one of three schemes (normal flow, float, absolute)
+     match node.formatting_context {
+@@ -2767,6 +2768,7 @@ pub fn translate_taffy_point_back(point: taffy::Point<f32>) -> LogicalPosition {
+ 
+ /// Checks if a node establishes a new Block Formatting Context (BFC).
+ ///
++// +spec:containing-block-p005 - glossary: a box either establishes a new independent formatting context or continues the FC of its containing block
+ // +spec:block-formatting-context-p023 - "establishes an independent formatting context" term implemented here
+ // +spec:block-formatting-context-p026 - block box establishing a new BFC (glossary definition)
+ // +spec:block-formatting-context-p033 - block container establishes new BFC if parent FC is not BFC,
+-- 
+2.39.5 (Apple Git-154)
+

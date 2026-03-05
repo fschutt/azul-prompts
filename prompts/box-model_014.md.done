@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=64
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Added supplementary `+spec:box-model-p014` markers for two aspects not previously annotated: the CSS 2.2 note that `clear` only applies to block-level elements (not inline), and the spec statement that contents of absolutely positioned elements do not flow around other boxes. All implementation was already correct and in place.

@@ -1,0 +1,45 @@
+# Spec Paragraph Review: Line Breaking — paragraph 40/50
+
+You are reviewing a CSS layout engine against ONE specific W3C spec paragraph.
+Read the source files listed below, then check whether the code correctly
+implements what this paragraph requires.
+
+## Feature Context
+
+**Line Breaking** (id: `line-breaking`): Soft wrap opportunities and line break rules
+
+## Source Files to Read
+
+- `layout/src/text3/knuth_plass.rs` (521 lines)
+
+## Spec Paragraph to Verify
+
+**Source**: 5.2. Breaking Rules for Letters: the word-break property (from `css-text-3.html`)
+**Section ID**: `word-break-property`
+**Matched keywords**: line break, soft wrap, word-break
+
+> Breaking is forbidden within “words”: implicit soft wrap opportunities between typographic letter units (or other typographic character units belonging to the NU , AL , AI , or ID Unicode line breaking classes [UAX14] ) are suppressed, i.e. breaks are prohibited between pairs of such characters (regardless of line-break settings other than anywhere ) except where opportunities exist due to dictionary-based breaking. Otherwise this option is equivalent to normal . In this style, sequences of CJK characters do not break. Note: This is the other common behavior for Korean (which uses spaces between words), and is also useful for mixed-script text where CJK snippets are mixed into another language that uses spaces for separation. Symbols that line-break the same way as letters of a particular category are affected the same way as those letters. Here’s a mixed-script sample text: 这是一些汉字 and some Latin و کمی خط عربی และตัวอย่างการเขียนภาษาไทย በጽሑፍ፡ማራዘሙን፡አንዳንድ፡ The break-points are determined as follows (indicated by ‘·’): word-break: normal 这·是·一·些·汉·字·and·some·Latin· و·کمی·خط·عربی ·และ·ตัวอย่าง·การเขียน·ภาษาไทย·በጽሑፍ፡·ማራዘሙን፡·አንዳንድ፡ word-break: break-all 这·是·一·些·汉·字·a·n·d·s·o·m·e·L·a·t·i·n· و·ﮐ·ﻤ·ﻰ·ﺧ·ﻁ·ﻋ·ﺮ·ﺑ·ﻰ ·แ·ล·ะ·ตั·ว·อ·ย่·า·ง·ก·า·ร·เ·ขี·ย·น·ภ·า·ษ·า·ไ·ท·ย·በ·ጽ·ሑ·ፍ፡·ማ·ራ·ዘ·ሙ·ን፡·አ·ን·ዳ·ን·ድ፡ word-break: keep-all 这是一些汉字·and·some·Latin· و·کمی·خط·عربی ·และ·ตัวอย่าง·การเขียน·ภาษาไทย·በጽሑፍ፡·ማራዘሙን፡·አንዳንድ፡ Japanese is usually typeset allowing line breaks within words. However, it is sometimes preferred to suppress these wrapping opportunities and to only allow wrapping at the end of certain sentence fragments. This is most commonly done in very short pieces of text, such as headings and table or figure captions. This can be achieved by marking the allowed wrapping points with wbr or U+200B ZERO WIDTH SPACE, and suppressing the other ones using word-break: keep-all . For instance, the following markup can produce either of the renderings below, depending on the value of the word-break property: < h1 窓ぎわの < wbr トットちゃん </ h1
+
+**Full spec**: https://www.w3.org/TR/css-text-3/#line-breaking
+
+## Instructions
+
+1. Read the source files above
+2. Find the code that implements (or should implement) what this paragraph describes
+3. Check:
+   - Is the requirement from this paragraph implemented at all?
+   - If yes, does the implementation match the spec exactly?
+   - Are edge cases from the paragraph handled?
+   - Are there TODO/FIXME/HACK comments near the relevant code?
+
+## Response Format
+
+**IMPLEMENTED**: yes | partially | no
+
+**LOCATION**: file:line where this is (or should be) implemented
+
+**VERDICT**: `PASS` | `MINOR_ISSUES` | `NEEDS_CHANGES` | `NOT_IMPLEMENTED`
+
+**DETAILS**: Explain what the code does vs what the paragraph requires.
+Quote specific lines. If there are issues, describe the fix.
+

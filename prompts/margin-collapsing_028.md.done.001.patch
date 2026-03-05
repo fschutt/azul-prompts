@@ -1,0 +1,36 @@
+From 256856e0c10edaf4af40534d7e545496608bb344 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 12:53:11 +0100
+Subject: [PATCH] =?UTF-8?q?spec(margin-collapsing):=20annotate=20=C2=A74?=
+ =?UTF-8?q?=20grid=20reordering=20does=20not=20affect=20source=20order=20(?=
+ =?UTF-8?q?margin-collapsing-p028)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+CSS Grid §4 states that order property and grid placement only affect
+visual rendering, not DOM/source order. Non-visual media and sequential
+navigation use source order. This is inherently satisfied by the layout
+engine which only computes visual positions via Taffy without reordering
+the source document.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..aa1b2d55 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -470,6 +470,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         // +spec:block-formatting-context-p012 - table box establishes a table formatting context (CSS 2.2 § 17.4)
+         FormattingContext::Table => layout_table_fc(ctx, tree, text_cache, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
++        // +spec:margin-collapsing-p028 - CSS Grid §4: order property and grid placement only affect visual rendering, not DOM/source order; non-visual media and sequential navigation use source order (handled by Taffy computing visual positions only)
+         // +spec:block-formatting-context-p018 - grid items are grid-level boxes, not block-level;
+         // they participate in their container's grid formatting context, not a BFC
+         // +spec:block-formatting-context-p027 - float/clear have no effect on grid items (handled by Taffy, not BFC float logic)
+-- 
+2.39.5 (Apple Git-154)
+

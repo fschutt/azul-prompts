@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=3
+elapsed_secs=170
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Implemented §10.6.7 auto height expansion for BFC roots — when height is auto, the content box height is now increased to include any floating descendants whose bottom margin edge exceeds the element's bottom content edge. Only floats in the same BFC are considered (floats in nested BFCs or absolutely positioned descendants are excluded by FloatingContext scoping).

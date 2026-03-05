@@ -1,0 +1,70 @@
+From 00b18a43d0b54e6313aae90716805102c55b848a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 13:12:52 +0100
+Subject: [PATCH] spec(display-property): annotate p030 term index
+ implementation sites
+
+Mark code locations implementing CSS Display 3 defined terms:
+- is_block_level(): block-level box classification
+- is_inline_level(): inline-level box classification
+- has_only_inline_children(): inline formatting context establishment
+- determine_formatting_context(): inner/outer display type mapping
+- FormattingContext enum: formatting context type definitions
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ core/src/dom.rs                   | 1 +
+ layout/src/solver3/layout_tree.rs | 4 ++++
+ 2 files changed, 5 insertions(+)
+
+diff --git a/core/src/dom.rs b/core/src/dom.rs
+index 43e7164d..7b1848b7 100644
+--- a/core/src/dom.rs
++++ b/core/src/dom.rs
+@@ -786,6 +786,7 @@ impl NodeType {
+     }
+ }
+ 
++// +spec:display-property-p030 - formatting context types (flow, flex, grid, table, none)
+ /// Represents the CSS formatting context for an element
+ #[derive(Clone, PartialEq)]
+ pub enum FormattingContext {
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index c2de5502..662bbf72 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1431,6 +1431,7 @@ impl LayoutTreeBuilder {
+     }
+ }
+ 
++// +spec:display-property-p030 - block-level box classification (outer display type = block)
+ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     matches!(
+         get_display_type(styled_dom, node_id),
+@@ -1446,6 +1447,7 @@ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     )
+ }
+ 
++// +spec:display-property-p030 - inline-level box classification (outer display type = inline)
+ /// Checks if a node is inline-level (including text nodes).
+ /// According to CSS spec, inline-level content includes:
+ ///
+@@ -1470,6 +1472,7 @@ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     )
+ }
+ 
++// +spec:display-property-p030 - inline formatting context establishment
+ /// Checks if a block container has only inline-level children.
+ /// According to CSS 2.2 Section 9.4.2: "An inline formatting context is established
+ /// by a block container box that contains no block-level boxes."
+@@ -1957,6 +1960,7 @@ fn establishes_new_block_formatting_context(styled_dom: &StyledDom, node_id: Nod
+     false
+ }
+ 
++// +spec:display-property-p030 - inner/outer display type mapping to formatting context
+ /// The logic now correctly identifies all BFC roots.
+ fn determine_formatting_context(styled_dom: &StyledDom, node_id: NodeId) -> FormattingContext {
+     // Special case: Text nodes should be treated as inline content.
+-- 
+2.39.5 (Apple Git-154)
+

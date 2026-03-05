@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=110
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:box-model-p037` markers at the two code sites implementing §9.2 line-sizing: the flex container auto-width calculation in `sizing.rs` (line 1091, subtracting margin+border+padding from containing block width) and the available-space pass-through in `fc.rs` (line 421) that feeds the already-adjusted size to Taffy for flex layout.

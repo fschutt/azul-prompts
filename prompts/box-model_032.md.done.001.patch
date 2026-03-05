@@ -1,0 +1,30 @@
+From f46705ba20524f2a3546c0646b42cb9b2cb08d4e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:41:52 +0100
+Subject: [PATCH] =?UTF-8?q?spec(box-model):=20annotate=20=C2=A79.4.2=20emp?=
+ =?UTF-8?q?ty=20line=20box=20rule=20for=20non-zero=20margins/padding/borde?=
+ =?UTF-8?q?rs=20(box-model-p032)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index 1f42ce2b..a8384af7 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -44,6 +44,7 @@ pub struct PositionedRectangle {
+ // +spec:box-model-p003 - each edge (margin, padding, border) broken down into top, right, bottom, left
+ // +spec:box-model-p006 - §8.1: margin, border, padding broken into top, right, bottom, left segments
+ // +spec:box-model-p023 - §10.8: empty inline elements still have margins, padding, borders that influence line height
++// +spec:box-model-p032 - §9.4.2: inline elements with non-zero margins, padding, or borders prevent a line box from being empty
+ // +spec:box-model-p050 - css-box-4 defines the terms: margin, padding, border (referenced by css-text-3)
+ // +spec:height-calculation-p013 - §8.1: margin/border/padding broken down into top, right, bottom, left segments
+ // +spec:height-calculation-p034 - §8.1: size of each area (margin, padding, border) specified by per-side properties
+-- 
+2.39.5 (Apple Git-154)
+

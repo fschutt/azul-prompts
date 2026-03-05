@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=126
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`, `layout/src/solver3/sizing.rs`, `layout/src/solver3/fc.rs`, `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: All 6 rules from §10.6.4 (abs-pos non-replaced vertical constraint dispatch) are correctly implemented in `positioning.rs:274-403`. Added `+spec:positioning-p018` markers at each rule branch, plus at §10.6.5 (replaced element height), §10.6.6 (auto margins = 0), and §10.6.7 (auto heights for BFC roots) implementation sites.

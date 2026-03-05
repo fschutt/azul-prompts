@@ -1,0 +1,30 @@
+From 3d2f11d747884cfbb406c047c0bedf087592a541 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 5 Mar 2026 07:53:39 +0100
+Subject: [PATCH] =?UTF-8?q?spec(floats):=20annotate=20=C2=A79.5.2=20cleara?=
+ =?UTF-8?q?nce=20C1/C2=20formula=20detail=20(floats-p008)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..9b65669e 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -350,6 +350,8 @@ impl FloatingContext {
+     // +spec:floats-p022 - §9.8.3: clear:right on sibling pushes it below float:right elements
+     // +spec:floats-p008 - §9.5.2: clearance computation (C = max(C1,C2), uses simpler C1-only
+     //   alternative since spec proves C2 < C1); negative clearance supported (e.g. -1em)
++    //   C1 = H - M2 (flush border edge with float bottom), C2 = max(M1,M2) - M1 - M2;
++    //   spec proves C2 < C1 so C = C1. Clearance = distance_to_clear - margin_top (can be negative).
+     // +spec:floats-p031 - §9.5.2: clear:both requires top border edge below bottom outer edge of all left-floating AND right-floating boxes from earlier in source
+     // +spec:height-calculation-p021 - §9.5.2: clearance_offset computes bottom outer edge of lowest float to be cleared; uses simpler alternative allowed by spec
+     /// Returns the main-axis offset needed to be clear of floats of the given type.
+-- 
+2.39.5 (Apple Git-154)
+

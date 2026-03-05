@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=136
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Annotated existing hanging-punctuation infrastructure with `+spec:inline-block-p045` markers. The spec note (§8.2.1) states that hanging punctuation can trigger overflow if the block container has insufficient padding. The codebase has the `hanging_punctuation` field in `UnifiedConstraints` and an `is_hanging_punctuation()` helper, but the actual line-breaking logic doesn't use them yet — this is documented in the existing TODOs which are now also annotated.

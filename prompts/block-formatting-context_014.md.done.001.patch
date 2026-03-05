@@ -1,0 +1,45 @@
+From 32453e766088175ce0e4f90ff459f35fe5b50a08 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 4 Mar 2026 18:34:42 +0100
+Subject: [PATCH] =?UTF-8?q?spec(block-formatting-context):=20annotate=20?=
+ =?UTF-8?q?=C2=A79.5=20BFC/replaced=20element=20float=20non-overlap=20rule?=
+ =?UTF-8?q?=20(block-formatting-context-p014)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:block-formatting-context-p014 markers to:
+- establishes_new_bfc overflow check (spec example: overflow != visible)
+- is_block_level_replaced function (spec: block-level replaced elements)
+
+Existing markers at available_line_box_space (margin box overlap) and
+layout_bfc float-clearing logic were already correct.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index c747956e..3768a848 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2834,6 +2834,7 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+         return true;
+     }
+ 
++    // +spec:block-formatting-context-p014 - §9.5: "such as an element with 'overflow' other than 'visible'" establishes new BFC
+     // 5. Block boxes with overflow other than 'visible' or 'clip' establish BFC
+     // Note: 'clip' does NOT establish BFC per CSS Overflow Module Level 3
+     let overflow_x = get_overflow_x(ctx.styled_dom, dom_id, node_state);
+@@ -2872,6 +2873,7 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+     false
+ }
+ 
++// +spec:block-formatting-context-p014 - §9.5: "block-level replaced element" must not overlap float margin boxes
+ // +spec:block-formatting-context-p020 - block-level replaced elements must not overlap float margin boxes
+ // +spec:floats-p047 - §9.5: block-level replaced elements must not overlap margin box of any floats (used by avoids_floats check)
+ /// CSS 2.2 § 9.5: "The border box of a table, a block-level replaced element, or an element
+-- 
+2.39.5 (Apple Git-154)
+

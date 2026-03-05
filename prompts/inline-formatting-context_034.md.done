@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=138
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:inline-formatting-context-p034` markers at 7 implementation sites covering §9.2.1 block container box classification (IFC vs BFC dispatch), §9.2.1.1 anonymous block box generation for mixed inline/block content, the `has_only_inline_children` check, and the inline-block as non-block-level block container case.

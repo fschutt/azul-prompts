@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=7
+elapsed_secs=196
+
+--- AGENT OUTPUT ---
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `WhiteSpaceMode` enum and wired it through `UnifiedConstraints` to preserve the CSS `white-space` value into the text layout engine. Implemented Phase II trailing whitespace hanging in `position_one_line`: trailing whitespace is excluded from content width for alignment based on the white-space mode (unconditionally hung for normal/nowrap/pre-line, conditionally for pre-wrap before forced breaks, never for break-spaces). Added `measure_trailing_whitespace()` helper.

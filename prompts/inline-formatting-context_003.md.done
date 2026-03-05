@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=3
+elapsed_secs=176
+
+--- AGENT OUTPUT ---
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Fixed `get_item_vertical_metrics()` to apply the half-leading formula from CSS 2.2 §10.8.1. Previously, raw font ascent/descent were used directly for line box height; now the leading `L = line-height - (A + D)` is computed and split equally above and below, so the inline box height equals exactly `line-height` as the spec requires. Also annotated all related implementation sites: line box height calculation, vertical-align positioning, empty inline element handling, and inline-block margin-box height usage.

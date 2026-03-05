@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=64
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Verified that the implementation correctly handles all three element categories from §9.5 (tables, block-level replaced elements, BFC-establishing elements) that must not overlap float margin boxes. The `avoids_floats` check, `available_line_box_space` overlap logic, and clear-below-floats fallback all match the spec. Added a clarifying note that tables satisfy the requirement via the `establishes_new_bfc` path.

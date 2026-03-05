@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=62
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added missing `+spec:inline-block-p004` marker at the whitespace-collapsing code in `process_block_children` (§9.2.2.1 coverage). All other implementation sites were already correctly annotated from a prior pass — the inline box vs atomic inline-level box distinction, anonymous inline box handling, display:inline-block generation, and IFC participation as opaque box are all correctly implemented.

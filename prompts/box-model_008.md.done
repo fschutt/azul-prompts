@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=84
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/cache.rs`
+- **DESCRIPTION**: Added `+spec:box-model-p008` markers at three implementation sites covering the CSS Flexbox substantive changes: baseline synthesis from border box (delegated to Taffy via fc.rs), auto margins treated as zero for abspos flex child static position (cache.rs), and table-as-flex-item wrapper box handling (layout_tree.rs, noted as TODO since not yet implemented).

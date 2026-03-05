@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=128
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added `+spec:white-space-processing-p048` markers at the three sites relevant to the CSS Text 3 §3 note about preserved whitespace hanging at end of line and its effect on intrinsic sizing: the line breaker's whitespace handling, the `UnifiedLayout::bounds()` measurement, and the intrinsic size width extraction in `sizing.rs`. The current implementation does not yet exclude hanging trailing whitespace from intrinsic size measurement.

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=126
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`, `layout/src/solver3/positioning.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:positioning-p003` marker comments at 8 implementation sites covering §9.1 (visual formatting model: layout governed by box type, positioning scheme, element relationships, external info), §9.3.1 (position property choosing scheme), §9.3.2 (box offsets top/right/bottom/left), §9.4.3 (relative positioning), and §9.6 (absolute positioning). The existing implementation correctly handles all three positioning schemes (normal flow, float, absolute) with proper dispatch and out-of-flow element handling.

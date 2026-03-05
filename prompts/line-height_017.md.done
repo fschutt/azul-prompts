@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=78
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The strut concept is correctly implemented: `line_top_y += line_height.max(fragment_constraints.line_height)` at line 6300 ensures each line box is at least as tall as the block container's `line-height`, which is exactly what the spec's imaginary zero-width "strut" inline box achieves. Added `+spec:line-height-p017` markers at the strut minimum enforcement site, the `calculate_line_metrics` function, and the `UnifiedConstraints.line_height` field.

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=54
+
+--- AGENT OUTPUT ---
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `+spec:containing-block-p049` marker at the formatting context dispatch function in `fc.rs`. The spec paragraph is a css-sizing-3 index entry cross-referencing "containing block", "initial containing block", and "formatting context" terms defined by css-display-3. Existing markers in `mod.rs` (line 764) and `sizing.rs` (lines 103, 233) already covered the containing block and initial containing block terms; the new marker covers the "formatting context" term at its primary dispatch site.
