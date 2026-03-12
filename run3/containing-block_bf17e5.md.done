@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=12
+elapsed_secs=124
+
+--- AGENT OUTPUT ---
+**TAG**: `containing-block:bf17e5`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/positioning.rs`
+**DESCRIPTION**: The `find_absolute_containing_block_rect` function already correctly walks ancestors to find the nearest positioned one and returns its padding box, falling back to the viewport as the initial containing block — matching the spec exactly.

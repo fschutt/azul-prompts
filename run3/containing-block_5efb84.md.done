@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=114
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:5efb84`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: The root element's containing block is already correctly set to the initial containing block (viewport) in the fallback path of `get_containing_block_for_node`; added spec marker comment.

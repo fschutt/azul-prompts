@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=183
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:3a9c2a`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The static-position fallback for auto insets on absolutely positioned elements is already implemented in the positioning constraint equations; added spec marker at the primary site.

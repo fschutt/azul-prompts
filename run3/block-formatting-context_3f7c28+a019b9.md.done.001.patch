@@ -1,0 +1,26 @@
+From cf312314aaeeb40d8fa57b05cb3466f060eb91ca Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 06:57:55 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate line box break class
+ for fragmentation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/fragmentation.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/fragmentation.rs b/layout/src/fragmentation.rs
+index 8b41e3bca..86f9e98cb 100644
+--- a/layout/src/fragmentation.rs
++++ b/layout/src/fragmentation.rs
+@@ -395,6 +395,7 @@ pub struct BreakPoint {
+ pub enum BreakClass {
+     /// Between sibling block-level boxes
+     ClassA,
++    // +spec:block-formatting-context:a019b9 - break opportunities only between line boxes, not inside them
+     /// Between line boxes inside a block container
+     ClassB,
+     /// Between content edge and child margin edge
+-- 
+2.39.5 (Apple Git-154)
+

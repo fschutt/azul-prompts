@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=18
+elapsed_secs=101
+
+--- AGENT OUTPUT ---
+- **TAG**: `floats:d0d163`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The `clear` property on floating elements is already correctly handled at line 998-1004 via `clearance_offset()`, which implements constraint #10 by pushing the float's top below the bottom outer edge of cleared floats.

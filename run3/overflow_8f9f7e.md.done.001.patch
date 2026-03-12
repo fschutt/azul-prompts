@@ -1,0 +1,55 @@
+From 80c4dd96cf9a3756104a6d701a69118027e138e0 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:16:11 +0100
+Subject: [PATCH] =?UTF-8?q?spec(overflow):=20implement=20viewport=20overfl?=
+ =?UTF-8?q?ow=20propagation=20(visible=E2=86=92auto,=20clip=E2=86=92hidden?=
+ =?UTF-8?q?)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+CSS Overflow 3 §3.3: When overflow is applied to the viewport (root element),
+'visible' must be interpreted as 'auto' and 'clip' must be interpreted as
+'hidden'. Applied in create_node_from_dom when parent is None.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 22 +++++++++++++++++++++-
+ 1 file changed, 21 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..b110745d8 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1488,7 +1488,27 @@ impl LayoutTreeBuilder {
+             relative_position: None,
+             overflow_content_size: None,
+             taffy_cache: TaffyCache::new(),
+-            computed_style: compute_layout_style(styled_dom, dom_id),
++            // +spec:overflow:8f9f7e - viewport overflow propagation: visible→auto, clip→hidden
++            computed_style: {
++                let mut style = compute_layout_style(styled_dom, dom_id);
++                if parent.is_none() {
++                    // CSS Overflow 3 §3.3: If visible is applied to the viewport,
++                    // it must be interpreted as auto. If clip is applied to the
++                    // viewport, it must be interpreted as hidden.
++                    use azul_css::props::layout::LayoutOverflow;
++                    if style.overflow_x == LayoutOverflow::Visible {
++                        style.overflow_x = LayoutOverflow::Auto;
++                    } else if style.overflow_x == LayoutOverflow::Clip {
++                        style.overflow_x = LayoutOverflow::Hidden;
++                    }
++                    if style.overflow_y == LayoutOverflow::Visible {
++                        style.overflow_y = LayoutOverflow::Auto;
++                    } else if style.overflow_y == LayoutOverflow::Clip {
++                        style.overflow_y = LayoutOverflow::Hidden;
++                    }
++                }
++                style
++            },
+             pseudo_element: None,
+             escaped_top_margin: None,
+             escaped_bottom_margin: None,
+-- 
+2.39.5 (Apple Git-154)
+

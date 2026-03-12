@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=38
+elapsed_secs=374
+
+--- AGENT OUTPUT ---
+**writing-modes:531c2e** — ACTION: `ANNOTATED` — FILES: `layout/src/text3/cache.rs` — Annotated `get_item_vertical_metrics` which currently uses horizontal font metrics for baseline computation; spec says vertical baseline tables should be used in vertical typographic modes.
+
+**writing-modes:9698b0** — ACTION: `ANNOTATED` — FILES: `layout/src/text3/cache.rs` — Annotated `InitialLetter` struct; spec describes that Han-derived initial letters extend from block-start to block-end of Nth line, infrastructure exists but layout is not yet implemented.

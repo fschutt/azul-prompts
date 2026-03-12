@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=27
+elapsed_secs=102
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:da3b59`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The `direction` property is already implemented via `get_direction_property` → `BidiDirection` mapping used in IFC text layout; added marker comment at the primary implementation site.

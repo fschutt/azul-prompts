@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=25
+elapsed_secs=282
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:1c2101`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: The codebase already abstracts CSS2.1 directional terms into logical main/cross axes via `EdgeSizes` methods and writing-mode-aware accessors throughout the solver; added marker comment at the primary remapping site.

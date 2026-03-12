@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=36
+elapsed_secs=124
+
+--- AGENT OUTPUT ---
+- **TAG**: `floats:5214a6`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The spec paragraph's requirements (BFC elements must not overlap float margin boxes, clearing below floats when insufficient space, narrowing the border box) are already correctly implemented at lines 1465-1517 via the `avoids_floats` path in `layout_bfc`; added marker comment.

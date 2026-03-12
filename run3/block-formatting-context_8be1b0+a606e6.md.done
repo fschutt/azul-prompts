@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=12
+elapsed_secs=118
+
+--- AGENT OUTPUT ---
+**8be1b0** — `ANNOTATED` — `layout/src/solver3/geometry.rs` — Informational reference to UTN#22 for writing modes; `WritingModeContext` already bundles writing-mode + direction + text-orientation.
+
+**a606e6** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Sideways text-orientation (rotated 90° CW in vertical modes) already handled via `StyleTextOrientation::Sideways` mapped to `TextOrientation::Sideways`.

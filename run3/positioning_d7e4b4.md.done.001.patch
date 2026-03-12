@@ -1,0 +1,26 @@
+From 92abfca3143fa14d3311a70c708367094c27a45e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:44:34 +0100
+Subject: [PATCH] spec(positioning): annotate containing block definiteness for
+ abspos elements
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..a20c42ba7 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -601,6 +601,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+ /// Helper to find the containing block for an absolutely positioned element.
+ /// CSS 2.1 Section 10.1: The containing block for absolutely positioned elements
+ /// is the padding box of the nearest positioned ancestor.
++// +spec:positioning:d7e4b4 - containing block of abspos element is always definite (returns concrete LogicalRect)
+ ///
+ /// Returns a `LogicalRect` representing the padding-box of the nearest
+ /// positioned ancestor, or the viewport (initial containing block) if none exists.
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=38
+elapsed_secs=99
+
+--- AGENT OUTPUT ---
+- **TAG**: `floats:5cfc93`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Float-right positioning at `available_cross_end - child_cross_size` (line 6581) already correctly implements the spec; added marker comment.

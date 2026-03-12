@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=37
+elapsed_secs=178
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:c91130`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: The abstract box terminology (block/inline axis mapping per writing-mode) is already implemented in `EdgeSizes::main_start/main_end/cross_start/cross_end`; added marker comment.

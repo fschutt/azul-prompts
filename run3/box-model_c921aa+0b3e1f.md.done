@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=45
+elapsed_secs=264
+
+--- AGENT OUTPUT ---
+**box-model:c921aa** — `ANNOTATED` — `layout/src/solver3/geometry.rs` — Auto margin-top/bottom resolves to 0.0 in `UnresolvedMargin::resolve()`, which is the default for block-level non-replaced elements in normal flow.
+
+**box-model:0b3e1f** — `ANNOTATED` — `layout/src/text3/cache.rs` — `get_item_vertical_metrics` for inline clusters calculates line box height contribution using only font metrics + line-height, correctly ignoring vertical padding/border/margin per spec.

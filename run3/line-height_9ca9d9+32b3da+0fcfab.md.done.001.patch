@@ -1,0 +1,43 @@
+From 044eeeba1b6d428c320b85df90d641b3f6842572 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:25:33 +0100
+Subject: [PATCH] spec(line-height): annotate line-height, half-leading, and
+ vertical-align implementations
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..8421736d2 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6180,6 +6180,7 @@ pub fn get_item_vertical_metrics(item: &ShapedItem, constraints: &UnifiedConstra
+                 let half_leading = (c.style.line_height - ad) / 2.0;
+                 return (constraints.strut_ascent + half_leading, constraints.strut_descent + half_leading);
+             }
++            // +spec:line-height:32b3da - half-leading: L = line-height - AD, A' = A + L/2, D' = D + L/2
+             // §10.8.1: for each glyph determine A, D from font metrics,
+             // then L = line-height - (A + D), and adjust: A' = A + L/2, D' = D + L/2.
+             // Note: L may be negative.
+@@ -7142,6 +7143,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+     let mut positioned = Vec::new();
+     let is_vertical = constraints.is_vertical();
+ 
++    // +spec:line-height:9ca9d9 - line box height = distance from uppermost box top to lowermost box bottom, including strut
+     // The line box is calculated once for all items on the line, regardless of segment.
+     // Per CSS 2.2 §10.8, top/bottom aligned items are handled in a second pass to
+     // minimize line box height; baseline-aligned items determine the initial height.
+@@ -7351,7 +7353,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             // Use per-item alignment if available, otherwise fall back to global
+             let effective_align = get_item_vertical_align(&item)
+                 .unwrap_or(constraints.vertical_align);
+-            // §10.8.1 vertical-align positioning
++            // +spec:line-height:0fcfab - vertical-align property values (baseline, top, middle, bottom, sub, super, text-top, text-bottom, percentage, length)
+             let item_baseline_pos = match effective_align {
+                 // top: align top of aligned subtree with top of line box
+                 VerticalAlign::Top => line_top_y + item_ascent,
+-- 
+2.39.5 (Apple Git-154)
+

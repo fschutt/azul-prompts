@@ -1,0 +1,26 @@
+From 2beddbedbabe0ed56e7c9d872d2999db27acc6b8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:05:28 +0100
+Subject: [PATCH] spec(display-property): annotate anonymous box type with spec
+ reference
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..6613aa736 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -620,6 +620,7 @@ pub enum PseudoElement {
+ }
+ 
+ /// Types of anonymous boxes that can be generated
++// +spec:display-property:ae4f16 - anonymous boxes are treated as descendants alongside pseudo-elements
+ #[derive(Debug, Clone, Copy, PartialEq)]
+ pub enum AnonymousBoxType {
+     /// Anonymous block box wrapping inline content
+-- 
+2.39.5 (Apple Git-154)
+

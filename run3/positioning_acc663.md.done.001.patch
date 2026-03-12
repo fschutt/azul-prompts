@@ -1,0 +1,25 @@
+From 2126e3a24cb6806b9c952266f503501f02c1b303 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:38:44 +0100
+Subject: [PATCH] spec(positioning): annotate containing block definition
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index acc1640ba..e13608d1e 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -735,6 +735,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+     Ok(display_list)
+ }
+ 
++// +spec:positioning:acc663 - containing block definition: element boxes positioned relative to containing block
+ fn get_containing_block_for_node(
+     tree: &LayoutTree,
+     styled_dom: &StyledDom,
+-- 
+2.39.5 (Apple Git-154)
+

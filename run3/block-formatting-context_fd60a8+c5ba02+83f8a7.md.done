@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=42
+elapsed_secs=214
+
+--- AGENT OUTPUT ---
+- **block-formatting-context:fd60a8**: `ANNOTATED` — **FILES**: `layout/src/solver3/fc.rs` — Initial letter box in-flow in BFC; CSS types exist, initial-letter read at line 3005 and passed to text layout config.
+- **block-formatting-context:c5ba02**: `ANNOTATED` — **FILES**: `layout/src/solver3/fc.rs` — Initial letter inline flow layout (white space collapsing, letter-spacing suppression); infrastructure exists but detailed behavior not yet in text engine.
+- **block-formatting-context:83f8a7**: `ANNOTATED` — **FILES**: `layout/src/solver3/fc.rs` — Initial letter wrapping modes (none/all/first); `StyleInitialLetterWrap` enum exists in CSS types but not yet read in layout.

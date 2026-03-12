@@ -1,0 +1,10 @@
+action=IMPLEMENTED
+patches=1
+slot=25
+elapsed_secs=288
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:8f9f7e`
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added viewport overflow propagation in `create_node_from_dom` — when a root node (no parent) has `overflow: visible`, it's reinterpreted as `auto`; `clip` is reinterpreted as `hidden`, per CSS Overflow 3 §3.3.

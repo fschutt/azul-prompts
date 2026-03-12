@@ -1,0 +1,35 @@
+From 71bfe3817404dea9502f6a7e6d62c25118d0069e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:18:57 +0100
+Subject: [PATCH] spec(height-calculation): annotate percentage min/max-height
+ resolution
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add spec marker for CSS 2.2 §10.7 rule about percentage min-height and
+max-height. When containing block height depends on content and element
+is not absolutely positioned, percentage is treated as 0 (min-height)
+or none (max-height). Current code resolves percentages but doesn't
+yet distinguish explicit vs content-dependent containing block height.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..73a55fc9f 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1811,6 +1811,7 @@ fn apply_width_constraints(
+ 
+ /// Apply min-height and max-height constraints to tentative height
+ /// Per CSS 2.2 § 10.7: min-height overrides max-height if min > max
++// +spec:height-calculation:22a77a - percentage min/max-height resolved against containing block; if CB height depends on content and element is not absolutely positioned, percentage treated as 0 (min-height) or none (max-height)
+ fn apply_height_constraints(
+     styled_dom: &StyledDom,
+     id: NodeId,
+-- 
+2.39.5 (Apple Git-154)
+

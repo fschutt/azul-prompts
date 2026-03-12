@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=48
+elapsed_secs=84
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:591355`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: The paragraph is an introductory definition of bidirectionality; the codebase already supports bidi via `WritingModeContext.direction` (ltr/rtl), so I added a marker comment.

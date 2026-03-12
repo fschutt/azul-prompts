@@ -1,0 +1,27 @@
+From 56f669a7cbd1c4eb3104a3a4027170a4783e84b7 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:20:27 +0100
+Subject: [PATCH] spec(inline-formatting-context): annotate vertical-align
+ implementation for 686f8b
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..f33bc6c2d 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2858,7 +2858,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+ 
+     let overflow_behaviour = get_overflow_x(styled_dom, id, node_state).unwrap_or_default();
+ 
+-    // Get vertical-align from CSS property cache (defaults to Baseline per CSS spec)
++    // +spec:inline-formatting-context:686f8b - vertical-align shorthand: alignment-baseline + baseline-shift for inline boxes
+     let vertical_align = match get_vertical_align_property(styled_dom, id, node_state) {
+         MultiValue::Exact(v) => v,
+         _ => StyleVerticalAlign::default(),
+-- 
+2.39.5 (Apple Git-154)
+

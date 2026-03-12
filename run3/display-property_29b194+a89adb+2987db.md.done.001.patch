@@ -1,0 +1,40 @@
+From bb46abf981c098bcf2054216394c0ded1ac43cd5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:30:30 +0100
+Subject: [PATCH] spec(display-property): annotate baseline, initial-letter,
+ and font metrics code paths
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 1 +
+ layout/src/text3/cache.rs | 2 ++
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..2b1730507 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2999,6 +2999,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         StyleWhiteSpace::BreakSpaces => text3::cache::WhiteSpaceMode::BreakSpaces,
+     };
+ 
++    // +spec:display-property:a89adb - initial letter boxes from non-replaced inline boxes and atomic inlines
+     // Get initial-letter for drop caps
+     let initial_letter = styled_dom
+         .css_property_cache
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..f71d30a47 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6168,6 +6168,8 @@ pub fn get_item_vertical_metrics_approx(item: &ShapedItem) -> (f32, f32) {
+ 
+ /// Gets the ascent (distance from baseline to top) and descent (distance from baseline to bottom)
+ /// for a single item, incorporating half-leading from line-height.
++// +spec:display-property:29b194 - baseline determination for inline boxes (CSS Box Alignment 3 §9.1)
++// +spec:display-property:2987db - per-glyph font metrics impact inline box layout bounds (line-height: normal caveat not yet distinguished)
+ pub fn get_item_vertical_metrics(item: &ShapedItem, constraints: &UnifiedConstraints) -> (f32, f32) {
+     // (ascent, descent)
+     match item {
+-- 
+2.39.5 (Apple Git-154)
+

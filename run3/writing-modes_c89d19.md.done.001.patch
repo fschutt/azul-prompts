@@ -1,0 +1,27 @@
+From 2cfdb0667b3802401c8b8c52c74c8dd6f17b0f89 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 20:04:03 +0100
+Subject: [PATCH] spec(writing-modes): annotate initial-letter block-axis
+ positioning
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..15818d233 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2999,7 +2999,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         StyleWhiteSpace::BreakSpaces => text3::cache::WhiteSpaceMode::BreakSpaces,
+     };
+ 
+-    // Get initial-letter for drop caps
++    // +spec:writing-modes:c89d19 - initial-letter block-axis positioning: sink determines block offset
+     let initial_letter = styled_dom
+         .css_property_cache
+         .ptr
+-- 
+2.39.5 (Apple Git-154)
+

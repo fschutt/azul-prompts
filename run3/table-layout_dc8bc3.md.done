@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=21
+elapsed_secs=390
+
+--- AGENT OUTPUT ---
+- **TAG**: `table-layout:dc8bc3`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Separated borders model (border-spacing, empty-cells, hidden empty rows, collapsing border row-width) is already correctly implemented; added marker at the primary empty-cells/hidden-row check site.

@@ -1,0 +1,26 @@
+From a46566209da73d87c67f4269697244e3c244a323 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:22:50 +0100
+Subject: [PATCH] spec(line-breaking): annotate hyphens property soft wrap
+ control
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..c1627b37e 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -8278,6 +8278,7 @@ fn is_break_opportunity_with_word_break(item: &ShapedItem, word_break: WordBreak
+     if let ShapedItem::Break { .. } = item {
+         return true;
+     }
++    // +spec:line-breaking:432d5b - hyphens property controls soft wrap opportunities via hyphenation
+     // only when hyphens != none. With hyphens:none, soft hyphens do not create break points.
+     if hyphens != Hyphens::None {
+         if let ShapedItem::Cluster(c) = item {
+-- 
+2.39.5 (Apple Git-154)
+

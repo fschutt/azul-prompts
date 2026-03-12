@@ -1,0 +1,41 @@
+From 00ef95e34b22c6f8a1d4db9d729b2ce3414a1381 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:21:31 +0100
+Subject: [PATCH] spec(inline-formatting-context): annotate baseline alignment
+ and text-combine-upright
+
+Mark existing implementations of vertical-align/baseline alignment (e579b6,
+a01a75) and text-combine-upright layout rules (f4ef7d) in the IFC bridge code.
+All three features are correctly bridged to the text3 engine.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..62bd41efe 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2858,7 +2858,8 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+ 
+     let overflow_behaviour = get_overflow_x(styled_dom, id, node_state).unwrap_or_default();
+ 
+-    // Get vertical-align from CSS property cache (defaults to Baseline per CSS spec)
++    // +spec:inline-formatting-context:e579b6 - vertical-align / baseline alignment in inline context
++    // +spec:inline-formatting-context:a01a75 - dominant baseline alignment for atomic inlines
+     let vertical_align = match get_vertical_align_property(styled_dom, id, node_state) {
+         MultiValue::Exact(v) => v,
+         _ => StyleVerticalAlign::default(),
+@@ -3035,7 +3036,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         .map(|hp| hp.enabled)
+         .unwrap_or(false);
+ 
+-    // Get text-combine-upright for vertical text combination
++    // +spec:inline-formatting-context:f4ef7d - text-combine-upright layout rules (1em square composition)
+     let text_combine_upright = styled_dom
+         .css_property_cache
+         .ptr
+-- 
+2.39.5 (Apple Git-154)
+

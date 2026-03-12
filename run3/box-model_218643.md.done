@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=48
+elapsed_secs=111
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:218643`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The over-constrained inline dimension logic already correctly drops the end margin (margin-right in LTR, margin-left in RTL) based on the containing block's writing mode, in both BFC normal flow and absolute positioning code paths.

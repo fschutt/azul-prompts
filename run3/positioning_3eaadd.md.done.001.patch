@@ -1,0 +1,29 @@
+From 96a305cbf6609b2f0816db49c3d9a84074f3af18 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 11 Mar 2026 13:38:22 +0100
+Subject: [PATCH] =?UTF-8?q?spec(positioning):=20annotate=20table=20height?=
+ =?UTF-8?q?=20algorithm=20implementation=20(=C2=A717.5.3)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..26c89b4ee 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -4976,6 +4976,8 @@ fn compute_cell_baseline(cell_index: usize, tree: &LayoutTree) -> f32 {
+     used_size.height - padding_bottom - border_bottom
+ }
+ 
++// +spec:positioning:3eaadd - Table height algorithms (§17.5.3): row height = max of cell heights/MIN,
++//   rowspan distribution, vertical-align in table cells, cell baseline definition
+ /// Calculate row heights based on cell content after column widths are determined
+ fn calculate_row_heights<T: ParsedFontTrait>(
+     table_ctx: &mut TableLayoutContext,
+-- 
+2.39.5 (Apple Git-154)
+

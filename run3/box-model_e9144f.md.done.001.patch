@@ -1,0 +1,29 @@
+From 4c4cad13c493330d6ffd99a6c35f5a453c6a9da7 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 06:59:53 +0100
+Subject: [PATCH] =?UTF-8?q?spec(box-model):=20annotate=20bidi=20inline=20b?=
+ =?UTF-8?q?ox=20visual-order=20rendering=20(=C2=A78.6)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..cabdbf95e 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1731,6 +1731,7 @@ impl InlineBorderInfo {
+             || self.padding_left > 0.0
+     }
+ 
++    // +spec:box-model:e9144f - visual-order margin/border/padding for inline boxes in bidi context
+     /// Total left inset (border + padding), suppressed at split points per §8.6.
+     /// In LTR: left edge drawn on first fragment. In RTL: left edge drawn on last fragment.
+     pub fn left_inset(&self) -> f32 {
+-- 
+2.39.5 (Apple Git-154)
+

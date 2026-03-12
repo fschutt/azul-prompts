@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=25
+elapsed_secs=156
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:998063`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: The `display: list-item` behavior (generating a principal block box and a marker pseudo-element) is already correctly implemented at line 899 of `layout_tree.rs`; added spec marker comment.

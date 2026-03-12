@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=40
+elapsed_secs=183
+
+--- AGENT OUTPUT ---
+**table-layout:c5e446** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Fixed/auto table layout algorithm already implemented with column width distribution from first-row cells and equal division of remaining space.
+
+**table-layout:dcdf1b** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Separated borders model with empty-cells property and collapsing border conflict resolution already implemented.
+
+**table-layout:485791** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Six table layers (table, column-group, column, row-group, row, cell) already modeled via `BorderSource` enum with correct priority ordering.

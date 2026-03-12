@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=49
+elapsed_secs=175
+
+--- AGENT OUTPUT ---
+- **TAG**: `block-formatting-context:d52ce5`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Auto margins are already resolved using the containing block's `writing_mode` (line 783/1593), correctly centering block-level boxes including those establishing orthogonal flows, per the spec requirement.

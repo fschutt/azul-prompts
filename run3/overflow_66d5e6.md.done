@@ -1,0 +1,10 @@
+action=IMPLEMENTED
+patches=1
+slot=35
+elapsed_secs=376
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:66d5e6`
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/display_list.rs`
+- **DESCRIPTION**: Added visibility:hidden/collapse check to skip painting node background/border/content in the display list, while still allowing visible descendants to be painted (CSS 2.2 §11.2); the `clip: rect()` portion of the spec paragraph is a deprecated CSS 2.2 property not currently supported and not critical to implement.

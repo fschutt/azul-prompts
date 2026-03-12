@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=34
+elapsed_secs=108
+
+--- AGENT OUTPUT ---
+- **TAG**: `font-metrics:842d6a`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The `LayoutFontMetrics` struct already provides ascent/descent/line_gap from font metrics for precise spacing control (half-leading model), matching the spec paragraph's requirement of relying on font metrics rather than hard-coded lengths.

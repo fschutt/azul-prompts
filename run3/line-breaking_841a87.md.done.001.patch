@@ -1,0 +1,30 @@
+From f0f1a49c1d40c981163957bc47dde5d9fd9a928a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:24:26 +0100
+Subject: [PATCH] spec(line-breaking): annotate hyphens property implementation
+
+Add spec marker for line-breaking:841a87 at the Hyphens enum, which is
+the primary implementation site for CSS hyphens property (manual/auto
+modes, soft hyphen U+00AD handling, and language-aware automatic
+hyphenation).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..f14af012e 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1158,6 +1158,7 @@ pub enum OverflowWrap {
+     BreakWord,
+ }
+ 
++// +spec:line-breaking:841a87 - hyphens property: manual (U+00AD/U+2010 only) and auto (language-aware automatic hyphenation)
+ /// Controls whether hyphenation is allowed to create soft wrap opportunities.
+ #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+ pub enum Hyphens {
+-- 
+2.39.5 (Apple Git-154)
+

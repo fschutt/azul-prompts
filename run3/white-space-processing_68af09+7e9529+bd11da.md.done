@@ -1,0 +1,20 @@
+action=ANNOTATED
+patches=1
+slot=8
+elapsed_secs=154
+
+--- AGENT OUTPUT ---
+**TAG**: `white-space-processing:68af09`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: Trailing whitespace hanging logic (unconditional for pre-wrap soft breaks, conditional for forced breaks, none for break-spaces) already correctly implemented at cache.rs:7238.
+
+**TAG**: `white-space-processing:7e9529`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/fc.rs`
+**DESCRIPTION**: Segment break transformation rules (§4.1.3) — collapsing consecutive breaks, removing whitespace around breaks, ZWSP/CJK removal, and space conversion — already correctly implemented in `apply_segment_break_transform` at fc.rs:7127.
+
+**TAG**: `white-space-processing:bd11da`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/fc.rs`
+**DESCRIPTION**: The white-space property table behavior (new lines, spaces/tabs, wrapping, end-of-line spaces per value) already correctly implemented in the `split_text_for_whitespace` match at fc.rs:7336.

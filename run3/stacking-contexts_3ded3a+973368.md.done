@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=45
+elapsed_secs=226
+
+--- AGENT OUTPUT ---
+- **`stacking-contexts:3ded3a`**: `ANNOTATED` — **FILES**: `layout/src/solver3/display_list.rs` — The CSS 2.2 Appendix E definitions (tree order, stacking context tree structure) are implemented in `collect_stacking_contexts()` which builds the stacking context tree via preorder depth-first traversal.
+
+- **`stacking-contexts:973368`**: `ANNOTATED` — **FILES**: `layout/src/solver3/display_list.rs` — The full E.2 painting order (backgrounds/borders → negative z-index → in-flow non-positioned block descendants → non-positioned floats → z-index 0/auto → positive z-index) is correctly implemented in `generate_for_stacking_context()` at lines 1782-2010, with float vs non-float ordering handled in `paint_in_flow_descendants()`.

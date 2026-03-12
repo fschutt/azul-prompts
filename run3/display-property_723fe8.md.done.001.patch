@@ -1,0 +1,34 @@
+From aac18bdc91f2bd80c61f6d609c177a0a17b7cf91 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:31:12 +0100
+Subject: [PATCH] spec(display-property): annotate CSS table model display type
+ mapping
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
++spec:display-property:723fe8 - CSS 2.2 §17.2 table model display types,
+anonymous table object generation, and table-column non-rendering are all
+already implemented in determine_formatting_context_for_display and the
+process_table_*_children methods.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..ff486808a 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2307,6 +2307,7 @@ fn determine_formatting_context_for_display(
+             }
+         }
+         LayoutDisplay::InlineBlock => FormattingContext::InlineBlock,
++        // +spec:display-property:723fe8 - CSS 2.2 §17.2 table model: display types map to formatting contexts, table-column/column-group not rendered, anonymous table objects generated
+         LayoutDisplay::Table | LayoutDisplay::InlineTable => FormattingContext::Table,
+         LayoutDisplay::TableRowGroup
+         | LayoutDisplay::TableHeaderGroup
+-- 
+2.39.5 (Apple Git-154)
+

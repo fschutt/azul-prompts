@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=122
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-contents:568fe2`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The initial letter already participates in the same IFC as its line via the existing `initial_letter` integration in `layout_ifc_text()`; added spec marker comment.

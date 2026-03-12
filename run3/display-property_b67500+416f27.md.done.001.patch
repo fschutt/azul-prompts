@@ -1,0 +1,40 @@
+From c9041aef24080eead94362163dd8592ccde69306 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:33:26 +0100
+Subject: [PATCH] spec(display-property): annotate initial-letter size/sink
+ implementation
+
+Mark the initial-letter handling code with spec tags for the two
+paragraphs describing initial letter box creation and drop/raise sink
+defaults from css-inline-3.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..aeb06137d 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3000,6 +3000,8 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+     };
+ 
+     // Get initial-letter for drop caps
++    // +spec:display-property:b67500 - initial-letter size/sink: values other than normal make box an initial letter box (inline-level, in-flow)
++    // +spec:display-property:416f27 - initial-letter sink defaults to "drop" (sink = size floored) when omitted
+     let initial_letter = styled_dom
+         .css_property_cache
+         .ptr
+@@ -3009,7 +3011,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             use std::num::NonZeroUsize;
+             let sink = match il.sink {
+                 azul_css::corety::OptionU32::Some(s) => s,
+-                azul_css::corety::OptionU32::None => il.size,
++                azul_css::corety::OptionU32::None => il.size, // "drop" assumed: sink = size
+             };
+             text3::cache::InitialLetter {
+                 size: il.size as f32,
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,20 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=284
+
+--- AGENT OUTPUT ---
+**TAG**: `block-formatting-context:227171`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: Vertical glyph orientation with fallback metrics is handled in `apply_text_orientation`; UTR50 Tr/Tu character-level glyph substitution is a font shaping concern delegated to the shaping library.
+
+**TAG**: `block-formatting-context:df20a5`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: Mixed vertical orientation is supported via `TextOrientation::Mixed` enum and dispatched in `apply_text_orientation`; per-character UTR50 Vertical_Orientation classification occurs at the shaping layer.
+
+**TAG**: `block-formatting-context:9e7c79`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: `text-combine-upright` is fully implemented with `TextCombineUpright` enum, `CombinedText` logical items, and digit-sequence chunk processing that fits combined text within 1em.

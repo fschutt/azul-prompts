@@ -1,0 +1,29 @@
+From 7b5604e7a6e876aa21c356fe88cfedcdf3b13b67 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:58:01 +0100
+Subject: [PATCH] spec(width-calculation): annotate auto sizing resolution with
+ spec markers
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..d32d3be67 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1250,8 +1250,10 @@ pub fn calculate_used_size_for_node(
+         css_width
+     };
+ 
++    // +spec:width-calculation:50d67a - automatic sizing concepts (width/height auto resolution)
+     // Step 1: Resolve the CSS `width` property into a concrete pixel value.
+     // Percentage values for `width` are resolved against the containing block's width.
++    // +spec:width-calculation:febf0c - width/height "behaves as auto" when computed auto or percentage resolves against indefinite
+     let resolved_width = match css_width.unwrap_or_default() {
+         LayoutWidth::Auto => {
+             // CSS 2.2 §10.3.2: If 'width' has a computed value of 'auto', and the element
+-- 
+2.39.5 (Apple Git-154)
+

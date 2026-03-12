@@ -1,0 +1,26 @@
+From 5a122add7423bbed0ff51a0275f49fb84042c45d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:59:03 +0100
+Subject: [PATCH] spec(width-calculation): annotate auto width formula for
+ non-replaced blocks
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..53f9c3695 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1299,6 +1299,7 @@ pub fn calculate_used_size_for_node(
+                 | LayoutDisplay::ListItem
+                 | LayoutDisplay::Flex
+                 | LayoutDisplay::Grid => {
++                    // +spec:width-calculation:e2c8f6 - auto width for non-replaced blocks in normal flow per CSS2.1§10.3.3
+                     // For block-level non-replaced elements,
+                     // 'auto' width fills the containing block (minus margins, borders, padding).
+                     // CSS 2.2 §10.3.3: width = containing_block_width - margin_left -
+-- 
+2.39.5 (Apple Git-154)
+

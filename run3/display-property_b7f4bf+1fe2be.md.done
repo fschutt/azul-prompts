@@ -1,0 +1,15 @@
+action=ANNOTATED
+patches=1
+slot=17
+elapsed_secs=147
+
+--- AGENT OUTPUT ---
+**TAG**: `display-property:b7f4bf`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/layout_tree.rs`
+**DESCRIPTION**: The `AnonymousBoxType` enum already models both anonymous inline and block boxes as the spec's unified "anonymous boxes" concept.
+
+**TAG**: `display-property:1fe2be`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/layout_tree.rs`
+**DESCRIPTION**: `process_block_children` already correctly wraps consecutive inline runs (including anonymous text interspersed with inline elements like EM/STRONG) in anonymous block boxes when mixed with block-level children.

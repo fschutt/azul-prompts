@@ -1,0 +1,35 @@
+From 7c344590068f8684f8302d19d47ba238c8ae52da Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:35:54 +0100
+Subject: [PATCH] spec(floats): annotate float displacement and reflow
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..a9432bb82 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -245,6 +245,8 @@ impl FloatingContext {
+         self.floats.push(FloatBox { kind, rect, margin });
+     }
+ 
++    // +spec:floats:af94f2 - content displaced by float: line boxes shrink to avoid float margin boxes
++    // +spec:floats:e5961b - remaining text flows into vacated space via available_line_box_space
+     /// Finds the available space on the cross-axis for a line box at a given main-axis range.
+     ///
+     /// Returns a tuple of (`cross_start_offset`, `cross_end_offset`) relative to the
+@@ -646,6 +648,7 @@ fn resolve_explicit_dimension_height<T: ParsedFontTrait>(
+         .unwrap_or((None, false))
+ }
+ 
++// +spec:floats:15bfd9 - float:right positions element at line-right edge within BFC
+ /// Position a float within a BFC, considering existing floats.
+ /// Returns the LogicalRect (margin box) for the float.
+ fn position_float(
+-- 
+2.39.5 (Apple Git-154)
+

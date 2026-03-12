@@ -1,0 +1,33 @@
+From 11c538c051044cdc34588032aac742dee5dc7604 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 11 Mar 2026 13:36:22 +0100
+Subject: [PATCH] spec(positioning): annotate containing block logic for abspos
+ elements
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
++spec:positioning:2d0dbb - CSS 2.1 §10.1 containing block determination
+for absolutely positioned elements (nearest positioned ancestor's
+padding-box, or initial containing block).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..4fd9b0399 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -601,6 +601,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+ /// Helper to find the containing block for an absolutely positioned element.
+ /// CSS 2.1 Section 10.1: The containing block for absolutely positioned elements
+ /// is the padding box of the nearest positioned ancestor.
++// +spec:positioning:2d0dbb - containing block for abspos is padding-box of nearest positioned ancestor, or initial CB
+ ///
+ /// Returns a `LogicalRect` representing the padding-box of the nearest
+ /// positioned ancestor, or the viewport (initial containing block) if none exists.
+-- 
+2.39.5 (Apple Git-154)
+

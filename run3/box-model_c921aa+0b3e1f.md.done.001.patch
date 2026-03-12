@@ -1,0 +1,39 @@
+From 7fe6fc5028be5747c4b7b366bcd378067bab9347 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:23:58 +0100
+Subject: [PATCH] spec(box-model): annotate auto margin and inline box height
+ implementations
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 1 +
+ layout/src/text3/cache.rs      | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index df3fb6ed8..74de2d406 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -129,6 +129,7 @@ impl UnresolvedMargin {
+     pub fn resolve(&self, ctx: &ResolutionContext) -> f32 {
+         match self {
+             UnresolvedMargin::Zero => 0.0,
++            // +spec:box-model:c921aa - auto margin-top/bottom used value is 0 for block-level non-replaced elements in normal flow
+             UnresolvedMargin::Auto => 0.0, // Auto is handled separately in layout
+             UnresolvedMargin::Length(pv) => pv.resolve_with_context(ctx, PropertyContext::Margin),
+         }
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..a16b3e21f 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6180,6 +6180,7 @@ pub fn get_item_vertical_metrics(item: &ShapedItem, constraints: &UnifiedConstra
+                 let half_leading = (c.style.line_height - ad) / 2.0;
+                 return (constraints.strut_ascent + half_leading, constraints.strut_descent + half_leading);
+             }
++            // +spec:box-model:0b3e1f - inline non-replaced box height uses only line-height, not vertical padding/border/margin
+             // §10.8.1: for each glyph determine A, D from font metrics,
+             // then L = line-height - (A + D), and adjust: A' = A + L/2, D' = D + L/2.
+             // Note: L may be negative.
+-- 
+2.39.5 (Apple Git-154)
+

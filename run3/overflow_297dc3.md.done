@@ -1,0 +1,10 @@
+action=IMPLEMENTED
+patches=1
+slot=14
+elapsed_secs=366
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:297dc3`
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `css/src/props/layout/overflow.rs`
+- **DESCRIPTION**: Added `StyleClipRect` type with `resolve()` method implementing the CSS 2.2 `clip: rect()` auto-to-border-box edge resolution; the type is not yet wired through the codegen property system but provides the core logic for when it is.

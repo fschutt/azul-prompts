@@ -1,0 +1,100 @@
+From 517b82b1190e8421bed242cc7c3bebb57d46b19d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:42:43 +0100
+Subject: [PATCH] spec(overflow): implement text-box shorthand CSS property
+
+Add the `text-box` shorthand to CombinedCssPropertyType, which expands
+to `text-box-trim` and `text-box-edge` longhands per CSS Inline 3 spec.
+Handles "normal" keyword (trim=none, edge=auto) and the spec rule that
+omitting trim defaults to "both" rather than the initial value "none".
+
++spec:overflow:33aaf7
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/property.rs | 41 ++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 40 insertions(+), 1 deletion(-)
+
+diff --git a/css/src/props/property.rs b/css/src/props/property.rs
+index e2a5d50bc..7712ed0d7 100644
+--- a/css/src/props/property.rs
++++ b/css/src/props/property.rs
+@@ -45,7 +45,7 @@ use crate::{
+     },
+ };
+ 
+-const COMBINED_CSS_PROPERTIES_KEY_MAP: [(CombinedCssPropertyType, &'static str); 24] = [
++const COMBINED_CSS_PROPERTIES_KEY_MAP: [(CombinedCssPropertyType, &'static str); 25] = [
+     (CombinedCssPropertyType::BorderRadius, "border-radius"),
+     (CombinedCssPropertyType::Overflow, "overflow"),
+     (CombinedCssPropertyType::Padding, "padding"),
+@@ -70,6 +70,7 @@ const COMBINED_CSS_PROPERTIES_KEY_MAP: [(CombinedCssPropertyType, &'static str);
+     (CombinedCssPropertyType::Columns, "columns"),
+     (CombinedCssPropertyType::GridArea, "grid-area"),
+     (CombinedCssPropertyType::ColumnRule, "column-rule"),
++    (CombinedCssPropertyType::TextBox, "text-box"),
+ ];
+ 
+ const CSS_PROPERTY_KEY_MAP: [(CssPropertyType, &'static str); 175] = [
+@@ -496,6 +497,7 @@ pub enum CombinedCssPropertyType {
+     Columns,
+     ColumnRule,
+     GridArea,
++    TextBox,
+ }
+ 
+ impl fmt::Display for CombinedCssPropertyType {
+@@ -3208,6 +3210,12 @@ pub fn parse_combined_css_property<'a>(
+                 CssPropertyType::ColumnRuleColor,
+             ]
+         }
++        TextBox => {
++            vec![
++                CssPropertyType::TextBoxTrim,
++                CssPropertyType::TextBoxEdge,
++            ]
++        }
+     };
+ 
+     // For Overflow, "auto" is a typed value (LayoutOverflow::Auto), not the generic CSS keyword,
+@@ -3713,6 +3721,37 @@ pub fn parse_combined_css_property<'a>(
+                 ),
+             ])
+         }
++        // +spec:overflow:33aaf7 - text-box shorthand: "normal" sets trim=none/edge=auto,
++        // omitting trim defaults to "both", omitting edge defaults to "auto"
++        TextBox => {
++            let trimmed = value.trim();
++            if trimmed == "normal" {
++                return Ok(vec![
++                    CssProperty::TextBoxTrim(CssPropertyValue::Exact(StyleTextBoxTrim::None)),
++                    CssProperty::TextBoxEdge(CssPropertyValue::Exact(StyleTextBoxEdge::Auto)),
++                ]);
++            }
++            let parts: Vec<&str> = trimmed.split_whitespace().collect();
++            let mut trim_val = None;
++            let mut edge_val = None;
++            for part in &parts {
++                if let Ok(t) = parse_style_text_box_trim(part) {
++                    trim_val = Some(t);
++                } else if let Ok(e) = parse_style_text_box_edge(part) {
++                    edge_val = Some(e);
++                } else {
++                    return Err(CssParsingError::InvalidValue(InvalidValueErr(value)));
++                }
++            }
++            // Per spec: omitting trim defaults to "both" (not the initial "none")
++            let trim = trim_val.unwrap_or(StyleTextBoxTrim::TrimBoth);
++            // Per spec: omitting edge defaults to "auto" (the initial value)
++            let edge = edge_val.unwrap_or(StyleTextBoxEdge::Auto);
++            Ok(vec![
++                CssProperty::TextBoxTrim(CssPropertyValue::Exact(trim)),
++                CssProperty::TextBoxEdge(CssPropertyValue::Exact(edge)),
++            ])
++        }
+     }
+ }
+ 
+-- 
+2.39.5 (Apple Git-154)
+

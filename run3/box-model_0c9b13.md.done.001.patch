@@ -1,0 +1,29 @@
+From 182004c9fb4a88350175dfa8627f8486978c6339 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:19:15 +0100
+Subject: [PATCH] =?UTF-8?q?spec(box-model):=20annotate=20float=20line-box?=
+ =?UTF-8?q?=20shortening=20per=20CSS=202.2=20=C2=A79.8.3?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..f3b7916eb 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -245,6 +245,7 @@ impl FloatingContext {
+         self.floats.push(FloatBox { kind, rect, margin });
+     }
+ 
++    // +spec:box-model:0c9b13 - line boxes next to floats are shortened to make room
+     /// Finds the available space on the cross-axis for a line box at a given main-axis range.
+     ///
+     /// Returns a tuple of (`cross_start_offset`, `cross_end_offset`) relative to the
+-- 
+2.39.5 (Apple Git-154)
+

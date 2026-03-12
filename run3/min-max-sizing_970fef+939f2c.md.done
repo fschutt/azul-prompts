@@ -1,0 +1,15 @@
+action=IMPLEMENTED
+patches=1
+slot=40
+elapsed_secs=275
+
+--- AGENT OUTPUT ---
+**TAG**: `min-max-sizing:970fef`
+**ACTION**: `IMPLEMENTED`
+**FILES**: `layout/src/solver3/sizing.rs`
+**DESCRIPTION**: Added min-width/min-height `<length>` clamping to intrinsic size calculation in `calculate_intrinsic_recursive`, so min-content/max-content sizes are floored by CSS min-width/min-height when set as absolute lengths.
+
+**TAG**: `min-max-sizing:939f2c`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/sizing.rs`
+**DESCRIPTION**: The `apply_constraint_violation_table` function already implements all 10 constraint violation cases from CSS 2.2 §10.4, handling aspect-ratio preservation with min/max constraints for replaced elements.

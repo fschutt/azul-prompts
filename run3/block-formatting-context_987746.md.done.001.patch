@@ -1,0 +1,26 @@
+From 8515748c35db7c41b10576c1151a7e059986702a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:18:11 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate text-orientation
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..24636a6b3 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2884,6 +2884,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             text3::cache::VerticalAlign::Offset(offset)
+         }
+     };
++    // +spec:block-formatting-context:987746 - text-orientation property (mixed/upright/sideways) for vertical writing modes
+     let text_orientation = match get_text_orientation_property(styled_dom, id, node_state) {
+         MultiValue::Exact(o) => match o {
+             StyleTextOrientation::Mixed => text3::cache::TextOrientation::Mixed,
+-- 
+2.39.5 (Apple Git-154)
+

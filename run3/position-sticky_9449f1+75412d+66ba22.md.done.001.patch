@@ -1,0 +1,210 @@
+From 57daeb540ac13a8ef94f98dd9ab38958f2c23271 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:19:40 +0100
+Subject: [PATCH] spec(position-sticky): implement sticky positioning and
+ stacking context
+
+- Add adjust_sticky_positions() to clamp sticky elements based on scroll
+  offset and inset properties (top/right/bottom/left from scrollport edge)
+- Fix establishes_stacking_context() to include Sticky (was only Fixed)
+- Wire sticky adjustment into layout pipeline between relative and absolute passes
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs |   7 +-
+ layout/src/solver3/mod.rs          |  11 +++
+ layout/src/solver3/positioning.rs  | 131 +++++++++++++++++++++++++++++
+ 3 files changed, 146 insertions(+), 3 deletions(-)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..88da17b90 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -3716,7 +3716,8 @@ where
+         let position = get_position_type(self.ctx.styled_dom, Some(dom_id));
+         let z_auto = crate::solver3::getters::is_z_index_auto(self.ctx.styled_dom, Some(dom_id));
+ 
+-        if position == LayoutPosition::Fixed {
++        // +spec:position-sticky:66ba22 - fixed and sticky positioned boxes form a stacking context
++        if position == LayoutPosition::Fixed || position == LayoutPosition::Sticky {
+             return true;
+         }
+ 
+@@ -3784,8 +3785,8 @@ pub fn node_establishes_stacking_context(
+     let position = crate::solver3::positioning::get_position_type(styled_dom, Some(dom_id));
+     let z_auto = crate::solver3::getters::is_z_index_auto(styled_dom, Some(dom_id));
+ 
+-    // Fixed positioning always creates stacking context
+-    if position == LayoutPosition::Fixed {
++    // +spec:position-sticky:66ba22 - fixed and sticky positioned boxes form a stacking context
++    if position == LayoutPosition::Fixed || position == LayoutPosition::Sticky {
+         return true;
+     }
+     // Absolute with explicit z-index creates stacking context
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index acc1640ba..b0a740f0d 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -692,6 +692,17 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+         viewport,
+     )?;
+ 
++    // --- Step 3.25: Adjust Sticky Positioned Elements ---
++    // Sticky elements are laid out in normal flow, then their visual position
++    // is clamped based on scroll offset and inset properties.
++    positioning::adjust_sticky_positions(
++        &mut ctx,
++        &new_tree,
++        &mut calculated_positions,
++        scroll_offsets,
++        viewport,
++    )?;
++
+     // --- Step 3.5: Position Out-of-Flow Elements ---
+     // This must be done AFTER adjusting relative positions, so that absolutely
+     // positioned elements are positioned relative to the final (post-adjustment)
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..da09903a1 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -598,6 +598,137 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+     Ok(())
+ }
+ 
++/// Adjusts positions of sticky-positioned elements based on scroll offset.
++///
++/// Sticky positioning works like relative positioning, but the element's position
++/// is constrained by its inset properties (top/right/bottom/left) relative to the
++/// nearest scrollport (scroll container ancestor).
++///
++/// +spec:position-sticky:9449f1 - for sticky positioning, insets represent offsets from scrollport edge
++/// +spec:position-sticky:75412d - multiple sticky boxes in same container offset independently
++pub fn adjust_sticky_positions<T: ParsedFontTrait>(
++    ctx: &mut LayoutContext<'_, T>,
++    tree: &LayoutTree,
++    calculated_positions: &mut super::PositionVec,
++    scroll_offsets: &BTreeMap<NodeId, ScrollPosition>,
++    viewport: LogicalRect,
++) -> Result<()> {
++    for node_index in 0..tree.nodes.len() {
++        let node = &tree.nodes[node_index];
++        let position_type = get_position_type(ctx.styled_dom, node.dom_node_id);
++
++        if position_type != LayoutPosition::Sticky {
++            continue;
++        }
++
++        let dom_id = match node.dom_node_id {
++            Some(id) => id,
++            None => continue,
++        };
++
++        // The containing block for percentage resolution is the parent's content box
++        let containing_block_size = node.parent
++            .and_then(|parent_idx| tree.get(parent_idx))
++            .map(|parent_node| {
++                let parent_wm = parent_node.dom_node_id
++                    .map(|pid| {
++                        let ps = &ctx.styled_dom.styled_nodes.as_container()[pid].styled_node_state;
++                        get_writing_mode(ctx.styled_dom, pid, ps).unwrap_or_default()
++                    })
++                    .unwrap_or_default();
++                let parent_used_size = parent_node.used_size.unwrap_or_default();
++                parent_node.box_props.inner_size(parent_used_size, parent_wm)
++            })
++            .unwrap_or(viewport.size);
++
++        let offsets = resolve_position_offsets(ctx.styled_dom, Some(dom_id), containing_block_size);
++
++        // Find the nearest scroll container ancestor to get its scroll offset
++        let scroll_offset = find_nearest_scroll_offset(tree, node_index, scroll_offsets);
++
++        let Some(current_pos) = calculated_positions.get_mut(node_index) else {
++            continue;
++        };
++
++        // The sticky element's static position is already computed.
++        // We clamp it so that the specified inset distances from the scrollport
++        // edges are maintained as constraints.
++        //
++        // For example, if top: 10px is set, the element should not scroll above
++        // 10px from the top of the scrollport.
++        let static_pos = *current_pos;
++
++        // Apply sticky constraint: each inset value acts as a minimum distance
++        // from that edge of the scrollport.
++        if let Some(top_inset) = offsets.top {
++            // Element should not go above (scrollport_top + top_inset)
++            let min_y = scroll_offset.y + top_inset;
++            if current_pos.y < min_y {
++                current_pos.y = min_y;
++            }
++        }
++
++        if let Some(bottom_inset) = offsets.bottom {
++            // Element should not go below (scrollport_bottom - bottom_inset - element_height)
++            let element_height = node.used_size.map(|s| s.height).unwrap_or(0.0);
++            let max_y = scroll_offset.y + containing_block_size.height - bottom_inset - element_height;
++            if current_pos.y > max_y {
++                current_pos.y = max_y;
++            }
++        }
++
++        if let Some(left_inset) = offsets.left {
++            let min_x = scroll_offset.x + left_inset;
++            if current_pos.x < min_x {
++                current_pos.x = min_x;
++            }
++        }
++
++        if let Some(right_inset) = offsets.right {
++            let element_width = node.used_size.map(|s| s.width).unwrap_or(0.0);
++            let max_x = scroll_offset.x + containing_block_size.width - right_inset - element_width;
++            if current_pos.x > max_x {
++                current_pos.x = max_x;
++            }
++        }
++
++        if *current_pos != static_pos {
++            ctx.debug_log(&format!(
++                "Adjusted sticky element #{} from {:?} to {:?}",
++                node_index, static_pos, *current_pos
++            ));
++        }
++    }
++    Ok(())
++}
++
++/// Find the scroll offset of the nearest scroll container ancestor.
++/// Returns the scroll offset as a LogicalPosition (how far the content has scrolled).
++fn find_nearest_scroll_offset(
++    tree: &LayoutTree,
++    node_index: usize,
++    scroll_offsets: &BTreeMap<NodeId, ScrollPosition>,
++) -> LogicalPosition {
++    let mut parent = tree.get(node_index).and_then(|n| n.parent);
++    while let Some(pidx) = parent {
++        if let Some(pnode) = tree.get(pidx) {
++            if let Some(dom_id) = pnode.dom_node_id {
++                if let Some(scroll_pos) = scroll_offsets.get(&dom_id) {
++                    // The scroll offset is the difference between the children rect
++                    // origin and the parent rect origin
++                    let offset_x = scroll_pos.children_rect.origin.x - scroll_pos.parent_rect.origin.x;
++                    let offset_y = scroll_pos.children_rect.origin.y - scroll_pos.parent_rect.origin.y;
++                    return LogicalPosition::new(offset_x, offset_y);
++                }
++            }
++            parent = pnode.parent;
++        } else {
++            break;
++        }
++    }
++    LogicalPosition::zero()
++}
++
+ /// Helper to find the containing block for an absolutely positioned element.
+ /// CSS 2.1 Section 10.1: The containing block for absolutely positioned elements
+ /// is the padding box of the nearest positioned ancestor.
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,15 @@
+action=ANNOTATED
+patches=1
+slot=18
+elapsed_secs=96
+
+--- AGENT OUTPUT ---
+**TAG**: `text-alignment-spacing:d668fc`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: Letter-spacing is correctly scoped per-element because each cluster carries its own style, so spacing only applies between characters within that element.
+
+**TAG**: `text-alignment-spacing:8dbb78`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: Zero computed letter-spacing yielding "normal" resolved value is a CSSOM concern; in layout, `Spacing::Px(0)` already adds no extra spacing, equivalent to normal.

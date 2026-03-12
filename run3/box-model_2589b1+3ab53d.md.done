@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=22
+elapsed_secs=151
+
+--- AGENT OUTPUT ---
+**box-model:2589b1** | `ANNOTATED` | `layout/src/solver3/geometry.rs` | `inner_size()` already subtracts border+padding from the border-box and floors at 0, matching the spec.
+
+**box-model:3ab53d** | `ANNOTATED` | `layout/src/solver3/geometry.rs` | Same `.max(0.0)` call ensures content-box floors at 0px when padding+border exceeds the specified border-box size.

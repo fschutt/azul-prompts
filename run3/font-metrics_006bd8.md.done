@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=23
+elapsed_secs=105
+
+--- AGENT OUTPUT ---
+- **TAG**: `font-metrics:006bd8`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The `LayoutFontMetrics::baseline_scaled()` method already implements the spec's concept of reading baseline positions from font design coordinate space and scaling with font size.

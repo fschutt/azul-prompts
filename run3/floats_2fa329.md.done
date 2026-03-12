@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=12
+elapsed_secs=95
+
+--- AGENT OUTPUT ---
+- **TAG**: `floats:2fa329`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The `FloatingContext` struct and its methods (`position_float`, `available_line_box_space`, `clearance_offset`) already correctly implement float left/right shifting, content flow along float sides, and the `clear` property — added marker comment at the primary site.

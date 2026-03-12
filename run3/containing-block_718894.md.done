@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=20
+elapsed_secs=106
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:718894`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: The `get_containing_block_for_node` function already correctly derives the containing block from the parent's content-box edges (margin-box position + border + padding) and returns the viewport as the initial containing block for the root element, matching the spec's definitions.

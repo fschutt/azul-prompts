@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=28
+elapsed_secs=87
+
+--- AGENT OUTPUT ---
+**TAG**: `text-alignment-spacing:97b93a`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/fc.rs`
+**DESCRIPTION**: The `direction` property is already correctly read and passed to the text layout engine, where `resolve_effective_alignment` falls back to `TextAlign::Start` (direction-dependent) for the incomplete last line under `text-align: justify`.

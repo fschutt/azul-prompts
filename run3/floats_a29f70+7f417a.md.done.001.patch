@@ -1,0 +1,34 @@
+From b929d7283df0c68806f7c1495678940e956f0795 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:35:37 +0100
+Subject: [PATCH] spec(floats): annotate float overlap and clear property
+ implementations
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..1c19548f6 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -286,6 +286,7 @@ impl FloatingContext {
+     }
+ 
+     /// Returns the main-axis offset needed to be clear of floats of the given type.
++    // +spec:floats:7f417a - clear property prevents content from flowing next to floats
+     // (clearance = amount to place border edge even with bottom outer edge of lowest
+     // float to be cleared); clearance can be negative per spec example 2
+     pub fn clearance_offset(
+@@ -1467,6 +1468,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         // with 'overflow' other than 'visible') must not overlap any floats in the same block
+         // formatting context as the element itself."
+ 
++        // +spec:floats:a29f70 - BFC roots, tables, and block-level replaced elements must not overlap float margin boxes
+         let child_node = tree.get(child_index).ok_or(LayoutError::InvalidTree)?;
+         let avoids_floats = establishes_new_bfc(ctx, child_node)
+             || is_block_level_replaced(ctx, child_node);
+-- 
+2.39.5 (Apple Git-154)
+

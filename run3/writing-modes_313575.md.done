@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=21
+elapsed_secs=108
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:313575`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The alignment-baseline behavior (inline-level boxes aligning baselines within parent inline box's alignment context along the inline axis) is already implemented via the `vertical-align` property handling in the IFC layout code; added spec marker at the baseline alignment dispatch site. SVG-specific parts (legacy aliases, SVG text position) are not applicable.

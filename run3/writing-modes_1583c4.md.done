@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=29
+elapsed_secs=255
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:1583c4`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: The min-content inline size definition (size fitting contents with all soft wraps taken) is already correctly implemented in `IntrinsicSizes.min_content_width`; added spec marker comment.

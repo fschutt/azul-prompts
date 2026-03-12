@@ -1,0 +1,28 @@
+From 6f9ae75be162c601d4a8366a2dda832433dc988e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:59:47 +0100
+Subject: [PATCH] spec(writing-modes): annotate bidi-aware line box start/end
+ edge resolution
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/knuth_plass.rs | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index c3263d417..4254880b6 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -498,8 +498,7 @@ fn position_lines_from_breaks(
+                             .count() as f32)
+         };
+ 
+-        // Resolve the physical alignment here, inside the function,
+-        // just like in position_one_line
++        // +spec:writing-modes:155a06 - resolve start/end edges of line box per bidi direction
+         let physical_align = match (effective_align, base_direction) {
+             (TextAlign::Start, BidiDirection::Ltr) => TextAlign::Left,
+             (TextAlign::Start, BidiDirection::Rtl) => TextAlign::Right,
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,33 @@
+From 7b98176df30e406c45074fde3dd06d7e813bf21b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:01:43 +0100
+Subject: [PATCH] spec(box-model): annotate cyclic percentage margin/padding
+ handling
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The code already correctly handles css-sizing-3 §5.2.1 by resolving
+percentage margins/padding against a zero-sized containing block during
+intrinsic sizing, effectively treating them as 0.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..6e89c48d5 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1767,6 +1767,7 @@ fn create_resolution_context(
+         element_font_size,
+         parent_font_size,
+         root_font_size,
++        // +spec:box-model:ec6466 - percentage margins/padding resolve to 0 when containing block is unknown (intrinsic sizing), breaking cyclic dependencies per css-sizing-3 §5.2.1
+         containing_block_size: containing_block_size.unwrap_or(PhysicalSize::new(0.0, 0.0)),
+         element_size: None, // Not yet laid out
+         viewport_size: PhysicalSize::new(viewport_size.width, viewport_size.height),
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=39
+elapsed_secs=316
+
+--- AGENT OUTPUT ---
+**TAG**: `width-calculation:972e86` — **ACTION**: `ANNOTATED` — **FILES**: `layout/src/solver3/sizing.rs` — **DESCRIPTION**: §10.3.1 inline non-replaced width override already correctly implemented at line 1244.
+
+**TAG**: `width-calculation:25c2fc` — **ACTION**: `ANNOTATED` — **FILES**: `layout/src/solver3/fc.rs` — **DESCRIPTION**: §10.3.3 block-level auto margin centering, over-constrained direction-based resolution, and float shrink-to-fit all correctly implemented.
+
+**TAG**: `width-calculation:c62d35` — **ACTION**: `ANNOTATED` — **FILES**: `layout/src/solver3/sizing.rs` — **DESCRIPTION**: §10.3.2 replaced element auto width using intrinsic width (with 300px fallback in intrinsic computation) already correctly implemented at line 1260.

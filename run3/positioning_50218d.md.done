@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=16
+elapsed_secs=417
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:50218d`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Both absolute (top margin edge offset from containing block) and relative (offset from static position) top property handling are correctly implemented; added marker comments at both sites.

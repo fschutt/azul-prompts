@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=22
+elapsed_secs=73
+
+--- AGENT OUTPUT ---
+The spec paragraph is about the `initial-letter` CSS property's applicability rules — specifically that it only applies to the first `::first-letter` pseudo-element and ignores styling on ancestors already styled as initial letters and second siblings. This is a CSS Inline Layout Level 3 feature about initial-letter behavior, not about containing block establishment.
+
+The `initial-letter` property exists in the codebase but this paragraph describes UA-level applicability rules for which elements the property takes effect on (first-letter pseudo-elements, ancestor/sibling filtering). This is about pseudo-element selection and cascade behavior, not layout computation that our solver handles.
+
+**TAG**: `containing-block:dbef58`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes `initial-letter` applicability rules for pseudo-element selection and cascade filtering (ancestor/sibling logic), which is UA stylesheet and selector behavior outside our layout solver's scope.

@@ -1,0 +1,34 @@
+From 473a19ef6afc2b496d0180188ba4fbfd6f7cf115 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:22:20 +0100
+Subject: [PATCH] spec(box-model): annotate box-sizing and stretch-fit
+ implementations
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..5ca7d226d 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1299,6 +1299,7 @@ pub fn calculate_used_size_for_node(
+                 | LayoutDisplay::ListItem
+                 | LayoutDisplay::Flex
+                 | LayoutDisplay::Grid => {
++                    // +spec:box-model:30b4d0 - stretch fit: available size minus margins (auto as zero), border, padding, floored at zero
+                     // For block-level non-replaced elements,
+                     // 'auto' width fills the containing block (minus margins, borders, padding).
+                     // CSS 2.2 §10.3.3: width = containing_block_width - margin_left -
+@@ -1504,6 +1505,7 @@ pub fn calculate_used_size_for_node(
+         (cw, ch)
+     };
+ 
++    // +spec:box-model:cc170b - box-sizing: border-box includes padding+border in specified size; content-box adds them outside; content size floored at zero
+     // Step 4: Convert to border-box dimensions, respecting box-sizing property
+     // CSS box-sizing:
+     // - content-box (default): width/height set content size, border+padding are added
+-- 
+2.39.5 (Apple Git-154)
+

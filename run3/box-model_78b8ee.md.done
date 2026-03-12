@@ -1,0 +1,16 @@
+action=COMPLETED
+patches=0
+slot=27
+elapsed_secs=112
+
+--- AGENT OUTPUT ---
+The spec paragraph is about:
+1. Alignment points for initial letters based on border edges and content script properties
+2. **UA default stylesheet** rules for `initial-letter-align` based on language/script tags
+
+The codebase has `initial-letter` sizing/exclusion implemented but does NOT use `initial-letter-align` in the layout. However, the spec paragraph is primarily about UA default stylesheet rules (the `[lang]:lang(...)` CSS rules), which per the task instructions falls under "UA defaults" → NOT_APPLICABLE.
+
+**TAG**: `box-model:78b8ee`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes UA default stylesheet rules for `initial-letter-align` based on language tags and baseline alignment point selection from font metrics — both are UA-level concerns outside this layout engine's scope.

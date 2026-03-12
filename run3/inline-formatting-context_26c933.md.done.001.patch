@@ -1,0 +1,26 @@
+From d6a071f0f31092d2b00edec64353fabd7f4e6820 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:19:53 +0100
+Subject: [PATCH] spec(inline-formatting-context): annotate abstract dimension
+ terminology
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index df3fb6ed8..7915d7579 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -190,6 +190,7 @@ impl UnresolvedEdge<PixelValue> {
+ /// Parameters needed to resolve CSS values to pixels.
+ #[derive(Debug, Clone, Copy)]
+ pub struct ResolutionParams {
++    // +spec:inline-formatting-context:26c933 - LogicalSize maps inline/block dimensions to physical width/height per writing mode
+     /// The containing block size (for % resolution)
+     pub containing_block: LogicalSize,
+     /// The viewport size (for vh/vw resolution)
+-- 
+2.39.5 (Apple Git-154)
+

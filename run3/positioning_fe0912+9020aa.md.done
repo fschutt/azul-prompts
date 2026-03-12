@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=357
+
+--- AGENT OUTPUT ---
+**positioning:fe0912** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Clearance computation in `clearance_offset()` correctly places border edge below bottom outer edge of cleared floats, and constraint #10 for floats with `clear` is handled at line 998-1004.
+
+**positioning:9020aa** — `ANNOTATED` — `layout/src/solver3/positioning.rs` — The check `position == Absolute || position == Fixed` at line 140 correctly implements the spec definition that "absolutely positioned" covers both values.

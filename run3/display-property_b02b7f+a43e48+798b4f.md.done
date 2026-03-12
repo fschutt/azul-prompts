@@ -1,0 +1,13 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=188
+
+--- AGENT OUTPUT ---
+**Summary:**
+
+- **display-property:b02b7f** — `ANNOTATED` — `layout/src/solver3/layout_tree.rs` — All table display types already correctly mapped to formatting contexts, including table-column treated as display:none.
+
+- **display-property:a43e48** — `ANNOTATED` — `css/src/props/layout/display.rs` — `is_inline_level()` already includes `InlineTable`, matching the spec's inline-level table behavior.
+
+- **display-property:798b4f** — `ANNOTATED` — `css/src/props/layout/display.rs` — `creates_table_context()` already identifies both `Table` and `InlineTable` as establishing a table formatting context.

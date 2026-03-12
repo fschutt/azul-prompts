@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=164
+
+--- AGENT OUTPUT ---
+**TAG**: `height-calculation:c5af64`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/fc.rs`
+**DESCRIPTION**: The `check_scrollbar_necessity` function already correctly implements the spec requirement by starting with no scrollbars assumed and only adding them when `overflow: auto` content actually exceeds the container size; the outer reflow loop in `mod.rs` handles re-layout if scrollbar state changes.

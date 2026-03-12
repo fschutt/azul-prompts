@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=33
+elapsed_secs=176
+
+--- AGENT OUTPUT ---
+**TAG**: `display-contents:434de8`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/display_list.rs`
+**DESCRIPTION**: The E.2 painting order (negative z-index → in-flow → z-index 0/auto → positive z-index, sorted by z-index then tree order) is already correctly implemented in `generate_for_stacking_context`; added marker comment at the primary implementation site.

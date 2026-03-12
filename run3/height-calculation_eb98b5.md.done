@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=33
+elapsed_secs=346
+
+--- AGENT OUTPUT ---
+**TAG**: `height-calculation:eb98b5`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: Multi-font line-height is already handled by iterating per-glyph font metrics and taking the max ascent/descent in `get_item_vertical_metrics` (line 6186).

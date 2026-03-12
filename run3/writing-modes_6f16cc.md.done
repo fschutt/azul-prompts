@@ -1,0 +1,10 @@
+action=FIXED
+patches=1
+slot=34
+elapsed_secs=344
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:6f16cc`
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Updated `is_hanging_punctuation()` to include the complete list of stop/comma Unicode characters from CSS Text 3 §8.2.1 (Arabic, CJK, fullwidth, small, halfwidth variants) and added spec marker; the bidirectionality/line-box direction note at the end of the paragraph is already handled by the existing `BidiDirection` plumbing in the text shaper.

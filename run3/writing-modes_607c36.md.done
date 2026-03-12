@@ -1,0 +1,10 @@
+action=COMPLETED
+patches=0
+slot=17
+elapsed_secs=67
+
+--- AGENT OUTPUT ---
+**TAG**: `writing-modes:607c36`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is purely advisory guidance about when authors should use `direction`/`unicode-bidi` properties (recommending DTD designers only) — it contains no implementation requirements; the `StyleDirection` enum already exists at `css/src/props/style/text.rs:456`.

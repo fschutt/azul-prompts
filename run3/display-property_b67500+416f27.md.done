@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=34
+elapsed_secs=162
+
+--- AGENT OUTPUT ---
+- **`display-property:b67500`**: `ANNOTATED` | **FILES**: `layout/src/solver3/fc.rs` | Initial-letter size/sink handling already implemented; annotated at the site where the initial letter box is constructed as an inline-level in-flow box.
+
+- **`display-property:416f27`**: `ANNOTATED` | **FILES**: `layout/src/solver3/fc.rs` | The "drop assumed" default (sink = size when omitted) is correctly implemented; annotated at the same site.

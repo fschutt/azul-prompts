@@ -1,0 +1,8 @@
+action=ANNOTATED
+patches=1
+slot=8
+elapsed_secs=133
+
+--- AGENT OUTPUT ---
+- **white-space-processing:6eb1a2** — `ANNOTATED` — `layout/src/solver3/fc.rs` — CR (U+000D) handling already implemented at line 7327 where `\r` is converted to `\n` before white-space processing.
+- **white-space-processing:b64e38** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Informational note about parser normalization; the pipeline already assumes input has been through DOM parsing.

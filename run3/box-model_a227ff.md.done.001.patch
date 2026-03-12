@@ -1,0 +1,26 @@
+From 073c2e30373afee8d30182745aff06e2958a5b3f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:20:55 +0100
+Subject: [PATCH] spec(box-model): annotate box edge types for overflow
+ concepts
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index df3fb6ed8..c7304ab7a 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -262,6 +262,7 @@ pub struct MarginAuto {
+ }
+ 
+ /// A fully resolved representation of a node's box model properties.
++// +spec:box-model:a227ff - content/padding/border/margin edges defining box extents for overflow
+ ///
+ /// All values are in pixels. This is the result of resolving `UnresolvedBoxProps`
+ /// against a containing block.
+-- 
+2.39.5 (Apple Git-154)
+

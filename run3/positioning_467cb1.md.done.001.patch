@@ -1,0 +1,29 @@
+From e521dee57907a3614abdc5a78cde81a1365dc6a8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:38:23 +0100
+Subject: [PATCH] =?UTF-8?q?spec(positioning):=20annotate=20absolute=20cont?=
+ =?UTF-8?q?aining=20block=20lookup=20per=20CSS=202.2=20=C2=A79.8.4?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..3b63fe220 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -605,6 +605,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+ /// Returns a `LogicalRect` representing the padding-box of the nearest
+ /// positioned ancestor, or the viewport (initial containing block) if none exists.
+ /// This is the unified entry point used by both sizing and positioning phases.
++// +spec:positioning:467cb1 - Containing block for abs pos = nearest positioned ancestor or initial CB
+ // Containing block for absolutely positioned elements is established by
+ // nearest positioned ancestor (relative/absolute/fixed), or initial containing block if none.
+ pub fn find_absolute_containing_block_rect(
+-- 
+2.39.5 (Apple Git-154)
+

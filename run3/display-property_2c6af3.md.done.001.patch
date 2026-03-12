@@ -1,0 +1,26 @@
+From 9b1a7a71ba4b0c4eb2eac1586f6f2c7a9cf40840 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:28:32 +0100
+Subject: [PATCH] spec(display-property): annotate replaced element intrinsic
+ size handling
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..a9b7d8e38 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -189,6 +189,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+     ) -> Result<IntrinsicSizes> {
+         let node = tree.get(node_index).ok_or(LayoutError::InvalidTree)?;
+ 
++        // +spec:display-property:2c6af3 - replaced elements with auto width/height use max-content size
+         // VirtualViews are replaced elements with a default intrinsic size of 300x150px
+         // (same as virtualized view elements)
+         if let Some(dom_id) = node.dom_node_id {
+-- 
+2.39.5 (Apple Git-154)
+

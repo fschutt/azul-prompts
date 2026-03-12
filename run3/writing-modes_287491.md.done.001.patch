@@ -1,0 +1,30 @@
+From 48b5a1258f700f27e6a4284076940ae7ac88aa95 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:20:56 +0100
+Subject: [PATCH] spec(writing-modes): annotate bidi reordering and text
+ processing order
+
+Add spec marker for writing-modes:287491 at the primary BiDi base direction
+detection site, which implements the text processing order from Appendix A
+(bidi reordering step) and unicode-bidi:plaintext direction detection.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..09308f6a4 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5175,6 +5175,7 @@ pub fn create_logical_items(
+ 
+ // --- Stage 2 Implementation ---
+ 
++// +spec:writing-modes:287491 - BiDi reordering and base direction detection (Appendix A text processing order)
+ // when determining base direction, consistent with their neutral bidi treatment
+ pub fn get_base_direction_from_logical(logical_items: &[LogicalItem]) -> BidiDirection {
+     let first_strong = logical_items.iter().find_map(|item| {
+-- 
+2.39.5 (Apple Git-154)
+

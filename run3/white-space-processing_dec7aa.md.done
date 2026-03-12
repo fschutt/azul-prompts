@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=49
+elapsed_secs=291
+
+--- AGENT OUTPUT ---
+- **TAG**: `white-space-processing:dec7aa`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The concept of "preserved white space" (white space not removed or collapsed) is already correctly implemented via `WhiteSpaceMode` variants (Pre, PreWrap, BreakSpaces preserve; Normal, Nowrap, PreLine collapse), so added a marker comment at the enum definition.

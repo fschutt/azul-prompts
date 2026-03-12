@@ -1,0 +1,29 @@
+From 92e07bec1147c0a3a6d6a1d25172ea2af69ad68d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:36:04 +0100
+Subject: [PATCH] =?UTF-8?q?spec(floats):=20annotate=20float=20positioning?=
+ =?UTF-8?q?=20rules=20(CSS=202.2=20=C2=A7=209.5)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..915f91fdd 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -646,6 +646,7 @@ fn resolve_explicit_dimension_height<T: ParsedFontTrait>(
+         .unwrap_or((None, false))
+ }
+ 
++// +spec:floats:afc8e2 - Float positioning rules (CSS 2.2 § 9.5 rules 1-8): left/right edge containment, earlier-float stacking, outer-top constraints, and "move down" when insufficient space
+ /// Position a float within a BFC, considering existing floats.
+ /// Returns the LogicalRect (margin box) for the float.
+ fn position_float(
+-- 
+2.39.5 (Apple Git-154)
+

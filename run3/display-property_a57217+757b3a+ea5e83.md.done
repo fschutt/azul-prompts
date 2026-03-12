@@ -1,0 +1,25 @@
+action=COMPLETED
+patches=0
+slot=18
+elapsed_secs=100
+
+--- AGENT OUTPUT ---
+The codebase already has letter-spacing implemented at the text layout level — it applies spacing between clusters during glyph positioning. Now let me evaluate each paragraph:
+
+**Paragraph a57217**: This is "Recent Changes" meta-text from the spec — editorial notes about various changes made to the spec document (hyphenation rules, match-parent, text-transform). It's not a normative requirement; it's a changelog/conformance boilerplate section. This is spec metadata.
+
+**Paragraphs 757b3a and ea5e83**: These describe detailed letter-spacing behaviors:
+- Spacing inserted after bidi reordering
+- Ignoring zero-width formatting characters
+- Disabling optional ligatures when letter-spacing is non-zero
+- Cursive script special handling (don't break cursive joins)
+
+These are text shaping behaviors at the font/glyph level. The codebase applies letter-spacing as a simple pixel offset between clusters. The detailed behaviors (ligature suppression, bidi interaction, cursive script handling) are font shaping concerns typically handled by HarfBuzz or similar libraries, not by the CSS layout engine itself.
+
+**Summary:**
+
+- **display-property:a57217** — `NOT_APPLICABLE`: Spec metadata/changelog, not normative layout requirements.
+- **display-property:757b3a** — `NOT_APPLICABLE`: Letter-spacing details (ligature suppression, bidi interaction, zero-width character handling) are font shaping concerns handled by the text shaping library (HarfBuzz), not by the CSS layout solver.
+- **display-property:ea5e83** — `NOT_APPLICABLE`: Cursive script letter-spacing behavior is a font shaping concern handled by the text shaping library, not by the CSS layout solver.
+
+All three paragraphs were mismatched to the "display-property" feature via keyword overlap. None contain requirements that should be implemented in the layout engine. Zero commits.

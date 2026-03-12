@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=106
+
+--- AGENT OUTPUT ---
+**TAG**: `box-model:e98b7c`
+**ACTION**: `ANNOTATED`
+**FILES**: `css/src/props/layout/overflow.rs`
+**DESCRIPTION**: The scrollbar gutter definition is already implemented via `StyleScrollbarGutter` enum with Auto/Stable/StableBothEdges variants, parser, and getter — added spec marker at the type definition site.

@@ -1,0 +1,26 @@
+From a00a1ec4ba46896d9273b9ac4561deadc63d1d93 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:37:29 +0100
+Subject: [PATCH] spec(display-contents): annotate content height overflow
+ handling
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index fe045ada7..8709fab25 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2106,6 +2106,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         }
+     }
+ 
++    // +spec:display-contents:f6de1a - content height overflow tracked via overflow_size
+     output.overflow_size =
+         LogicalSize::from_main_cross(content_box_height, max_cross_size, writing_mode);
+ 
+-- 
+2.39.5 (Apple Git-154)
+

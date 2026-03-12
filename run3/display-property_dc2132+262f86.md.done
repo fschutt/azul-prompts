@@ -1,0 +1,15 @@
+action=ANNOTATED
+patches=1
+slot=28
+elapsed_secs=134
+
+--- AGENT OUTPUT ---
+**TAG**: `display-property:dc2132`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/layout_tree.rs`
+**DESCRIPTION**: Box generation control via `display: none` (filtered out at lines 962, 1020) and `display: contents` (children promoted to parent at line 904) is already correctly implemented.
+
+**TAG**: `display-property:262f86`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is spec metadata (disposition of comments for a CR) with no implementable requirements.

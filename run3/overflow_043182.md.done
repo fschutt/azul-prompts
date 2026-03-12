@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=130
+
+--- AGENT OUTPUT ---
+**TAG**: `overflow:043182`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/fc.rs`
+**DESCRIPTION**: The overflow computation from box bounds plus children overflow is already implemented in `layout_bfc`; the `transform-style: preserve-3d` exception doesn't apply as this engine doesn't support 3D transforms.

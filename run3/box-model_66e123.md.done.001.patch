@@ -1,0 +1,33 @@
+From 1b48f6a9a87589fdd59407d20151076e58b8df7c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:20:57 +0100
+Subject: [PATCH] spec(box-model): annotate margin/padding percentage
+ resolution
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark the existing implementation where margin and padding percentage
+values are resolved against the containing block's inline size (width
+in horizontal-tb writing mode), per CSS Writing Modes 4 §7.2.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/basic/pixel.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/css/src/props/basic/pixel.rs b/css/src/props/basic/pixel.rs
+index 44eaccf7b..976311968 100644
+--- a/css/src/props/basic/pixel.rs
++++ b/css/src/props/basic/pixel.rs
+@@ -601,6 +601,7 @@ impl PixelValue {
+                     // Height and vertical properties: containing block height (CSS 2.1 §10.5)
+                     PropertyContext::Height => context.containing_block_size.height,
+ 
++                    // +spec:box-model:66e123 - margin/padding % resolved against inline size (= width in horizontal-tb)
+                     // Margins: ALWAYS containing block WIDTH, even for top/bottom! (CSS 2.1 §8.3)
+                     // Padding: ALWAYS containing block WIDTH, even for top/bottom! (CSS 2.1 §8.4)
+                     PropertyContext::Margin | PropertyContext::Padding => {
+-- 
+2.39.5 (Apple Git-154)
+

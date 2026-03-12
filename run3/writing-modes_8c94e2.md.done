@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=40
+elapsed_secs=217
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:8c94e2`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: The `max_content_height` field in `IntrinsicSizes` already correctly represents the spec's "ideal block size" concept; added spec marker comment.

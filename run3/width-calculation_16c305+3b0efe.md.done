@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=15
+elapsed_secs=233
+
+--- AGENT OUTPUT ---
+**TAG**: `width-calculation:3b0efe` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/solver3/sizing.rs` | **DESCRIPTION**: Auto width fallback (300px capped to device width) for replaced elements already implemented at line 221.
+
+**TAG**: `width-calculation:16c305` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/solver3/sizing.rs` | **DESCRIPTION**: Auto height fallback (2:1 ratio, max 150px) for replaced elements already implemented at line 222 via `w / 2.0`.

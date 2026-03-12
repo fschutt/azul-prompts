@@ -1,0 +1,12 @@
+action=COMPLETED
+patches=0
+slot=34
+elapsed_secs=123
+
+--- AGENT OUTPUT ---
+The spec paragraph describes flex/grid container layout ordering and painting order for absolutely-positioned children of flex/grid containers. Since flex/grid layout is entirely handled by Taffy, this is not applicable.
+
+**TAG**: `positioning:fbee6a`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: Paragraph describes order-modified document order and painting order for flex/grid containers and their absolutely-positioned children, which is entirely handled by the Taffy library.

@@ -1,0 +1,12 @@
+action=COMPLETED
+patches=0
+slot=28
+elapsed_secs=96
+
+--- AGENT OUTPUT ---
+This paragraph is from CSS Text Level 3, section "Characters and Letters." It describes **undefined behavior** when a typographic character unit (grapheme cluster/ligature) is split by an element boundary. The spec explicitly states this rendering is "undefined" and warns authors — it does not mandate any specific implementation behavior. This is about font-level glyph shaping/positioning (handled by the text shaping library, e.g. HarfBuzz), not CSS positioning.
+
+- **TAG**: `positioning:f60387`
+- **ACTION**: `NOT_APPLICABLE`
+- **FILES**: none
+- **DESCRIPTION**: This is an informational note about undefined font-shaping behavior for grapheme clusters split by element boundaries — no normative requirement to implement, and glyph shaping is handled by the underlying text shaping library, not our layout solver.

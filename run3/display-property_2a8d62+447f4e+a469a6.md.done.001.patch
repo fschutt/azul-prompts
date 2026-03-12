@@ -1,0 +1,39 @@
+From bffab9dc3c33c413269a6a696174f50a8507c523 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:05:16 +0100
+Subject: [PATCH] spec(display-property): annotate IFC establishment and line
+ box creation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/layout_tree.rs | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..6e9d199c4 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2207,6 +2207,7 @@ fn layout_ifc<T: ParsedFontTrait>(
+ 
+     debug_ifc_layout!(ctx, "ifc_root_dom_id={:?}", ifc_root_dom_id);
+ 
++    // +spec:display-property:a469a6 - line boxes created as needed for inline-level content in IFC
+     // Phase 1: Collect and measure all inline-level children.
+     let phase1_start = (ctx.get_system_time_fn.cb)();
+     let (inline_content, child_map) =
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..5bf285b6b 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2293,6 +2293,7 @@ fn determine_formatting_context_for_display(
+     if matches!(node_data.get_node_type(), NodeType::Text(_)) {
+         return FormattingContext::Inline;
+     }
++    // +spec:display-property:2a8d62 - block containers with inline-level content establish an IFC
+     match display_type {
+         LayoutDisplay::Inline => FormattingContext::Inline,
+         LayoutDisplay::Block | LayoutDisplay::FlowRoot | LayoutDisplay::ListItem => {
+-- 
+2.39.5 (Apple Git-154)
+

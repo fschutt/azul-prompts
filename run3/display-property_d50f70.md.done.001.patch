@@ -1,0 +1,26 @@
+From cccd43b5de69865e999b622575da1c829c9c7455 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:33:35 +0100
+Subject: [PATCH] spec(display-property): annotate blockification applies to
+ principal box only
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..0077e6db0 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2199,6 +2199,7 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+ }
+ 
+ /// Blockify a display type per CSS Display 3 §2.7.
++/// +spec:display-property:d50f70 - blockification affects computed values, determining principal box type only
+ /// Inline-level display types become their block-level equivalents:
+ /// - `inline` → `block`
+ /// - `inline-block` → `flow-root`
+-- 
+2.39.5 (Apple Git-154)
+

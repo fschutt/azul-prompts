@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=45
+elapsed_secs=202
+
+--- AGENT OUTPUT ---
+**TAG**: `display-property:354966`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: The unicode-bidi CSS property, getter, and `unicode_bidi` crate integration all exist; annotated the exact site in `reorder_logical_items` where bidi control codes should be injected around inline box boundaries (noted as "not yet implemented" in existing comment).

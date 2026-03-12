@@ -1,0 +1,20 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=171
+
+--- AGENT OUTPUT ---
+**TAG**: `block-formatting-context:21ec9a`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/default.rs`
+**DESCRIPTION**: Bidi direction is already handled during text shaping via `BidiDirection` parameter, which supports vertical writing modes.
+
+**TAG**: `block-formatting-context:440282`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/geometry.rs`
+**DESCRIPTION**: Vertical writing mode layout uses the same algorithms as horizontal via the `main_start`/`main_end`/`cross_start`/`cross_end` axis abstraction on `EdgeSizes`.
+
+**TAG**: `block-formatting-context:4bbd14`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: Informational note about OpenType font metric conventions (ascender right, descender left in vertical) — no layout algorithm requirement to implement.

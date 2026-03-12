@@ -1,0 +1,43 @@
+From 910282e2cf6f0a1d66855515087ba6ba819fed32 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:53:14 +0100
+Subject: [PATCH] spec(text-alignment-spacing): annotate text-align,
+ text-justify, letter-spacing implementation
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark existing implementation sites for three spec paragraphs:
+- d9ea45: Property index showing all text properties are wired into layout
+- 0ea31d: text-justify inter-word/inter-character/distribute mapping (§6.4)
+- 600fda: text-align left/right/center/justify value mapping (§6.1)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..0913a4e4f 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3131,6 +3131,8 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             StyleHyphens::Auto => text3::cache::Hyphens::Auto,
+         },
+         text_orientation,
++        // +spec:text-alignment-spacing:d9ea45 - property index: text-align, text-justify, letter-spacing mapped to layout
++        // +spec:text-alignment-spacing:600fda - text-align values (left/right/center/justify) mapped per CSS Text §6.1
+         text_align: match text_align {
+             StyleTextAlign::Start => text3::cache::TextAlign::Start,
+             StyleTextAlign::End => text3::cache::TextAlign::End,
+@@ -3139,6 +3141,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             StyleTextAlign::Center => text3::cache::TextAlign::Center,
+             StyleTextAlign::Justify => text3::cache::TextAlign::Justify,
+         },
++        // +spec:text-alignment-spacing:0ea31d - text-justify inter-word/inter-character/distribute mapped per §6.4
+         text_justify: match text_justify {
+             LayoutTextJustify::None => text3::cache::JustifyContent::None,
+             LayoutTextJustify::Auto => text3::cache::JustifyContent::None,
+-- 
+2.39.5 (Apple Git-154)
+

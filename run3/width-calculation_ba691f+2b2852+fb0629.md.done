@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=33
+elapsed_secs=446
+
+--- AGENT OUTPUT ---
+**TAG**: `width-calculation:ba691f` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/solver3/fc.rs` | **DESCRIPTION**: Auto margins are already treated as zero when the element overflows its containing block, via `.max(0.0)` clamping on remaining_space at line 1610.
+
+**TAG**: `width-calculation:2b2852` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/solver3/positioning.rs` | **DESCRIPTION**: Absolute positioning already sets auto margins to 0 and uses static position for left when all three of left/width/right are auto (lines 424-429).
+
+**TAG**: `width-calculation:fb0629` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/solver3/sizing.rs` | **DESCRIPTION**: General width/margin resolution by box type is implemented in `calculate_used_size_for_node()` which dispatches based on display type and position.

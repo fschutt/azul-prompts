@@ -1,0 +1,27 @@
+From c35528ce4ef9a1d2ebd96e85fa9be32e23ac50a4 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:33:37 +0100
+Subject: [PATCH] spec(display-property): annotate display:none box suppression
+ per visibility spec
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..ec9389984 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -953,7 +953,7 @@ impl LayoutTreeBuilder {
+             // formatting context layout and don't require anonymous box generation at this stage.
+             // of table-internal display values is handled via blockify_flex_item_if_table_internal
+             _ => {
+-                // Filter out display: none children - they don't participate in layout
++                // +spec:display-property:d1600a - display:none suppresses box generation; visibility:hidden boxes still affect layout
+                 // ALSO filter out whitespace-only text nodes for Flex/Grid/etc containers
+                 // to prevent them from becoming unwanted anonymous items.
+                 let children: Vec<NodeId> = dom_id
+-- 
+2.39.5 (Apple Git-154)
+

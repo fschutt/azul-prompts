@@ -1,0 +1,33 @@
+From 648c4b98818b2a99c40c2fc5385dfd7eea53df0c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 06:59:29 +0100
+Subject: [PATCH] spec(box-model): annotate table overflow_size for collapsing
+ border spill
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
++spec:box-model:52fcfe - CSS 2.2 §17.6.2: borders that spill into the
+margin area in the collapsing border model must be included when
+determining if the table overflows an ancestor.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..6668aeac0 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -4123,6 +4123,7 @@ pub fn layout_table_fc<T: ParsedFontTrait>(
+     debug_table_layout!(ctx, "End Table Debug");
+ 
+     // Create output with the table's final size and cell positions
++    // +spec:box-model:52fcfe - overflow_size must include borders that spill into margin in collapsing border model
+     let output = LayoutOutput {
+         overflow_size: LogicalSize {
+             width: table_width,
+-- 
+2.39.5 (Apple Git-154)
+

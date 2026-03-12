@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=36
+elapsed_secs=195
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:dc2196`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Spec paragraph is about `text-box-trim` (matched via keyword overlap); the only overflow-relevant statement is that overflow from text-box-trim is "handled the same as content that would overflow the box otherwise" — this is default behavior requiring no special implementation, so added annotation comment at the existing text-box-trim section.

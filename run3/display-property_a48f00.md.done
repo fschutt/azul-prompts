@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=49
+elapsed_secs=131
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:a48f00`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: List-item marker injection (line 899) and table wrapper box creation (line 987) already correctly implement additional box generation with respect to the principal box.

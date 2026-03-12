@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=173
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:55c244`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/scrollbar.rs`
+- **DESCRIPTION**: The spec paragraph states scrollbar appearance/size/placement are UA-defined; the codebase already implements this via `ScrollbarRequirements` which holds UA-chosen dimensions, so added a marker comment there.

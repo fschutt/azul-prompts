@@ -1,0 +1,31 @@
+From bc34814ec97d29f50ef25ac75ba44af1e027f4f2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:00:59 +0100
+Subject: [PATCH] spec(box-model): annotate layout bounds inflation by
+ margin+border+padding
+
+The spec paragraph (c9bcd7) describes that when line-fit-edge is not
+"leading", inline box layout bounds should be inflated by
+margin+border+padding. Since line-fit-edge is not yet implemented and
+defaults to "leading", the current behavior (no inflation) is correct.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..4d6711009 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6237,6 +6237,7 @@ pub fn get_item_vertical_metrics(item: &ShapedItem, constraints: &UnifiedConstra
+ ///    (baseline, sub, super, middle, text-top, text-bottom, offset).
+ /// 2. Second pass: check if any top/bottom-aligned items are taller than the
+ ///    line box from pass 1, and expand if necessary.
++// +spec:box-model:c9bcd7 - when line-fit-edge is not leading, layout bounds inflated by margin+border+padding (not yet implemented; default leading behavior is correct)
+ fn calculate_line_metrics(
+     items: &[ShapedItem],
+     default_vertical_align: VerticalAlign,
+-- 
+2.39.5 (Apple Git-154)
+

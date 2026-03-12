@@ -1,0 +1,31 @@
+From a3421ee590cf05baf2ce591d706cba3cf69fc861 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 06:59:37 +0100
+Subject: [PATCH] spec(box-model): annotate hanging punctuation border/padding
+ check
+
++spec:box-model:8bbcd1 - The is_hanging_punctuation helper is the
+relevant code path for this spec requirement. The hanging-punctuation
+CSS property exists but its layout effect (including the border/padding
+inhibition rule) is not yet wired into line breaking.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..15ea9c4bc 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5830,6 +5830,7 @@ pub fn shape_visual_items<T: ParsedFontTrait>(
+ }
+ 
+ /// Helper to check if a cluster contains only hanging punctuation.
++// +spec:box-model:8bbcd1 - non-zero inline-axis borders/padding between hangable glyph and line edge prevent hanging
+ fn is_hanging_punctuation(item: &ShapedItem) -> bool {
+     if let ShapedItem::Cluster(c) = item {
+         if c.glyphs.len() == 1 {
+-- 
+2.39.5 (Apple Git-154)
+

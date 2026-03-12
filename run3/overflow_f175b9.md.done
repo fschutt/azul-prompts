@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=33
+elapsed_secs=183
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:f175b9`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/display_list.rs`
+- **DESCRIPTION**: Annotated the existing `apply_text_overflow_ellipsis` function which handles truncating overflowing text for ellipsis display; the bidi case (RTL end-edge truncation) is not yet fully implemented but the primary mechanism is in place.

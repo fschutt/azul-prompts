@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=10
+elapsed_secs=451
+
+--- AGENT OUTPUT ---
+- **TAG**: `table-layout:6cc828`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/layout/display.rs`
+- **DESCRIPTION**: All `<display-internal>` table types (table-row-group, table-header-group, table-footer-group, table-row, table-cell, table-column-group, table-column, table-caption) and `<display-legacy>` inline-table are already fully defined in the `LayoutDisplay` enum with parsing and layout dispatch.

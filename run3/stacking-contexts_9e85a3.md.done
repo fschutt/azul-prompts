@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=37
+elapsed_secs=149
+
+--- AGENT OUTPUT ---
+- **TAG**: `stacking-contexts:9e85a3`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/display_list.rs`
+- **DESCRIPTION**: The `StackingContext` struct and its recursive tree traversal already correctly implement the spec's requirement that stacking contexts are hierarchical, nestable, and atomic — added marker comment at the struct definition.

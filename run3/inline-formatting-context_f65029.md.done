@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=47
+elapsed_secs=139
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-formatting-context:f65029`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Text-combine-upright text run rules (box boundary handling, digit combining) are already implemented in the text layout boundary generation and chunk processing logic.

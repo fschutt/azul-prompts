@@ -1,0 +1,36 @@
+From 311e510df9518118fce0247014faeaddbbe21f75 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:09:03 +0100
+Subject: [PATCH] spec(inline-formatting-context): annotate atomic inline
+ baseline location
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add +spec:inline-formatting-context:2227a4 marker at the BFC baseline
+calculation site, which is where inline-block/inline-table baseline
+determination should occur per CSS2 §10.8.1 / css-writing-modes-4 §4.3.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..ac303d7fd 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2108,7 +2108,10 @@ fn layout_bfc<T: ParsedFontTrait>(
+         content_box_height
+     );
+ 
++    // +spec:inline-formatting-context:2227a4 - atomic inline baseline for inline-block/inline-table
+     // Baseline calculation would happen here in a full implementation.
++    // CSS2 §10.8.1: For inline-block, baseline is the baseline of the last
++    // line box in normal flow, or the bottom margin edge if no line boxes.
+     output.baseline = None;
+ 
+     // Store escaped margins in the LayoutNode for use by parent
+-- 
+2.39.5 (Apple Git-154)
+

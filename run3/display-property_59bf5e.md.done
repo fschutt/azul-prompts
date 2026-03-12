@@ -1,0 +1,10 @@
+action=COMPLETED
+patches=0
+slot=46
+elapsed_secs=78
+
+--- AGENT OUTPUT ---
+**TAG**: `display-property:59bf5e`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is a note about user agent default stylesheets overriding the initial `display: inline` value — UA default stylesheets are outside the scope of this layout engine.

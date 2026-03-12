@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=32
+elapsed_secs=119
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:9f6e18`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Illustrative spec section (CSS 2.2 §9.8) comparing normal flow, relative positioning, and floats — all three are already implemented; added marker at BFC child dispatch loop where they intersect.

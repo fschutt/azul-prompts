@@ -1,0 +1,26 @@
+From 64a9c49e10f8a496adb81ea47d86be1ada094e81 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:31:21 +0100
+Subject: [PATCH] spec(display-property): annotate table height algorithm and
+ vertical-align implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..913fd222b 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -4976,6 +4976,7 @@ fn compute_cell_baseline(cell_index: usize, tree: &LayoutTree) -> f32 {
+     used_size.height - padding_bottom - border_bottom
+ }
+ 
++// +spec:display-property:728144 - Table height algorithm: row heights from cell content, rowspan distribution, vertical-align in cells (top/middle/bottom/baseline, sub/super/text-top/text-bottom/length/percentage fall back to baseline), cell baseline computation, and horizontal alignment via text-align
+ /// Calculate row heights based on cell content after column widths are determined
+ fn calculate_row_heights<T: ParsedFontTrait>(
+     table_ctx: &mut TableLayoutContext,
+-- 
+2.39.5 (Apple Git-154)
+

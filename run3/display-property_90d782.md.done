@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=163
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:90d782`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Phantom line boxes are already correctly handled — when a line has no content items (out-of-flow elements extracted, whitespace collapsed), the line returns zero height at `cache.rs:7139`.

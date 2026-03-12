@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=36
+elapsed_secs=45
+
+--- AGENT OUTPUT ---
+The spec paragraph `f08ad2` is about **table layers and transparency** — how table cell backgrounds are painted in layered order (table → column groups → columns → row groups → rows → cells), handling of `empty-cells: hide`, and missing cells in the separated borders model.
+
+This is table-specific rendering behavior. Table layout is a complex feature (tier 5 in the skill tree), and this paragraph specifically describes table background painting order and the `empty-cells` CSS property — none of which are part of the core box model.
+
+**TAG**: `box-model:f08ad2`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes table-specific background layer painting and the `empty-cells` property, which is table layout functionality (not core box model); it was matched to box-model only via the keyword "border".

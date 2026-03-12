@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=40
+elapsed_secs=163
+
+--- AGENT OUTPUT ---
+**TAG**: `line-breaking:3bb032` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/text3/cache.rs` | **DESCRIPTION**: Min-content intrinsic size distinction between `overflow-wrap: anywhere` (considered) and `break-word` (not considered) is already implemented at the `effective_overflow_wrap` calculation.
+
+**TAG**: `line-breaking:e1fc9d` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/text3/cache.rs` | **DESCRIPTION**: `word-break` normal/break-all/keep-all break opportunity rules are implemented in `is_break_opportunity_with_word_break`.
+
+**TAG**: `line-breaking:73d5fe` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/text3/cache.rs` | **DESCRIPTION**: Break-point determination logic for CJK vs Latin text across word-break modes is implemented in the same function.

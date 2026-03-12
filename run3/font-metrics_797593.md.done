@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=21
+elapsed_secs=123
+
+--- AGENT OUTPUT ---
+- **TAG**: `font-metrics:797593`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Introductory paragraph about font metric dependencies — no normative requirements; annotated the existing `LayoutFontMetrics` struct which already handles ascent/descent/line-gap with OpenType fallback.

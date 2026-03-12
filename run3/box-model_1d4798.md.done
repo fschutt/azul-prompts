@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=31
+elapsed_secs=83
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:1d4798`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The auto-height BFC float extension logic at `fc.rs:2084-2095` already correctly implements this paragraph — added spec marker.

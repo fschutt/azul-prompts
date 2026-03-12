@@ -1,0 +1,11 @@
+action=FIXED
+patches=1
+slot=16
+elapsed_secs=153
+
+--- AGENT OUTPUT ---
+**Summary:**
+
+- **text-alignment-spacing:6cb965** — `ANNOTATED` — `solver3/fc.rs` — text-align shorthand mapping to text-align-all already correct at the computed-value level.
+- **text-alignment-spacing:bca77d** — `ANNOTATED` — `text3/cache.rs` — `resolve_effective_alignment` already correctly handles auto fallback (justify→start, others→text-align).
+- **text-alignment-spacing:ab1d4f** — `FIXED` — `text3/cache.rs` — When justify can't expand text (no expandable gaps), alignment now falls back to center per §6.4.3 instead of left-aligning.

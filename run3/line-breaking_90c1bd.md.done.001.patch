@@ -1,0 +1,26 @@
+From 8d5ce0b9a1876d374a7d0b10abd6cd44755836fc Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:24:00 +0100
+Subject: [PATCH] spec(line-breaking): annotate hyphenation language
+ requirement
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..2cdb42216 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6358,6 +6358,7 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+         // Get the shaped items from the cursor
+         let shaped_items: Vec<ShapedItem> = cursor.drain_remaining();
+ 
++        // +spec:line-breaking:90c1bd - only auto-hyphenate when language is known and hyphenation resource available
+         let hyphenator = if fragment_constraints.hyphenation == Hyphens::Auto {
+             fragment_constraints
+                 .hyphenation_language
+-- 
+2.39.5 (Apple Git-154)
+

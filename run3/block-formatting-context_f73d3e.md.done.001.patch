@@ -1,0 +1,26 @@
+From 963580e07f466ec72c6a295f49bed60f05fd4d7d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:18:55 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate BFC containment of
+ floats
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..74e0020fb 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2081,6 +2081,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+ 
+     let mut content_box_height = main_pen - total_escaped_top_margin;
+ 
++    // +spec:block-formatting-context:f73d3e - BFC root grows to fully contain its floats; floats from outside cannot protrude in
+     // whose bottom margin edge exceeds bottom content edge; only floats participating
+     // in this BFC are counted (not floats inside abspos descendants or nested BFCs)
+     if is_bfc_root {
+-- 
+2.39.5 (Apple Git-154)
+

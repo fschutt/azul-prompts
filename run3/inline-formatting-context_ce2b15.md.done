@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=10
+elapsed_secs=157
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-formatting-context:ce2b15`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/glyphs.rs`
+- **DESCRIPTION**: The `LineBoxMetrics` struct already correctly implements the half-leading model for line box height determination described in CSS 2.2 §10.8; added marker comment at the primary implementation site.

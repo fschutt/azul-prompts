@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=41
+elapsed_secs=153
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:bb4308`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/display_list.rs`
+- **DESCRIPTION**: Ink overflow (box shadows, text decorations, outlines) is already correctly implemented as paint-only effects in the display list without affecting layout, matching the spec definition.

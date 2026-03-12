@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=31
+elapsed_secs=80
+
+--- AGENT OUTPUT ---
+The matches are all false positives (grapheme_indices, char_indices, etc.) — no actual Indic script classification or cursive script handling exists in the codebase.
+
+This spec paragraph is a **note** about how Indic scripts with baseline connectors (Devanagari, Gujarati) are classified as non-cursive for typographic purposes. It's informational metadata about script classification — the codebase doesn't handle script-specific baseline connector logic, and this note doesn't prescribe any implementable behavior.
+
+**TAG**: `font-metrics:637595`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is an informational note about Indic script classification (cursive vs non-cursive) that doesn't prescribe any implementable layout behavior — it's script metadata from css-text-3, not a font-metrics requirement.

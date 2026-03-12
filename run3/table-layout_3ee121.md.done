@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=393
+
+--- AGENT OUTPUT ---
+- **TAG**: `table-layout:3ee121`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Layout-internal display types (table-cell, table-row, table-caption, etc.) are already correctly mapped to their FormattingContext variants, and table-cell/table-caption correctly establish flow-root (BFC) inner display type.

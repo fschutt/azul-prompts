@@ -1,0 +1,26 @@
+From ce6d76f763f1a80ef012462161026b53c1c60262 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:30:58 +0100
+Subject: [PATCH] spec(display-property): annotate FormattingContext for
+ block-level BFC glossary definition
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ core/src/dom.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/core/src/dom.rs b/core/src/dom.rs
+index f2e0a4ec7..4ac4f844a 100644
+--- a/core/src/dom.rs
++++ b/core/src/dom.rs
+@@ -788,6 +788,7 @@ impl NodeType {
+ 
+ /// Represents the CSS formatting context for an element
+ #[derive(Clone, PartialEq)]
++// +spec:display-property:844893 - block-level box establishing a new formatting context (BFC) modeled here
+ pub enum FormattingContext {
+     /// Block-level formatting context
+     Block {
+-- 
+2.39.5 (Apple Git-154)
+

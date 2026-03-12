@@ -1,0 +1,8 @@
+action=ANNOTATED
+patches=1
+slot=17
+elapsed_secs=148
+
+--- AGENT OUTPUT ---
+- **box-model:5d101a**: `ANNOTATED` — **FILES**: `layout/src/solver3/fc.rs` — Last baseline synthesized at bottom margin edge when no internal baselines exist (line 6108).
+- **box-model:0603bb**: `ANNOTATED` — **FILES**: `layout/src/solver3/fc.rs` — First baseline at top margin edge noted but not separately tracked; codebase only stores one baseline_offset per atomic inline.

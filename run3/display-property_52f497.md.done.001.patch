@@ -1,0 +1,26 @@
+From cbeffef223e9e8db7e3d3b3d42c37f02d9a365da Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:30:00 +0100
+Subject: [PATCH] spec(display-property): annotate anonymous inline box
+ inheritance
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..850c285a7 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1339,6 +1339,7 @@ impl LayoutTreeBuilder {
+ 
+         Ok(())
+     }
++    // +spec:display-property:52f497 - anonymous inline boxes inherit inheritable properties from block parent; non-inherited properties use initial values (dom_node_id: None + BoxProps::default())
+     /// CSS 2.2 Section 17.2.1 - Anonymous box generation:
+     /// "In this process, inline-level boxes are wrapped in anonymous boxes as needed
+     /// to satisfy the constraints of the table model."
+-- 
+2.39.5 (Apple Git-154)
+

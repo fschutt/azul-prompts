@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=36
+elapsed_secs=174
+
+--- AGENT OUTPUT ---
+- **TAG**: `font-metrics:1e5325`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The `InitialLetter` struct and `s_cap_height` font metric exist but drop-cap layout is unimplemented (TODO); annotated the struct with the spec's cap-height sizing formula (cap-height = (N-1) × line-height + surrounding cap-height) for future implementation.

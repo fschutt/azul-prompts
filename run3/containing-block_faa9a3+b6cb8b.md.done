@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=23
+elapsed_secs=133
+
+--- AGENT OUTPUT ---
+**containing-block:faa9a3** — `ANNOTATED` — `layout/src/solver3/positioning.rs` — Fixed positioning already falls back to viewport (initial fixed containing block) when no ancestor establishes one (line 180).
+
+**containing-block:b6cb8b** — `ANNOTATED` — `layout/src/solver3/positioning.rs` — `find_absolute_containing_block_rect` already walks ancestors to find the nearest positioned one as the containing block (line 609).

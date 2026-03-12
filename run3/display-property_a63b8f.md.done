@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=27
+elapsed_secs=159
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:a63b8f`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The `baseline-source: auto` default behavior (using last baseline for IFC/inline-block) is already correctly implemented at `fc.rs:2419` via `last_baseline()`; added marker comment.

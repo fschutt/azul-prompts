@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=47
+elapsed_secs=395
+
+--- AGENT OUTPUT ---
+- **TAG**: `table-layout:882560`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The collapsing border model, border conflict resolution algorithm (17.6.2.1), and empty-cells handling (17.6.1.1) are all already correctly implemented — added marker comment at the primary `resolve_conflict` function.

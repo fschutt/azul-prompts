@@ -1,0 +1,79 @@
+From 29b5313821d1b97ed5622dfeb04546369c42f79b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 20:04:28 +0100
+Subject: [PATCH] spec(writing-modes): propagate writing-mode from body to html
+ root
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Implement CSS Writing Modes 4 §8 principal writing mode propagation:
+when the root <html> element has no explicit writing-mode, the used
+value is taken from the first <body> child element. Also annotate
+the axis mapping code where writing-mode influences layout computations.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs    |  1 +
+ layout/src/solver3/layout_tree.rs | 33 ++++++++++++++++++++++++++++++-
+ 2 files changed, 33 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index df3fb6ed8..9582e0c16 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -53,6 +53,7 @@ impl EdgeSizes {
+         self.top + self.bottom
+     }
+ 
++    // +spec:writing-modes:0e549a - writing-mode computed value influences physical/logical axis mapping
+     /// Returns the size of the edge at the start of the main/block axis.
+     pub fn main_start(&self, wm: LayoutWritingMode) -> f32 {
+         match wm {
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..fd800f176 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1670,7 +1670,38 @@ fn compute_layout_style(styled_dom: &StyledDom, dom_id: NodeId) -> ComputedLayou
+     let overflow_y = get_overflow_y(styled_dom, dom_id, &styled_node_state).unwrap_or_default();
+ 
+     // Get writing mode
+-    let writing_mode = get_writing_mode(styled_dom, dom_id, &styled_node_state).unwrap_or_default();
++    // +spec:writing-modes:2af307 - Propagate used writing-mode from <body> to <html> root
++    let writing_mode = {
++        let own_wm = get_writing_mode(styled_dom, dom_id, &styled_node_state).unwrap_or_default();
++        let node_data = &styled_dom.node_data.as_container()[dom_id];
++        if matches!(node_data.node_type, NodeType::Html)
++            && get_writing_mode(styled_dom, dom_id, &styled_node_state).is_none()
++        {
++            // If root <html> has no explicit writing-mode, propagate from first <body> child
++            styled_dom
++                .node_hierarchy
++                .as_container()
++                .get(dom_id)
++                .and_then(|node| node.first_child_id(dom_id))
++                .and_then(|child_id| {
++                    let child_data = &styled_dom.node_data.as_container()[child_id];
++                    if matches!(child_data.node_type, NodeType::Body) {
++                        let child_state = styled_dom
++                            .styled_nodes
++                            .as_container()
++                            .get(child_id)
++                            .map(|n| n.styled_node_state.clone())
++                            .unwrap_or_default();
++                        get_writing_mode(styled_dom, child_id, &child_state)
++                    } else {
++                        None
++                    }
++                })
++                .unwrap_or(own_wm)
++        } else {
++            own_wm
++        }
++    };
+ 
+     // Get text-align
+     let text_align = get_text_align(styled_dom, dom_id, &styled_node_state).unwrap_or_default();
+-- 
+2.39.5 (Apple Git-154)
+

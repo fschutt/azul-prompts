@@ -1,0 +1,29 @@
+From 04236c1ca208ee35eec99b1e73d6b92f11c35e92 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:07:30 +0100
+Subject: [PATCH] spec(display-property): annotate bidi-override spec paragraph
+ in text cache
+
+Mark the location where unicode-bidi: bidi-override should prepend
+LRO/RLO and append PDF characters per CSS unicode-bidi property.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..d819c3c68 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5213,6 +5213,7 @@ pub fn reorder_logical_items(
+     let mut bidi_str = String::new();
+     let mut item_map = Vec::new();
+     for (idx, item) in logical_items.iter().enumerate() {
++        // +spec:display-property:f01a81 - bidi-override should prepend LRO/RLO and append PDF per unicode-bidi CSS property (not yet implemented)
+         // are treated as neutral characters in the bidi algorithm. Replaced elements with
+         // display:inline are also neutral unless unicode-bidi != normal (not yet implemented).
+         // U+FFFC (OBJECT REPLACEMENT CHARACTER) is a neutral bidi character.
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,30 @@
+From 2e0afb3af46af86092f9543c495a2daeade39e73 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:31:55 +0100
+Subject: [PATCH] =?UTF-8?q?spec(positioning):=20annotate=20table=20cell=20?=
+ =?UTF-8?q?vertical-align=20implementation=20(=C2=A717.5.3)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..90d5adf92 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -5347,7 +5347,7 @@ fn position_table_cells<T: ParsedFontTrait>(
+             table_ctx.row_heights
+         );
+ 
+-        // receive extra top or bottom padding; vertical-align determines alignment
++        // +spec:positioning:156e49 - table cell vertical-align ordering and extra padding per CSS 2.2 §17.5.3
+         // Apply vertical-align to cell content if it has inline layout
+         if let Some(ref cached_layout) = cell_node.inline_layout_result {
+             let inline_result = &cached_layout.layout;
+-- 
+2.39.5 (Apple Git-154)
+

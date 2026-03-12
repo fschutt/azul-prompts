@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=19
+elapsed_secs=114
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:6776cb`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: The engine already correctly positions boxes relative to their containing block (via `get_containing_block_for_node`) without confining them — overflow is permitted by default and handled separately by the `overflow` property.

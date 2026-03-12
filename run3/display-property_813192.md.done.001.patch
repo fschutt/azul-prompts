@@ -1,0 +1,26 @@
+From 58b5cafde7b895f1fa37ea5e8d7036ca16508cad Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:31:34 +0100
+Subject: [PATCH] spec(display-property): annotate abspos initial containing
+ block fallback
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..bf7de6f35 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -650,6 +650,6 @@ pub fn find_absolute_containing_block_rect(
+         current_parent_idx = parent_node.parent;
+     }
+ 
+-    // No positioned ancestor found: fall back to initial containing block (viewport)
++    // +spec:display-property:813192 - abspos containing block falls back to initial containing block (viewport) when no positioned ancestor
+     Ok(viewport)
+ }
+-- 
+2.39.5 (Apple Git-154)
+

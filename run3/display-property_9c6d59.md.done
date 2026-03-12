@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=48
+elapsed_secs=171
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:9c6d59`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Text shaping coalescing across inline box boundaries is already correctly implemented — consecutive text runs with identical layout-affecting properties (font, size, spacing) are merged into single shaping calls, and text-decoration changes don't break shaping, matching the spec requirement.

@@ -1,0 +1,26 @@
+From cc37a1635a7461bf0403b6160ddf82552b897206 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:22:50 +0100
+Subject: [PATCH] spec(box-model): annotate empty inline box handling
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..ae69c5a8f 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -6327,7 +6327,7 @@ fn collect_inline_span_recursive<T: ParsedFontTrait>(
+         span_dom_children.len()
+     );
+ 
+-    // borders and a line height, and thus influence inline layout calculations
++    // +spec:box-model:b7428d - empty inline boxes still have margins, padding, borders, line-height
+     if span_dom_children.is_empty() {
+         let node_state = &ctx.styled_dom.styled_nodes.as_container()[span_dom_id].styled_node_state;
+         let font_size = get_element_font_size(ctx.styled_dom, span_dom_id, node_state);
+-- 
+2.39.5 (Apple Git-154)
+

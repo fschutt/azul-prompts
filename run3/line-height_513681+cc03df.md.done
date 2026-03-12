@@ -1,0 +1,8 @@
+action=ANNOTATED
+patches=1
+slot=15
+elapsed_secs=126
+
+--- AGENT OUTPUT ---
+- **line-height:513681** — `NOT_APPLICABLE` — files: none — Spec metadata (JSON definition index), no actionable requirements.
+- **line-height:cc03df** — `ANNOTATED` — files: `css/src/props/style/text.rs` — `StyleTextBoxEdge::Auto` already exists; annotated that it resolves via `line-fit-edge` with `leading` interpreted as `text`.

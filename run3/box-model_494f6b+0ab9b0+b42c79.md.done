@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=34
+elapsed_secs=184
+
+--- AGENT OUTPUT ---
+**box-model:494f6b** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Row-width formula and table border width computation for collapsing border model already implemented in table layout phases 3-5.
+
+**box-model:0ab9b0** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Empty-cells handling with `is_cell_empty()` and zero-height row logic already implemented in `calculate_row_heights`.
+
+**box-model:b42c79** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Border conflict resolution (`BorderInfo::resolve_conflict`) correctly implements the full priority chain: hidden > none > width > style > source > position.

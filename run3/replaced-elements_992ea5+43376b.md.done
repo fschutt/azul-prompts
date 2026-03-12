@@ -1,0 +1,15 @@
+action=ANNOTATED
+patches=1
+slot=24
+elapsed_secs=292
+
+--- AGENT OUTPUT ---
+**TAG**: `replaced-elements:992ea5`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/sizing.rs`
+**DESCRIPTION**: Block-level replaced elements already use inline replaced width rules at line 1259, with margin rules applied by the BFC layout in `fc.rs`.
+
+**TAG**: `replaced-elements:43376b`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/sizing.rs`
+**DESCRIPTION**: The 300px fallback with 2:1 ratio for replaced elements without intrinsic dimensions is already implemented in the intrinsic size calculator at line 220.

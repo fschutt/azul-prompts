@@ -1,0 +1,10 @@
+action=COMPLETED
+patches=0
+slot=18
+elapsed_secs=72
+
+--- AGENT OUTPUT ---
+**TAG**: `inline-formatting-context:ca71c0`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph defines UA default stylesheet rules for `initial-letter-align` based on language/script tags and lists which properties apply to initial letter boxes — both are UA stylesheet concerns, not layout engine logic; the codebase already has `initial-letter` types and integration in `fc.rs`.

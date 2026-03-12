@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=32
+elapsed_secs=354
+
+--- AGENT OUTPUT ---
+- **TAG**: `text-alignment-spacing:22bea4`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Letter-spacing is already correctly applied after bidi reordering, additive with word-spacing, and justification further adjusts spacing via `extra_char_spacing` — added spec marker at the primary implementation site.

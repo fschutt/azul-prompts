@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=35
+elapsed_secs=245
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:b4756e`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The default neutral bidi treatment of replaced inline elements (via U+FFFC) is already correctly implemented at the bidi string construction site; added spec marker noting the embed/bidi-override strong-character exception remains unimplemented.

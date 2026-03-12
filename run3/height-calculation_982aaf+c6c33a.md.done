@@ -1,0 +1,8 @@
+action=ANNOTATED
+patches=1
+slot=39
+elapsed_secs=101
+
+--- AGENT OUTPUT ---
+- **TAG**: `height-calculation:982aaf` — **ACTION**: `ANNOTATED` — **FILES**: `layout/src/solver3/sizing.rs` — Already implemented in `apply_height_constraints()` which resolves min/max-height and applies `max(min, min(tentative, max))`.
+- **TAG**: `height-calculation:c6c33a` — **ACTION**: `ANNOTATED` — **FILES**: `layout/src/solver3/sizing.rs` — Same function correctly resolves both properties with unit conversion and percentage handling, min-height overrides max-height per spec.

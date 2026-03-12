@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=259
+
+--- AGENT OUTPUT ---
+- **TAG**: `width-calculation:9447d1`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Word-spacing is already correctly gated behind `is_word_separator()` which excludes zero-width characters like U+200B, matching the spec requirement.

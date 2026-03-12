@@ -1,0 +1,26 @@
+From 3377648c0a39dc3642177ea78d13aa0086765f7d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:18:09 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate writing-mode block
+ flow direction in BFC
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..8877ef624 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -780,6 +780,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         .get(node_index)
+         .ok_or(LayoutError::InvalidTree)?
+         .clone();
++    // +spec:block-formatting-context:4f4ff6 - writing-mode determines block flow direction (main axis) for ordering block-level boxes in BFC
+     let writing_mode = constraints.writing_mode;
+     let mut output = LayoutOutput::default();
+ 
+-- 
+2.39.5 (Apple Git-154)
+

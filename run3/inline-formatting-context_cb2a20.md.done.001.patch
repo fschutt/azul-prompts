@@ -1,0 +1,26 @@
+From 3023d4f5b50886a4135f6a465068b557aa0fb8bb Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:11:27 +0100
+Subject: [PATCH] spec(inline-formatting-context): annotate initial letter
+ fragmentation behavior
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/pagination.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/pagination.rs b/layout/src/solver3/pagination.rs
+index a9a2e9571..4d852811e 100644
+--- a/layout/src/solver3/pagination.rs
++++ b/layout/src/solver3/pagination.rs
+@@ -352,6 +352,7 @@ pub fn calculate_pagination_offset(
+     let remaining = geometer.remaining_on_page(main_pen);
+ 
+     // 3. Handle monolithic content (cannot be split)
++    // +spec:inline-formatting-context:cb2a20 - initial letter boxes are monolithic for block-axis fragmentation; breaks between lines alongside an initial letter should be avoided (like widows/orphans), but forced breaks take precedence
+     if break_eval.behavior == BreakBehavior::Monolithic {
+         if child_height <= remaining {
+             // Fits on current page
+-- 
+2.39.5 (Apple Git-154)
+

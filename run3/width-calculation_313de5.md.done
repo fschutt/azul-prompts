@@ -1,0 +1,16 @@
+action=COMPLETED
+patches=0
+slot=0
+elapsed_secs=74
+
+--- AGENT OUTPUT ---
+The spec paragraph is a **Note** from CSS Sizing 3 §3.2.1 "Behaving as auto". It says:
+
+> Legacy spec prose... might explicitly refer to width/height having a computed value of auto as a condition; some of these cases should be interpreted as meaning behaves as auto, and reported to the CSSWG for updating.
+
+This is editorial guidance for spec readers about how to interpret older CSS2 prose. It does not define any layout behavior or algorithm — it's a meta-note about spec interpretation. There is no implementable requirement here.
+
+**TAG**: `width-calculation:313de5`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is a spec editorial note about interpreting legacy CSS2 prose, not an implementable requirement.

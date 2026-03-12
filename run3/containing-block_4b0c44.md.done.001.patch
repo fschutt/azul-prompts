@@ -1,0 +1,29 @@
+From a8e3ed2a0cb8fc6682c3c2afb4090f9c3537c067 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:25:01 +0100
+Subject: [PATCH] spec(containing-block): annotate float line-box shortening
+
+Mark FloatingContext::available_line_box_space as implementing the spec
+requirement that line boxes are shortened by floats and resume their
+normal containing-block width after the float.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..95cae9e9e 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -246,6 +246,7 @@ impl FloatingContext {
+     }
+ 
+     /// Finds the available space on the cross-axis for a line box at a given main-axis range.
++    // +spec:containing-block:4b0c44 - line boxes shortened by floats resume containing block width after float
+     ///
+     /// Returns a tuple of (`cross_start_offset`, `cross_end_offset`) relative to the
+     /// BFC content box, defining the available space for an in-flow element.
+-- 
+2.39.5 (Apple Git-154)
+

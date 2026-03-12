@@ -1,0 +1,10 @@
+action=FIXED
+patches=1
+slot=43
+elapsed_secs=146
+
+--- AGENT OUTPUT ---
+- **TAG**: `height-calculation:c03717`
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added height override to Auto for inline non-replaced elements (CSS 2.2 §10.6.1), matching the existing width override pattern — previously only width was overridden, allowing an explicit `height` to incorrectly apply.

@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=47
+elapsed_secs=254
+
+--- AGENT OUTPUT ---
+**positioning:77a2d2** — `ANNOTATED` — `fc.rs`, `mod.rs` — BFC auto height correctly skips abs-pos children at fc.rs:890 and applies relative offsets post-layout at mod.rs:688.
+
+**positioning:a4936a** — `ANNOTATED` — `paged_layout.rs` — Layout runs on continuous document; pagination splits by Y-position afterward, so abs-pos elements are positioned ignoring page breaks.
+
+**positioning:b47ac2** — `ANNOTATED` — `fc.rs`, `mod.rs` — Same implementation as 77a2d2; abs-pos skipped in Pass 2 at fc.rs:965, relative offsets applied post-layout.

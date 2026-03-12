@@ -1,0 +1,11 @@
+action=IMPLEMENTED
+patches=1
+slot=16
+elapsed_secs=169
+
+--- AGENT OUTPUT ---
+**overflow:7e8036** — `IMPLEMENTED` — `layout/src/solver3/fc.rs` — Integrated scrollbar-gutter property into scrollbar reservation logic; `stable` always reserves gutter space for scroll containers, `stable both-edges` reserves on both sides.
+
+**overflow:546eac** — `ANNOTATED` — `layout/src/solver3/fc.rs` — BFC establishment for overflow != visible/clip already correctly implemented at `establishes_new_bfc()`.
+
+**overflow:d1f602** — `NOT_APPLICABLE` — none — Property index / informative references section is spec metadata, not implementable behavior.

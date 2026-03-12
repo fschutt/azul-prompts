@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=48
+elapsed_secs=180
+
+--- AGENT OUTPUT ---
+**display-property:8364c0** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Direction property already read from CSS and passed as paragraph embedding level for bidi text layout.
+
+**display-property:1389e3** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Bidi control character handling already implemented for Unicode bidirectional algorithm support.

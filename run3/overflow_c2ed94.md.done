@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=9
+elapsed_secs=179
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:c2ed94`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/display_list.rs`
+- **DESCRIPTION**: Replaced element overflow is correctly treated as ink overflow (not scrollable) because the `get_scroll_content_size` function only tracks children/text overflow, and replaced elements are sized to their intrinsic dimensions without generating scrollable content.

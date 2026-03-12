@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=30
+elapsed_secs=117
+
+--- AGENT OUTPUT ---
+- **TAG**: `intrinsic-sizing:0e8625`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The percentage text-indent → 0 rule for intrinsic size contributions was already correctly implemented at fc.rs:2923-2929; added spec marker comment.

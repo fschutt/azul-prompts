@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=142
+
+--- AGENT OUTPUT ---
+**`block-formatting-context:1dada5`** — **ANNOTATED** — `layout/src/solver3/fc.rs` — Normal flow box positioning in BFC already implemented at line 1459; added marker.
+
+**`block-formatting-context:3d2811`** — **ANNOTATED** — `layout/src/solver3/fc.rs` — Float-overlap avoidance for BFC-establishing elements already implemented at line 1465; added marker.

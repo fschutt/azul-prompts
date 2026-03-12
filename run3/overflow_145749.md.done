@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=20
+elapsed_secs=141
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:145749`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/layout/overflow.rs`
+- **DESCRIPTION**: The `is_clipped()` method already correctly identifies `overflow: hidden` as a clipping value; added spec marker annotation.

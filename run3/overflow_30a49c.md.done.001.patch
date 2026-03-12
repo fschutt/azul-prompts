@@ -1,0 +1,39 @@
+From da8b657db4cc92765a0d7eca59934c9429dfdee6 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:27:32 +0100
+Subject: [PATCH] spec(overflow): annotate scrollbar sizing spec compliance
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs        | 2 +-
+ layout/src/solver3/scrollbar.rs | 1 +
+ 2 files changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..9473a98ee 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -6649,7 +6649,7 @@ pub fn check_scrollbar_necessity(
+     // may show scrollbars due to sub-pixel differences (e.g., 299.9999 vs 300.0).
+     const EPSILON: f32 = 1.0;
+ 
+-    // Determine if scrolling is needed based on overflow properties.
++    // +spec:overflow:30a49c - start assuming no scrollbars, recalculate if needed
+     // Note: scrollbar_width_px can be 0 for overlay scrollbars (e.g. macOS),
+     // but we still need to register scroll nodes so that scrolling works —
+     // overlay scrollbars just don't reserve any layout space.
+diff --git a/layout/src/solver3/scrollbar.rs b/layout/src/solver3/scrollbar.rs
+index 7314616bd..a0ce39d0b 100644
+--- a/layout/src/solver3/scrollbar.rs
++++ b/layout/src/solver3/scrollbar.rs
+@@ -23,6 +23,7 @@ impl ScrollbarRequirements {
+         self.scrollbar_width > 0.0 || self.scrollbar_height > 0.0
+     }
+ 
++    // +spec:overflow:30a49c - scrollbar space subtracted from content area
+     /// Takes a size (representing a content-box) and returns a new size
+     /// reduced by the dimensions of any active scrollbars.
+     pub fn shrink_size(&self, size: LogicalSize) -> LogicalSize {
+-- 
+2.39.5 (Apple Git-154)
+

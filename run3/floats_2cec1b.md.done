@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=135
+
+--- AGENT OUTPUT ---
+- **TAG**: `floats:2cec1b`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The `position` and `float` properties are already checked in `layout_bfc` (line ~965-974) to select between absolute positioning, float positioning, or normal flow for each child box.

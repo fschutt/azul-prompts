@@ -1,0 +1,90 @@
+From 09c644da1c2e06619cfd48da9f991decfb758d73 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:42:11 +0100
+Subject: [PATCH] spec(text-alignment-spacing): suppress letter-spacing for
+ cursive scripts
+
+Per CSS Text 3 Appendix D, cursive scripts (Arabic, Syriac, Mongolian,
+N'Ko, Mandaic, Phags Pa, Hanifi Rohingya) do not admit gaps between
+letters for either letter-spacing or justification inter-character
+spacing. Added is_cursive_script_cluster() check and gated both
+letter-spacing and justification char spacing on non-cursive scripts.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 48 ++++++++++++++++++++++++++++++++++-----
+ 1 file changed, 42 insertions(+), 6 deletions(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..280cd0faf 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7453,16 +7453,21 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             }
+ 
+             // Apply calculated spacing to the pen (skip for outside markers)
+-            if !is_outside_marker && extra_char_spacing > 0.0 && can_justify_after(&item) {
++            // +spec:text-alignment-spacing:456643 - cursive scripts don't admit inter-character gaps
++            let is_cursive = if let ShapedItem::Cluster(c) = &item { is_cursive_script_cluster(c) } else { false };
++            if !is_outside_marker && extra_char_spacing > 0.0 && can_justify_after(&item) && !is_cursive {
+                 main_axis_pen += extra_char_spacing;
+             }
+             if let ShapedItem::Cluster(c) = &item {
+                 if !is_outside_marker {
+-                    let letter_spacing_px = match c.style.letter_spacing {
+-                        Spacing::Px(px) => px as f32,
+-                        Spacing::Em(em) => em * c.style.font_size_px,
+-                    };
+-                    main_axis_pen += letter_spacing_px;
++                    // +spec:text-alignment-spacing:456643 - skip letter-spacing for cursive scripts
++                    if !is_cursive_script_cluster(c) {
++                        let letter_spacing_px = match c.style.letter_spacing {
++                            Spacing::Px(px) => px as f32,
++                            Spacing::Em(em) => em * c.style.font_size_px,
++                        };
++                        main_axis_pen += letter_spacing_px;
++                    }
+                     if is_word_separator(&item) {
+                         let word_spacing_px = match c.style.word_spacing {
+                             Spacing::Px(px) => px as f32,
+@@ -7834,6 +7839,37 @@ pub fn is_collapsible_whitespace(item: &ShapedItem) -> bool {
+     }
+ }
+ 
++// +spec:text-alignment-spacing:456643 - cursive scripts do not admit letter-spacing gaps
++/// Returns true if the cluster's first character belongs to a cursive script
++/// (Arabic, Syriac, Mongolian, N'Ko, Mandaic, Phags Pa, Hanifi Rohingya)
++/// per CSS Text 3 Appendix D. These scripts should not have letter-spacing applied.
++pub fn is_cursive_script_cluster(c: &ShapedCluster) -> bool {
++    c.text.chars().next().map_or(false, |ch| is_cursive_script_char(ch))
++}
++
++fn is_cursive_script_char(ch: char) -> bool {
++    let cp = ch as u32;
++    // Arabic (U+0600–U+06FF, U+0750–U+077F, U+08A0–U+08FF, U+FB50–U+FDFF, U+FE70–U+FEFF)
++    if (0x0600..=0x06FF).contains(&cp) { return true; }
++    if (0x0750..=0x077F).contains(&cp) { return true; }
++    if (0x08A0..=0x08FF).contains(&cp) { return true; }
++    if (0xFB50..=0xFDFF).contains(&cp) { return true; }
++    if (0xFE70..=0xFEFF).contains(&cp) { return true; }
++    // Syriac (U+0700–U+074F)
++    if (0x0700..=0x074F).contains(&cp) { return true; }
++    // Mongolian (U+1800–U+18AF)
++    if (0x1800..=0x18AF).contains(&cp) { return true; }
++    // N'Ko (U+07C0–U+07FF)
++    if (0x07C0..=0x07FF).contains(&cp) { return true; }
++    // Mandaic (U+0840–U+085F)
++    if (0x0840..=0x085F).contains(&cp) { return true; }
++    // Phags Pa (U+A840–U+A87F)
++    if (0xA840..=0xA87F).contains(&cp) { return true; }
++    // Hanifi Rohingya (U+10D00–U+10D3F)
++    if (0x10D00..=0x10D3F).contains(&cp) { return true; }
++    false
++}
++
+ // exclude punctuation and fixed-width spaces (U+3000, U+2000..U+200A)
+ pub fn is_word_separator(item: &ShapedItem) -> bool {
+     if let ShapedItem::Cluster(c) = item {
+-- 
+2.39.5 (Apple Git-154)
+

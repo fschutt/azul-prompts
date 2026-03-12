@@ -1,0 +1,32 @@
+From 89c11174c5d1afefdb6903ab49db835d0c2e693f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:18:51 +0100
+Subject: [PATCH] spec(inline-block): annotate blockification of inline-block
+ to flow-root
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The blockify_display() function already correctly maps inline-block → flow-root
+per the CSS Display 3 §2.7 tightened rules for CSS2 compatibility.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..3c0f957d8 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2199,6 +2199,7 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+ }
+ 
+ /// Blockify a display type per CSS Display 3 §2.7.
++/// // +spec:inline-block:692e44 - blockification of inline-block to flow-root per CSS2 compatibility
+ /// Inline-level display types become their block-level equivalents:
+ /// - `inline` → `block`
+ /// - `inline-block` → `flow-root`
+-- 
+2.39.5 (Apple Git-154)
+

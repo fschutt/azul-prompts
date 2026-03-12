@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=20
+elapsed_secs=96
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:015c41`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: The 300x150 default intrinsic size for replaced elements (and the image-specific sizing with aspect ratio fallback) is already correctly implemented; added spec marker at the primary implementation site.

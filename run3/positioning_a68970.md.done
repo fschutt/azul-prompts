@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=14
+elapsed_secs=105
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:a68970`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Fixed positioning is already correctly implemented (uses viewport as containing block); the spec paragraph is an informational example, not a normative requirement.

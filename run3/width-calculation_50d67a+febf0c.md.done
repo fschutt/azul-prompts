@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=38
+elapsed_secs=363
+
+--- AGENT OUTPUT ---
+**Summary:**
+
+- **`width-calculation:50d67a`** — **ACTION**: `ANNOTATED` — **FILES**: `layout/src/solver3/sizing.rs` — Introductory paragraph defining automatic sizing terminology; the auto width/height resolution at line 1255 is the primary implementation site.
+
+- **`width-calculation:febf0c`** — **ACTION**: `ANNOTATED` — **FILES**: `layout/src/solver3/sizing.rs` — "Behaves as auto" concept is implemented: `LayoutWidth::Auto` / `LayoutHeight::Auto` match arms handle computed-auto, and percentage height fallback to intrinsic (line 1435) handles the indefinite-containing-block case where percentage heights behave as auto.

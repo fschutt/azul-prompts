@@ -1,0 +1,27 @@
+From 135f5f968e62a7353130c39a6dec05ec2b61c004 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:55:58 +0100
+Subject: [PATCH] spec(white-space-processing): annotate anonymous inline box
+ whitespace collapsing
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..b82b62340 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1066,7 +1066,7 @@ impl LayoutTreeBuilder {
+ 
+         for child_id in children {
+             if is_block_level(styled_dom, child_id) {
+-                // End the current inline run — but skip if all nodes are whitespace-only text.
++                // +spec:white-space-processing:b32f69 - whitespace-only inline runs between blocks don't generate anonymous inline boxes
+                 // CSS 2.1 §9.2.2.1: "White space content that would subsequently be collapsed
+                 // away according to the 'white-space' property does not generate any anonymous
+                 // inline boxes."
+-- 
+2.39.5 (Apple Git-154)
+

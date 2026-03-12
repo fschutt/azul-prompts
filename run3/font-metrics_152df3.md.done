@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=26
+elapsed_secs=93
+
+--- AGENT OUTPUT ---
+- **TAG**: `font-metrics:152df3`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The `VerticalAlign::Offset(f32)` variant and its positioning logic (`line_baseline_y - offset`) already correctly implement the spec's "raise (positive) or lower (negative) by this distance; 0cm = baseline" requirement.

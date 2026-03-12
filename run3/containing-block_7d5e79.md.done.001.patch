@@ -1,0 +1,26 @@
+From f9d972af4e318c97731e8853b16924c71b1ea2d0 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:25:29 +0100
+Subject: [PATCH] spec(containing-block): annotate cyclic percentage
+ contribution handling
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..25c9b5760 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1018,6 +1018,7 @@ fn process_layout_children<T: ParsedFontTrait>(
+                         SizeMetric::Cm => px.number.get() * 96.0 / 2.54,
+                         SizeMetric::Mm => px.number.get() * 96.0 / 25.4,
+                         SizeMetric::Em | SizeMetric::Rem => px.number.get() * DEFAULT_FONT_SIZE,
++                        // +spec:containing-block:7d5e79 - percentages behave as auto when containing block height is auto (cyclic percentage contribution)
+                         _ => intrinsic_sizes.max_content_height,
+                     }
+                 }
+-- 
+2.39.5 (Apple Git-154)
+

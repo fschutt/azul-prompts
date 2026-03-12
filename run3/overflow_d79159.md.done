@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=116
+
+--- AGENT OUTPUT ---
+**TAG**: `overflow:d79159`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/fc.rs`
+**DESCRIPTION**: The two-pass scrollbar sizing check in `check_scrollbar_necessity` (fc.rs:6672) already correctly implements the spec's requirement that scrollbar space reduces available content area, confirming scrollbars are needed when content + scrollbar exceeds the container.

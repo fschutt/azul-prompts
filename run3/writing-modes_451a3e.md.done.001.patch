@@ -1,0 +1,46 @@
+From 07e5153e403c9991424df487a2af207ea686cf70 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 20:02:07 +0100
+Subject: [PATCH] =?UTF-8?q?spec(writing-modes):=20floor=20line=5Fgap=20met?=
+ =?UTF-8?q?ric=20at=20zero=20per=20css-inline-3=20=C2=A73.2.2?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The spec requires "UAs must floor the line gap metric at zero" but the
+from_font_metrics() function was not clamping negative line_gap values.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..00fe5ebd3 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1099,6 +1099,7 @@ impl LayoutFontMetrics {
+ 
+     /// Convert from full FontMetrics to layout-specific metrics.
+     ///
++    // +spec:writing-modes:451a3e - ascent/descent/line-gap metrics: prefer OS/2, fallback HHEA, floor line_gap at 0
+     /// Per CSS 2.2 §10.8.1: prefer OS/2 sTypoAscender/sTypoDescender,
+     /// fall back to HHEA Ascent/Descent if OS/2 metrics are absent.
+     pub fn from_font_metrics(metrics: &azul_css::props::basic::FontMetrics) -> Self {
+@@ -1110,10 +1111,12 @@ impl LayoutFontMetrics {
+             .as_option()
+             .map(|v| *v as f32)
+             .unwrap_or(metrics.descender as f32);
++        // Spec: "UAs must floor the line gap metric at zero."
+         let line_gap = metrics.s_typo_line_gap
+             .as_option()
+             .map(|v| *v as f32)
+-            .unwrap_or(metrics.line_gap as f32);
++            .unwrap_or(metrics.line_gap as f32)
++            .max(0.0);
+         Self {
+             ascent,
+             descent,
+-- 
+2.39.5 (Apple Git-154)
+

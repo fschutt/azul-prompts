@@ -1,0 +1,16 @@
+action=COMPLETED
+patches=0
+slot=12
+elapsed_secs=68
+
+--- AGENT OUTPUT ---
+The spec paragraph is:
+
+> Tracking web-compat & implementation progress of applying this to max-width/height in Issue 6348.
+
+This is not an actionable spec requirement — it's a note about a CSS WG issue tracking web-compat for a specific behavior. It contains no normative text to implement or verify.
+
+**TAG**: `height-calculation:ce2835`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is a CSS WG issue tracker note (Issue #6348) about web-compat for applying min-content zero behavior to max-width/height — it contains no normative requirement to implement.

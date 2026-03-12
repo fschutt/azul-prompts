@@ -1,0 +1,26 @@
+From 94ddec659939f7e00eff0abd6d4d84a1d4bcb13f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:18:06 +0100
+Subject: [PATCH] spec(height-calculation): annotate equal auto margins for
+ abs-replaced-height
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..f109c3de5 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -280,6 +280,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 let top_val = offsets.top.unwrap();
+                 let bottom_val = offsets.bottom.unwrap();
+                 if margin_auto.top && margin_auto.bottom {
++                    // +spec:height-calculation:5112a4 - both margin-top/bottom auto: solve with equal values
+                     let available = cb_height - top_val - used_height - bottom_val;
+                     let each = available / 2.0;
+                     used_margin_top = each;
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,26 @@
+From 1316789f65312a81bc4602a1179c2129e94a833b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:51:27 +0100
+Subject: [PATCH] spec(table-layout): annotate table model dispatch with spec
+ tag
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..06615bc41 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -382,6 +382,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+             let mut temp_float_cache = HashMap::new();
+             layout_bfc(ctx, tree, text_cache, node_index, constraints, &mut temp_float_cache)
+         }
++        // +spec:table-layout:753687 - CSS 2.2 §17.2 table model: display values map to FormattingContext variants and dispatch table layout
+         FormattingContext::Table => layout_table_fc(ctx, tree, text_cache, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
+         // Table-internal flex items are blockified during tree construction
+-- 
+2.39.5 (Apple Git-154)
+

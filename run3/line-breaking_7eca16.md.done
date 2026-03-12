@@ -1,0 +1,10 @@
+action=FIXED
+patches=1
+slot=18
+elapsed_secs=208
+
+--- AGENT OUTPUT ---
+- **TAG**: `line-breaking:7eca16`
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added U+200B ZERO WIDTH SPACE check before the `word_break` match in `is_break_opportunity_with_word_break`, so `<wbr>`/ZWSP always creates a soft wrap opportunity even when `word-break: keep-all` suppresses other breaks.

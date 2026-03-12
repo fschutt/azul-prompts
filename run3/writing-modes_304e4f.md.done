@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=29
+elapsed_secs=75
+
+--- AGENT OUTPUT ---
+The spec paragraph (writing-modes:304e4f) is an informational cross-reference stating that HTML specifications define bidirectionality behavior for HTML elements. This is about **user agent default stylesheets** — how browsers assign default `direction` and `unicode-bidi` values to HTML elements like `<bdo>`, `<dir>`, etc. It is not a CSS layout algorithm requirement.
+
+The codebase already reads `StyleDirection` and `StyleUnicodeBidi` from CSS properties and uses them in layout (see `fc.rs:2914` for direction handling, `fc.rs:7322` for bidi control characters).
+
+- **TAG**: `writing-modes:304e4f`
+- **ACTION**: `NOT_APPLICABLE`
+- **FILES**: none
+- **DESCRIPTION**: This paragraph references HTML UA default bidi behavior for HTML elements, which is a user agent stylesheet concern, not a layout algorithm requirement.

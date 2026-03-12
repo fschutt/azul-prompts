@@ -1,0 +1,25 @@
+From df078c9f26e0cf65fbcfdd2a91b091875c9057da Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:11:44 +0100
+Subject: [PATCH] spec(overflow): annotate scroll position implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/managers/scroll_state.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/managers/scroll_state.rs b/layout/src/managers/scroll_state.rs
+index aa6a5a81a..ebebbe129 100644
+--- a/layout/src/managers/scroll_state.rs
++++ b/layout/src/managers/scroll_state.rs
+@@ -529,6 +529,7 @@ impl ScrollManager {
+         result
+     }
+ 
++    // +spec:overflow:4000a6 - scroll position as offset from scroll origin within scrollport
+     /// Sets scroll position immediately (no animation), clamped to valid bounds.
+     pub fn set_scroll_position(
+         &mut self,
+-- 
+2.39.5 (Apple Git-154)
+

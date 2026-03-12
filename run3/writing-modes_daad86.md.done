@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=25
+elapsed_secs=87
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:daad86`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/style/text.rs`
+- **DESCRIPTION**: The `StyleTextBoxEdge` type already models the over/under text edge metrics referenced by the spec paragraph; added marker comment noting the two-value semantics where the first value is the "over" edge and the second is the "under" edge per writing-mode direction.

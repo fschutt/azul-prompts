@@ -1,0 +1,26 @@
+From 648b8c33d31ba5dad183f5d483b8ab9e4a0cd73f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:18:08 +0100
+Subject: [PATCH] spec(positioning): annotate relative positioning
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..a70653c69 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -465,6 +465,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+ }
+ 
+ /// Final pass to shift relatively positioned elements from their static flow position.
++/// +spec:positioning:cbe066 - relative positioning implementation
+ ///
+ /// This function now correctly resolves percentage-based offsets for `top`, `left`, etc.
+ /// According to the CSS spec, for relatively positioned elements, these percentages are
+-- 
+2.39.5 (Apple Git-154)
+

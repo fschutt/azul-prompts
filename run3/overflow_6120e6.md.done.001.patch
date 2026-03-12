@@ -1,0 +1,32 @@
+From 5d02eddeae2b3974e5366a2b4f29150e98e9143b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:27:43 +0100
+Subject: [PATCH] spec(overflow): support "overlay" as legacy alias for "auto"
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Per CSS Overflow 3 §3.1, user agents must support the "overlay" keyword
+as a legacy value alias of "auto".
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/layout/overflow.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/css/src/props/layout/overflow.rs b/css/src/props/layout/overflow.rs
+index 0f5fb6a40..188903214 100644
+--- a/css/src/props/layout/overflow.rs
++++ b/css/src/props/layout/overflow.rs
+@@ -130,7 +130,7 @@ pub fn parse_layout_overflow<'a>(
+     let input_trimmed = input.trim();
+     match input_trimmed {
+         "scroll" => Ok(LayoutOverflow::Scroll),
+-        "auto" => Ok(LayoutOverflow::Auto),
++        "auto" | "overlay" => Ok(LayoutOverflow::Auto), // +spec:overflow:6120e6 - "overlay" is a legacy value alias of "auto"
+         "hidden" => Ok(LayoutOverflow::Hidden),
+         "visible" => Ok(LayoutOverflow::Visible),
+         "clip" => Ok(LayoutOverflow::Clip),
+-- 
+2.39.5 (Apple Git-154)
+

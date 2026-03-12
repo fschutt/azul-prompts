@@ -1,0 +1,47 @@
+From 108f10567edb28b8335a092369f652c8a9ef0875 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:21:40 +0100
+Subject: [PATCH] spec(positioning): annotate positioning schemes, absolute CB,
+ and stacking contexts
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 1 +
+ layout/src/solver3/positioning.rs  | 2 ++
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..a7a0b2907 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -3705,6 +3705,7 @@ where
+     }
+ 
+     /// Determines if a node establishes a new stacking context based on CSS rules.
++    // +spec:positioning:8c6efd - Stacking contexts: positioned elements with z-index != auto establish new stacking context
+     fn establishes_stacking_context(&self, node_index: usize) -> bool {
+         let Some(node) = self.positioned_tree.tree.get(node_index) else {
+             return false;
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..32b098efa 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -137,6 +137,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+ 
+         let position_type = get_position_type(ctx.styled_dom, Some(dom_id));
+ 
++        // +spec:positioning:1d87f6 - Fixed/absolute positioning schemes with box offset resolution (top/right/bottom/left)
+         if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+             // is a grid container have their CB determined by grid-placement properties;
+             // Taffy already handles this during grid layout, so skip re-positioning here.
+@@ -605,6 +606,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+ /// Returns a `LogicalRect` representing the padding-box of the nearest
+ /// positioned ancestor, or the viewport (initial containing block) if none exists.
+ /// This is the unified entry point used by both sizing and positioning phases.
++// +spec:positioning:09a0fa - Absolute positioning: CB is padding-box of nearest positioned ancestor
+ // Containing block for absolutely positioned elements is established by
+ // nearest positioned ancestor (relative/absolute/fixed), or initial containing block if none.
+ pub fn find_absolute_containing_block_rect(
+-- 
+2.39.5 (Apple Git-154)
+

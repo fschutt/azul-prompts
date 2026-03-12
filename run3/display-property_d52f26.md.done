@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=43
+elapsed_secs=200
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:d52f26`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The `get_item_vertical_metrics` function already iterates over all glyphs in a cluster, taking the max ascent (A) and max descent (D) across potentially different fonts, which matches the spec's requirement that layout bounds enclose all glyphs from highest A to deepest D.

@@ -1,0 +1,26 @@
+From dd367a91aaa1287a7d53ada2d477f6bff5c53c6e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:19:30 +0100
+Subject: [PATCH] spec(inline-block): annotate white-space property
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..5739f2a15 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -7278,6 +7278,7 @@ pub fn is_css_document_whitespace(c: char) -> bool {
+ }
+ 
+ // white space characters are processed prior to line breaking and bidi reordering
++// +spec:inline-block:381c0c - white-space property: collapsing, wrapping, and forced breaks per mode
+ pub fn split_text_for_whitespace(
+     styled_dom: &StyledDom,
+     dom_id: NodeId,
+-- 
+2.39.5 (Apple Git-154)
+

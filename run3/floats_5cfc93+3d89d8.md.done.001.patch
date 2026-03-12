@@ -1,0 +1,34 @@
+From 720c5185febad156546caacd4305252d80846c61 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:07:42 +0100
+Subject: [PATCH] spec(floats): annotate float:right positioning and downward
+ shift
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..649ec5663 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -6575,6 +6575,7 @@ fn position_floated_child(
+         // 2. Check if the new float can fit in the available space.
+         if child_cross_size <= available_cross_width {
+             // It fits! Determine the final position and add it to the context.
++            // +spec:floats:5cfc93 - float:right positions box at cross-end, content flows on left
+             let final_cross_pos = match float_type {
+                 LayoutFloat::Left => available_cross_start,
+                 LayoutFloat::Right => available_cross_end - child_cross_size,
+@@ -6591,6 +6592,7 @@ fn position_floated_child(
+             floating_context.floats.push(new_float_box);
+             return Ok(final_pos);
+         } else {
++            // +spec:floats:3d89d8 - shift float downward when not enough horizontal room
+             // It doesn't fit. We must move the float down past an obstacle.
+             // Find the lowest main-axis end of all floats that are blocking
+             // the current line.
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=48
+elapsed_secs=86
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:e63bc0`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Letter-spacing ignoring zero-width Cf characters is handled by the text shaper merging them into clusters before spacing is applied; added marker at the letter-spacing application site.

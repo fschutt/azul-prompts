@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=12
+elapsed_secs=98
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-formatting-context:f7eebb`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The baseline concept (a line along the inline axis for glyph alignment) is already implemented via the `baseline: Option<f32>` field in `LayoutOutput` and used throughout IFC layout, inline-block baseline computation, and vertical-align handling.

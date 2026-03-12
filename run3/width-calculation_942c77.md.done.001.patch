@@ -1,0 +1,26 @@
+From 5759efbd43362ca103db6ebb9e52f8914780a62e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:58:33 +0100
+Subject: [PATCH] spec(width-calculation): annotate abs-pos width margin
+ resolution
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..fb1f88646 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -382,6 +382,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 let width_is_auto = get_css_width(ctx.styled_dom, dom_id, node_state).is_auto();
+ 
+                 if !left_is_auto && !width_is_auto && !right_is_auto {
++                    // +spec:width-calculation:942c77 - abs-pos non-replaced width: auto margins, over-constrained resolution
+                     // None of left/width/right are auto — solve for margins or handle over-constrained
+                     let left = left_val.unwrap();
+                     let right = right_val.unwrap();
+-- 
+2.39.5 (Apple Git-154)
+

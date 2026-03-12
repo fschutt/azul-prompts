@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=34
+elapsed_secs=271
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:da8a0c`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The spec's default behavior (treat `normal` alignment as `start`, use static position for auto insets) is already implemented in the auto-inset resolution logic; full `align-self`/`justify-self` support for non-flex/grid abs-pos elements is not implemented but flex/grid alignment is handled by Taffy.

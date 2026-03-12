@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=25
+elapsed_secs=200
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:508895`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Annotated the hyphenation call site noting that cross-direction hyphenation suppression (LTR words in RTL context and vice versa, per CSS 2.2 §9.10) is not yet implemented — the spec text is non-normative ("usually suppressed").

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=45
+elapsed_secs=164
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:fb426c`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The relative positioning code already correctly implements "if left is auto, used value is minus the value of right" at line 575; added marker comment.

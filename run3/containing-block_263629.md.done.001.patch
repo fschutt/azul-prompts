@@ -1,0 +1,26 @@
+From 806c78fda5317429f7129d9399a9e13ebb5512cb Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:23:57 +0100
+Subject: [PATCH] spec(containing-block): annotate containing block
+ establishment for line boxes
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index acc1640ba..bbd977524 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -735,6 +735,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+     Ok(display_list)
+ }
+ 
++// +spec:containing-block:263629 - block element's content-box establishes the containing block for its line boxes
+ fn get_containing_block_for_node(
+     tree: &LayoutTree,
+     styled_dom: &StyledDom,
+-- 
+2.39.5 (Apple Git-154)
+

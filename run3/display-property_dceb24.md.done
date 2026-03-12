@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=40
+elapsed_secs=153
+
+--- AGENT OUTPUT ---
+**TAG**: `display-property:dceb24`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/getters.rs`
+**DESCRIPTION**: The `text-box-trim` CSS property type, parser, and getter already exist; added spec marker at the getter — actual baseline-trimming behavior for inline boxes is not yet wired into the text layout engine but the property infrastructure is in place.

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=32
+elapsed_secs=142
+
+--- AGENT OUTPUT ---
+- **TAG**: `block-formatting-context:9f56cb`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The spec requirement is already correctly implemented — normal flow boxes get `cross_start = 0.0` (left edge touches containing block), while boxes establishing a new BFC shrink/move to avoid floats (lines 1475-1546).

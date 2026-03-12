@@ -1,0 +1,26 @@
+From 442358bcaa48dee4e7bcf89885027cbb94cb8db4 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:39:45 +0100
+Subject: [PATCH] spec(positioning): annotate auto margins can be negative in
+ abspos
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..d0c0ecc49 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -388,6 +388,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                     let remaining = cb_width - left - border_box_width - right;
+ 
+                     if margin_left_auto && margin_right_auto {
++                        // +spec:positioning:ab47b3 - auto margins can be negative in absolute positioning
+                         // Both margins auto: equal values unless negative
+                         let each_margin = remaining / 2.0;
+                         if each_margin < 0.0 {
+-- 
+2.39.5 (Apple Git-154)
+

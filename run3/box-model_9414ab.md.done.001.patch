@@ -1,0 +1,26 @@
+From 7e593a24afae522c355de2950b46cec346710ab2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:20:51 +0100
+Subject: [PATCH] spec(box-model): annotate flow-relative edge mapping for
+ writing modes
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index df3fb6ed8..cde864177 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -53,6 +53,7 @@ impl EdgeSizes {
+         self.top + self.bottom
+     }
+ 
++    // +spec:box-model:9414ab - flow-relative mapping of box edges (margin/padding/border) per writing mode
+     /// Returns the size of the edge at the start of the main/block axis.
+     pub fn main_start(&self, wm: LayoutWritingMode) -> f32 {
+         match wm {
+-- 
+2.39.5 (Apple Git-154)
+

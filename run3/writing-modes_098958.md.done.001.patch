@@ -1,0 +1,26 @@
+From 08a51ad61c54c01b826fa040dd7ac5f94390e00c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 20:00:08 +0100
+Subject: [PATCH] spec(writing-modes): annotate baseline_scaled as inline-axis
+ baseline alignment
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..1fe23a958 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1092,6 +1092,7 @@ pub struct LayoutFontMetrics {
+ }
+ 
+ impl LayoutFontMetrics {
++    // +spec:writing-modes:098958 - baseline is along the inline axis, used to align glyphs
+     pub fn baseline_scaled(&self, font_size: f32) -> f32 {
+         let scale = font_size / self.units_per_em as f32;
+         self.ascent * scale
+-- 
+2.39.5 (Apple Git-154)
+

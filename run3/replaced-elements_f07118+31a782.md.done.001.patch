@@ -1,0 +1,39 @@
+From 207b719ef8870be2d6dba3fa04f917d5ac920790 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:44:37 +0100
+Subject: [PATCH] spec(replaced-elements): annotate replaced vs non-replaced
+ element handling
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/layout_tree.rs | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..21b498f93 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -6178,6 +6178,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+         } else if let NodeType::Image(image_ref) =
+             ctx.styled_dom.node_data.as_container()[dom_id].get_node_type()
+         {
++            // +spec:replaced-elements:31a782 - replaced elements (img) not rendered purely by CSS box concepts
+             // Images are replaced elements - they have intrinsic dimensions
+             // and CSS width/height can constrain them
+             
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..535640c3d 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1900,6 +1900,7 @@ fn collect_box_props(
+             bottom: UnresolvedMargin::Zero,
+             left: UnresolvedMargin::Zero,
+         },
++        // +spec:replaced-elements:f07118 - non-replaced elements have rendering dictated by CSS model
+         // "These properties apply to all elements, but vertical margins will not have
+         //  any effect on non-replaced inline elements."
+         LayoutDisplay::Inline => {
+-- 
+2.39.5 (Apple Git-154)
+

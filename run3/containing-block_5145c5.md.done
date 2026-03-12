@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=373
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:5145c5`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Percentage block-size is already correctly ignored during intrinsic sizing — the `SizeMetric::Percent` case falls through to `intrinsic_sizes.max_content_height` (i.e., treated as `auto`), matching the spec requirement that percentage block-size doesn't resolve inside content-sized containing blocks.

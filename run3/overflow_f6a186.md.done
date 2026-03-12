@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=8
+elapsed_secs=114
+
+--- AGENT OUTPUT ---
+**TAG**: `overflow:f6a186`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/fc.rs`
+**DESCRIPTION**: The spec note that `overflow: clip` does not establish a BFC (requiring `display: flow-root` for that) is already correctly implemented in `establishes_new_bfc()` — `Clip` is excluded from the BFC-triggering overflow values, and `FlowRoot` has its own check.

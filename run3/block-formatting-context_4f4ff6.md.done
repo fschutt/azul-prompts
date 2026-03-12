@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=16
+elapsed_secs=151
+
+--- AGENT OUTPUT ---
+- **TAG**: `block-formatting-context:4f4ff6`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The `writing-mode` property already determines block flow direction in the BFC via `main`/`cross` axis abstractions throughout `layout_bfc`; added marker comment at the primary site.

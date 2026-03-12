@@ -1,0 +1,26 @@
+From d0affc6ad594bbedfc9c68fc942a3f33f7eb643a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 06:59:00 +0100
+Subject: [PATCH] spec(box-model): annotate visibility:collapse handling for
+ spec tag 547563
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..44401883b 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3740,6 +3740,7 @@ fn get_caption_side_property<T: ParsedFontTrait>(
+ //   spanned content clipped; does not otherwise affect table layout
+ /// CSS 2.2 Section 17.6 - Dynamic row and column effects:
+ ///
++// +spec:box-model:547563 - visibility:collapse removes table rows/columns; elsewhere same as hidden
+ /// "The 'visibility' value 'collapse' removes a row or column from display,
+ /// but it has a different effect than 'visibility: hidden' on other elements.
+ /// When a row or column is collapsed, the space normally occupied by the row
+-- 
+2.39.5 (Apple Git-154)
+

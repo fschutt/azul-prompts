@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=17
+elapsed_secs=152
+
+--- AGENT OUTPUT ---
+- **TAG**: `height-calculation:86142a`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Float positioning, clearance, margin non-collapsing, and content flow around floats are already implemented in `position_float()`, `FloatingContext`, and the BFC layout loop; added marker comment at the primary implementation site.

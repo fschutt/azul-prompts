@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=36
+elapsed_secs=159
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:2936ae`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Annotated `reorder_logical_items` as the primary site for bidi reordering-induced inline box fragmentation (CSS Writing Modes 4 §2.4.5); the paragraph was keyword-matched to "containing-block" but actually describes bidi fragmentation behavior, which is handled by the existing bidi reordering pipeline.

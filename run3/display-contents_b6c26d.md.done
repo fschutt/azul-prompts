@@ -1,0 +1,16 @@
+action=COMPLETED
+patches=0
+slot=25
+elapsed_secs=87
+
+--- AGENT OUTPUT ---
+The spec paragraph is from `css-writing-modes-4` section 7.4 "Flow-Relative Mappings" and simply defines that flow-relative directions are calculated with respect to the writing mode. It matched "display-contents" only because the word "contents" appears in the sentence about "the box's contents." This paragraph is about writing modes / logical directions, not about `display: contents`.
+
+This paragraph describes how CSS logical directions (block-start, inline-end, etc.) map to physical directions based on writing mode. This is a general CSS concept about logical-to-physical mapping, not something specific to `display: contents`.
+
+The azul layout engine uses `LogicalPosition`, `LogicalSize`, `LogicalRect` types which already implement flow-relative abstractions. The paragraph doesn't impose a specific implementation requirement for `display: contents` — it's a general definition.
+
+**TAG**: `display-contents:b6c26d`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph defines flow-relative direction mappings from css-writing-modes-4; it matched "display-contents" only due to the word "contents" in "the box's contents" and imposes no requirement specific to `display: contents`.

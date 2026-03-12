@@ -1,0 +1,26 @@
+From 07b5b53041419c31f63b0c6b31d3153bca35f1d6 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:33:23 +0100
+Subject: [PATCH] spec(display-property): annotate min-content block size
+ equivalence
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..43a9cfb14 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -479,6 +479,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             .map(|l| l.bounds().width)
+             .unwrap_or(0.0);
+ 
++        // +spec:display-property:c587fd - min-content block size equals max-content block size for block containers, tables, inline boxes
+         // block axis. For block containers, tables, and inline boxes, this is equivalent
+         // to the max-content block size." So min_content_height = max_content_height.
+         let max_content_height = max_layout
+-- 
+2.39.5 (Apple Git-154)
+

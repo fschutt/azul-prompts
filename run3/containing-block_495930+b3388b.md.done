@@ -1,0 +1,15 @@
+action=ANNOTATED
+patches=1
+slot=14
+elapsed_secs=173
+
+--- AGENT OUTPUT ---
+**TAG**: `containing-block:495930`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/sizing.rs`
+**DESCRIPTION**: Percentage-sized boxes during intrinsic sizing correctly fall back to intrinsic contributions (max_content_width) instead of resolving against the containing block, per css-sizing-3 §5.2.1.
+
+**TAG**: `containing-block:b3388b`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/sizing.rs`
+**DESCRIPTION**: `resolve_percentage_with_box_model` correctly resolves percentages against the containing block dimension directly without re-resolving the containing block size based on the result.

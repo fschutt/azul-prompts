@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=24
+elapsed_secs=147
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-formatting-context:e70328`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The `available_line_box_space` function already correctly computes reduced line box width when floats intrude between containing block edges, and `translate_to_text3_constraints` passes these as shape exclusions to the text engine for per-line width variation.

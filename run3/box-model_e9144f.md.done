@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=10
+elapsed_secs=119
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:e9144f`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The bidi visual-order rendering of inline box margins/borders/padding is already correctly implemented via `left_inset()`/`right_inset()` methods that swap first/last fragment logic based on `is_rtl`, with fragment splitting handled in `glyphs.rs`.

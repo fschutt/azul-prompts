@@ -1,0 +1,38 @@
+From f9e90beaccdad8c451fa50c354d08a0a4002bc27 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:07:42 +0100
+Subject: [PATCH] spec(display-property): annotate display-outside default and
+ box generation
+
+Mark existing implementations for two spec paragraphs:
+- 30a935: outer display without inner defaults to flow context
+- da3fc7: display:none/contents generate no boxes
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..240bb4da6 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2294,6 +2294,7 @@ fn determine_formatting_context_for_display(
+         return FormattingContext::Inline;
+     }
+     match display_type {
++        // +spec:display-property:30a935 - outer display without inner defaults to flow (block/inline both use flow context)
+         LayoutDisplay::Inline => FormattingContext::Inline,
+         LayoutDisplay::Block | LayoutDisplay::FlowRoot | LayoutDisplay::ListItem => {
+             if has_only_inline_children(styled_dom, node_id) {
+@@ -2313,6 +2314,7 @@ fn determine_formatting_context_for_display(
+         | LayoutDisplay::TableFooterGroup => FormattingContext::TableRowGroup,
+         LayoutDisplay::TableRow => FormattingContext::TableRow,
+         LayoutDisplay::TableCell => FormattingContext::TableCell,
++        // +spec:display-property:da3fc7 - display:none/contents generate no boxes (no inner/outer display types)
+         LayoutDisplay::None => FormattingContext::None,
+         LayoutDisplay::Flex | LayoutDisplay::InlineFlex => FormattingContext::Flex,
+         LayoutDisplay::TableColumnGroup => FormattingContext::TableColumnGroup,
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,70 @@
+From 85467948a281e87c74813d31c6dab12a762067a8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:19:46 +0100
+Subject: [PATCH] spec(replaced-elements): annotate intrinsic sizing + fix BFC
+ and display:contents for replaced elements
+
+- Replaced elements (images, virtual views) now always establish an
+  independent formatting context per CSS spec
+- display:contents on replaced elements is now correctly ignored (element
+  renders normally instead of being demoted)
+- Annotate intrinsic size calculation as the primary natural-dimensions site
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 16 +++++++++++++++-
+ layout/src/solver3/sizing.rs      |  3 ++-
+ 2 files changed, 17 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..99699bdab 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -900,8 +900,14 @@ impl LayoutTreeBuilder {
+             self.create_marker_pseudo_element(styled_dom, dom_id, node_idx);
+         }
+ 
++        // +spec:replaced-elements:af1e68 - display:contents on replaced elements has no effect (element renders normally)
++        let node_data_for_contents = &styled_dom.node_data.as_container()[dom_id];
++        let is_replaced_element = matches!(node_data_for_contents.get_node_type(), NodeType::Image(_))
++            || node_data_for_contents.is_virtual_view_node();
++
+         // display:contents - element generates no box; promote children to parent
+-        if display_type == LayoutDisplay::Contents {
++        // But replaced elements ignore display:contents per spec
++        if display_type == LayoutDisplay::Contents && !is_replaced_element {
+             // Remove the node we just created — it shouldn't generate a box
+             if let Some(parent) = parent_idx {
+                 if let Some(p) = self.nodes.get_mut(parent) {
+@@ -2274,6 +2280,14 @@ fn establishes_new_block_formatting_context(styled_dom: &StyledDom, node_id: Nod
+         }
+     }
+ 
++    // +spec:replaced-elements:4f494d - replaced elements always establish an independent formatting context
++    let node_data = &styled_dom.node_data.as_container()[node_id];
++    if matches!(node_data.get_node_type(), NodeType::Image(_))
++        || node_data.is_virtual_view_node()
++    {
++        return true;
++    }
++
+     // The root element (<html>) also establishes a BFC.
+     if styled_dom.root.into_crate_internal() == Some(node_id) {
+         return true;
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 8eae7dcbf..6366c40c3 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -204,7 +204,8 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+                 });
+             }
+             
+-            // but no intrinsic size uses initial CB inline size
++            // +spec:replaced-elements:4f494d - natural dimensions of replaced elements used in layout calculations
++            // +spec:replaced-elements:2538a7 - we do not suppress natural dimensions for privacy (optional per spec)
+             if let NodeType::Image(image_ref) = node_data.get_node_type() {
+                 let size = image_ref.get_size();
+                 // Per css-sizing-3 §5.1: "use an inline size matching the corresponding dimension
+-- 
+2.39.5 (Apple Git-154)
+

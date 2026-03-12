@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=42
+elapsed_secs=170
+
+--- AGENT OUTPUT ---
+**Summary:**
+
+- **intrinsic-sizing:8c94e2** — `ANNOTATED` — `layout/src/solver3/sizing.rs` — Min-content and max-content intrinsic sizes are computed via `AvailableSpace::MinContent`/`MaxContent` constrained layout at line 418.
+- **intrinsic-sizing:069c75** — `ANNOTATED` — `layout/src/solver3/sizing.rs` — `LayoutWidth::MinContent`, `MaxContent`, and `FitContent()` keyword values correctly resolved at line 1382, with non-negative floor at line 1395.
+- **intrinsic-sizing:02eedc** — `ANNOTATED` — `layout/src/solver3/sizing.rs` — Min-content block size set equal to max-content block size for block containers at line 484, and replaced elements derive intrinsic sizes from natural dimensions at lines 208-232.

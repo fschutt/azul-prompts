@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=16
+elapsed_secs=302
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:bb0658`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: The intrinsic size computation already correctly treats percentage block-sizes as auto by using children's intrinsic sizes directly without resolving CSS percentage heights, matching css-sizing-3 §5.2.1.

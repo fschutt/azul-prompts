@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=19
+elapsed_secs=252
+
+--- AGENT OUTPUT ---
+- **TAG**: `height-calculation:7d807b`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: The cyclic percentage contribution rule (percentage heights behave as `auto` during intrinsic sizing) is already implicitly implemented — during intrinsic size computation, percentage heights on children fall back to `intrinsic_sizes.max_content_height` (i.e., content-based/auto size) rather than resolving against the parent, which correctly breaks the cycle per css-sizing-3 §5.2.1.

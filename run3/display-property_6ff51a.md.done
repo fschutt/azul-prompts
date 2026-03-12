@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=45
+elapsed_secs=184
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:6ff51a`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Anonymous block boxes are created with default (empty) `BoxProps` and no `dom_node_id`, so parent element properties naturally continue to apply to the element's inline content — the spec requirement is already satisfied.

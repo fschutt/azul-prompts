@@ -1,0 +1,26 @@
+From 26601d8402b7e5aaa899630dec314514b9f8eb8e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:24:47 +0100
+Subject: [PATCH] spec(margin-collapsing): annotate formatting context boundary
+ check
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..4c9116771 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -938,6 +938,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+     let parent_margin_top = node.box_props.margin.main_start(writing_mode);
+     let parent_margin_bottom = node.box_props.margin.main_end(writing_mode);
+ 
++    // +spec:margin-collapsing:2476d8 - margins do not collapse across formatting context boundaries
+     // If this node establishes an independent formatting context (new BFC), its margins
+     // must NOT collapse with its children's margins. The children are in a different FC.
+     let is_bfc_root = node.parent.is_none() || establishes_new_bfc(ctx, &node);
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=16
+elapsed_secs=111
+
+--- AGENT OUTPUT ---
+- **TAG**: `floats:17c74a`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Text-indent first-line indentation is already correctly implemented; added spec marker at the property resolution site in `fc.rs:2914`.

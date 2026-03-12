@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=25
+elapsed_secs=102
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:238fc5`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: The spec paragraph is a forward reference to §10 (visudet); the actual containing block dimension calculation is already correctly implemented in `get_containing_block_for_node`, so I added a marker comment.

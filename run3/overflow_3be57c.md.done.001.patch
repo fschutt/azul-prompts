@@ -1,0 +1,31 @@
+From 0a257bdf392881721af0274d14f3e2a2491ba532 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:14:04 +0100
+Subject: [PATCH] spec(overflow): annotate overflow:hidden scroll visibility
+ behavior
+
+The spec says overflow:hidden disables user-triggered scrolling but
+programmatic scrolling continues to work. This is already correctly
+implemented: is_scroll() returns false for Hidden (so nodes aren't
+registered as scrollable), while scroll_to() API works independently.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/layout/overflow.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/css/src/props/layout/overflow.rs b/css/src/props/layout/overflow.rs
+index 7c5941ded..4296f8e6f 100644
+--- a/css/src/props/layout/overflow.rs
++++ b/css/src/props/layout/overflow.rs
+@@ -49,6 +49,7 @@ impl LayoutOverflow {
+         )
+     }
+ 
++    // +spec:overflow:3be57c - overflow:hidden disables user scrolling but programmatic scrolling still works
+     pub fn is_scroll(&self) -> bool {
+         matches!(self, LayoutOverflow::Scroll)
+     }
+-- 
+2.39.5 (Apple Git-154)
+

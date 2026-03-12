@@ -1,0 +1,10 @@
+action=IMPLEMENTED
+patches=1
+slot=46
+elapsed_secs=255
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:e6334e`
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/display_list.rs`
+- **DESCRIPTION**: Wired the existing `overflow-clip-margin` property into the display list clip rect computation so that `overflow: clip` expands the clip edge by the specified margin, as required by CSS Overflow 3 section 3.2.

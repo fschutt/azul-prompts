@@ -1,0 +1,26 @@
+From a232bdb4768b880e13d2f1f9487188568b235ecf Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:28:51 +0100
+Subject: [PATCH] spec(overflow): annotate auto inset resolution for absolute
+ positioning
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..a45c6336f 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -260,6 +260,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+ 
+             let css_height = get_css_height(ctx.styled_dom, dom_id, node_state);
+             let height_is_auto = css_height.is_auto();
++            // +spec:overflow:941a06 - resolve auto inset properties: if only one is auto, solved to zero via constraint; if both auto, use static position
+             let top_is_auto = offsets.top.is_none();
+             let bottom_is_auto = offsets.bottom.is_none();
+ 
+-- 
+2.39.5 (Apple Git-154)
+

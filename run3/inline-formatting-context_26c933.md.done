@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=9
+elapsed_secs=135
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-formatting-context:26c933`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: The abstract dimension definitions (block/inline size mapping to physical width/height per writing mode) are already implemented via the `LogicalSize`/`LogicalRect`/`LogicalPosition` types used throughout the solver; added marker comment at `ResolutionParams.containing_block`.

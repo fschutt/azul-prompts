@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=39
+elapsed_secs=144
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:67fd99`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The initial-letter block-axis positioning using the containing block's line-height is already correctly implemented in `layout_initial_letter`; added spec marker at the exclusion height calculation (fc.rs:7654).

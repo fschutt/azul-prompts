@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=48
+elapsed_secs=242
+
+--- AGENT OUTPUT ---
+- **TAG**: `table-layout:24dbf9`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: §17.3 column properties (border-collapse conflict resolution, width) and §17.4 table wrapper box model (BFC establishment, caption-side positioning, table formatting context) are all already implemented; added marker at the caption layout section as the primary implementation site.

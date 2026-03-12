@@ -1,0 +1,26 @@
+From 43e58295d8aa581b4b5fbd6a60219c925a31c09b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:37:21 +0100
+Subject: [PATCH] spec(containing-block): annotate bidi reordering-induced box
+ fragmentation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..3f3584dee 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5191,6 +5191,7 @@ pub fn get_base_direction_from_logical(logical_items: &[LogicalItem]) -> BidiDir
+     }
+ }
+ 
++// +spec:containing-block:2936ae - bidi reordering splits inline boxes into visual fragments (CSS Writing Modes 4 §2.4.5)
+ pub fn reorder_logical_items(
+     logical_items: &[LogicalItem],
+     base_direction: BidiDirection,
+-- 
+2.39.5 (Apple Git-154)
+

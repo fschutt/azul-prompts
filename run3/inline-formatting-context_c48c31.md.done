@@ -1,0 +1,10 @@
+action=FIXED
+patches=1
+slot=31
+elapsed_secs=158
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-formatting-context:c48c31`
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/getters.rs`
+- **DESCRIPTION**: Fixed InlineBlock blockifying to FlowRoot instead of Block (spec says it loses flow-root nature), and added missing InlineGrid→Grid mapping in getters.rs.

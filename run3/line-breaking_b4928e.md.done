@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=36
+elapsed_secs=136
+
+--- AGENT OUTPUT ---
+- **TAG**: `line-breaking:b4928e`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: All six `white-space` values are already correctly mapped to wrap behavior and white-space processing mode; added spec marker at the mapping site.

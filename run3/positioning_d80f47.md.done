@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=35
+elapsed_secs=236
+
+--- AGENT OUTPUT ---
+**TAG**: `positioning:d80f47`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/positioning.rs`
+**DESCRIPTION**: The `adjust_relative_positions` function already correctly implements the spec requirement that opposing inset values for relatively positioned boxes are negations of each other (top wins over bottom; left/right resolved per containing block direction), with no size change applied.

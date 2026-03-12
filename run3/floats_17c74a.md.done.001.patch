@@ -1,0 +1,26 @@
+From 8ece7f5da305bd176184b5ec25520cc1d76e44a1 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:35:32 +0100
+Subject: [PATCH] spec(floats): annotate text-indent implementation for spec
+ compliance
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..aa9a26682 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2911,6 +2911,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         constraints.available_size.width
+     );
+ 
++    // +spec:floats:17c74a - text-indent applied to first line (5em indentation with no floats)
+     let text_indent_prop = styled_dom
+         .css_property_cache
+         .ptr
+-- 
+2.39.5 (Apple Git-154)
+

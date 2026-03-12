@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=44
+elapsed_secs=194
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:0a944d`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The overflow clipping, scrollbar, and BFC establishment behavior is already correctly implemented — `clip` does not create a BFC while `hidden`/`scroll`/`auto` do, scrollbar display matches spec (`scroll` always, `auto` conditionally), and OR-based checks at use sites correctly handle the visible/clip→auto/hidden computation rule.

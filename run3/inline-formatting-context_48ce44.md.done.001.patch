@@ -1,0 +1,26 @@
+From 7334ed2c44257c27eeba36ab4414372ccfa201b7 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:09:02 +0100
+Subject: [PATCH] spec(inline-formatting-context): annotate overflow-wrap
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..f489681d1 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3154,6 +3154,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         // ch unit width: try to get actual space width from font, fall back to 0.5 * font_size
+         ch_width: font_size * 0.5, // TODO: resolve from ParsedFontTrait::get_space_width()
+         vertical_align,
++        // +spec:inline-formatting-context:48ce44 - overflow-wrap property: break at otherwise disallowed points to prevent overflow
+         overflow_wrap: match overflow_wrap_css {
+             StyleOverflowWrap::Normal => text3::cache::OverflowWrap::Normal,
+             StyleOverflowWrap::Anywhere | StyleOverflowWrap::BreakWord => text3::cache::OverflowWrap::Anywhere,
+-- 
+2.39.5 (Apple Git-154)
+

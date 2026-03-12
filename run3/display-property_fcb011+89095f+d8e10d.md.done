@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=16
+elapsed_secs=237
+
+--- AGENT OUTPUT ---
+**fcb011**: `ANNOTATED` — **FILES**: `layout/src/text3/cache.rs` — Unicode-bidi property values and their effect on inline boxes; CSS property fully defined, bidi algorithm in place via `unicode_bidi` crate, control code insertion acknowledged as not yet wired up.
+
+**89095f**: `ANNOTATED` — **FILES**: `layout/src/text3/cache.rs` — Isolate/bidi-override/isolate-override/plaintext semantics on inline boxes; same location as fcb011, property variants exist but integration pending.
+
+**d8e10d**: `ANNOTATED` — **FILES**: `layout/src/solver3/fc.rs` — Atomic inline baseline synthesis (alphabetic at under margin edge, fallback when no in-flow line boxes); already correctly implemented at fc.rs:6109-6129.

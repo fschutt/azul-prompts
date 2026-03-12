@@ -1,0 +1,26 @@
+From 9be8fc4d267ede6343fc527b2476ec10d26a2cf2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:32:50 +0100
+Subject: [PATCH] spec(display-property): annotate display:none box generation
+ filtering
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..982e89442 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -958,6 +958,7 @@ impl LayoutTreeBuilder {
+                 // to prevent them from becoming unwanted anonymous items.
+                 let children: Vec<NodeId> = dom_id
+                     .az_children(&styled_dom.node_hierarchy.as_container())
++                    // +spec:display-property:9f02c6 - display:none elements generate no boxes
+                     .filter(|&child_id| {
+                         if get_display_type(styled_dom, child_id) == LayoutDisplay::None {
+                             return false;
+-- 
+2.39.5 (Apple Git-154)
+

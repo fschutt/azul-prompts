@@ -1,0 +1,30 @@
+From a8315fa3fc790b6a3984b1a16f80fe5704ed681a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:20:19 +0100
+Subject: [PATCH] spec(box-model): annotate content-box flooring for box-sizing
+
+The inner_size() method already correctly implements the spec requirement
+that content width/height cannot be negative when computing content-box
+from border-box dimensions (subtracting padding+border, floored at 0).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index df3fb6ed8..073e2e1f8 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -289,6 +289,8 @@ impl ResolvedBoxProps {
+         // The sum of padding and border along the main (block) axis.
+         let main_axis_spacing = self.padding.main_sum(wm) + self.border.main_sum(wm);
+ 
++        // +spec:box-model:2589b1 - content size = border-box - border - padding, floored at zero
++        // +spec:box-model:3ab53d - if padding+border > border-box, content floors at 0px
+         let inner_main = (outer_main - main_axis_spacing).max(0.0);
+         let inner_cross = (outer_cross - cross_axis_spacing).max(0.0);
+ 
+-- 
+2.39.5 (Apple Git-154)
+

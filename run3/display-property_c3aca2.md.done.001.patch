@@ -1,0 +1,45 @@
+From a40d2cf685515caef5d54d4a8a14974a8a2bd15e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:33:59 +0100
+Subject: [PATCH] spec(display-property): fix inline-block blockification to
+ produce block, not flow-root
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Per CSS Display 3 §2.7, when an inline-block (inline flow-root) is
+blockified, it becomes a block box, losing its flow-root nature.
+The layout_tree.rs blockify_display() was incorrectly mapping
+InlineBlock => FlowRoot instead of InlineBlock => Block.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..9533bae80 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2201,15 +2201,16 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+ /// Blockify a display type per CSS Display 3 §2.7.
+ /// Inline-level display types become their block-level equivalents:
+ /// - `inline` → `block`
+-/// - `inline-block` → `flow-root`
++/// - `inline-block` → `block` (loses flow-root nature)
+ /// - `inline-table` → `table`
+ /// - `inline-flex` → `flex`
+ /// - `inline-grid` → `grid`
+ /// Block-level types are returned unchanged.
++// +spec:display-property:c3aca2 - inline-block blockifies to block, not flow-root
+ pub fn blockify_display(display: LayoutDisplay) -> LayoutDisplay {
+     match display {
+         LayoutDisplay::Inline => LayoutDisplay::Block,
+-        LayoutDisplay::InlineBlock => LayoutDisplay::FlowRoot,
++        LayoutDisplay::InlineBlock => LayoutDisplay::Block,
+         LayoutDisplay::InlineTable => LayoutDisplay::Table,
+         LayoutDisplay::InlineFlex => LayoutDisplay::Flex,
+         LayoutDisplay::InlineGrid => LayoutDisplay::Grid,
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=43
+elapsed_secs=160
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:5e5420`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Glossary paragraph defining block box, replaced element, containing block, and independent formatting context — all concepts already implemented; annotated at `is_block_level_replaced` which is the primary replaced-element identification site.

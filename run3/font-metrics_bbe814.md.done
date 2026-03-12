@@ -1,0 +1,10 @@
+action=COMPLETED
+patches=0
+slot=37
+elapsed_secs=52
+
+--- AGENT OUTPUT ---
+**TAG**: `font-metrics:bbe814`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is an editorial note about an incorrect illustration in the spec (not a normative requirement) — it flags that a figure shows cap-height instead of ascent, referencing Issue #11364. No code change needed.

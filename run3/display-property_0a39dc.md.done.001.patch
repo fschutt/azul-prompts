@@ -1,0 +1,25 @@
+From ce980828bbc767e14941fbfd584094f48ff956a0 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:37:24 +0100
+Subject: [PATCH] spec(display-property): annotate text-orientation inline
+ alignment in WritingModeContext
+
+---
+ layout/src/solver3/geometry.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index ceccaa37a..782926e73 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -435,6 +435,7 @@ pub fn is_horizontal(writing_mode: LayoutWritingMode) -> bool {
+ /// - `writing-mode` determines the block flow direction and inline base direction
+ /// - `direction` determines the inline base direction (ltr or rtl)
+ /// - `text-orientation` determines glyph orientation in vertical writing modes
++// +spec:display-property:0a39dc - text-orientation affects inline-level alignment via WritingModeContext
+ #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+ pub struct WritingModeContext {
+     pub writing_mode: LayoutWritingMode,
+-- 
+2.39.5 (Apple Git-154)
+

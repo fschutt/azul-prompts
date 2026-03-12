@@ -1,0 +1,34 @@
+From 65b280eed4f2652c1cb5286a0d81660884cabef4 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:05:28 +0100
+Subject: [PATCH] spec(display-property): annotate strut and aligned subtree
+ implementations
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..f94b8be5d 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6173,6 +6173,7 @@ pub fn get_item_vertical_metrics(item: &ShapedItem, constraints: &UnifiedConstra
+     match item {
+         ShapedItem::Cluster(c) => {
+             if c.glyphs.is_empty() {
++                // +spec:display-property:626c86 - strut for inline box with no glyphs uses first available font metrics
+                 // §10.8.1 strut: if inline box contains no glyphs, it is considered to
+                 // contain a strut with A and D of the element's first available font.
+                 // Half-leading: L = line-height - (A + D), A' = A + L/2, D' = D + L/2
+@@ -7353,6 +7354,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+                 .unwrap_or(constraints.vertical_align);
+             // §10.8.1 vertical-align positioning
+             let item_baseline_pos = match effective_align {
++                // +spec:display-property:8e018d - aligned subtree edges used for top/bottom line box alignment
+                 // top: align top of aligned subtree with top of line box
+                 VerticalAlign::Top => line_top_y + item_ascent,
+                 // middle: align vertical midpoint with baseline + half x-height
+-- 
+2.39.5 (Apple Git-154)
+

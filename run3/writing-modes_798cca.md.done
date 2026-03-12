@@ -1,0 +1,10 @@
+action=IMPLEMENTED
+patches=1
+slot=19
+elapsed_secs=479
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:798cca`
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `css/src/props/property.rs`
+- **DESCRIPTION**: Added `inset-block` and `inset-inline` as combined (shorthand) CSS property types that expand to physical `top`+`bottom` and `left`+`right` respectively, with 1-2 value syntax support where the omitted second value defaults to the first.

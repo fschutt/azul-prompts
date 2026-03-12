@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=110
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:c587fd`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Min-content block size is already correctly set equal to max-content block size for block containers/tables/inline boxes at line 494.

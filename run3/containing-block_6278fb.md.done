@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=9
+elapsed_secs=127
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:6278fb`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: The initial containing block (viewport) is already correctly used for root elements in `get_containing_block_for_node`; added spec marker noting it also serves as the initial fixed containing block per css-position-3.

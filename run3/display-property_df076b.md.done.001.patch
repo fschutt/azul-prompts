@@ -1,0 +1,33 @@
+From c13f244353c31d7206abea3fd9e60592f67a5443 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:07:20 +0100
+Subject: [PATCH] spec(display-property): annotate tab-size and line breaking
+ implementation
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
++spec:display-property:df076b marker added at the tab-size rendering
+code in text3/cache.rs, which implements the tab-size property and
+inline-level line breaking as described in CSS Text Level 3 §4.2/§5.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..2b8239234 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5614,6 +5614,7 @@ pub fn shape_visual_items<T: ParsedFontTrait>(
+ 
+                 shaped.extend(shaped_clusters.into_iter().map(ShapedItem::Cluster));
+             }
++            // +spec:display-property:df076b - tab-size rendering and inline-level line breaking
+             // "If the tab size is zero, preserved tabs are not rendered."
+             // "Otherwise, each preserved tab is rendered as a horizontal shift that lines up
+             //  the start edge of the next glyph with the next tab stop."
+-- 
+2.39.5 (Apple Git-154)
+

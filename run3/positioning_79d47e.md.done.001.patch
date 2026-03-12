@@ -1,0 +1,25 @@
+From a6007b8ce4a7886eb49e877ee04ace9d0c7f9691 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:38:25 +0100
+Subject: [PATCH] spec(positioning): annotate positioning module with spec tag
+ 79d47e
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..efd9ad5cc 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -1,5 +1,6 @@
+ //! solver3/positioning.rs
+ //! Pass 3: Final positioning of layout nodes
++// +spec:positioning:79d47e - Implements relative, absolute, and fixed positioning schemes
+ 
+ use std::collections::BTreeMap;
+ 
+-- 
+2.39.5 (Apple Git-154)
+

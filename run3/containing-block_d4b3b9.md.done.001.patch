@@ -1,0 +1,26 @@
+From 0b1e532dcfd6fb8b14fe2444cb4517341f8b1edb Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:25:02 +0100
+Subject: [PATCH] spec(containing-block): annotate percentage offset resolution
+ against CB dimensions
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..3df4a262a 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -94,6 +94,7 @@ fn resolve_position_offsets(
+ 
+     let mut offsets = PositionOffsets::default();
+ 
++    // +spec:containing-block:d4b3b9 - percentage offsets resolve against CB width (left/right) or height (top/bottom)
+     // Resolve offsets using compact-cache-aware getters
+     // top/bottom use Height context (% refers to containing block height)
+     offsets.top = match get_css_top(styled_dom, id, node_state) {
+-- 
+2.39.5 (Apple Git-154)
+

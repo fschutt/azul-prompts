@@ -1,0 +1,10 @@
+action=FIXED
+patches=1
+slot=14
+elapsed_secs=153
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:90ba2a`
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Fixed `display: flow-root` being incorrectly mapped to `FormattingContext::Inline` when it had only inline children — the spec requires flow-root to always establish a new BFC; also annotated the fix site with the spec tag.

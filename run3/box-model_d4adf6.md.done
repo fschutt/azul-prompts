@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=31
+elapsed_secs=121
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:d4adf6`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The initial-letter ancestor inline boundary exclusion is already handled by the geometric shape exclusion mechanism at fc.rs:3040, which causes ancestor inline boxes to flow around the initial letter area.

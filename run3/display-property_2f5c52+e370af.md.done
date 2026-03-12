@@ -1,0 +1,15 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=158
+
+--- AGENT OUTPUT ---
+**TAG**: `display-property:2f5c52`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/layout_tree.rs`
+**DESCRIPTION**: Run-in is parsed and recognized but treated as block; full run-in merging (inserting into following block's inline content) is not implemented, matching browser reality where run-in support is limited.
+
+**TAG**: `display-property:e370af`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/layout_tree.rs`
+**DESCRIPTION**: Both `display:contents` (no box generated, children promoted to parent at line 904) and `display:none` (no boxes/text sequences at line 2316) are correctly implemented; anonymous table box generation fix-up is also already implemented (lines 1165+).

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=41
+elapsed_secs=94
+
+--- AGENT OUTPUT ---
+**TAG**: `display-property:ae4f16`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/layout_tree.rs`
+**DESCRIPTION**: The codebase already handles anonymous boxes as descendants (via `AnonymousBoxType` enum and tree generation); added spec marker at the enum definition.

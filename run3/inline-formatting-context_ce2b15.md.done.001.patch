@@ -1,0 +1,33 @@
+From bb108e2b48c8aa4cbce93e7ed03969da5b988ce4 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:21:48 +0100
+Subject: [PATCH] spec(inline-formatting-context): annotate line box height
+ calculation
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark LineBoxMetrics in glyphs.rs as the primary implementation site for
+CSS 2.2 §10.8 line height calculations — inline-level boxes flowed into
+a vertical stack of line boxes with height determined by half-leading model.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/glyphs.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/glyphs.rs b/layout/src/text3/glyphs.rs
+index 9bc66c76f..9ca7c70b8 100644
+--- a/layout/src/text3/glyphs.rs
++++ b/layout/src/text3/glyphs.rs
+@@ -613,6 +613,7 @@ pub fn get_glyph_positions(layout: &UnifiedLayout) -> Vec<PositionedGlyph> {
+ 
+ // ============================================================================
+ // LINE BOX METRICS ACCUMULATOR (CSS 2.2 §10.8.1)
++// +spec:inline-formatting-context:ce2b15 - line box height from vertical stack of inline-level boxes
+ // ============================================================================
+ 
+ /// Accumulates metrics for a single line box during inline layout.
+-- 
+2.39.5 (Apple Git-154)
+

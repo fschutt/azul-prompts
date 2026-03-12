@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=49
+elapsed_secs=114
+
+--- AGENT OUTPUT ---
+The CSS property type exists but the actual layout behavior (contour-fitting lines around initial letter glyphs) is not implemented. This spec paragraph describes the `initial-letter-wrap` property's visual rendering behavior, which is part of CSS Inline Level 3, not the basic CSS 2.2 box model.
+
+This paragraph was matched to "box-model" only due to keyword overlap ("margin edge"). The actual content is about an advanced CSS Inline Level 3 feature (drop cap contour fitting) that is explicitly not implemented in this codebase (TODO comment). The paragraph requirements (glyph outline detection, shape-outside integration, shape-margin, line box contouring) are specialized inline layout features, not box model calculations.
+
+**TAG**: `box-model:7fc84b`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes `initial-letter-wrap` contour-fitting behavior (CSS Inline Level 3), which is an unimplemented drop-cap feature matched to box-model only via "margin edge" keyword overlap — not a box model requirement.

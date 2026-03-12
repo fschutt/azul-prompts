@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=39
+elapsed_secs=161
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:b06c3e`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Text overflow when wrapping is prevented (white-space: nowrap or long words) is already handled in the text layout engine's line-breaking logic.

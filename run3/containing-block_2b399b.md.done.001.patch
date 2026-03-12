@@ -1,0 +1,32 @@
+From 393084f6dfa67f41a4842c23992ecc8a7db6e625 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:37:07 +0100
+Subject: [PATCH] spec(containing-block): annotate text-combine-upright digits
+ implementation
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark the existing text-combine-upright: digits implementation with the
+spec tag for paragraph 2b399b (CSS Writing Modes 4 §9.1 Text Run Rules).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..23b6c3260 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5084,6 +5084,7 @@ pub fn create_logical_items(
+                         run.style.clone()
+                     };
+ 
++                    // +spec:containing-block:2b399b - text-combine-upright digits: combine ASCII digit sequences within max_digits limit; box boundaries implicitly prevent cross-box combination
+                     let is_combinable_chunk = if let Some(TextCombineUpright::Digits(max_digits)) =
+                         &style_to_use.text_combine_upright
+                     {
+-- 
+2.39.5 (Apple Git-154)
+

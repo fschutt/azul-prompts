@@ -1,0 +1,33 @@
+From d3abfc3b12f576b2f8ea64c06510ba0c62fea20d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:19:41 +0100
+Subject: [PATCH] spec(box-model): annotate baseline synthesis at margin edge
+ for atomic inlines
+
+The baseline synthesis logic at fc.rs:6108-6135 implements the CSS Inline 3
+spec requirement that atomic inlines without internal baselines synthesize
+their last baseline at the line-under (bottom) margin edge. The first
+baseline (line-over/top margin edge) is not yet separately tracked.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..1c9b76c3b 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -6105,7 +6105,8 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+             // Update the node in the tree with its now-known used size.
+             tree.get_mut(child_index).unwrap().used_size = Some(final_size);
+ 
+-            // align the bottom margin edge with the parent's baseline"
++            // +spec:box-model:5d101a - baseline synthesized at line-under (bottom) margin edge for atomic inlines without internal baselines
++            // +spec:box-model:0603bb - first baseline synthesized at line-over (top) margin edge (not yet separately tracked; only last baseline used)
+             // CSS 2.2 § 10.8.1: For inline-block elements, the baseline is the baseline of the
+             // last line box in the normal flow, unless it has no in-flow line boxes, in which
+             // case the baseline is the bottom margin edge.
+-- 
+2.39.5 (Apple Git-154)
+

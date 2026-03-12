@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=29
+elapsed_secs=173
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:37aeb2`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The `get_item_vertical_metrics` function already correctly uses only font metrics and `line-height` (half-leading model) for line box height, excluding inline box margins/borders/padding as the spec requires.

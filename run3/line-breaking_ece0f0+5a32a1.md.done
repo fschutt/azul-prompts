@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=38
+elapsed_secs=209
+
+--- AGENT OUTPUT ---
+**line-breaking:ece0f0** — `ANNOTATED` — `layout/src/text3/knuth_plass.rs` — `split_cluster_for_hyphenation` splits already-shaped glyphs, preserving Arabic/complex script shaping across intra-word breaks as the spec requires.
+
+**line-breaking:5a32a1** — `ANNOTATED` — `layout/src/text3/cache.rs` — Soft hyphen (U+00AD) is recognized as a break opportunity and the hyphen glyph inherits the text run's styling, matching the spec requirement that conditional hyphen glyphs are styled per properties applied to the character.

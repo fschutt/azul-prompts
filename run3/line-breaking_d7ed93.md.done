@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=33
+elapsed_secs=181
+
+--- AGENT OUTPUT ---
+- **TAG**: `line-breaking:d7ed93`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The `find_all_hyphenation_breaks` function already uses the language-specific hyphenator (from the `hyphenation` crate) which applies language rules to all break opportunities including those at explicit soft hyphens; added marker comment at the hyphenation call site.

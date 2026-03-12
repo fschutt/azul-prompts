@@ -1,0 +1,30 @@
+From db38032e6172d0e46f71e506c25ac1e762f0a279 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:41:10 +0100
+Subject: [PATCH] spec(positioning): annotate bidi inline fragment box
+ decoration logic
+
+Mark the existing InlineBorderInfo::left_inset/right_inset implementation
+as satisfying the spec for bidi-aware margin/border/padding assignment
+on reordering-induced inline box fragments.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..e322b8e6b 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1731,6 +1731,7 @@ impl InlineBorderInfo {
+             || self.padding_left > 0.0
+     }
+ 
++    // +spec:positioning:1fcad6 - bidi-aware margin/border/padding on inline box fragments per visual order
+     /// Total left inset (border + padding), suppressed at split points per §8.6.
+     /// In LTR: left edge drawn on first fragment. In RTL: left edge drawn on last fragment.
+     pub fn left_inset(&self) -> f32 {
+-- 
+2.39.5 (Apple Git-154)
+

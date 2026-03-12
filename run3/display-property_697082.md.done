@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=123
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:697082`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: The outer display type (block vs inline) determining the principal box's role in flow layout is already correctly implemented via `is_block_level()` and `is_inline_level()` at `layout_tree.rs:1562-1601`; added marker comment.

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=237
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:c89d19`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The initial-letter CSS property is already parsed and its sink value computed; annotated the primary site where the block-axis positioning parameters (size + sink) are extracted and passed to the text layout config.

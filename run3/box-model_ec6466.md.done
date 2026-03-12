@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=45
+elapsed_secs=218
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:ec6466`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Percentage margins/padding already resolve to 0 during intrinsic sizing because `containing_block_size: None` maps to `(0.0, 0.0)`, correctly implementing css-sizing-3 §5.2.1's cyclic percentage rule.

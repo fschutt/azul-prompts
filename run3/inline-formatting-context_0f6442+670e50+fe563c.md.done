@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=44
+
+--- AGENT OUTPUT ---
+**`inline-formatting-context:0f6442`** — `NOT_APPLICABLE` — SVG legacy baseline-shift support; Azul does not handle SVG content.
+
+**`inline-formatting-context:670e50`** — `NOT_APPLICABLE` — Author guidance to prefer vertical-align shorthand; no implementation requirement.
+
+**`inline-formatting-context:fe563c`** — `ANNOTATED` — `layout/src/solver3/fc.rs` — vertical-align: super already mapped to superscript shift at line 2873.

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=16
+elapsed_secs=154
+
+--- AGENT OUTPUT ---
+**bc389d** — `ANNOTATED` — `layout/src/text3/knuth_plass.rs` — text-indent with `each-line` and `hanging` keywords already implemented in both KP and greedy paths (constraints fields `text_indent`, `text_indent_each_line`, `text_indent_hanging`).
+
+**65ab41** — `ANNOTATED` — `layout/src/text3/cache.rs` — word-break `normal`/`break-all`/`keep-all` already implemented via `is_break_opportunity_with_word_break()` with CJK detection, wired from CSS property through `fc.rs`.

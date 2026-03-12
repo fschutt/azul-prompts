@@ -1,0 +1,29 @@
+From 545a8abdaf8a98c92d59ec46d8659baa3e3cdd9a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:33:43 +0100
+Subject: [PATCH] =?UTF-8?q?spec(display-property):=20annotate=20IFC=20auto?=
+ =?UTF-8?q?-height=20per=20CSS=202.2=20=C2=A7=2010.6.7?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..d78c17cb2 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2415,6 +2415,7 @@ fn layout_ifc<T: ParsedFontTrait>(
+         }
+ 
+         // Extract the overall size and baseline for the IFC root.
++        // +spec:display-property:a0d0ab - IFC height = top of topmost line box to bottom of bottommost line box
+         output.overflow_size = LogicalSize::new(frag_bounds.width, frag_bounds.height);
+         output.baseline = main_frag.last_baseline();
+         node.baseline = output.baseline;
+-- 
+2.39.5 (Apple Git-154)
+

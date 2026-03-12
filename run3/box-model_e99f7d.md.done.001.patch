@@ -1,0 +1,26 @@
+From a77b9970319a030b38fed7416977816d4fc74ef8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:22:14 +0100
+Subject: [PATCH] spec(box-model): annotate strut and half-leading
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..e94ccaac3 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7147,6 +7147,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+     // minimize line box height; baseline-aligned items determine the initial height.
+     let (content_ascent, content_descent) = calculate_line_metrics(&line_items, constraints.vertical_align, constraints);
+ 
++    // +spec:box-model:e99f7d - strut: each line box starts with zero-width inline box with block container's font/line-height
+     // inline box with the block container's font and line-height. The strut has A (ascent) and
+     // D (descent) from the block container's first available font. Half-leading L/2 is applied:
+     // L = line-height - (A + D), strut_above = A + L/2, strut_below = D + L/2.
+-- 
+2.39.5 (Apple Git-154)
+

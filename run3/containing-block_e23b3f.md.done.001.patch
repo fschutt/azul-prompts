@@ -1,0 +1,29 @@
+From d9b7a4458909a3e957715b7f709f25f8cc077652 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:25:48 +0100
+Subject: [PATCH] =?UTF-8?q?spec(containing-block):=20annotate=20containing?=
+ =?UTF-8?q?=20block=20resolution=20per=20CSS=202.2=20=C2=A710.1?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index acc1640ba..d92ebe997 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -735,6 +735,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+     Ok(display_list)
+ }
+ 
++// +spec:containing-block:e23b3f - CSS 2.2 §10.1: initial containing block = viewport; static/relative = parent content-box; fixed = viewport
+ fn get_containing_block_for_node(
+     tree: &LayoutTree,
+     styled_dom: &StyledDom,
+-- 
+2.39.5 (Apple Git-154)
+

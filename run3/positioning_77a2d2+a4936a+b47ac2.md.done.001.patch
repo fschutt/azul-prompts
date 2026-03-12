@@ -1,0 +1,63 @@
+From 3a5927c50b5c59a1c4bf01a45f97759df7557d30 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:19:51 +0100
+Subject: [PATCH] spec(positioning): annotate abs-pos/relative offset handling
+ for auto height and paged media
+
+Mark existing correct implementations of three spec paragraphs:
+- 10.6.7: BFC auto height ignores abs-pos children, considers relative without offset
+- 10.6.3: Block auto height same rule for normal flow
+- 10.1: Paged media positions abs-pos elements ignoring page breaks
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs           | 2 ++
+ layout/src/solver3/mod.rs          | 3 +++
+ layout/src/solver3/paged_layout.rs | 4 ++++
+ 3 files changed, 9 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..ce2c3025b 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -887,6 +887,8 @@ fn layout_bfc<T: ParsedFontTrait>(
+             let child_node = tree.get(child_index).ok_or(LayoutError::InvalidTree)?;
+             let child_dom_id = child_node.dom_node_id;
+ 
++            // +spec:positioning:77a2d2 - Absolutely positioned children are ignored for auto height
++            // +spec:positioning:b47ac2 - Only normal flow children taken into account for auto height
+             // Skip absolutely/fixed positioned children — they're laid out separately
+             let position_type = get_position_type(ctx.styled_dom, child_dom_id);
+             if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index acc1640ba..31ddb9ad8 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -679,6 +679,9 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+     }
+ 
+     // --- Step 3: Adjust Relatively Positioned Elements ---
++    // +spec:positioning:77a2d2 - Relatively positioned boxes considered without their offset during auto height
++    // +spec:positioning:b47ac2 - Relatively positioned boxes considered without their offset for block auto height
++    // Relative offsets applied AFTER layout, so auto-height calculation sees normal-flow positions.
+     // This must be done BEFORE positioning out-of-flow elements, because
+     // relatively positioned elements establish containing blocks for their
+     // absolutely positioned descendants. If we adjust relative positions after
+diff --git a/layout/src/solver3/paged_layout.rs b/layout/src/solver3/paged_layout.rs
+index 39eda3bdb..7514815d3 100644
+--- a/layout/src/solver3/paged_layout.rs
++++ b/layout/src/solver3/paged_layout.rs
+@@ -44,6 +44,10 @@ pub struct FragmentationLayoutResult {
+ 
+ /// Layout a document with integrated pagination, returning one DisplayList per page.
+ ///
++/// +spec:positioning:a4936a - Absolutely positioned elements positioned relative to containing block ignoring page breaks
++/// Layout is performed on a continuous document; pages are split afterward by Y position,
++/// so absolutely positioned elements are positioned as if the document were continuous.
++///
+ /// This function performs CSS Paged Media layout with fragmentation integrated
+ /// into the layout process itself, using the new architecture where:
+ ///
+-- 
+2.39.5 (Apple Git-154)
+

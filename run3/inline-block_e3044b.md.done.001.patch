@@ -1,0 +1,25 @@
+From df359329d12e4fd48319e487d5096c5c62289b32 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:19:37 +0100
+Subject: [PATCH] spec(inline-block): annotate atomic inline baseline synthesis
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..556997157 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -6116,6 +6116,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+             //
+             // Conversion: baseline_offset_from_bottom = height - baseline_from_top
+             //
++            // +spec:inline-block:e3044b - synthesize baseline at bottom margin edge for atomic inlines without a baseline
+             // If no baseline is found (e.g., the inline-block has no text), we fall back to
+             // the bottom margin edge (baseline_offset = 0, meaning baseline at bottom).
+             let baseline_from_top = layout_result.output.baseline;
+-- 
+2.39.5 (Apple Git-154)
+

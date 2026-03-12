@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=16
+elapsed_secs=106
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:32541a`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: Direction property is already implemented via `StyleDirection` enum, `get_direction` getter, and `WritingModeContext.is_inline_reversed()`; added spec marker at the primary usage site.

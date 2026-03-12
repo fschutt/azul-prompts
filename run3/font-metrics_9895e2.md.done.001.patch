@@ -1,0 +1,26 @@
+From 21cb248d34dd6198c7cc172bbe5de1f6bee54ece Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:16:08 +0100
+Subject: [PATCH] spec(font-metrics): annotate baseline table as font-level
+ property
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..328e5d882 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1101,6 +1101,7 @@ impl LayoutFontMetrics {
+     ///
+     /// Per CSS 2.2 §10.8.1: prefer OS/2 sTypoAscender/sTypoDescender,
+     /// fall back to HHEA Ascent/Descent if OS/2 metrics are absent.
++    // +spec:font-metrics:9895e2 - baseline table is a font-level property; metrics apply uniformly to all glyphs
+     pub fn from_font_metrics(metrics: &azul_css::props::basic::FontMetrics) -> Self {
+         let ascent = metrics.s_typo_ascender
+             .as_option()
+-- 
+2.39.5 (Apple Git-154)
+

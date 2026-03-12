@@ -1,0 +1,26 @@
+From fbbf5884003e3593cfbaff31ec910b6eced74c4a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:09:33 +0100
+Subject: [PATCH] spec(inline-block): annotate alignment-baseline property
+ definition
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/style/text.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/css/src/props/style/text.rs b/css/src/props/style/text.rs
+index c5961863f..a09a1fcef 100644
+--- a/css/src/props/style/text.rs
++++ b/css/src/props/style/text.rs
+@@ -2689,6 +2689,7 @@ pub fn parse_style_dominant_baseline(input: &str) -> Result<StyleDominantBaselin
+ 
+ // -- StyleAlignmentBaseline --
+ 
++// +spec:inline-block:939f05 - alignment-baseline property definition with all spec values (baseline, text-bottom, alphabetic, ideographic, middle, central, mathematical, text-top)
+ /// Represents the `alignment-baseline` CSS property.
+ ///
+ /// Specifies which baseline of the element is aligned with the dominant baseline.
+-- 
+2.39.5 (Apple Git-154)
+

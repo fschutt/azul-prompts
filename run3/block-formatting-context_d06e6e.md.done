@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=45
+elapsed_secs=138
+
+--- AGENT OUTPUT ---
+- **TAG**: `block-formatting-context:d06e6e`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Clearance computation (`clearance_offset`), clearance-inhibits-margin-collapsing logic, and clear-on-floats constraint are all correctly implemented; added marker comment at the primary implementation site.

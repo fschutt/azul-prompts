@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=10
+elapsed_secs=158
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:6e48b4`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/display_list.rs`
+- **DESCRIPTION**: The CSS 2.2 Appendix E.2 painting order (backgrounds, negative z-index, in-flow blocks, floats, z-index 0/auto, positive z-index) is already correctly implemented in `generate_for_stacking_context` and `paint_in_flow_descendants`.

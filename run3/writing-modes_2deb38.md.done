@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=197
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:2deb38`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Bidirectional reordering is already implemented via `StyleDirection` → `BidiDirection` mapping in text layout and RTL-aware positioning; added marker at the primary direction-to-bidi mapping site.

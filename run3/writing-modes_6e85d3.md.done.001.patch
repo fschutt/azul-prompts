@@ -1,0 +1,26 @@
+From b8e3893d98c56fcaf40279a31cf6783cb6224ab9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 20:03:56 +0100
+Subject: [PATCH] spec(writing-modes): annotate max-content inline size in
+ IntrinsicSizes
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index df3fb6ed8..126c40d5d 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -389,6 +389,7 @@ pub use azul_css::props::layout::{LayoutClear, LayoutFloat};
+ pub struct IntrinsicSizes {
+     /// §2.1 min-content inline size: inline size fitting contents if all soft wraps taken.
+     pub min_content_width: f32,
++    // +spec:writing-modes:6e85d3 - max-content inline size is the "ideal" size in the inline axis (writing-mode-dependent)
+     /// §2.1 max-content inline size: narrowest inline size if no soft wraps taken.
+     pub max_content_width: f32,
+     /// The width specified by CSS properties, if any.
+-- 
+2.39.5 (Apple Git-154)
+

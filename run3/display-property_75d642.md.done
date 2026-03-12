@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=33
+elapsed_secs=141
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:75d642`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: The `has_only_inline_children` function (line 1606) already correctly implements the spec requirement that a block container with only inline-level content establishes a new IFC, used at line 2299 to select `FormattingContext::Inline`.

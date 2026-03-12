@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=217
+
+--- AGENT OUTPUT ---
+**TAG**: `height-calculation:6a6cac` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/solver3/sizing.rs` | Height property resolution (auto/length/percentage against containing block) correctly implemented in `calculate_used_size_for_node` at line 1396-1457.
+
+**TAG**: `height-calculation:d65226` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/solver3/fc.rs` | §10.6.7 auto height for BFC roots correctly computes height from block children margin-edges and extends for floats below content edge at line 2082-2095.
+
+**TAG**: `height-calculation:d398e4` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/solver3/sizing.rs` | Same implementation site as 6a6cac — §10.5/10.6 height resolution covers all box type distinctions (auto, length, percentage with CB fallback, min/max constraints via `apply_height_constraints`).

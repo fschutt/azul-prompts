@@ -1,0 +1,12 @@
+action=COMPLETED
+patches=0
+slot=25
+elapsed_secs=120
+
+--- AGENT OUTPUT ---
+This is a non-normative note. The margin system already handles margins on all elements including inline/replaced content. This paragraph doesn't require any code changes — it's purely informational.
+
+**TAG**: `box-model:24e046`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: Non-normative note ("Note: Authors can use margins...") that merely describes existing margin behavior for authors — no implementation requirement.

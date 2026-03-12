@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=38
+elapsed_secs=121
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:44ef3b`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/cache.rs`
+- **DESCRIPTION**: The scroll container concept (overflow scroll/auto creates a scroll container whose scrollport is its padding box) is already correctly implemented — annotated the primary detection site at `cache.rs:1749`.

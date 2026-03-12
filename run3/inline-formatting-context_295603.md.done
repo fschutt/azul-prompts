@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=28
+elapsed_secs=87
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-formatting-context:295603`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Baseline alignment via `vertical-align` (including `super`, `sub`, percentage, length offsets) and writing mode/text orientation are already fully implemented; added marker comment at the vertical-align resolution site in the IFC setup.

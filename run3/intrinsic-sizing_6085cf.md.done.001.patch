@@ -1,0 +1,35 @@
+From 105e4eff63883d6e2411b38f1a333a1d3c2dcfc0 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:24:52 +0100
+Subject: [PATCH] spec(intrinsic-sizing): annotate hanging glyph exclusion from
+ intrinsic sizes
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
++spec:intrinsic-sizing:6085cf - CSS Text §8.2 says hanging glyphs must not
+be counted when computing intrinsic sizes (min-content/max-content). The
+hanging_punctuation field exists but is not yet used in the line breaker,
+so the behavior is vacuously correct. Added annotation at the relevant
+location for when hanging punctuation is implemented.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..ffb9e7ac0 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6694,6 +6694,7 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+ /// \u26a0\ufe0f PARTIAL: Basic punctuation handling
+ /// - \u274c TODO: hanging-punctuation is declared in UnifiedConstraints but not used here
+ /// - \u274c TODO: Should implement punctuation trimming at line edges
++/// // +spec:intrinsic-sizing:6085cf - hanging glyphs must be excluded from intrinsic size computation
+ ///
+ /// ## \u00a7 5.4 Hyphenation
+ /// \u2705 IMPLEMENTED: Automatic hyphenation with hyphenator library
+-- 
+2.39.5 (Apple Git-154)
+

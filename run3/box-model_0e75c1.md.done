@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=48
+elapsed_secs=122
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:0e75c1`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: The box model's margin/padding/border contribution to layout bounds is already correctly implemented in `ResolvedBoxProps`; the `line-fit-edge` property (which would alter this behavior) defaults to `leading` per spec, matching our current `line-height` model.

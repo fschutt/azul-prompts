@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=14
+elapsed_secs=128
+
+--- AGENT OUTPUT ---
+- **TAG**: `block-formatting-context:241d22`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The `establishes_new_bfc` function already correctly implements the spec's rules for when a block container establishes a new BFC (via overflow, float, position, display) vs. continuing its parent's BFC (the default `false` return).

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=12
+elapsed_secs=150
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:8f50de`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The containing block for absolutely positioned elements is already correctly found by walking up to the nearest non-static ancestor and using its padding box, with relative positions resolved first.

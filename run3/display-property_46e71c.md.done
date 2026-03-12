@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=38
+elapsed_secs=141
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:46e71c`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: The outer display roles (block/inline) and inner display models (flow/flow-root/table/flex/grid) are already correctly implemented in `determine_formatting_context_for_display()` which maps `LayoutDisplay` variants to the appropriate `FormattingContext`.

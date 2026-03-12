@@ -1,0 +1,39 @@
+From 347fb82a253419aeb9c277ec79c55e9ba69ec9c8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 20:00:42 +0100
+Subject: [PATCH] spec(writing-modes): annotate bidi isolation and
+ line-relative mappings
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 1 +
+ layout/src/text3/cache.rs | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..fba47ed97 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -273,6 +273,7 @@ impl FloatingContext {
+                 let float_cross_end = float_cross_start + float.rect.size.cross(wm)
+                     + float.margin.cross_start(wm) + float.margin.cross_end(wm);
+ 
++                // +spec:writing-modes:e55820 - line-relative mappings: left/right interpreted as line-left/line-right per writing mode
+                 if float.kind == LayoutFloat::Left {
+                     // "line-left", i.e., cross-start
+                     available_cross_start = available_cross_start.max(float_cross_end);
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..101630d48 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5248,6 +5248,7 @@ pub fn reorder_logical_items(
+     } else {
+         Some(Level::ltr())
+     };
++    // +spec:writing-modes:15bf17 - bidi isolation handled by unicode_bidi UAX #9 implementation
+     let bidi_info = BidiInfo::new(&bidi_str, bidi_level);
+     let para = &bidi_info.paragraphs[0];
+     let (levels, visual_runs) = bidi_info.visual_runs(para, para.range.clone());
+-- 
+2.39.5 (Apple Git-154)
+

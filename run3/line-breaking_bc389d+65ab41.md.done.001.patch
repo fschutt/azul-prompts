@@ -1,0 +1,40 @@
+From 86f59f4f431640dfef7c56879055c90ece015420 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:23:57 +0100
+Subject: [PATCH] spec(line-breaking): annotate text-indent and word-break
+ implementations
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs       | 2 +-
+ layout/src/text3/knuth_plass.rs | 1 +
+ 2 files changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..77a7f1299 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -8269,7 +8269,7 @@ fn is_cjk_cluster(cluster: &ShapedCluster) -> bool {
+     cluster.text.chars().any(is_cjk_character)
+ }
+ 
+-// §5.2 word-break property: break opportunity logic
++// +spec:line-breaking:65ab41 - word-break: normal/break-all/keep-all break opportunity rules
+ fn is_break_opportunity_with_word_break(item: &ShapedItem, word_break: WordBreak, hyphens: Hyphens) -> bool {
+     // Break after spaces or explicit break items (always, regardless of word-break).
+     if is_word_separator(item) {
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index c3263d417..c2758186c 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -514,6 +514,7 @@ fn position_lines_from_breaks(
+             _ => 0.0,
+         };
+ 
++        // +spec:line-breaking:bc389d - text-indent with each-line/hanging keywords
+         if constraints.text_indent != 0.0 {
+             let is_indent_target = if constraints.text_indent_each_line {
+                 line_index == 0 // TODO: also detect lines after forced breaks in KP path
+-- 
+2.39.5 (Apple Git-154)
+

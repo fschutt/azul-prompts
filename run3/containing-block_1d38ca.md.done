@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=18
+elapsed_secs=65
+
+--- AGENT OUTPUT ---
+This spec paragraph is a non-normative example from section 11.1.1 (Overflow). It doesn't specify any particular algorithm or requirement — it merely illustrates the concept that content can overflow its containing block. The actual overflow handling (clipping, scrolling) is governed by other normative spec paragraphs, not this example.
+
+Since this is just an illustrative example with no normative requirement to implement or annotate, and it's about overflow rendering rather than containing block establishment:
+
+**TAG**: `containing-block:1d38ca`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: Non-normative example illustrating overflow; contains no implementable requirement about containing block establishment or resolution.

@@ -1,0 +1,25 @@
+From cc7bca7f08be2ee723afd3a4eca1c23a3348d137 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:16:17 +0100
+Subject: [PATCH] spec(floats): annotate float margin non-collapsing
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..4b2b9b985 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -999,6 +999,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+                 let float_y = if float_clear != LayoutClear::None {
+                     float_context.clearance_offset(float_clear, main_pen + last_margin_bottom, writing_mode)
+                 } else {
++                    // +spec:floats:ef96cb - Float margins never collapse with adjacent margins
+                     // CSS 2.2 § 9.5: Float margins don't collapse with any other margins.
+                     main_pen + last_margin_bottom
+                 };
+-- 
+2.39.5 (Apple Git-154)
+

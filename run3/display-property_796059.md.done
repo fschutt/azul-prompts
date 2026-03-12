@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=31
+elapsed_secs=152
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:796059`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Float interaction with line boxes, BFC-establishing elements, and replaced elements is already correctly implemented — added marker comment at the primary float-avoidance logic site (line ~1465).

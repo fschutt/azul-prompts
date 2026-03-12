@@ -1,0 +1,13 @@
+action=COMPLETED
+patches=0
+slot=20
+elapsed_secs=59
+
+--- AGENT OUTPUT ---
+
+
+Both spec paragraphs are about SVG and MathML elements where `display: contents` computes to `display: none`. This is SVG/MathML-specific behavior that doesn't apply to this CSS layout engine (which handles HTML/CSS layout, not SVG or MathML rendering).
+
+**display-contents:c8f6e5** — `NOT_APPLICABLE` — SVG-specific `display: contents` behavior (computes to `display: none` for certain SVG elements). This codebase doesn't handle SVG layout.
+
+**display-contents:19efc9** — `NOT_APPLICABLE` — Continuation of SVG rules plus MathML rule (`display: contents` computes to `display: none` for all MathML elements). This codebase doesn't handle SVG or MathML layout.

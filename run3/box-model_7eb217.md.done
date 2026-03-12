@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=12
+elapsed_secs=139
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:7eb217`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Border conflict resolution algorithm (hidden precedence, none lowest, wider wins, style priority order, source priority, LTR tie-breaking) is already correctly implemented at `BorderInfo::resolve_conflict`; added spec marker.

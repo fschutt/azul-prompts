@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=20
+elapsed_secs=178
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:fa044e`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added marker comment at the IFC initial-letter consumption site, where the property is read from the CSS property cache and applied to first-child inline-level boxes per the spec's applicability rules.

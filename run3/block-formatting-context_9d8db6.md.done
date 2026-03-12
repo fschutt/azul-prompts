@@ -1,0 +1,16 @@
+action=COMPLETED
+patches=0
+slot=23
+elapsed_secs=48
+
+--- AGENT OUTPUT ---
+
+
+Looking at this spec paragraph, it's about Unicode character properties, text writing systems, and BCP47 language tags — not about Block Formatting Context layout at all. This was matched via keyword overlap ("vertical") but the content is entirely about text/internationalization character properties defined in Unicode annexes.
+
+This has nothing to do with BFC establishment or block layout. It describes Unicode character classification rules and content language identification, which are handled at the text shaping/rendering level (typically by libraries like HarfBuzz), not by a CSS layout engine's BFC implementation.
+
+**TAG**: `block-formatting-context:9d8db6`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph defines Unicode character properties and writing system identification (UAX #11, #24, #44, #50) — text shaping concerns outside the scope of BFC layout, handled by underlying text libraries.

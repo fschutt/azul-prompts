@@ -1,0 +1,25 @@
+From c68c33942d1ebddea1f621defe9944d74328015e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 06:59:18 +0100
+Subject: [PATCH] spec(box-model): annotate border style/color properties
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/style/border.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/css/src/props/style/border.rs b/css/src/props/style/border.rs
+index 88884f9af..f12a07c65 100644
+--- a/css/src/props/style/border.rs
++++ b/css/src/props/style/border.rs
+@@ -153,6 +153,7 @@ macro_rules! define_border_side_property {
+ 
+ // --- Individual Property Structs ---
+ 
++// +spec:box-model:8c49fe - Border style properties (none, solid, double, dashed, etc.) and border color defaulting to element's color
+ // Border Style (border-*-style)
+ define_border_side_property!(StyleBorderTopStyle, BorderStyle, BorderStyle::None);
+ define_border_side_property!(StyleBorderRightStyle, BorderStyle, BorderStyle::None);
+-- 
+2.39.5 (Apple Git-154)
+

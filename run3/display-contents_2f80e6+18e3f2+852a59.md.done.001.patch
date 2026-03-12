@@ -1,0 +1,69 @@
+From ba946cedcae47920c818bbbd7c1665064d00f0f8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:02:32 +0100
+Subject: [PATCH] spec(display-contents): display:contents computes to
+ display:none for replaced elements
+
+Per CSS Display 3 Appendix B, replaced elements (img, canvas, embed,
+object, audio, iframe, video, input, textarea, select, br, wbr, meter,
+progress) cannot be "un-boxed" by display:contents. For these elements,
+display:contents computes to display:none instead.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 38 ++++++++++++++++++++++++++++++-
+ 1 file changed, 37 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..f1ba7a052 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -900,8 +900,44 @@ impl LayoutTreeBuilder {
+             self.create_marker_pseudo_element(styled_dom, dom_id, node_idx);
+         }
+ 
+-        // display:contents - element generates no box; promote children to parent
++        // +spec:display-contents:852a59 - display:contents computes to display:none for replaced elements
++        // Per CSS Display 3 Appendix B, replaced elements (img, canvas, embed, object,
++        // audio, iframe, video, input, textarea, select, br, wbr, meter, progress)
++        // and similar cannot be "un-boxed" — display:contents becomes display:none.
+         if display_type == LayoutDisplay::Contents {
++            let is_replaced = matches!(
++                node_data.get_node_type(),
++                NodeType::Image(_)
++                | NodeType::VirtualView
++                | NodeType::Br
++                | NodeType::Wbr
++                | NodeType::Meter
++                | NodeType::Progress
++                | NodeType::Canvas
++                | NodeType::Embed
++                | NodeType::Object
++                | NodeType::Audio
++                | NodeType::Video
++                | NodeType::Input
++                | NodeType::TextArea
++                | NodeType::Select
++            );
++
++            if is_replaced {
++                // Treat as display:none — remove node from parent and skip children
++                if let Some(parent) = parent_idx {
++                    if let Some(p) = self.nodes.get_mut(parent) {
++                        p.children.retain(|&c| c != node_idx);
++                    }
++                }
++                if let Some(node) = self.nodes.get_mut(node_idx) {
++                    node.computed_style.display = LayoutDisplay::None;
++                    node.formatting_context = FormattingContext::None;
++                }
++                return Ok(node_idx);
++            }
++
++            // display:contents - element generates no box; promote children to parent
+             // Remove the node we just created — it shouldn't generate a box
+             if let Some(parent) = parent_idx {
+                 if let Some(p) = self.nodes.get_mut(parent) {
+-- 
+2.39.5 (Apple Git-154)
+

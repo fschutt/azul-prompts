@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=11
+elapsed_secs=157
+
+--- AGENT OUTPUT ---
+**overflow:484889** — `ANNOTATED` — `layout/src/solver3/display_list.rs` — `push_node_clips` already clips content in unreachable scrollable overflow by pushing clip rects + scroll frames for overflow:scroll/auto nodes.
+
+**overflow:917dae** — `ANNOTATED` — `layout/src/solver3/display_list.rs` — Scrollable overflow rectangle is already computed as a `LogicalRect` in the box's own coordinate system via `clip_rect`.

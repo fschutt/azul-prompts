@@ -1,0 +1,31 @@
+From 8cf59adbc811703a6e377a5b566a021aaa9b7ddb Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:28:39 +0100
+Subject: [PATCH] spec(display-property): annotate inline box baseline and
+ layout bounds implementation
+
+Mark get_item_vertical_metrics as implementing:
+- 184f0d: baseline tables for inline boxes derive from first available font
+- 238bf5: layout bounds calculated from own text metrics, not child boxes
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..acedad187 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6168,6 +6168,8 @@ pub fn get_item_vertical_metrics_approx(item: &ShapedItem) -> (f32, f32) {
+ 
+ /// Gets the ascent (distance from baseline to top) and descent (distance from baseline to bottom)
+ /// for a single item, incorporating half-leading from line-height.
++// +spec:display-property:184f0d - Inline box baseline derives from first available font metrics
++// +spec:display-property:238bf5 - Inline box layout bounds from own text metrics, not child boxes
+ pub fn get_item_vertical_metrics(item: &ShapedItem, constraints: &UnifiedConstraints) -> (f32, f32) {
+     // (ascent, descent)
+     match item {
+-- 
+2.39.5 (Apple Git-154)
+

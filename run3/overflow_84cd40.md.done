@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=25
+elapsed_secs=73
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:84cd40`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/layout/overflow.rs`
+- **DESCRIPTION**: The `needs_scrollbar()` method already correctly implements `overflow: scroll` always showing a scrollbar; added spec marker comment.

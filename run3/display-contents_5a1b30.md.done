@@ -1,0 +1,10 @@
+action=FIXED
+patches=1
+slot=47
+elapsed_secs=256
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-contents:5a1b30`
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: Fixed overflowing line boxes to be start-aligned (offset 0) instead of applying center/right alignment with negative remaining space, so overflow correctly goes off the end edge per spec.

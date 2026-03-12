@@ -1,0 +1,26 @@
+From 3672ee92225a27d8b306609272410b6324a78c65 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:27:10 +0100
+Subject: [PATCH] spec(overflow): annotate LayoutOverflow enum with intro spec
+ tag
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/layout/overflow.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/css/src/props/layout/overflow.rs b/css/src/props/layout/overflow.rs
+index 0f5fb6a40..21e4e4082 100644
+--- a/css/src/props/layout/overflow.rs
++++ b/css/src/props/layout/overflow.rs
+@@ -8,6 +8,7 @@ use crate::props::formatter::PrintAsCssValue;
+ /// Represents an `overflow-x` or `overflow-y` property.
+ ///
+ /// Determines what to do when content overflows an element's box.
++// +spec:overflow:3526f7 - overflow property with scroll/clip/hidden/visible/auto values
+ #[derive(Debug, Default, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+ #[repr(C)]
+ pub enum LayoutOverflow {
+-- 
+2.39.5 (Apple Git-154)
+

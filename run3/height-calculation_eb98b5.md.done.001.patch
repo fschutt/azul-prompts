@@ -1,0 +1,34 @@
+From 82d419f72b775a07bef582644cff0c4cea36001d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:11:54 +0100
+Subject: [PATCH] spec(height-calculation): annotate multi-font line-height
+ handling
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The spec (§10.8.1) says user agents may determine 'normal' line-height
+according to the largest font size when text uses multiple fonts.
+The existing code already handles this by iterating per-glyph metrics
+and taking the maximum ascent/descent across all glyphs in a cluster.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..54e0f8e06 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6183,6 +6183,7 @@ pub fn get_item_vertical_metrics(item: &ShapedItem, constraints: &UnifiedConstra
+             // §10.8.1: for each glyph determine A, D from font metrics,
+             // then L = line-height - (A + D), and adjust: A' = A + L/2, D' = D + L/2.
+             // Note: L may be negative.
++            // +spec:height-calculation:eb98b5 - multi-font normal line-height uses max across glyph metrics
+             c.glyphs
+                 .iter()
+                 .fold((0.0f32, 0.0f32), |(max_asc, max_desc), glyph| {
+-- 
+2.39.5 (Apple Git-154)
+

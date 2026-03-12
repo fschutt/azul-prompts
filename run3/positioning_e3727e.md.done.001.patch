@@ -1,0 +1,27 @@
+From 4477a0ec3cdb8977a605b10af70e88f932bf0221 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:44:33 +0100
+Subject: [PATCH] spec(positioning): annotate relative positioning top/bottom
+ resolution
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..2de93cdb1 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -544,7 +544,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+         //   - In LTR: if both specified, `left` wins and `right` is ignored
+         //   - In RTL: if both specified, `right` wins and `left` is ignored
+ 
+-        // both auto → 0; one auto → negative of other; neither auto → bottom ignored (top wins)
++        // +spec:positioning:e3727e - top/bottom: both auto→0, one auto→negative of other, neither auto→bottom ignored
+         // Vertical positioning: `top` takes precedence over `bottom`
+         if let Some(top) = offsets.top {
+             delta_y = top;
+-- 
+2.39.5 (Apple Git-154)
+

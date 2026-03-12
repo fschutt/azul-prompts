@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=41
+elapsed_secs=130
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:f38f52`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added marker at the BFC layout entry point which handles all three illustrative examples (normal flow inline content, relative positioning offsets, and float extraction) from CSS 2.2 § 9.8.

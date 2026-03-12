@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=22
+elapsed_secs=163
+
+--- AGENT OUTPUT ---
+**`height-calculation:0b5b0a`** — ACTION: `ANNOTATED` — FILES: `layout/src/solver3/sizing.rs` — Abs-pos replaced elements with intrinsic height already use `intrinsic.max_content_height` for auto height, with constraint violation table applied for intrinsic ratios.
+
+**`height-calculation:18825a`** — ACTION: `ANNOTATED` — FILES: `layout/src/text3/glyphs.rs` — The half-leading model (§10.8.1) is fully implemented in `LineBoxMetrics::add_item()` and throughout `text3/cache.rs`; the table note is informational only.

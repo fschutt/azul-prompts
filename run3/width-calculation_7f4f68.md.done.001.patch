@@ -1,0 +1,26 @@
+From e979bbf40688110f22a59faf785905f36ce1fb30 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:41:31 +0100
+Subject: [PATCH] spec(width-calculation): annotate initial-letter-wrap
+ exclusion area
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index fe045ada7..f522903c8 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -7626,6 +7626,7 @@ fn apply_text_transform(text: &str, transform: crate::text3::cache::TextTransfor
+ ///
+ /// The caller should use these dimensions to create a float-like exclusion at the
+ /// start of the block container, causing subsequent lines to wrap around the letter.
++// +spec:width-calculation:7f4f68 - initial-letter-wrap exclusion area (none behavior; first/grid require glyph outlines)
+ pub fn layout_initial_letter(
+     initial_letter_size: f32,
+     initial_letter_sink: u32,
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=28
+elapsed_secs=181
+
+--- AGENT OUTPUT ---
+**TAG**: `stacking-contexts:ae50ae`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/getters.rs`
+**DESCRIPTION**: The z-index stack level resolution (auto→0, integer→value) is already correctly implemented in `get_z_index`; added spec marker comment.

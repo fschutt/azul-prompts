@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=33
+elapsed_secs=117
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:7fff75`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Absolute positioning is fully implemented — elements are removed from normal flow in `fc.rs:890-894`, offset relative to their containing block via `find_absolute_containing_block_rect()`, and establish new containing blocks via `establishes_new_bfc()`.

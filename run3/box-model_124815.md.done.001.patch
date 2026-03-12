@@ -1,0 +1,28 @@
+From e940590b977be99270f62e0a9aa2e75825516f75 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 06:58:08 +0100
+Subject: [PATCH] =?UTF-8?q?spec(box-model):=20annotate=20table=20layer=20p?=
+ =?UTF-8?q?ainting=20order=20per=20CSS=202.2=20=C2=A717.5.1?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ layout/src/solver3/display_list.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..58ebba726 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -2711,6 +2711,7 @@ where
+     }
+ 
+     //   backgrounds are invisible, allowing table background to show through
++    // +spec:box-model:124815 - Table layer background painting order (6 layers: table, col-group, col, row-group, row, cell)
+     /// CSS 2.2 Section 17.5.1: Table background painting in 6 layers
+     ///
+     /// Implements the CSS 2.2 specification for table background painting order.
+-- 
+2.39.5 (Apple Git-154)
+

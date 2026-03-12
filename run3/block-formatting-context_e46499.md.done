@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=21
+elapsed_secs=123
+
+--- AGENT OUTPUT ---
+- **TAG**: `block-formatting-context:e46499`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The `layout_formatting_context` function already correctly dispatches to BFC/IFC/table/flex/grid handlers based on the node's inner display type, matching the spec paragraph's requirements.

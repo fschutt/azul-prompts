@@ -1,0 +1,27 @@
+From 70f131953ef864ea22fc9d533d6f181b23ff15b6 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:22:14 +0100
+Subject: [PATCH] spec(box-sizing): annotate box-sizing implementation with
+ spec markers
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..d3b7afeb4 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1504,6 +1504,8 @@ pub fn calculate_used_size_for_node(
+         (cw, ch)
+     };
+ 
++    // +spec:box-sizing:8159a8 - box-sizing property indicates whether content-box or border-box is measured
++    // +spec:box-sizing:b0ff05 - border-box sets border-box to specified size, content-box calculated from it
+     // Step 4: Convert to border-box dimensions, respecting box-sizing property
+     // CSS box-sizing:
+     // - content-box (default): width/height set content size, border+padding are added
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,10 @@
+action=COMPLETED
+patches=0
+slot=27
+elapsed_secs=98
+
+--- AGENT OUTPUT ---
+**TAG**: `white-space-processing:6c0201`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is advisory guidance for DTD/document-language designers about keeping bidi rules separate in style sheets — it contains no implementable layout requirement for a CSS engine.

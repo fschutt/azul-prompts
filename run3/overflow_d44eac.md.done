@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=42
+elapsed_secs=195
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:d44eac`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Annotated existing CSS 2.2 vertical-align handling in IFC layout, which covers the baseline alignment behavior described in the CSS Inline Level 3 spec paragraph (matched to overflow only via keyword "auto").

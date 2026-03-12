@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=15
+elapsed_secs=145
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:a831e8`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Inline content width is correctly computed before relative offsets because `adjust_relative_positions` runs as a post-layout pass (Step 3), after all sizing is complete.

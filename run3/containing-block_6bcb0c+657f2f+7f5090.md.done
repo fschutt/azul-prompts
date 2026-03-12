@@ -1,0 +1,13 @@
+action=ANNOTATED
+patches=1
+slot=29
+elapsed_secs=132
+
+--- AGENT OUTPUT ---
+**Summary:**
+
+- **`containing-block:6bcb0c`**: ANNOTATED — `positioning.rs:633` — Containing block formed by padding edge of nearest positioned ancestor, correctly implemented in `find_absolute_containing_block_rect`.
+- **`containing-block:657f2f`**: ANNOTATED — `positioning.rs:655` — Fallback to initial containing block (viewport) when no positioned ancestor exists.
+- **`containing-block:7f5090`**: ANNOTATED — `positioning.rs:656` — Same fallback path: absolute positioning CB defaults to initial containing block.
+
+**FILES**: `layout/src/solver3/positioning.rs`

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=24
+elapsed_secs=193
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:28fad6`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/style/border.rs`
+- **DESCRIPTION**: Border style enum already includes all variants (Groove, Ridge, Inset, Outset) referenced by the spec paragraph about separated/collapsing border model rendering; added marker comment.

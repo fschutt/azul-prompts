@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=42
+elapsed_secs=120
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:6c4978`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The strut/root-inline-box mechanism and minimum line box height from block container's `line-height` are already correctly implemented at lines 7150-7158 and 6632-6633; added marker comment at the minimum-height enforcement site.

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=39
+elapsed_secs=94
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:d40388`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/layout/display.rs`
+- **DESCRIPTION**: The `LayoutDisplay` enum already correctly represents layout-internal table display types as unified keywords (both inner and outer display type), matching the spec requirement.

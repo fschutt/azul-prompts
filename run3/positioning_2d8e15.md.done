@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=23
+elapsed_secs=101
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:2d8e15`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The spec paragraph is an illustrative example of how `position: relative` shifts inline boxes as a unit without affecting surrounding content flow; this is already correctly implemented by `adjust_relative_positions()` which applies offset deltas in a post-layout pass.

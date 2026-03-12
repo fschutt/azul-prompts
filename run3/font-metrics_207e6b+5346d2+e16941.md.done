@@ -1,0 +1,13 @@
+action=FIXED
+patches=1
+slot=31
+elapsed_secs=158
+
+--- AGENT OUTPUT ---
+**Summary:**
+
+- **font-metrics:207e6b** — `ANNOTATED` — `layout/src/text3/cache.rs` — Marked `LayoutFontMetrics` struct as the implementation of ascent/descent metrics for baseline calculations.
+
+- **font-metrics:5346d2** — `ANNOTATED` — `layout/src/text3/cache.rs` — `from_font_metrics()` already correctly prefers OS/2 `sTypoAscender`/`sTypoDescender` and falls back to HHEA; added spec marker.
+
+- **font-metrics:e16941** — `FIXED` — `layout/src/text3/cache.rs` — Added `.max(0.0)` to floor the line gap metric at zero as required by css-inline-3 §3.2.2.

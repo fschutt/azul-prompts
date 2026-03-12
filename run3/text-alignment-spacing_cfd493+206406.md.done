@@ -1,0 +1,21 @@
+action=COMPLETED
+patches=0
+slot=34
+elapsed_secs=60
+
+--- AGENT OUTPUT ---
+Both spec paragraphs are informational/UA-level:
+
+- **cfd493**: Describes optional font-level behavior (ligatures, alternate glyphs, glyph compression) for justification. This is font shaping/rendering behavior, not layout algorithm logic. The layout engine doesn't control ligature breaking or glyph substitution — that's handled by the text shaping library (HarfBuzz or equivalent).
+
+- **206406**: A reference to an external W3C document about justification approaches. Pure informational text with no normative requirements.
+
+**TAG**: `text-alignment-spacing:cfd493`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: Describes UA font shaping behavior (ligatures, glyph compression) during justification, which is handled by the text shaping library, not the layout engine.
+
+**TAG**: `text-alignment-spacing:206406`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: Informational reference to external W3C document on justification approaches — no normative requirements to implement.

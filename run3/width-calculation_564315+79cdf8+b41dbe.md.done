@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=34
+elapsed_secs=126
+
+--- AGENT OUTPUT ---
+**TAG**: `width-calculation:564315` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/solver3/sizing.rs` | **DESCRIPTION**: Marked the main width resolution dispatch (§10.3) that handles all box types (inline, block, float, abs-pos, inline-block) at the `resolved_width` match.
+
+**TAG**: `width-calculation:79cdf8` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/solver3/sizing.rs` | **DESCRIPTION**: Marked where inline non-replaced elements have their width forced to `Auto` (§10.3.1: width property does not apply); auto margins resolve to 0 implicitly.
+
+**TAG**: `width-calculation:b41dbe` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/solver3/sizing.rs` | **DESCRIPTION**: Marked the replaced-element auto-width path that returns intrinsic width, which covers both inline replaced (§10.3.2) and floating replaced (§10.3.6) elements; auto margins for floats resolve to 0 since float positioning bypasses margin-auto centering.

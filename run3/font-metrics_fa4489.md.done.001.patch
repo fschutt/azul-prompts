@@ -1,0 +1,26 @@
+From ccfbab1bf3a4c19dd6d7c630e6e4899e2175438d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:09:01 +0100
+Subject: [PATCH] spec(font-metrics): annotate alignment-baseline property
+ definition
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/style/text.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/css/src/props/style/text.rs b/css/src/props/style/text.rs
+index c5961863f..0cfd8bddb 100644
+--- a/css/src/props/style/text.rs
++++ b/css/src/props/style/text.rs
+@@ -2689,6 +2689,7 @@ pub fn parse_style_dominant_baseline(input: &str) -> Result<StyleDominantBaselin
+ 
+ // -- StyleAlignmentBaseline --
+ 
++// +spec:font-metrics:fa4489 - alignment-baseline property: specifies box's alignment baseline used before post-alignment shift
+ /// Represents the `alignment-baseline` CSS property.
+ ///
+ /// Specifies which baseline of the element is aligned with the dominant baseline.
+-- 
+2.39.5 (Apple Git-154)
+

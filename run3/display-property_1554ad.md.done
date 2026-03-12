@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=21
+elapsed_secs=108
+
+--- AGENT OUTPUT ---
+**TAG**: `display-property:1554ad`
+**ACTION**: `ANNOTATED`
+**FILES**: `css/src/props/layout/display.rs`
+**DESCRIPTION**: The table-internal display types (TableRowGroup, TableRow, TableCell, etc.) are already defined in the `LayoutDisplay` enum; added marker comment at the table layout variants.

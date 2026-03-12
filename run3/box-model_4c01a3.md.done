@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=32
+elapsed_secs=86
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:4c01a3`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: The dimensional mapping (CSS 2.1 §10.3 for inline dimension, §10.6 for block dimension) is already correctly implemented via `EdgeSizes::main_*`/`cross_*` methods that map physical edges to logical block/inline axes based on writing mode; added marker comment.

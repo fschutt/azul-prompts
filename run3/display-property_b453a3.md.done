@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=114
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:b453a3`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The initial-letter property is already applied to inline-level boxes during IFC layout; added spec marker at the retrieval site.

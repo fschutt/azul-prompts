@@ -1,0 +1,47 @@
+From 458a03f064dfa17b5898070dcd6abfdbe3438fea Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:09:50 +0100
+Subject: [PATCH] spec(font-metrics): annotate ascent/descent and half-leading
+ implementations
+
+Mark existing implementations with spec tags:
+- font-metrics:9c2ca5 - LayoutFontMetrics stores ascent/descent per font
+- font-metrics:790fd2 - half-leading calculation in get_item_vertical_metrics
+- font-metrics:618776 - line-fit-edge noted as not yet implemented
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..207305e92 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -661,6 +661,7 @@ pub struct CursorBoundsError {
+ /// ## \u00a7 5 Line Spacing (line-height property)
+ /// - `line_height`: \u2705 Implemented
+ /// - \u274c MISSING: line-fit-edge for controlling which edges contribute to line height
++/// +spec:font-metrics:618776 - line-fit-edge (cap, ex, ideographic, alphabetic edge selection) not yet implemented
+ ///
+ /// ## \u00a7 6 Trimming Leading (text-box-trim)
+ /// - \u274c NOT IMPLEMENTED: text-box-trim property
+@@ -1083,6 +1084,7 @@ pub struct VerticalMetrics {
+ 
+ /// Layout-specific font metrics extracted from FontMetrics
+ /// Contains only the metrics needed for text layout and rendering
++// +spec:font-metrics:9c2ca5 - ascent and descent metrics per font for inline layout
+ #[derive(Debug, Clone)]
+ pub struct LayoutFontMetrics {
+     pub ascent: f32,
+@@ -6180,6 +6182,7 @@ pub fn get_item_vertical_metrics(item: &ShapedItem, constraints: &UnifiedConstra
+                 let half_leading = (c.style.line_height - ad) / 2.0;
+                 return (constraints.strut_ascent + half_leading, constraints.strut_descent + half_leading);
+             }
++            // +spec:font-metrics:790fd2 - half-leading: L = line-height - (A+D), A' = A + L/2, D' = D + L/2
+             // §10.8.1: for each glyph determine A, D from font metrics,
+             // then L = line-height - (A + D), and adjust: A' = A + L/2, D' = D + L/2.
+             // Note: L may be negative.
+-- 
+2.39.5 (Apple Git-154)
+

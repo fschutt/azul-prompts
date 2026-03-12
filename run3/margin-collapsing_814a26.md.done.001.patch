@@ -1,0 +1,26 @@
+From fd2965b0856eb23a22f24de6f0499b8ee4afcefe Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:25:07 +0100
+Subject: [PATCH] spec(margin-collapsing): annotate collapse_margins as
+ implementing vertical margin collapse
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..fb9c283d9 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -6707,6 +6707,7 @@ pub fn check_scrollbar_necessity(
+ /// - If both margins are positive, the result is the larger of the two.
+ /// - If both margins are negative, the result is the more negative of the two.
+ /// - If the margins have mixed signs, they are effectively summed.
++// +spec:margin-collapsing:814a26 - vertical margins between sibling blocks collapse
+ pub fn collapse_margins(a: f32, b: f32) -> f32 {
+     if a.is_sign_positive() && b.is_sign_positive() {
+         a.max(b)
+-- 
+2.39.5 (Apple Git-154)
+

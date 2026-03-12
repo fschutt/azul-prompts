@@ -1,0 +1,12 @@
+action=COMPLETED
+patches=0
+slot=12
+elapsed_secs=24
+
+--- AGENT OUTPUT ---
+The spec paragraph (9.8.4) is purely an illustrative example showing how relative and absolute positioning can be combined for "change bars." It contains no normative requirements — it's just a CSS code snippet demonstrating a use case. The codebase already implements both relative positioning (`adjust_relative_positions`) and absolute positioning (`position_out_of_flow_elements`).
+
+**TAG**: `positioning:9df3f9`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: Spec paragraph 9.8.4 is a non-normative example illustrating change bars using relative+absolute positioning — no implementation requirements to verify or add.

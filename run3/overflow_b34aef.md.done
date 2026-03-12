@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=27
+elapsed_secs=63
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:b34aef`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The `establishes_new_bfc` function at line 2571 already correctly checks that overflow values other than `visible` and `clip` (i.e., `Hidden`, `Scroll`, `Auto`) cause a block box to establish a new BFC, matching the spec requirement exactly.

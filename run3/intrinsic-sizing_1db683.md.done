@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=14
+elapsed_secs=218
+
+--- AGENT OUTPUT ---
+- **TAG**: `intrinsic-sizing:1db683`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Annotated the trailing whitespace/hanging calculation at line 7240 where conditionally-hanging glyphs should be excluded from min-content but included in max-content — the infrastructure exists (`is_min_content`/`is_max_content` flags, `is_hanging_punctuation` helper) but the glyph-level conditional hanging distinction is not yet wired up.

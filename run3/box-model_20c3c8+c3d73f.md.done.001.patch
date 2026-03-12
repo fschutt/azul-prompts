@@ -1,0 +1,39 @@
+From 98664a2813534d248e9b30b497f12be336ee1653 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:19:44 +0100
+Subject: [PATCH] spec(box-model): annotate scrollbar space reservation per CSS
+ overflow spec
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs        | 1 +
+ layout/src/solver3/scrollbar.rs | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..ffed74d9c 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -6665,6 +6665,7 @@ pub fn check_scrollbar_necessity(
+         OverflowBehavior::Auto => content_size.height > container_size.height + EPSILON,
+     };
+ 
++    // +spec:box-model:c3d73f - scrollbar presence affects available content area; padding preserved at scroll end
+     // A classic layout problem: a vertical scrollbar can reduce horizontal space,
+     // causing a horizontal scrollbar to appear, which can reduce vertical space...
+     // A full solution involves a loop, but this two-pass check handles most cases.
+diff --git a/layout/src/solver3/scrollbar.rs b/layout/src/solver3/scrollbar.rs
+index 7314616bd..e1cd03410 100644
+--- a/layout/src/solver3/scrollbar.rs
++++ b/layout/src/solver3/scrollbar.rs
+@@ -23,6 +23,7 @@ impl ScrollbarRequirements {
+         self.scrollbar_width > 0.0 || self.scrollbar_height > 0.0
+     }
+ 
++    // +spec:box-model:20c3c8 - scrollbar space reserved between inner border edge and outer padding edge
+     /// Takes a size (representing a content-box) and returns a new size
+     /// reduced by the dimensions of any active scrollbars.
+     pub fn shrink_size(&self, size: LogicalSize) -> LogicalSize {
+-- 
+2.39.5 (Apple Git-154)
+

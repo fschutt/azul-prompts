@@ -1,0 +1,26 @@
+From 57fa19ced4ddd521c464b66d6fe2c80add7c7555 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:05:15 +0100
+Subject: [PATCH] spec(display-property): annotate fallback font line box
+ contribution
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..f831c4c77 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6180,6 +6180,7 @@ pub fn get_item_vertical_metrics(item: &ShapedItem, constraints: &UnifiedConstra
+                 let half_leading = (c.style.line_height - ad) / 2.0;
+                 return (constraints.strut_ascent + half_leading, constraints.strut_descent + half_leading);
+             }
++            // +spec:display-property:80b900 - fallback glyphs affect line box size via per-glyph metrics
+             // §10.8.1: for each glyph determine A, D from font metrics,
+             // then L = line-height - (A + D), and adjust: A' = A + L/2, D' = D + L/2.
+             // Note: L may be negative.
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,33 @@
+From ad65065888fd4365f9c6905fbfaef96b4d55d0a9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:22:10 +0100
+Subject: [PATCH] spec(intrinsic-sizing): annotate IntrinsicSizes struct with
+ spec tag af39b6
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The IntrinsicSizes struct and its calculation functions already correctly
+implement the css-sizing-3 §2.1 definitions for min-content size,
+max-content size, and stretch fit size.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index df3fb6ed8..6250483e0 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -381,6 +381,7 @@ pub fn expand_rect_by_edges(rect: LogicalRect, edges: &EdgeSizes) -> LogicalRect
+ // Verwende die Typen aus azul_css für float und clear
+ pub use azul_css::props::layout::{LayoutClear, LayoutFloat};
+ 
++// +spec:intrinsic-sizing:af39b6 - min-content, max-content, and stretch fit size definitions
+ // min-content constraint, max-content constraint definitions
+ // and fit-content sizes for both inline and block axes
+ /// Represents the intrinsic sizing information for an element, calculated
+-- 
+2.39.5 (Apple Git-154)
+

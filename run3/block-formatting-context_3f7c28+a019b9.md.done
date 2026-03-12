@@ -1,0 +1,23 @@
+action=COMPLETED
+patches=0
+slot=2
+elapsed_secs=95
+
+--- AGENT OUTPUT ---
+Both paragraphs are about aspects of vertical writing that are either handled at a lower level (glyph shaping for paragraph 1) or are about fragmentation rules that are general CSS2.1 rules already applying (paragraph 2 says "the rules in CSS2.1 still hold" — meaning no special vertical-mode handling is needed for fragmentation beyond what already exists).
+
+**Paragraph 1** describes font-level typesetting behavior (punctuation positioning, alternate glyphs) — this is NOT_APPLICABLE as it's handled by the text shaping engine, not the layout solver.
+
+**Paragraph 2** states that existing CSS2.1 fragmentation rules (breaks only between line boxes) continue to apply in vertical modes. This is an informational statement confirming no special code is needed — the existing line-breaking logic already only breaks between line boxes. This is NOT_APPLICABLE as it doesn't require any code change.
+
+---
+
+**TAG**: `block-formatting-context:3f7c28`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes glyph-level typesetting concerns (punctuation positioning, alternate glyphs in vertical writing) which are handled by the text shaping engine, not the CSS layout solver.
+
+**TAG**: `block-formatting-context:a019b9`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph confirms that CSS2.1 fragmentation rules (breaks only between line boxes) still hold in vertical modes — no special handling needed beyond what already exists.

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=32
+elapsed_secs=136
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:0d93f1`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: The `determine_formatting_context_for_display` function already correctly maps each `LayoutDisplay` variant to box generation — principal box (Block/Inline/etc.), no boxes (`None`), or children-promoted (`Contents`), matching the spec's description of how display values control box generation.

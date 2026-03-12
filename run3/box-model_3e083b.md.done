@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=19
+elapsed_secs=89
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:3e083b`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: The spec paragraph is an illustrative example of margin/padding/border layering, which is already correctly implemented by `ResolvedBoxProps` and its `content_box()`, `padding_box()`, `margin_box()` methods.

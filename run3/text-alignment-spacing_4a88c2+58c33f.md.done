@@ -1,0 +1,15 @@
+action=FIXED
+patches=1
+slot=10
+elapsed_secs=109
+
+--- AGENT OUTPUT ---
+**TAG**: `text-alignment-spacing:4a88c2`
+**ACTION**: `FIXED`
+**FILES**: `css/src/props/layout/text.rs`, `layout/src/solver3/fc.rs`
+**DESCRIPTION**: Made `distribute` compute to `inter-character` at parse time (legacy value alias), matching the spec requirement.
+
+**TAG**: `text-alignment-spacing:58c33f`
+**ACTION**: `FIXED`
+**FILES**: `css/src/props/layout/text.rs`, `layout/src/solver3/fc.rs`
+**DESCRIPTION**: Same fix — both paragraphs describe the same requirement; markers placed at the parser resolution site.

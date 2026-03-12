@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=286
+
+--- AGENT OUTPUT ---
+**TAG**: `width-calculation:bbf97a` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/solver3/positioning.rs` | **DESCRIPTION**: Auto margins correctly set to 0 when any of left/width/right is auto for absolutely positioned elements (line 424).
+
+**TAG**: `width-calculation:324e7e` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/solver3/fc.rs` | **DESCRIPTION**: Both margin-left and margin-right auto correctly produce equal used values, centering the block element horizontally (line 1608).

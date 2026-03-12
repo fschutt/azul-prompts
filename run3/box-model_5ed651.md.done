@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=12
+elapsed_secs=138
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:5ed651`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: The stretch-fit formula (size minus margins treating auto as zero, minus border and padding, floored at zero) is already correctly implemented at `sizing.rs:1302-1315`; added spec marker comment.

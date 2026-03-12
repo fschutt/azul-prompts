@@ -1,0 +1,138 @@
+From 8d18b869326244df703a3368b4125485723c3cf4 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:20:03 +0100
+Subject: [PATCH] spec(font-metrics): add x-height/cap-height to
+ LayoutFontMetrics, fix vertical-align: middle
+
+- Add x_height and cap_height fields to LayoutFontMetrics, populated from
+  OpenType OS/2 sxHeight/sCapHeight when available
+- Add x_height_scaled() helper with spec fallback (0.5em when metric absent)
+- Add strut_x_height to UnifiedConstraints for vertical-align: middle
+- Fix vertical-align: middle to use actual x-height instead of approximation
+  (was: line_ascent * 0.25, now: strut_x_height / 2.0 per CSS Inline 3 spec)
+
++spec:font-metrics:6476dd - fallback x-height 0.5em, cap-height 0.66em
++spec:font-metrics:a78e80 - x-height/cap-height from OpenType metrics
++spec:font-metrics:059b48 - synthesizing baselines with fallback values
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  |  1 +
+ layout/src/text3/cache.rs | 34 +++++++++++++++++++++++++++++++---
+ 2 files changed, 32 insertions(+), 3 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..7b8401f1b 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3151,6 +3151,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         // for Latin fonts). TODO: resolve actual font and use its OS/2 metrics.
+         strut_ascent: font_size * 0.8,
+         strut_descent: font_size * 0.2,
++        strut_x_height: font_size * 0.5, // spec fallback: x-height = 0.5em
+         // ch unit width: try to get actual space width from font, fall back to 0.5 * font_size
+         ch_width: font_size * 0.5, // TODO: resolve from ParsedFontTrait::get_space_width()
+         vertical_align,
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..5b7aae8c5 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -714,6 +714,8 @@ pub struct UnifiedConstraints {
+     // block container's first available font, used for minimum line box height
+     pub strut_ascent: f32,
+     pub strut_descent: f32,
++    // x-height of the strut font (scaled to font_size), for vertical-align: middle
++    pub strut_x_height: f32,
+ 
+     // Width of '0' (zero) character in px, used for ch unit and tab-size.
+     // Approximated as space_width from the first available font, or 0.5 * font_size fallback.
+@@ -770,6 +772,7 @@ impl Default for UnifiedConstraints {
+             vertical_align: VerticalAlign::default(),
+             strut_ascent: 12.8, // 80% of default line-height (typical ratio)
+             strut_descent: 3.2, // 20% of default line-height
++            strut_x_height: 8.0, // 0.5 * default font_size (16.0), spec fallback
+             ch_width: 8.0, // 0.5 * default font_size (16.0)
+             overflow: OverflowBehavior::default(),
+             segment_alignment: SegmentAlignment::default(),
+@@ -813,6 +816,7 @@ impl Hash for UnifiedConstraints {
+         self.vertical_align.hash(state);
+         (self.strut_ascent.round() as usize).hash(state);
+         (self.strut_descent.round() as usize).hash(state);
++        (self.strut_x_height.round() as usize).hash(state);
+         (self.ch_width.round() as usize).hash(state);
+         self.overflow.hash(state);
+         self.text_combine_upright.hash(state);
+@@ -851,6 +855,7 @@ impl PartialEq for UnifiedConstraints {
+             && self.vertical_align == other.vertical_align
+             && round_eq(self.strut_ascent, other.strut_ascent)
+             && round_eq(self.strut_descent, other.strut_descent)
++            && round_eq(self.strut_x_height, other.strut_x_height)
+             && round_eq(self.ch_width, other.ch_width)
+             && self.overflow == other.overflow
+             && self.text_combine_upright == other.text_combine_upright
+@@ -1089,6 +1094,12 @@ pub struct LayoutFontMetrics {
+     pub descent: f32,
+     pub line_gap: f32,
+     pub units_per_em: u16,
++    // +spec:font-metrics:a78e80 - x-height from OpenType sxHeight (OS/2 table)
++    // +spec:font-metrics:059b48 - fallback x-height: 0.5em if font metric unavailable
++    pub x_height: Option<f32>,
++    // +spec:font-metrics:a78e80 - cap-height from OpenType sCapHeight (OS/2 table)
++    // +spec:font-metrics:059b48 - fallback cap-height: 0.66em if font metric unavailable
++    pub cap_height: Option<f32>,
+ }
+ 
+ impl LayoutFontMetrics {
+@@ -1097,6 +1108,16 @@ impl LayoutFontMetrics {
+         self.ascent * scale
+     }
+ 
++    /// Returns the x-height scaled to the given font size.
++    /// Uses OpenType sxHeight if available, otherwise falls back to 0.5em per spec.
++    pub fn x_height_scaled(&self, font_size: f32) -> f32 {
++        let scale = font_size / self.units_per_em as f32;
++        match self.x_height {
++            Some(xh) => xh * scale,
++            None => font_size * 0.5, // spec fallback: x-height = 0.5em
++        }
++    }
++
+     /// Convert from full FontMetrics to layout-specific metrics.
+     ///
+     /// Per CSS 2.2 §10.8.1: prefer OS/2 sTypoAscender/sTypoDescender,
+@@ -1114,11 +1135,19 @@ impl LayoutFontMetrics {
+             .as_option()
+             .map(|v| *v as f32)
+             .unwrap_or(metrics.line_gap as f32);
++        let x_height = metrics.sx_height
++            .as_option()
++            .map(|v| *v as f32);
++        let cap_height = metrics.s_cap_height
++            .as_option()
++            .map(|v| *v as f32);
+         Self {
+             ascent,
+             descent,
+             line_gap,
+             units_per_em: metrics.units_per_em,
++            x_height,
++            cap_height,
+         }
+     }
+ }
+@@ -7355,10 +7384,9 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             let item_baseline_pos = match effective_align {
+                 // top: align top of aligned subtree with top of line box
+                 VerticalAlign::Top => line_top_y + item_ascent,
+-                // middle: align vertical midpoint with baseline + half x-height
+-                // Approximation: x-height ≈ 0.5 * ascent (no direct x-height metric available)
++                // +spec:font-metrics:6476dd - vertical-align: middle uses half x-height of parent font
+                 VerticalAlign::Middle => {
+-                    let half_x_height = line_ascent * 0.25;
++                    let half_x_height = constraints.strut_x_height / 2.0;
+                     line_baseline_y + half_x_height - (item_ascent + item_descent) / 2.0 + item_ascent
+                 }
+                 // bottom: align bottom of aligned subtree with bottom of line box
+-- 
+2.39.5 (Apple Git-154)
+

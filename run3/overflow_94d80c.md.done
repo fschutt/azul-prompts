@@ -1,0 +1,10 @@
+action=COMPLETED
+patches=0
+slot=13
+elapsed_secs=54
+
+--- AGENT OUTPUT ---
+**TAG**: `overflow:94d80c`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is a note about the CSS `speak` property for aural/speech rendering, which is not implemented by this visual layout engine.

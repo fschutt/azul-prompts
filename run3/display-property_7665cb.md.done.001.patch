@@ -1,0 +1,25 @@
+From c6d523f2716bbcabcd322104a72b382317f4dc0e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:30:53 +0100
+Subject: [PATCH] spec(display-property): annotate bidi inline box splitting
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..56ef18970 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -4838,6 +4838,7 @@ impl LayoutCache {
+             .map(|f| &f.constraints)
+             .unwrap_or(&default_constraints);
+ 
++        // +spec:display-property:7665cb - inline boxes split into multiple visual runs due to bidi text processing
+         // Stage 2: Bidi Reordering (LogicalItem -> VisualItem)
+         // Use CSS direction property from constraints instead of auto-detecting from text content.
+         // This fixes issues with mixed-direction text (e.g., "Arabic - Latin") where auto-detection
+-- 
+2.39.5 (Apple Git-154)
+

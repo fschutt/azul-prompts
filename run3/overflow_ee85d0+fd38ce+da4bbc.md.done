@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=129
+
+--- AGENT OUTPUT ---
+- **overflow:ee85d0** — `NOT_APPLICABLE` — JavaScript boilerplate from the spec page's issues index, not normative spec content.
+- **overflow:fd38ce** — `ANNOTATED` — `css/src/props/layout/overflow.rs` — `is_clipped()` correctly implements overflow clipping semantics; scroll container behavior handled in `fc.rs`.
+- **overflow:da4bbc** — `ANNOTATED` — `css/src/props/layout/overflow.rs` — `StyleScrollbarGutter` type correctly models that scrollbar-gutter only affects gutter space reservation, not scrollbar visibility itself.

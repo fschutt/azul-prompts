@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=13
+elapsed_secs=469
+
+--- AGENT OUTPUT ---
+**writing-modes:2af307** — `IMPLEMENTED` — `layout/src/solver3/layout_tree.rs` — Added root→body writing-mode propagation: when `<html>` has no explicit writing-mode, the used value is taken from the first `<body>` child, per CSS Writing Modes 4 §8.
+
+**writing-modes:0e549a** — `ANNOTATED` — `layout/src/solver3/geometry.rs` — The writing-mode computed value already influences layout throughout the codebase via logical→physical axis mapping in `EdgeSizes::main_start`/`cross_start` etc.; annotated the primary site.

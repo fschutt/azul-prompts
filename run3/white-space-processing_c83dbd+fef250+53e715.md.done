@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=28
+elapsed_secs=167
+
+--- AGENT OUTPUT ---
+- **white-space-processing:c83dbd** — `ANNOTATED` — `layout/src/text3/cache.rs` — Phase II leading/trailing whitespace removal and tab stop handling already implemented in `break_one_line()`.
+- **white-space-processing:fef250** — `ANNOTATED` — `layout/src/text3/cache.rs` — Trailing collapsible spaces (including U+1680 Ogham) removal already implemented at end of `break_one_line()`.
+- **white-space-processing:53e715** — `NOT_APPLICABLE` — none — Property index JSON metadata, not implementation requirements.

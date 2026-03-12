@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=32
+elapsed_secs=146
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:0cdbd3`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Bidi reordering already splits inline boxes into independent visual runs via `reorder_logical_items`, which handles the fragmentation behavior described in the spec; added marker comment.

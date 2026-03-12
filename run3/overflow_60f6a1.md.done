@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=12
+elapsed_secs=139
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:60f6a1`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/managers/scroll_state.rs`
+- **DESCRIPTION**: Scroll origin correctly defaults to (0,0) at block-start inline-start corner, with clamping to [0, max] ensuring the unreachable overflow region beyond the origin is inaccessible.

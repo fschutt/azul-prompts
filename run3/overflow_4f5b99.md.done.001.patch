@@ -1,0 +1,26 @@
+From e811d04558d924ce92f6074f40f901c8f4e8d9e0 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:27:21 +0100
+Subject: [PATCH] spec(overflow): annotate scrollable overflow rectangle
+ definition
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..ec5c73901 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -6637,6 +6637,7 @@ fn get_clear_property(styled_dom: &StyledDom, dom_id: Option<NodeId>) -> LayoutC
+ ///
+ /// # CSS Spec Reference
+ /// CSS Overflow Module Level 3 § 3: Scrollable overflow
++// +spec:overflow:4f5b99 - scrollable overflow rectangle: content_size is the minimal axis-aligned rect containing scrollable overflow
+ pub fn check_scrollbar_necessity(
+     content_size: LogicalSize,
+     container_size: LogicalSize,
+-- 
+2.39.5 (Apple Git-154)
+

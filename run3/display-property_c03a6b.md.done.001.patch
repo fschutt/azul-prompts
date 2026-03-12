@@ -1,0 +1,26 @@
+From ca0d0041a3cc7b7bb974ee0a4144fc798fcd2279 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:06:56 +0100
+Subject: [PATCH] spec(display-property): annotate baseline-shift handling via
+ vertical-align
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..e223dedd9 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2864,6 +2864,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         _ => StyleVerticalAlign::default(),
+     };
+ 
++    // +spec:display-property:c03a6b - baseline-shift (sub/super/length/percentage) and line-relative (top/center/bottom) shifts handled via vertical-align
+     let vertical_align = match vertical_align {
+         StyleVerticalAlign::Baseline => text3::cache::VerticalAlign::Baseline,
+         StyleVerticalAlign::Top => text3::cache::VerticalAlign::Top,
+-- 
+2.39.5 (Apple Git-154)
+

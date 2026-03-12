@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=177
+
+--- AGENT OUTPUT ---
+**overflow:3d5b53** — `ANNOTATED` — `layout/src/solver3/display_list.rs` — Overflow clipping to padding edge with scroll mechanism is already correctly implemented in `push_node_clips`.
+
+**overflow:a825a6** — `ANNOTATED` — `layout/src/solver3/display_list.rs` — The example about abs-pos elements with containing blocks outside the overflow element is noted as a TODO; current code clips all DOM children regardless of containing block ancestry.

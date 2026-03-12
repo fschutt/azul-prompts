@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=31
+elapsed_secs=169
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-contents:21b27a`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: The paragraph describes text-indent applying "as usual" to initial-letter originating lines; the existing text-indent implementation already handles this correctly (shifting line contents including any initial letter), so annotated the primary text-indent application site.

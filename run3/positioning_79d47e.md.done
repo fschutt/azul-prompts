@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=22
+elapsed_secs=93
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:79d47e`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The abstract paragraph describes that the module defines relative, sticky, absolute, and fixed positioning — all except sticky are already implemented in the positioning module.

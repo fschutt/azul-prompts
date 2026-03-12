@@ -1,0 +1,8 @@
+action=ANNOTATED
+patches=1
+slot=36
+elapsed_secs=124
+
+--- AGENT OUTPUT ---
+- **`display-contents:71ccde`**: `ANNOTATED` | **FILES**: `layout/src/solver3/sizing.rs` | Extrinsic sizing (size from context/containing block) is implemented in `calculate_used_size_for_node` at line 1208.
+- **`display-contents:f12d4e`**: `ANNOTATED` | **FILES**: `layout/src/solver3/sizing.rs` | Intrinsic sizing (size from contents) is implemented in `calculate_intrinsic_sizes` at line 114.

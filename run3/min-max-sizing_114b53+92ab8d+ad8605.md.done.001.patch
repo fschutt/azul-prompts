@@ -1,0 +1,41 @@
+From be189b1064de58a8a6117046d1e9b02cb00c6df0 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:41:57 +0100
+Subject: [PATCH] spec(min-max-sizing): annotate min/max width/height
+ constraint implementation
+
+Add spec markers for three css-sizing-3 paragraphs:
+- 114b53: property index definitions (initial values, percentage resolution)
+- 92ab8d: cyclic percentage contributions in constraint violation table
+- ad8605: min-height/max-height interaction with percentage heights
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 86739fe0c..4e7675dd6 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1645,6 +1645,9 @@ fn apply_constraint_violation_table(
+         }
+     }
+ 
++    // +spec:min-max-sizing:92ab8d - constraint violation table for replaced elements with intrinsic ratio (cyclic percentage contributions use auto fallback)
++    // +spec:min-max-sizing:ad8605 - min-height/max-height interact with percentage heights; percentages behave as auto in intrinsic contribution calc
++
+     // Resolve min-width (default 0)
+     let min_w = match get_css_min_width(styled_dom, id, node_state) {
+         MultiValue::Exact(mw) => resolve_px(&mw.inner, containing_block_width, box_props, true).unwrap_or(0.0),
+@@ -1748,6 +1751,7 @@ fn apply_constraint_violation_table(
+     }
+ }
+ 
++// +spec:min-max-sizing:114b53 - min-width/max-width/min-height/max-height property definitions: initial values, percentage resolution against containing block, applies to elements accepting width/height
+ /// Apply min-width and max-width constraints to tentative width
+ /// Per CSS 2.2 § 10.4: min-width overrides max-width if min > max
+ fn apply_width_constraints(
+-- 
+2.39.5 (Apple Git-154)
+

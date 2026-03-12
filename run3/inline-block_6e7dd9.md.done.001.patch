@@ -1,0 +1,27 @@
+From a889b2acacb624b4ef39ed4969b27df90ab087b4 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:19:03 +0100
+Subject: [PATCH] spec(inline-block): annotate Unicode line breaking vs atomic
+ inlines
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..0f6a0ba3a 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -8219,7 +8219,7 @@ fn get_hyphenator(_language: Language) -> Result<Standard, LayoutError> {
+     Err(LayoutError::HyphenationError("Hyphenation feature not enabled".to_string()))
+ }
+ 
+-// take precedence over atomic inline rules (CSS-TEXT-3 recent changes, issue 8972)
++// +spec:inline-block:6e7dd9 - Non-tailorable Unicode line breaking controls take precedence over atomic inline rules (CSS-TEXT-3 recent changes, issue 8972)
+ 
+ fn is_break_suppressing_control(ch: char) -> bool {
+     matches!(ch,
+-- 
+2.39.5 (Apple Git-154)
+

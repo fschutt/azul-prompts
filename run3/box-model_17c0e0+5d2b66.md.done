@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=40
+elapsed_secs=441
+
+--- AGENT OUTPUT ---
+**box-model:17c0e0** — **ACTION**: `FIXED` — **FILES**: `layout/src/solver3/layout_tree.rs` — **DESCRIPTION**: Implemented the spec rule that computed border-width is 0 when border-style is `none` or `hidden`, which was previously missing from `collect_box_props`.
+
+**box-model:5d2b66** — **ACTION**: `FIXED` — **FILES**: `layout/src/solver3/layout_tree.rs` — **DESCRIPTION**: Same fix covers this paragraph's requirement that `none`/`hidden` border styles produce no visible border (zero width); border color properties and style value parsing were already correctly implemented in the CSS parser.

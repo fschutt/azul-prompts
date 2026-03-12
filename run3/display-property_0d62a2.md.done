@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=44
+elapsed_secs=147
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:0d62a2`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Bidi text reordering with block direction and unicode-bidi embedding is already implemented via the `unicode_bidi` crate; added marker comment at `reorder_logical_items`.

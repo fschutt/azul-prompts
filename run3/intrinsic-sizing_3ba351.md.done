@@ -1,0 +1,12 @@
+action=COMPLETED
+patches=0
+slot=12
+elapsed_secs=70
+
+--- AGENT OUTPUT ---
+The spec paragraph is a **note** stating that `stretch` and `fit-content` as bare **keywords** (not the `fit-content()` function) have been deferred to CSS Sizing Level 4. The codebase correctly implements `fit-content(<length-percentage>)` as a function (Level 3 behavior) and does not implement the bare `fit-content` keyword. This is purely informational spec metadata — no implementation action needed.
+
+**TAG**: `intrinsic-sizing:3ba351`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is a spec editorial note about keywords deferred to Level 4; the codebase correctly implements `fit-content()` as a function per Level 3 and does not need changes.

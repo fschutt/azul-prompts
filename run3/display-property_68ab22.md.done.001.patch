@@ -1,0 +1,33 @@
+From c4d94108e23da60c6c275b2122a934593bcd1637 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:04:44 +0100
+Subject: [PATCH] spec(display-property): annotate initial-letter applicability
+ constraint
+
+The initial-letter property only applies in IFC (inline-level contexts).
+Elements with float!=none or position!=static have display computed to
+block, placing them in BFC where initial-letter naturally doesn't apply.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..172f9e924 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2999,7 +2999,9 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         StyleWhiteSpace::BreakSpaces => text3::cache::WhiteSpaceMode::BreakSpaces,
+     };
+ 
+-    // Get initial-letter for drop caps
++    // +spec:display-property:68ab22 - initial-letter only applies in IFC (inline-level);
++    // float!=none or position!=static causes display to compute to block (BFC), so
++    // initial-letter naturally does not apply to those elements
+     let initial_letter = styled_dom
+         .css_property_cache
+         .ptr
+-- 
+2.39.5 (Apple Git-154)
+

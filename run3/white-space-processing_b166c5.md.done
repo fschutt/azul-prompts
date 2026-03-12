@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=246
+
+--- AGENT OUTPUT ---
+- **TAG**: `white-space-processing:b166c5`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The spec requirement (segment breaks are not collapsible and transformed into preserved line feeds for `pre`/`pre-wrap`/`break-spaces`/`pre-line`) is already correctly implemented at `fc.rs:7336-7405` where `split_at_forced_breaks` splits on newlines and inserts `BreakType::Hard` breaks; added marker comment.

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=12
+elapsed_secs=100
+
+--- AGENT OUTPUT ---
+- **TAG**: `min-max-sizing:e98c4e`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: The spec paragraph describes clamping preferred size by min/max constraints with box-sizing handling, which is already correctly implemented in `resolve_size()` at the Step 3 min/max constraint application (lines 1459-1505) and Step 4 box-sizing conversion (lines 1507-1546).

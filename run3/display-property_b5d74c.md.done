@@ -1,0 +1,18 @@
+action=COMPLETED
+patches=0
+slot=23
+elapsed_secs=76
+
+--- AGENT OUTPUT ---
+The spec paragraph is a **note** from CSS Writing Modes about suppressing hyphenation of LTR words in RTL context. This is:
+
+1. A non-normative note ("Note also that...")
+2. About text shaping/hyphenation behavior in bidi contexts
+3. Not about the `display` property at all — it was matched via keyword overlap
+
+This belongs to the text/hyphenation domain and is a non-normative observation, not a requirement to implement.
+
+**TAG**: `display-property:b5d74c`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: Non-normative note about bidi hyphenation suppression from CSS Writing Modes spec; not a display-property requirement and describes text shaping behavior outside scope of the layout solver.

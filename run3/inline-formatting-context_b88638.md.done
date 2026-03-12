@@ -1,0 +1,12 @@
+action=COMPLETED
+patches=0
+slot=38
+elapsed_secs=73
+
+--- AGENT OUTPUT ---
+This is a property index from the informative references — it's spec metadata, not a behavioral requirement. The only property from this list that's relevant to a CSS 2.2 layout engine (`line-height`) is already implemented.
+
+**TAG**: `inline-formatting-context:b88638`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is a Property Index table from the spec's Informative References section listing advanced inline CSS properties (initial-letter, baseline alignment, inline-sizing) — spec metadata, not behavioral requirements.

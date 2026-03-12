@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=32
+elapsed_secs=109
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:346799`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/getters.rs`
+- **DESCRIPTION**: The `StyleUnicodeBidi` enum already exists with `Normal` as default (no effect on ordering); added spec marker at the getter definition.

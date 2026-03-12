@@ -1,0 +1,20 @@
+action=COMPLETED
+patches=0
+slot=16
+elapsed_secs=98
+
+--- AGENT OUTPUT ---
+The codebase has initial-letter support as a TODO/partial implementation. However, this specific spec paragraph is about which properties apply to initial letters (essentially: all atomic inline properties except `vertical-align`). This is a CSS Inline Level 3 spec detail about initial letter styling, not about Block Formatting Context establishment or block layout.
+
+The paragraph describes property applicability rules for initial letters — this is metadata about which CSS properties apply to `::first-letter` when styled with `initial-letter`. This doesn't require layout code changes; it's a property applicability rule that would be enforced by the CSS cascade/computed style system, not the layout solver.
+
+Given that:
+1. Initial letters are marked as TODO in the codebase
+2. This paragraph is about property applicability (CSS cascade concern), not layout behavior
+3. It was matched to "block-formatting-context" only via keyword overlap ("vertical")
+4. The actual BFC spec is at `https://www.w3.org/TR/CSS22/visuren.html#block-formatting` — this paragraph is from `css-inline-3.html`
+
+**TAG**: `block-formatting-context:749dad`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes CSS property applicability rules for initial letters (from css-inline-3 spec), which is a cascade/computed-style concern unrelated to BFC establishment or block layout — initial-letter layout itself is also marked TODO in the codebase.

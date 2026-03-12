@@ -1,0 +1,21 @@
+action=COMPLETED
+patches=0
+slot=21
+elapsed_secs=92
+
+--- AGENT OUTPUT ---
+The type `StyleTextCombineUpright` already exists in the codebase with variants `None` and `All` (as noted in the orientation). This spec paragraph is about a very specific visual rendering behavior of text-combine-upright in vertical writing modes — compositing horizontal text into a vertical glyph cell. This is fundamentally a **text shaping/rendering** concern, not a block formatting context concern.
+
+The actual implementation of text-combine-upright's visual compositing (scaling glyphs to fit a single em-square) happens at the text shaping and glyph rendering level, which is outside the layout solver's scope — it's handled by the font/text rendering pipeline.
+
+Since the paragraph describes a visual text composition feature that:
+1. Is not related to block formatting contexts
+2. The CSS type already exists (`StyleTextCombineUpright`)
+3. The actual "fitting into a single character box" is a text shaping/rendering operation, not a layout operation
+
+This paragraph is **not applicable** to BFC layout logic.
+
+**TAG**: `block-formatting-context:fe2e19`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes text-combine-upright visual compositing (horizontal-in-vertical text fitting), which is a text shaping/rendering concern, not a block formatting context feature; the CSS type already exists but the glyph compositing is outside the layout solver's scope.

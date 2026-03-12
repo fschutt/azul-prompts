@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=45
+elapsed_secs=83
+
+--- AGENT OUTPUT ---
+- **TAG**: `intrinsic-sizing:21f2cb`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: The `IntrinsicSizes` struct already correctly models the spec's min-content, max-content, stretch-fit, and fallback size terminology; added marker comment at the struct definition.

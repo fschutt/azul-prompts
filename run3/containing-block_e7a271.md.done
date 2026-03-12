@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=114
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:e7a271`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The bidi paragraph embedding level is already correctly set from the containing block's CSS `direction` property (not auto-detected via Unicode P2/P3 heuristic), with the direction passed as an explicit level to `BidiInfo::new()` at `cache.rs:5251`.

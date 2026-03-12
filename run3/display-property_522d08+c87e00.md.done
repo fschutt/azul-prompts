@@ -1,0 +1,17 @@
+action=COMPLETED
+patches=0
+slot=48
+elapsed_secs=54
+
+--- AGENT OUTPUT ---
+Both spec paragraphs are changelog entries from the CSS Display 3 spec ("Changes since the 21 July 2015 Working Draft" and "Changes since the 20 April 2018 Working Draft"). These are editorial/historical notes about what changed between spec drafts, not normative requirements that need implementation.
+
+**display-property:522d08** — `NOT_APPLICABLE`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is a changelog header for spec draft changes (July 2015 WD), not a normative requirement — it's spec metadata.
+
+**display-property:c87e00** — `NOT_APPLICABLE`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is a changelog header for spec draft changes (April 2018 WD), not a normative requirement — it's spec metadata.

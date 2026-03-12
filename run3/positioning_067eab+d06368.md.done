@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=20
+elapsed_secs=189
+
+--- AGENT OUTPUT ---
+**positioning:067eab** — `ANNOTATED` — `layout/src/solver3/positioning.rs` — CB for fixed/absolute already correctly uses viewport vs nearest positioned ancestor respectively.
+
+**positioning:d06368** — `ANNOTATED` — `layout/src/solver3/display_list.rs` — Relative/absolute boxes with z-index:auto correctly do not form stacking contexts; their children participate in the parent stacking context.

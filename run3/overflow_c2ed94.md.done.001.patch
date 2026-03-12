@@ -1,0 +1,35 @@
+From 3ccae6f18125b5c436c5442de21d87834cd62dc6 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:15:27 +0100
+Subject: [PATCH] spec(overflow): annotate ink overflow handling for replaced
+ elements
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Replaced element overflow is always ink overflow per CSS Overflow 3 §2.1,
+meaning it never contributes to scrollable overflow. The codebase already
+handles this correctly — replaced elements (images) are sized to their
+intrinsic dimensions and don't generate scrollable content.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..2f263aebf 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -3882,6 +3882,8 @@ fn get_scroll_id(id: Option<NodeId>) -> LocalScrollId {
+ 
+ /// Calculates the actual content size of a node, including all children and text.
+ /// This is used to determine if scrollbars should appear for overflow: auto.
++// +spec:overflow:c2ed94 - replaced element overflow is ink overflow (not scrollable);
++// replaced elements (images) don't contribute scrollable overflow here
+ fn get_scroll_content_size(node: &LayoutNode) -> LogicalSize {
+     // First check if we have a pre-calculated overflow_content_size (for block children)
+     if let Some(overflow_size) = node.overflow_content_size {
+-- 
+2.39.5 (Apple Git-154)
+

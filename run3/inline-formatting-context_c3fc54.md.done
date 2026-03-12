@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=168
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-formatting-context:c3fc54`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Line box height calculation via `calculate_line_metrics` already correctly ensures the line box is tall enough for all contained boxes, vertical-align determines alignment within the line box, and lines are stacked vertically with no separation or overlap via `line_top_y` advancement.

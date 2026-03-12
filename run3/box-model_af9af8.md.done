@@ -1,0 +1,10 @@
+action=IMPLEMENTED
+patches=1
+slot=6
+elapsed_secs=244
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:af9af8`
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/positioning.rs`, `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Added `adjust_sticky_positions()` function that implements the CSS Position 3 §3.4 sticky positioning algorithm — for each side with a non-auto inset, shifts the element inward of the sticky view rectangle, constrained so the margin box stays within the containing block.

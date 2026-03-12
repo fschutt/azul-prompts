@@ -1,0 +1,26 @@
+From b5d83687b9a293a0a1d1c5a0b2614ac6ebab7007 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:51:27 +0100
+Subject: [PATCH] spec(table-layout): annotate wrapper box generation for
+ misparented table internals
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..2fb9184b1 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2136,6 +2136,7 @@ pub fn find_consecutive_non_matching_children(
+ ///
+ /// This function checks if a node needs a parent wrapper and returns the appropriate
+ /// anonymous box type, or None if no wrapper is needed.
++// +spec:table-layout:dfcc05 - wrapper boxes generated when parent is not the correct table-internal type
+ fn needs_table_parent_wrapper(
+     styled_dom: &StyledDom,
+     node_id: NodeId,
+-- 
+2.39.5 (Apple Git-154)
+

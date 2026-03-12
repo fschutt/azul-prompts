@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=44
+elapsed_secs=162
+
+--- AGENT OUTPUT ---
+- **TAG**: `intrinsic-sizing:12a531`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: The abspos auto-width code at line 1280 already implements fit-content (shrink-to-fit = `min(max-content, max(min-content, available))`) correctly; added marker comment.

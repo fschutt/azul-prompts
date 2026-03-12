@@ -1,0 +1,44 @@
+From ebf8d85bdde271c8a1482c496078915a1ceb41fb Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:20:16 +0100
+Subject: [PATCH] spec(text-alignment-spacing): annotate letter-spacing
+ implementation sites
+
+Mark the letter-spacing per-cluster application in position_one_line as
+implementing the innermost-element ownership rule (80f9ec). Note the
+ligature-disabling limitation in shape_text_internal (4357e6, 24d624).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs   | 1 +
+ layout/src/text3/default.rs | 2 ++
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..712e34d2d 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7458,6 +7458,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             }
+             if let ShapedItem::Cluster(c) = &item {
+                 if !is_outside_marker {
++                    // +spec:text-alignment-spacing:80f9ec - letter-spacing applied per-cluster using innermost element's style (UA-allowed attachment)
+                     let letter_spacing_px = match c.style.letter_spacing {
+                         Spacing::Px(px) => px as f32,
+                         Spacing::Em(em) => em * c.style.font_size_px,
+diff --git a/layout/src/text3/default.rs b/layout/src/text3/default.rs
+index b1c9942d0..b0e1bdbf8 100644
+--- a/layout/src/text3/default.rs
++++ b/layout/src/text3/default.rs
+@@ -693,6 +693,8 @@ fn shape_text_internal(
+     #[cfg(not(feature = "text_layout_hyphenation"))]
+     let lang_tag = 0u32;
+ 
++    // +spec:text-alignment-spacing:4357e6 - non-zero letter-spacing should disable optional ligatures; allsorts API is additive-only so default liga cannot be disabled here
++    // +spec:text-alignment-spacing:24d624 - cursive script letter-spacing behavior is advisory (outside CSS scope per spec note)
+     let mut user_features: Vec<FeatureInfo> = style
+         .font_features
+         .iter()
+-- 
+2.39.5 (Apple Git-154)
+

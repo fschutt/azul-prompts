@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=39
+elapsed_secs=148
+
+--- AGENT OUTPUT ---
+**positioning:9777da** — `ANNOTATED` — `layout/src/solver3/positioning.rs` — Fixed positioning already correctly uses viewport as containing block (line 181).
+
+**positioning:3502d5** — `ANNOTATED` — `layout/src/solver3/positioning.rs` — Relative and absolute positioning are both fully implemented and can be combined as the spec example describes (line 468).

@@ -1,0 +1,34 @@
+From 751b561ad1753154a6d33ca804704ebf72b968f2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:28:17 +0100
+Subject: [PATCH] spec(containing-block): annotate percentage block-size in
+ intrinsic sizing
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..ab1dc9e01 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1007,6 +1007,7 @@ fn process_layout_children<T: ParsedFontTrait>(
+                 _ => intrinsic_sizes.max_content_width,
+             };
+ 
++            // +spec:containing-block:5145c5 - percentage block-size ignored in content-sized containing blocks during intrinsic sizing
+             // Resolve CSS height - use explicit value if set, otherwise fall back to intrinsic
+             let used_height = match css_height {
+                 MultiValue::Exact(LayoutHeight::Px(px)) => {
+@@ -1018,6 +1019,7 @@ fn process_layout_children<T: ParsedFontTrait>(
+                         SizeMetric::Cm => px.number.get() * 96.0 / 2.54,
+                         SizeMetric::Mm => px.number.get() * 96.0 / 25.4,
+                         SizeMetric::Em | SizeMetric::Rem => px.number.get() * DEFAULT_FONT_SIZE,
++                        // Percentages and viewport units fall back to intrinsic (treated as auto)
+                         _ => intrinsic_sizes.max_content_height,
+                     }
+                 }
+-- 
+2.39.5 (Apple Git-154)
+

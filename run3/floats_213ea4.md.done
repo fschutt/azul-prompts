@@ -1,0 +1,12 @@
+action=COMPLETED
+patches=0
+slot=19
+elapsed_secs=73
+
+--- AGENT OUTPUT ---
+This spec paragraph is from the "Changes Prior to Candidate Recommendation Status" section of `css-display-3.html`. It's an editorial changelog entry noting that the spec's language was clarified regarding how property values are reflected between an element and its boxes. It is not a normative requirement — it's spec metadata about a wording change.
+
+- **TAG**: `floats:213ea4`
+- **ACTION**: `NOT_APPLICABLE`
+- **FILES**: none
+- **DESCRIPTION**: This is a spec changelog/editorial note about clarifying display property reflection, not a normative implementation requirement.

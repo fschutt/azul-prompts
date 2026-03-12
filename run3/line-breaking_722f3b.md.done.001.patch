@@ -1,0 +1,26 @@
+From 6976bc7a68044bed0b456a792c590c4d98142639 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:23:24 +0100
+Subject: [PATCH] spec(line-breaking): annotate soft wrap opportunity
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..547406ee6 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6715,6 +6715,7 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+ /// - \u2705 white-space: break-spaces handling
+ // around every typographic character unit including preserved white spaces; with break-spaces
+ // it allows breaking before the first space of a sequence
++// +spec:line-breaking:722f3b - wrapping only at soft wrap opportunities, minimizing overflow
+ pub fn break_one_line<T: ParsedFontTrait>(
+     cursor: &mut BreakCursor,
+     line_constraints: &LineConstraints,
+-- 
+2.39.5 (Apple Git-154)
+

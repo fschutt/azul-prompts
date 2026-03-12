@@ -1,0 +1,26 @@
+From 00a60f0d916dffda1977560c6bca42cfc63accc4 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:18:07 +0100
+Subject: [PATCH] spec(height-calculation): annotate IntrinsicSizes with
+ natural dimensions spec
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index df3fb6ed8..6db54afab 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -383,6 +383,7 @@ pub use azul_css::props::layout::{LayoutClear, LayoutFloat};
+ 
+ // min-content constraint, max-content constraint definitions
+ // and fit-content sizes for both inline and block axes
++// +spec:height-calculation:e9ec84 - replaced elements have natural dimensions (width, height, ratio)
+ /// Represents the intrinsic sizing information for an element, calculated
+ /// without knowledge of the final containing block size.
+ #[derive(Debug, Clone, Copy, Default)]
+-- 
+2.39.5 (Apple Git-154)
+

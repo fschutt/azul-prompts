@@ -1,0 +1,27 @@
+From 3a33e5c58d9d59db9b5e35a2423e95fcee75c713 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:55:08 +0100
+Subject: [PATCH] spec(width-calculation): annotate replaced element auto
+ width/height fallback
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..c144a0531 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -218,6 +218,8 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+                     (self.ctx.viewport_size.width, size.height)
+                 } else {
+                     // No intrinsic dimensions — cap at 300x150 per CSS 2.2 §10.3.2
++                    // +spec:width-calculation:3b0efe - auto width fallback: 300px capped to device width
++                    // +spec:width-calculation:16c305 - auto height fallback: 2:1 ratio, max 150px
+                     let w = self.ctx.viewport_size.width.min(300.0);
+                     (w, w / 2.0)
+                 };
+-- 
+2.39.5 (Apple Git-154)
+

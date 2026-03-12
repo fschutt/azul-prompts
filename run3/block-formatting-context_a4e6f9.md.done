@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=39
+elapsed_secs=156
+
+--- AGENT OUTPUT ---
+- **TAG**: `block-formatting-context:a4e6f9`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The `FloatingContext` is already correctly scoped per-BFC — it's created fresh inside `BfcState::new()` for each new BFC, so float rules naturally reference only elements in the same BFC.

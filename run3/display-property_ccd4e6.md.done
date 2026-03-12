@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=16
+elapsed_secs=110
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:ccd4e6`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Run-in layout reparenting is not implemented (falls back to block, matching browser behavior); added marker at the fallback site.

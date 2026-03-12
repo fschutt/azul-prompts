@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=10
+elapsed_secs=194
+
+--- AGENT OUTPUT ---
+**TAG**: `width-calculation:0bb038`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/sizing.rs`
+**DESCRIPTION**: Shrink-to-fit width calculation for absolutely positioned non-replaced elements (§10.3.7) is already correctly implemented at line 1280 using `min(max(preferred_minimum, available), preferred)`; added spec marker comment.

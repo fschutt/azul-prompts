@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=16
+elapsed_secs=105
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:383794`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The containing block resolution for absolutely positioned elements (nearest positioned ancestor or initial containing block) is already correctly implemented in `find_absolute_containing_block_rect`; added spec marker comment.

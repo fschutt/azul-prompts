@@ -1,0 +1,47 @@
+From 589637617715ee727d1a0b52e214c9ddc59b07c6 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:51:23 +0100
+Subject: [PATCH] spec(text-alignment-spacing): fix hanging-punctuation
+ character list per CSS Text 3 spec
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 18 ++++++++++++++++--
+ 1 file changed, 16 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..023aaeaa9 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5829,12 +5829,26 @@ pub fn shape_visual_items<T: ParsedFontTrait>(
+     Ok(shaped)
+ }
+ 
+-/// Helper to check if a cluster contains only hanging punctuation.
++/// Helper to check if a cluster contains only hanging punctuation (stops/commas).
++/// +spec:text-alignment-spacing:1d988c - hanging-punctuation force-end/allow-end character list
+ fn is_hanging_punctuation(item: &ShapedItem) -> bool {
+     if let ShapedItem::Cluster(c) = item {
+         if c.glyphs.len() == 1 {
+             match c.text.as_str() {
+-                "." | "," | ":" | ";" => true,
++                ","  | // U+002C COMMA
++                "."  | // U+002E FULL STOP
++                "\u{060C}" | // ARABIC COMMA
++                "\u{06D4}" | // ARABIC FULL STOP
++                "\u{3001}" | // IDEOGRAPHIC COMMA
++                "\u{3002}" | // IDEOGRAPHIC FULL STOP
++                "\u{FF0C}" | // FULLWIDTH COMMA
++                "\u{FF0E}" | // FULLWIDTH FULL STOP
++                "\u{FE50}" | // SMALL COMMA
++                "\u{FE51}" | // SMALL IDEOGRAPHIC COMMA
++                "\u{FE52}" | // SMALL FULL STOP
++                "\u{FF61}" | // HALFWIDTH IDEOGRAPHIC FULL STOP
++                "\u{FF64}"   // HALFWIDTH IDEOGRAPHIC COMMA
++                    => true,
+                 _ => false,
+             }
+         } else {
+-- 
+2.39.5 (Apple Git-154)
+

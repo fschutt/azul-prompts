@@ -1,0 +1,72 @@
+From b9dded639a6cd500f76a7f37ce233708ca48e1b7 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:17:29 +0100
+Subject: [PATCH] spec(overflow): implement overflow-clip-margin in display
+ list clipping
+
+Apply the overflow-clip-margin CSS property to expand the clip rect
+when overflow:clip is used, per CSS Overflow 3 spec section 3.2.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 25 ++++++++++++++++++++-----
+ 1 file changed, 20 insertions(+), 5 deletions(-)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..cf5add183 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -51,7 +51,8 @@ use crate::{
+     solver3::{
+         getters::{
+             get_background_color, get_background_contents, get_border_info, get_border_radius,
+-            get_break_after, get_break_before, get_caret_style, get_overflow_x, get_overflow_y,
++            get_break_after, get_break_before, get_caret_style, get_overflow_clip_margin,
++            get_overflow_x, get_overflow_y,
+             get_scrollbar_info_from_layout, get_scrollbar_style, get_selection_style,
+             get_style_border_radius, get_z_index, is_forced_page_break, BorderInfo, CaretStyle,
+             ComputedScrollbarStyle, SelectionStyle,
+@@ -2391,22 +2392,36 @@ where
+ 
+         // The clip rect for content should exclude the scrollbar area
+         // Scrollbars are drawn inside the border-box, on the right/bottom edges
++        //
++        // +spec:overflow:e6334e - apply overflow-clip-margin to expand clip edge for overflow:clip
++        let clip_margin_px = if overflow_x == LayoutOverflow::Clip || overflow_y == LayoutOverflow::Clip {
++            let clip_margin = get_overflow_clip_margin(
++                self.ctx.styled_dom,
++                dom_id,
++                &styled_node_state,
++            );
++            clip_margin.inner.to_pixels_internal(0.0, 16.0)
++        } else {
++            0.0
++        };
+         let clip_rect = LogicalRect {
+             origin: LogicalPosition {
+-                x: paint_rect.origin.x + border.left,
+-                y: paint_rect.origin.y + border.top,
++                x: paint_rect.origin.x + border.left - clip_margin_px,
++                y: paint_rect.origin.y + border.top - clip_margin_px,
+             },
+             size: LogicalSize {
+                 // Reduce width/height by scrollbar dimensions so content doesn't overlap scrollbar
+                 width: (paint_rect.size.width
+                     - border.left
+                     - border.right
+-                    - scrollbar_info.scrollbar_width)
++                    - scrollbar_info.scrollbar_width
++                    + clip_margin_px * 2.0)
+                     .max(0.0),
+                 height: (paint_rect.size.height
+                     - border.top
+                     - border.bottom
+-                    - scrollbar_info.scrollbar_height)
++                    - scrollbar_info.scrollbar_height
++                    + clip_margin_px * 2.0)
+                     .max(0.0),
+             },
+         };
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,26 @@
+From 351482987f93e62eaf7624246dc9d6c330d06740 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:20:35 +0100
+Subject: [PATCH] spec(width-calculation): annotate auto margin centering for
+ writing modes
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..aa3c42449 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1603,6 +1603,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+                 child_margin_auto.right
+             );
+             
++            // +spec:width-calculation:0c5044 - auto margins center element on cross axis (respects writing mode)
+             // CSS 2.2 § 10.3.3: If both margin-left and margin-right are auto,
+             // center the element within the available space
+             let cross_pos = if child_margin_auto.left && child_margin_auto.right {
+-- 
+2.39.5 (Apple Git-154)
+

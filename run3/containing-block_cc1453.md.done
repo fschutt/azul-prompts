@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=43
+elapsed_secs=130
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:cc1453`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The collapsing border model (17.6.2) is partially implemented — border-collapse property is read and used to switch between separate/collapse modes, but full border conflict resolution (17.6.2.1) remains a TODO in display_list.rs; annotated the primary implementation site in fc.rs.

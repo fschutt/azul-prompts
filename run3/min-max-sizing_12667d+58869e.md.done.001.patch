@@ -1,0 +1,34 @@
+From 6cc0cb2318aaba9f18f28ab7a04c7188ad7c28a9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:25:34 +0100
+Subject: [PATCH] spec(min-max-sizing): annotate existing min/max width/height
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..97fb79fc3 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1456,6 +1456,7 @@ pub fn calculate_used_size_for_node(
+     // css-sizing-3: "the used value is floored to preserve a non-negative inner size"
+     let resolved_height = resolved_height.max(0.0);
+ 
++    // +spec:min-max-sizing:58869e - sizing properties width/height/min-width/min-height/max-width/max-height applied here
+     // Step 3: Apply min/max constraints (CSS 2.2 § 10.4 and § 10.7)
+     // "The tentative used width is calculated (without 'min-width' and 'max-width')
+     // ...If the tentative used width is greater than 'max-width', the rules above are
+@@ -1708,6 +1709,7 @@ fn apply_constraint_violation_table(
+     }
+ }
+ 
++// +spec:min-max-sizing:12667d - width/height/min-width/min-height/max-width/max-height properties from CSS Sizing 3
+ /// Apply min-width and max-width constraints to tentative width
+ /// Per CSS 2.2 § 10.4: min-width overrides max-width if min > max
+ fn apply_width_constraints(
+-- 
+2.39.5 (Apple Git-154)
+

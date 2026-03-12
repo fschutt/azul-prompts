@@ -1,0 +1,11 @@
+action=IMPLEMENTED
+patches=1
+slot=40
+elapsed_secs=332
+
+--- AGENT OUTPUT ---
+**Summary:**
+
+- **`font-metrics:af3b19`** — **ACTION**: `FIXED` — **FILES**: `layout/src/text3/cache.rs` — The `vertical-align: middle` calculation now uses the actual x-height from `strut_x_height` instead of an approximation (`line_ascent * 0.25`); the full `alignment-baseline` property (alphabetic, ideographic, etc.) is beyond current scope but the core `middle` baseline behavior is corrected.
+
+- **`font-metrics:345b6d`** — **ACTION**: `IMPLEMENTED` — **FILES**: `layout/src/text3/cache.rs`, `layout/src/solver3/fc.rs` — Added `x_height` and `cap_height` fields to `LayoutFontMetrics` sourced from OpenType OS/2 `sxHeight`/`sCapHeight`, and plumbed `strut_x_height` through `UnifiedConstraints` for use in baseline calculations.

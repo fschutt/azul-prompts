@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=83
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:a68394`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The hanging whitespace behavior (unconditional hang for lines without forced break, conditional hang for lines with forced break) is already correctly implemented at `cache.rs:7237-7263`; added spec marker comment.

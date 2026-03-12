@@ -1,0 +1,18 @@
+action=COMPLETED
+patches=0
+slot=21
+elapsed_secs=206
+
+--- AGENT OUTPUT ---
+The spec paragraph says that when scrolling to a sticky-positioned element, its offsetted (visual) position should be used. Since sticky positioning itself is not yet implemented in this layout engine (it's just treated as `relative`), and the scroll-into-view system doesn't account for sticky offsets, there's no meaningful place to annotate this behavior.
+
+However, looking more carefully: this is a **scroll behavior** spec requirement. The layout engine doesn't yet compute sticky offsets at all. The scroll_into_view function uses the element's laid-out position to determine where to scroll. Once sticky positioning is properly implemented, this paragraph would require that the scroll system uses the sticky-adjusted position.
+
+Since sticky positioning is listed as a separate feature in the memory notes and this codebase doesn't implement sticky positioning at all (just maps to relative), this paragraph describes behavior that depends on a feature not yet present. The scroll system itself works correctly with whatever positions are in `calculated_positions` — if sticky offsets were applied there, scroll-to would naturally use them.
+
+This is essentially NOT_APPLICABLE in the current state — the behavior described requires sticky positioning to be implemented first, and when it is, the scroll system would naturally use the offsetted positions since they'd be stored in `calculated_positions`.
+
+**TAG**: `positioning:51a291`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph requires sticky positioning to be implemented first; the scroll-into-view system already uses `calculated_positions` which would naturally reflect sticky offsets once they're computed, so no separate implementation is needed for this spec requirement.

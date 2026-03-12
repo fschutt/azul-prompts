@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=40
+elapsed_secs=196
+
+--- AGENT OUTPUT ---
+**table-layout:023714** — `ANNOTATED` — `layout/src/solver3/layout_tree.rs` — Display values (table, inline-table, table-row, etc.) already correctly mapped to FormattingContext variants in `display_to_formatting_context()`.
+
+**table-layout:6c5039** — `ANNOTATED` — `layout/src/solver3/layout_tree.rs` — Row-primary table model already implemented: rows contain cells, columns derived from cell positions, header/footer/row groups all supported.
+
+**table-layout:75eea9** — `ANNOTATED` — `layout/src/solver3/layout_tree.rs` — All HTML table element display mappings implemented; table-column/table-column-group correctly suppress rendering (column→None, column-group filters non-column children); anonymous table object generation exists.

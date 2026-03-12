@@ -1,0 +1,42 @@
+From 2a839412dfeb878a042313ec5a328609c8325a7d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:39:44 +0100
+Subject: [PATCH] spec(positioning): annotate relative, absolute, and fixed
+ positioning implementations
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..65cf83ec2 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -137,6 +137,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+ 
+         let position_type = get_position_type(ctx.styled_dom, Some(dom_id));
+ 
++        // +spec:positioning:8bde1d - absolute: out of flow, positioned by containing block
+         if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+             // is a grid container have their CB determined by grid-placement properties;
+             // Taffy already handles this during grid layout, so skip re-positioning here.
+@@ -177,6 +178,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 })
+             };
+ 
++            // +spec:positioning:8fff44 - fixed: same as absolute but positioned relative to viewport
+             let containing_block_rect = if position_type == LayoutPosition::Fixed {
+                 viewport
+             } else {
+@@ -464,6 +466,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+     Ok(())
+ }
+ 
++// +spec:positioning:b22222 - relative positioning: offset from static position, purely visual effect
+ /// Final pass to shift relatively positioned elements from their static flow position.
+ ///
+ /// This function now correctly resolves percentage-based offsets for `top`, `left`, etc.
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,26 @@
+From 5a241b74e5826a87adced4d5d252b3a2a5a789ef Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:21:21 +0100
+Subject: [PATCH] spec(box-model): annotate float clearance as implementing
+ spec b118fe
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..20718251e 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -286,6 +286,7 @@ impl FloatingContext {
+     }
+ 
+     /// Returns the main-axis offset needed to be clear of floats of the given type.
++    // +spec:box-model:b118fe - top border edge must be below bottom outer edge of earlier floats
+     // (clearance = amount to place border edge even with bottom outer edge of lowest
+     // float to be cleared); clearance can be negative per spec example 2
+     pub fn clearance_offset(
+-- 
+2.39.5 (Apple Git-154)
+

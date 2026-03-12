@@ -1,0 +1,34 @@
+From 66ca5708ad7d9b5a9a629896455b3cd15410c757 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:21:35 +0100
+Subject: [PATCH] spec(inline-formatting-context): annotate table height and
+ table model spec paragraphs
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..1f9c3f470 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3192,6 +3192,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+ 
+ // Table Formatting Context (CSS 2.2 § 17)
+ 
++// +spec:inline-formatting-context:9c272d - CSS table model: row-primary structure, display-to-table-element mapping, visual formatting as rectangular grid
+ /// Lays out a Table Formatting Context.
+ /// Table column information for layout calculations
+ #[derive(Debug, Clone)]
+@@ -4977,6 +4978,7 @@ fn compute_cell_baseline(cell_index: usize, tree: &LayoutTree) -> f32 {
+ }
+ 
+ /// Calculate row heights based on cell content after column widths are determined
++// +spec:inline-formatting-context:87b90d - Table height algorithms: row height = max(computed height, cell heights, MIN); vertical-align in cells (baseline/top/middle/bottom, sub/super/etc. fall back to baseline)
+ fn calculate_row_heights<T: ParsedFontTrait>(
+     table_ctx: &mut TableLayoutContext,
+     tree: &mut LayoutTree,
+-- 
+2.39.5 (Apple Git-154)
+

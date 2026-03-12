@@ -1,0 +1,11 @@
+action=IMPLEMENTED
+patches=1
+slot=29
+elapsed_secs=174
+
+--- AGENT OUTPUT ---
+**replaced-elements:4f494d** — `IMPLEMENTED` — Files: `sizing.rs`, `layout_tree.rs` — Added replaced elements to `establishes_new_block_formatting_context` so they always establish an independent FC; annotated intrinsic size calculation as the natural-dimensions site.
+
+**replaced-elements:2538a7** — `ANNOTATED` — Files: `sizing.rs` — Optional "MAY" provision for suppressing natural dimensions for privacy; we don't implement this, noted with annotation.
+
+**replaced-elements:af1e68** — `FIXED` — Files: `layout_tree.rs` — `display:contents` was incorrectly applied to replaced elements (removing their box); now replaced elements ignore `display:contents` per spec.

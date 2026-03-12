@@ -1,0 +1,29 @@
+From 846e68a8997cda20d13a8dcdf9cf85df6702c3f4 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:34:22 +0100
+Subject: [PATCH] =?UTF-8?q?spec(display-property):=20annotate=20table=20fo?=
+ =?UTF-8?q?rmatting=20context=20implementation=20(=C2=A717.4-17.5)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..d38ac66e8 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3191,6 +3191,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+ }
+ 
+ // Table Formatting Context (CSS 2.2 § 17)
++// +spec:display-property:d887c0 - Table wrapper box BFC, caption-side, table grid layout (§17.4-17.5)
+ 
+ /// Lays out a Table Formatting Context.
+ /// Table column information for layout calculations
+-- 
+2.39.5 (Apple Git-154)
+

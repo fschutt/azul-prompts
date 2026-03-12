@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=32
+elapsed_secs=99
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:db0f02`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Float positioning logic (line box shortening, shift-down when no space, BFC elements not overlapping float margin boxes) is already correctly implemented in `position_float()` and `FloatingContext::available_line_box_space()`.

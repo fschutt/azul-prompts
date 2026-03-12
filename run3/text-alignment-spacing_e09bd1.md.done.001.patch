@@ -1,0 +1,27 @@
+From 96954993e54fac6a771f376654f83e48f5289d8c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:52:08 +0100
+Subject: [PATCH] spec(text-alignment-spacing): annotate justification spacing
+ addition
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..9f87b1ab5 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7452,7 +7452,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+                 main_axis_pen += item_measure;
+             }
+ 
+-            // Apply calculated spacing to the pen (skip for outside markers)
++            // +spec:text-alignment-spacing:e09bd1 - justification space added on top of letter-spacing/word-spacing
+             if !is_outside_marker && extra_char_spacing > 0.0 && can_justify_after(&item) {
+                 main_axis_pen += extra_char_spacing;
+             }
+-- 
+2.39.5 (Apple Git-154)
+

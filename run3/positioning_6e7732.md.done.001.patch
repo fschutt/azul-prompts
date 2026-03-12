@@ -1,0 +1,29 @@
+From 73c5c081a28503c8e679f51d856f98ab8d04d5d8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:38:03 +0100
+Subject: [PATCH] =?UTF-8?q?spec(positioning):=20annotate=20=C2=A710.6.4=20?=
+ =?UTF-8?q?abspos=20vertical=20constraint=20equation?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..ab2fe882d 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -272,6 +272,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             let mut used_margin_top = if margin_auto.top { 0.0 } else { margin_top_val };
+             let mut used_margin_bottom = if margin_auto.bottom { 0.0 } else { margin_bottom_val };
+ 
++            // +spec:positioning:6e7732 - §10.6.4 vertical constraint equation for abspos non-replaced elements
+             if top_is_auto && height_is_auto && bottom_is_auto {
+                 // All three auto: set top to static position, height from content, solve for bottom
+                 final_pos.y = static_pos.y;
+-- 
+2.39.5 (Apple Git-154)
+

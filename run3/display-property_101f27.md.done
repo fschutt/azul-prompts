@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=45
+elapsed_secs=121
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:101f27`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/layout/display.rs`
+- **DESCRIPTION**: The spec paragraph is a terminology note clarifying that line boxes, inline boxes, and inline-level boxes are distinct concepts; the codebase already correctly distinguishes these via `is_inline_level()` and the `Inline` variant.

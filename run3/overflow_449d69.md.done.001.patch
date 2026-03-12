@@ -1,0 +1,41 @@
+From 959e47fdf4da22972426e71cf6a371d3e0a69d31 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:14:23 +0100
+Subject: [PATCH] spec(overflow): disable rounded clipping when one axis is
+ clip and other is visible
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Per CSS Overflow 3 §3.1.2, when one of overflow-x/overflow-y computes to
+clip and the other computes to visible, the clipping region is not rounded
+(border-radius does not apply to the clip).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..9dd22dd4e 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -2382,6 +2382,15 @@ where
+             return Ok(false);
+         }
+ 
++        // +spec:overflow:449d69 - when one axis is clip and the other is visible, clipping region is not rounded
++        let border_radius = if (overflow_x == LayoutOverflow::Clip && overflow_y == LayoutOverflow::Visible)
++            || (overflow_y == LayoutOverflow::Clip && overflow_x == LayoutOverflow::Visible)
++        {
++            BorderRadius::default()
++        } else {
++            border_radius
++        };
++
+         let paint_rect = self.get_paint_rect(node_index).unwrap_or_default();
+ 
+         let border = &node.box_props.border;
+-- 
+2.39.5 (Apple Git-154)
+

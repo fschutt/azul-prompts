@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=28
+elapsed_secs=124
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:2a5280`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Marked `get_containing_block_for_node` as the primary implementation of CSS 2.2 §9.1.2's containing block definition, which correctly computes the parent's content box as the containing block for descendants.

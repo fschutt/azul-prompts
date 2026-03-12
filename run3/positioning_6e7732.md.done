@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=132
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:6e7732`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The six rules for resolving top/height/bottom on absolutely positioned non-replaced elements (§10.6.4) plus the over-constrained and auto-margin cases are already correctly implemented at lines 275-331; added marker comment.

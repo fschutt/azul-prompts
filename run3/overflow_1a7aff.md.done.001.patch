@@ -1,0 +1,26 @@
+From aae3af234ef5fbe0d30f8c147a3504bb463d869c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:27:20 +0100
+Subject: [PATCH] spec(overflow): annotate clearance/positioning code for spec
+ paragraph 1a7aff
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..83e4f2ec3 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -286,6 +286,7 @@ impl FloatingContext {
+     }
+ 
+     /// Returns the main-axis offset needed to be clear of floats of the given type.
++    // +spec:overflow:1a7aff - clearance calculation (incl. negative clearance) and clear on floats (constraint #10)
+     // (clearance = amount to place border edge even with bottom outer edge of lowest
+     // float to be cleared); clearance can be negative per spec example 2
+     pub fn clearance_offset(
+-- 
+2.39.5 (Apple Git-154)
+

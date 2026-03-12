@@ -1,0 +1,26 @@
+From 2b1e0019a09ef452b46532111f25b607e7159915 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:21:51 +0100
+Subject: [PATCH] spec(writing-modes): annotate alignment-baseline type with
+ spec tag cc8e70
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/style/text.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/css/src/props/style/text.rs b/css/src/props/style/text.rs
+index c5961863f..b3cc0edfe 100644
+--- a/css/src/props/style/text.rs
++++ b/css/src/props/style/text.rs
+@@ -2692,6 +2692,7 @@ pub fn parse_style_dominant_baseline(input: &str) -> Result<StyleDominantBaselin
+ /// Represents the `alignment-baseline` CSS property.
+ ///
+ /// Specifies which baseline of the element is aligned with the dominant baseline.
++// +spec:writing-modes:cc8e70 - alignment-baseline values for inline baseline alignment
+ #[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+ #[repr(C)]
+ pub enum StyleAlignmentBaseline {
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,34 @@
+From b7a3de234bf91b0db95d737760482d7d9982cc19 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:15:13 +0100
+Subject: [PATCH] spec(overflow): treat sticky positioning like relative in
+ layout pass
+
+Sticky elements should receive the same offset adjustments as relative
+elements during the positioning pass. The spec says sticky positioning
+is similar to relative positioning, with offsets clamped to the nearest
+scrollport at scroll time. Previously, sticky elements were skipped
+entirely in the relative positioning loop.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..8bbdc3293 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -481,7 +481,8 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+         let position_type = get_position_type(ctx.styled_dom, node.dom_node_id);
+ 
+         // Early continue for non-relative positioning
+-        if position_type != LayoutPosition::Relative {
++        // +spec:overflow:cfb09a - Sticky positioning uses relative-like offsets, clamped to nearest scrollport at scroll time
++        if position_type != LayoutPosition::Relative && position_type != LayoutPosition::Sticky {
+             continue;
+         }
+ 
+-- 
+2.39.5 (Apple Git-154)
+

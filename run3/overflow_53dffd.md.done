@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=8
+elapsed_secs=98
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:53dffd`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Both 'left' and 'right' auto producing used value 0 is already correctly handled — delta starts at 0.0 and no offset branch fires when both are None.

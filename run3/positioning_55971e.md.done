@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=27
+elapsed_secs=93
+
+--- AGENT OUTPUT ---
+Sticky positioning is currently treated as static (falls through both the absolute/fixed check and the relative check). This is a reasonable fallback. The spec paragraph is an informational **Note** about sticky positioning's directional constraint behavior, which is part of the runtime scroll-based sticky positioning algorithm.
+
+Since sticky positioning is a runtime/scroll-dependent feature that requires scroll container awareness and is not part of static layout computation, and this paragraph is specifically a Note (non-normative) about that behavior:
+
+**TAG**: `positioning:55971e`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is a non-normative Note about sticky positioning's directional constraint during scrolling, which requires scroll-container-aware runtime behavior not handled by the static layout solver; sticky elements correctly fall back to static positioning currently.

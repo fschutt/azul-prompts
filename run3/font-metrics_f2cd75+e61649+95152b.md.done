@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=26
+elapsed_secs=185
+
+--- AGENT OUTPUT ---
+**font-metrics:f2cd75** — `ANNOTATED` — `layout/src/text3/cache.rs` — em-over/em-under baselines are explicitly not used by CSS; `LayoutFontMetrics` correctly omits them.
+
+**font-metrics:e61649** — `NOT_APPLICABLE` — none — Sunken initial letters (`initial-letter` with sink) is a CSS Inline Level 3 feature; the `InitialLetter` struct exists but the layout integration is a separate feature (`initial-letter`), not font metrics.
+
+**font-metrics:95152b** — `ANNOTATED` — `layout/src/text3/cache.rs` — `calculate_line_metrics` correctly aligns items by alphabetic baselines using per-glyph font metrics scaled to font size, matching the spec's description of baseline alignment across different font sizes.

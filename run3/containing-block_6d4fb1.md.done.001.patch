@@ -1,0 +1,26 @@
+From e54c7b97d77359c326115024c0309da2361ba4cd Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:24:21 +0100
+Subject: [PATCH] spec(containing-block): annotate relative positioning
+ over-constrained resolution
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..0f92bf6a4 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -567,6 +567,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+                 }
+             })
+             .unwrap_or(StyleDirection::Ltr);
++        // +spec:containing-block:6d4fb1 - over-constrained relative positioning: ltr→left wins, rtl→right wins
+         match cb_direction {
+             StyleDirection::Ltr => {
+                 if let Some(left) = offsets.left {
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,32 @@
+action=COMPLETED
+patches=0
+slot=36
+elapsed_secs=82
+
+--- AGENT OUTPUT ---
+No existing markers. Let me analyze the three paragraphs:
+
+1. **f7f612** - CJK characters translate (stay upright) in vertical text, others rotate. This is about **text glyph orientation** in vertical writing modes — a Unicode/font rendering concern, not block layout.
+
+2. **c8334a** - Defines that "width"/"height" map to x-axis/y-axis (physical dimensions), and that abstract dimensions exist. This is **terminology definition** — no code behavior required.
+
+3. **d3744a** - Appendix listing which Unicode scripts are vertical-only vs bi-orientational. This is **reference data** for text-orientation, not layout algorithm behavior.
+
+All three paragraphs are from `css-writing-modes-4.html` and describe:
+- Text glyph orientation within vertical writing modes (font/rendering level)
+- Abstract terminology definitions
+- Unicode script classification data
+
+These don't describe block formatting context behavior. They're about how individual glyphs are oriented in vertical text — which is a text shaping/rendering concern handled at the font engine level, not in the CSS block layout solver.
+
+**f7f612**: `NOT_APPLICABLE` — Describes glyph orientation transforms for vertical text (CJK upright vs rotation). This is a text shaping/font rendering concern, not block layout.
+
+**c8334a**: `NOT_APPLICABLE` — Pure terminology definition (physical vs abstract dimensions). No implementable behavior.
+
+**d3744a**: `NOT_APPLICABLE` — Unicode script orientation appendix/reference data. No implementable behavior.
+
+---
+
+- **TAG**: `block-formatting-context:f7f612` | **ACTION**: `NOT_APPLICABLE` | **FILES**: none | **DESCRIPTION**: Glyph orientation in vertical text is a font/text-shaping concern, not block layout.
+- **TAG**: `block-formatting-context:c8334a` | **ACTION**: `NOT_APPLICABLE` | **FILES**: none | **DESCRIPTION**: Pure terminology definition of physical vs abstract dimensions — no code behavior to implement.
+- **TAG**: `block-formatting-context:d3744a` | **ACTION**: `NOT_APPLICABLE` | **FILES**: none | **DESCRIPTION**: Unicode script classification appendix — reference data, not layout algorithm behavior.

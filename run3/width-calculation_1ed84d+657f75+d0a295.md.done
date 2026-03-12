@@ -1,0 +1,20 @@
+action=IMPLEMENTED
+patches=1
+slot=41
+elapsed_secs=189
+
+--- AGENT OUTPUT ---
+**TAG**: `width-calculation:1ed84d`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: Annotated the CombinedText shaping code path where OpenType compression (half-width/third-width glyph substitution) is delegated to `shape_text()`.
+
+**TAG**: `width-calculation:657f75`
+**ACTION**: `IMPLEMENTED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: Implemented full-width to non-full-width character conversion (U+FF01..U+FF5E → U+0021..U+007E) for combined text with more than one typographic character unit, applied before shaping/compression.
+
+**TAG**: `width-calculation:d0a295`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: Covered by the same full-width conversion implementation; this paragraph is an example illustrating the behavior from paragraph 2.

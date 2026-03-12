@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=40
+elapsed_secs=144
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:83a32a`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Fixed positioning correctly uses viewport as containing block (line 181), and absolute positioning correctly walks up to the nearest positioned ancestor's padding box via `find_absolute_containing_block_rect` (line 610), falling back to the viewport as initial containing block — both match CSS 2.2 §9.6/9.6.1.

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=45
+elapsed_secs=134
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:ca95f6`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Text shaping already correctly breaks at inline box boundaries when layout-affecting properties (font, size, spacing, bidi level, script) differ between consecutive text items, via `layout_hash` comparison in `shape_visual_items`.

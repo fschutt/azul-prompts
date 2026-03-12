@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=14
+elapsed_secs=291
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:155a06`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: The logical-to-physical text-align resolution (Start/End → Left/Right based on BidiDirection) at line 503 already correctly implements the spec's requirement to determine start/end edges of a line box per bidirectionality.

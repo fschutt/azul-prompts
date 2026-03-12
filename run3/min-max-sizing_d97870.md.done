@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=41
+elapsed_secs=134
+
+--- AGENT OUTPUT ---
+- **TAG**: `min-max-sizing:d97870`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: The physical-to-logical dimension mapping for width/height/min/max properties is already correctly implemented at the end of `resolve_used_size()` (line 1544-1552), where physical dimensions are resolved first then converted to logical via `LogicalSize::from_main_cross`.

@@ -1,0 +1,10 @@
+action=FIXED
+patches=1
+slot=17
+elapsed_secs=311
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-formatting-context:8c5969`
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Fixed `CombinedBlock` (tate-chu-yoko) baseline centering — the `baseline_offset` was hardcoded to `0.0` instead of `em_size / 2.0`, and the bounds height used `line_height` instead of `em_size` (the 1em square per spec §9.1.2).

@@ -1,0 +1,34 @@
+From 95c10407ac3dd464b41b5257fabca72b5c13e1fd Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:39:11 +0100
+Subject: [PATCH] spec(positioning): annotate box offset resolution and
+ absolute containing block
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..b9d4af6cd 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -60,6 +60,7 @@ fn get_position_property(styled_dom: &StyledDom, node_id: NodeId) -> LayoutPosit
+ /// **NEW API:** Correctly reads and resolves `top`, `right`, `bottom`, `left` properties,
+ /// including percentages relative to the containing block's size, and em/rem units.
+ /// Uses the modern resolve_with_context() API.
++// +spec:positioning:7ec143 - top/right/bottom/left offset resolution with percentage against containing block
+ fn resolve_position_offsets(
+     styled_dom: &StyledDom,
+     dom_id: Option<NodeId>,
+@@ -605,6 +606,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+ /// Returns a `LogicalRect` representing the padding-box of the nearest
+ /// positioned ancestor, or the viewport (initial containing block) if none exists.
+ /// This is the unified entry point used by both sizing and positioning phases.
++// +spec:positioning:99d0bb - containing block for absolute elements is nearest positioned ancestor
+ // Containing block for absolutely positioned elements is established by
+ // nearest positioned ancestor (relative/absolute/fixed), or initial containing block if none.
+ pub fn find_absolute_containing_block_rect(
+-- 
+2.39.5 (Apple Git-154)
+

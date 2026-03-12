@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=12
+elapsed_secs=125
+
+--- AGENT OUTPUT ---
+**TAG**: `display-property:1a6075`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: The Unicode bidi algorithm is already correctly applied to inline-level content with paragraph embedding level derived from the `direction` property of the containing block (per UAX9 HL1); added marker comment at the implementation site.

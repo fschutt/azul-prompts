@@ -1,0 +1,27 @@
+From 6e524ae679e43186758b3a57702d814511b3a7b2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:16:05 +0100
+Subject: [PATCH] spec(font-metrics): annotate baseline alignment
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..65298df61 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7375,7 +7375,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+                 VerticalAlign::TextBottom => (line_baseline_y + constraints.strut_descent) - item_descent,
+                 // <length>/<percentage>: raise (positive) or lower (negative); 0 = baseline
+                 VerticalAlign::Offset(offset) => line_baseline_y - offset,
+-                // baseline: align baseline of box with baseline of parent box
++                // +spec:font-metrics:96bbd3 - baseline: align alphabetic baseline of box with parent's alphabetic baseline
+                 VerticalAlign::Baseline => line_baseline_y,
+             };
+ 
+-- 
+2.39.5 (Apple Git-154)
+

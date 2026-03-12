@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=49
+elapsed_secs=252
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:3be57c`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/layout/overflow.rs`
+- **DESCRIPTION**: The spec requirement that `overflow: hidden` disables user scrolling but allows programmatic scrolling is already correctly implemented — `is_scroll()` excludes `Hidden` from scrollable nodes, while `scroll_to()` API works independently of overflow type.

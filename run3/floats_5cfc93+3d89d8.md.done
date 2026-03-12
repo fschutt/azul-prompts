@@ -1,0 +1,8 @@
+action=ANNOTATED
+patches=1
+slot=18
+elapsed_secs=134
+
+--- AGENT OUTPUT ---
+- **floats:5cfc93**: `ANNOTATED` — `layout/src/solver3/fc.rs` — float:right positioning at cross-end with content flowing on left already implemented in `position_floated_child`.
+- **floats:3d89d8**: `ANNOTATED` — `layout/src/solver3/fc.rs` — downward shift when insufficient horizontal room already implemented in the fit-check loop of `position_floated_child`.

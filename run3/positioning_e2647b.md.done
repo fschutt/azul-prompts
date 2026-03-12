@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=47
+elapsed_secs=314
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:e2647b`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Relative positioning is already applied after all formatting context layout (including line height calculations) in Step 3 of `layout_document()`, so line height is correctly never adjusted for relative offsets — added marker comment.

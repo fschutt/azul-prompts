@@ -1,0 +1,39 @@
+From baf5ee9971da0d3257d2117bf652e499d1430416 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 06:57:58 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate vertical writing
+ mode and bidi support
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 1 +
+ layout/src/text3/default.rs    | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index df3fb6ed8..15ea0c64a 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -53,6 +53,7 @@ impl EdgeSizes {
+         self.top + self.bottom
+     }
+ 
++    // +spec:block-formatting-context:440282 - vertical writing modes use analogous layout via main/cross axis abstraction
+     /// Returns the size of the edge at the start of the main/block axis.
+     pub fn main_start(&self, wm: LayoutWritingMode) -> f32 {
+         match wm {
+diff --git a/layout/src/text3/default.rs b/layout/src/text3/default.rs
+index b1c9942d0..bdc40eeca 100644
+--- a/layout/src/text3/default.rs
++++ b/layout/src/text3/default.rs
+@@ -107,6 +107,7 @@ fn get_parsed_font(font_ref: &FontRef) -> &ParsedFont {
+ }
+ 
+ impl ParsedFontTrait for FontRef {
++    // +spec:block-formatting-context:21ec9a - bidi direction handled during text shaping for vertical writing modes
+     fn shape_text(
+         &self,
+         text: &str,
+-- 
+2.39.5 (Apple Git-154)
+

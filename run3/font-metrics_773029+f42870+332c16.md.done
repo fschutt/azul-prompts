@@ -1,0 +1,13 @@
+action=ANNOTATED
+patches=1
+slot=44
+elapsed_secs=124
+
+--- AGENT OUTPUT ---
+**Summary:**
+
+- **font-metrics:773029** — `ANNOTATED` — layout/src/text3/cache.rs — Ascent/descent metrics for baseline calculations already used in `get_item_vertical_metrics`; the visual centering problem described is addressed by `text-box-trim` which is not yet implemented but the underlying metrics are correct.
+
+- **font-metrics:f42870** — `ANNOTATED` — layout/src/text3/cache.rs — Half-leading model (`leading = line-height - (ascent + descent)`, split equally above/below) is correctly implemented in `get_item_vertical_metrics` at line ~6199.
+
+- **font-metrics:332c16** — `ANNOTATED` — layout/src/text3/cache.rs — Baseline type definitions (text-over, text-under, em-over, em-under, etc.) are optical design metrics; the codebase extracts ascent/descent from OS/2 sTypoAscender/Descender in `LayoutFontMetrics::from_font_metrics`, which corresponds to text-over/text-under. Full multi-baseline support (hanging, ideographic, math, etc.) is not implemented but is outside the scope of this feature.

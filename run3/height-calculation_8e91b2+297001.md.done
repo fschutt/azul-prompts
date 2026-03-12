@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=21
+elapsed_secs=145
+
+--- AGENT OUTPUT ---
+**TAG**: `height-calculation:8e91b2` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/text3/cache.rs` | **DESCRIPTION**: Line-height specified length is already used in half-leading calculation for line box height at cache.rs:7153-7159.
+
+**TAG**: `height-calculation:297001` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/solver3/sizing.rs` | **DESCRIPTION**: The min/max height constraint algorithm from CSS 2.2 §10.7 is already implemented in `apply_height_constraints` (lines 1900-1910) applying `max(min_height, min(tentative, max_height))` with min overriding max.

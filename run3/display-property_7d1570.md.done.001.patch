@@ -1,0 +1,26 @@
+From 9ea00a51eb68c7bcb5139654a3c7b59b213cee61 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:30:44 +0100
+Subject: [PATCH] spec(display-property): annotate anonymous inline box
+ whitespace collapsing
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..2c21eab65 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1067,6 +1067,7 @@ impl LayoutTreeBuilder {
+         for child_id in children {
+             if is_block_level(styled_dom, child_id) {
+                 // End the current inline run — but skip if all nodes are whitespace-only text.
++                // +spec:display-property:7d1570 - whitespace-only text that would be collapsed does not generate anonymous inline boxes
+                 // CSS 2.1 §9.2.2.1: "White space content that would subsequently be collapsed
+                 // away according to the 'white-space' property does not generate any anonymous
+                 // inline boxes."
+-- 
+2.39.5 (Apple Git-154)
+

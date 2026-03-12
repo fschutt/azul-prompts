@@ -1,0 +1,52 @@
+From 67e8a93dd99d13b24d3bcdfc792ae01e99f64cd9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 11 Mar 2026 13:38:41 +0100
+Subject: [PATCH] =?UTF-8?q?spec(table-layout):=20annotate=20anonymous=20ta?=
+ =?UTF-8?q?ble=20object=20generation=20(CSS=202.2=20=C2=A717.2.1)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark the three-stage anonymous table box generation process with spec tags:
+- Stage 1: Remove irrelevant boxes (table-column children, non-column children of column-group)
+- Stage 2: Generate missing child wrappers (anonymous table-row for non-proper children)
+- Stage 3: Generate missing parents (anonymous table/row for misparented elements)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..f49ca0729 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -935,6 +935,8 @@ impl LayoutTreeBuilder {
+                 self.process_table_row_children(styled_dom, dom_id, node_idx, debug_messages)?
+             }
+             LayoutDisplay::TableColumn => {
++                // +spec:table-layout:77974f - Stage 1: all children of table-column treated as display:none
++                // +spec:table-layout:c8dc69 - Stage 1: remove irrelevant boxes from table-column
+                 // CSS 2.2 §17.2.1: "All child boxes of a 'table-column' parent are
+                 // treated as if they had 'display: none'." - skip all children.
+             }
+@@ -1162,6 +1164,8 @@ impl LayoutTreeBuilder {
+         Ok(())
+     }
+ 
++    // +spec:table-layout:77974f - Stage 2: generate missing child wrappers for table/inline-table
++    // +spec:table-layout:c8dc69 - Stage 2: wrap non-proper children in anonymous table-row
+     /// CSS 2.2 Section 17.2.1 - Anonymous box generation for tables:
+     /// "If a child C of a 'table' or 'inline-table' box is not a proper table child,
+     /// then generate an anonymous 'table-row' box around C and all consecutive
+@@ -2127,6 +2131,7 @@ pub fn find_consecutive_non_matching_children(
+ 
+ /// CSS 2.2 Section 17.2.1 - Anonymous box generation, Stage 3:
+ /// "Generate missing parents. For each table-cell box C in a sequence of consecutive
++// +spec:table-layout:511e7c - Stage 3: generate missing parents for misparented table elements
+ /// table-cell boxes (that are not part of a table-row), an anonymous table-row box
+ /// is generated around C and its consecutive table-cell siblings.
+ ///
+-- 
+2.39.5 (Apple Git-154)
+

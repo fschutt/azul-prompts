@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=97
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:e99f7d`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The strut concept, half-leading calculation (`L = line-height - (A+D)`, half = `L/2`), and line-height property semantics are all correctly implemented in `get_item_vertical_metrics()` and `position_one_line()`; added marker at the strut application site.

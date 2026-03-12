@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=167
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:196059`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/glyphs.rs`
+- **DESCRIPTION**: Half-leading model (L = line-height - AD, half above/below), strut, and OS/2 sTypoAscender preference are all already correctly implemented; added marker at the primary `add_item` function.

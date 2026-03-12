@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=43
+elapsed_secs=118
+
+--- AGENT OUTPUT ---
+- **TAG**: `font-metrics:910c0a`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The `dominant-baseline: auto` default resolves to alphabetic baseline for horizontal text, which `baseline_scaled()` already implements by using the font ascender metric.

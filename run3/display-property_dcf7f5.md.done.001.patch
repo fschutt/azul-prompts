@@ -1,0 +1,29 @@
+From 912d2b5e01daa887fa3887a75b879bd120faafb9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:34:39 +0100
+Subject: [PATCH] =?UTF-8?q?spec(display-property):=20annotate=20table=20di?=
+ =?UTF-8?q?splay=20values=20as=20matching=20CSS=202.2=20=C2=A717?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/layout/display.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/css/src/props/layout/display.rs b/css/src/props/layout/display.rs
+index 9600b8bad..d2ac63300 100644
+--- a/css/src/props/layout/display.rs
++++ b/css/src/props/layout/display.rs
+@@ -20,6 +20,7 @@ pub enum LayoutDisplay {
+     Flex,
+     InlineFlex,
+ 
++    // +spec:display-property:dcf7f5 - table display values (table, inline-table, table-row, etc.) per CSS 2.2 §17
+     // Table layout
+     Table,
+     InlineTable,
+-- 
+2.39.5 (Apple Git-154)
+

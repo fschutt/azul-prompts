@@ -1,0 +1,10 @@
+action=FIXED
+patches=1
+slot=35
+elapsed_secs=142
+
+--- AGENT OUTPUT ---
+**TAG**: `table-layout:718f91`
+**ACTION**: `FIXED`
+**FILES**: `layout/src/solver3/positioning.rs`
+**DESCRIPTION**: Removed table-row, table-row-group, table-header-group, and table-footer-group from the relative-positioning skip list so that `position: relative` on these elements correctly shifts all their contents (child table cells), matching the css-position-3 §3.3 spec requirement.

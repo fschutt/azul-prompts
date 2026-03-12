@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=20
+elapsed_secs=68
+
+--- AGENT OUTPUT ---
+**TAG**: `display-contents:376f2e` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/solver3/layout_tree.rs` | **DESCRIPTION**: The code at line 903-917 already correctly removes the principal box and promotes children to the parent, matching the spec requirement.
+
+**TAG**: `display-contents:584072` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/solver3/layout_tree.rs` | **DESCRIPTION**: No special HTML element handling exists (nor is needed) — `display: contents` is treated uniformly for all elements including legend, matching the spec's "no magical display behavior" requirement.

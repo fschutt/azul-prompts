@@ -1,0 +1,28 @@
+From dc49d96ac03376a637c270a6b4341fb61fcaa5ce Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:32:50 +0100
+Subject: [PATCH] spec(display-property): annotate list-item principal block +
+ marker box generation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..8ccee8b44 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -894,8 +894,8 @@ impl LayoutTreeBuilder {
+             }
+         }
+ 
++        // +spec:display-property:998063 - list-item generates principal block box + marker box
+         // If this is a list-item, inject a ::marker pseudo-element as its first child
+-        // Per CSS spec, the ::marker is generated as the first child of the list-item
+         if display_type == LayoutDisplay::ListItem {
+             self.create_marker_pseudo_element(styled_dom, dom_id, node_idx);
+         }
+-- 
+2.39.5 (Apple Git-154)
+

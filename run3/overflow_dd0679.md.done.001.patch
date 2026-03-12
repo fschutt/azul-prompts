@@ -1,0 +1,26 @@
+From 3ed531d4eb3ae17668b9ccb47ebfff002861b58f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:40:35 +0100
+Subject: [PATCH] spec(overflow): annotate initial letter auto-sizing per
+ dd0679
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index fe045ada7..356261cf9 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -7637,6 +7637,7 @@ pub fn layout_initial_letter(
+         return (0.0, 0.0);
+     }
+ 
++    // +spec:overflow:dd0679 - auto-sized initial letter content box fits exactly to content; alignment props do not apply
+     // CSS Inline Level 3 section 3.3: The initial letter box height spans `size` lines.
+     let letter_height = initial_letter_size * line_height;
+ 
+-- 
+2.39.5 (Apple Git-154)
+

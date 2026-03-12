@@ -1,0 +1,26 @@
+From 91f8d98c02d113b45637ad6f6dca8afafafabcf4 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:38:04 +0100
+Subject: [PATCH] spec(box-model): annotate border style variants for
+ separated/collapsing models
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/style/border.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/css/src/props/style/border.rs b/css/src/props/style/border.rs
+index 88884f9af..f81ba5c9d 100644
+--- a/css/src/props/style/border.rs
++++ b/css/src/props/style/border.rs
+@@ -23,6 +23,7 @@ use crate::{
+ /// Style of a `border`: solid, double, dash, ridge, etc.
+ #[derive(Debug, Copy, Clone, PartialEq, Ord, PartialOrd, Eq, Hash)]
+ #[repr(C)]
++// +spec:box-model:28fad6 - Border style variants including groove/ridge/inset/outset for separated/collapsing border models
+ pub enum BorderStyle {
+     None,
+     Solid,
+-- 
+2.39.5 (Apple Git-154)
+

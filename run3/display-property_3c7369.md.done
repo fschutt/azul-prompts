@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=20
+elapsed_secs=132
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:3c7369`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The `establishes_new_bfc` function already correctly implements the spec paragraph's requirements — block boxes creating independent FCs establish new BFCs, flex containers already establish them, and non-replaced inline boxes cannot.

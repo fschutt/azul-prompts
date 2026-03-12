@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=35
+elapsed_secs=134
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:0c9b13`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Float positioning and line-box shortening is already correctly implemented via `FloatingContext::available_line_box_space()`, which narrows available inline space when line boxes overlap with floats on the main axis.

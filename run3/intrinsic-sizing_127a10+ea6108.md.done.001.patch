@@ -1,0 +1,26 @@
+From 7a56664a324cae66a193812e0f4e07f418679b16 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:40:25 +0100
+Subject: [PATCH] spec(intrinsic-sizing): annotate IntrinsicSizes with spec tag
+ 127a10
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index ceccaa37a..e5b0ca03c 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -386,6 +386,7 @@ pub use azul_css::props::layout::{LayoutClear, LayoutFloat};
+ // and fit-content sizes for both inline and block axes
+ /// Represents the intrinsic sizing information for an element, calculated
+ /// without knowledge of the final containing block size.
++// +spec:intrinsic-sizing:127a10 - min-content, max-content, fit-content size definitions (css-sizing-3 §2.1)
+ #[derive(Debug, Clone, Copy, Default)]
+ pub struct IntrinsicSizes {
+     /// §2.1 min-content inline size: inline size fitting contents if all soft wraps taken.
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,34 @@
+From 167dce450d590028534046e7d2151754487f34c1 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:25:53 +0100
+Subject: [PATCH] spec(min-max-sizing): annotate existing min/max width/height
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..48bafbdab 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1554,6 +1554,7 @@ pub fn calculate_used_size_for_node(
+     Ok(result)
+ }
+ 
++// +spec:min-max-sizing:b02ebc - sizing properties min-width/max-width/min-height/max-height and preferred aspect ratio
+ // with intrinsic ratios. Implements all 10 cases from the spec table, coordinating
+ // width and height together to preserve the aspect ratio while respecting min/max constraints.
+ fn apply_constraint_violation_table(
+@@ -1708,6 +1709,7 @@ fn apply_constraint_violation_table(
+     }
+ }
+ 
++/// +spec:min-max-sizing:205e9e - intrinsic size constraints (min/max-content contributions, min/max sizing properties)
+ /// Apply min-width and max-width constraints to tentative width
+ /// Per CSS 2.2 § 10.4: min-width overrides max-width if min > max
+ fn apply_width_constraints(
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,28 @@
+From 2c10c51c7938e8c0d10a02b13a719d3ad6122988 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:54:52 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20annotate=20box=20mod?=
+ =?UTF-8?q?el=20dimensions=20(=C2=A78.1)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ layout/src/solver3/geometry.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index df3fb6ed8..170954fe6 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -30,6 +30,7 @@ pub struct PositionedRectangle {
+ }
+ 
+ /// Represents the four edges of a box for properties like margin, padding, border.
++// +spec:width-calculation:37f9e7 - CSS 2.2 §8.1 box dimensions: content, padding, border, margin areas with top/right/bottom/left segments
+ #[derive(Debug, Clone, Copy, Default)]
+ pub struct EdgeSizes {
+     pub top: f32,
+-- 
+2.39.5 (Apple Git-154)
+

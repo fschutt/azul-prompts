@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=34
+elapsed_secs=126
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:1fdc31`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The `direction` and `unicode-bidi` properties are already defined with getters and integrated into the bidi reordering pipeline; added marker at the code path where `unicode-bidi: normal` makes inline boxes transparent to the bidi algorithm.

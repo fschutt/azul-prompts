@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=35
+elapsed_secs=204
+
+--- AGENT OUTPUT ---
+- **TAG**: `white-space-processing:adbebb`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Phase I white-space collapsing for `normal`/`nowrap` modes is already correctly implemented in `split_text_for_whitespace`; added spec marker at the primary handling site (fc.rs:7407).

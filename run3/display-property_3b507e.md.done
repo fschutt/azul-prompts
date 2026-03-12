@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=11
+elapsed_secs=147
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:3b507e`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Both behaviors (list-item generating ::marker pseudo-element, and display:none excluding subtree from box tree) are already correctly implemented; added marker comments at the primary sites.

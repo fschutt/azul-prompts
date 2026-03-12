@@ -1,0 +1,8 @@
+action=ANNOTATED
+patches=1
+slot=34
+elapsed_secs=278
+
+--- AGENT OUTPUT ---
+- **white-space-processing:3a0f58** — **ANNOTATED** — `layout/src/solver3/fc.rs` — Newline normalization to U+000A and segment break treatment already implemented at the text preprocessing stage (CR/CRLF→LF conversion + split_at_forced_breaks).
+- **white-space-processing:159dbf** — **ANNOTATED** — `layout/src/solver3/fc.rs` — The informative note about historical segment-break-to-space conversion is reflected by `apply_segment_break_transform` which defaults to converting segment breaks to spaces.

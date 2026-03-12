@@ -1,0 +1,25 @@
+From 743d347a7c85c641291fb7cfdda8200a004c5d57 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:22:33 +0100
+Subject: [PATCH] spec(line-breaking): annotate soft wrap opportunity controls
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/knuth_plass.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index c3263d417..c06b0891b 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -96,6 +96,7 @@ pub(crate) fn kp_layout<T: ParsedFontTrait>(
+ }
+ 
+ /// Converts a slice of ShapedItems into the Box/Glue/Penalty model.
++// +spec:line-breaking:16e64c - soft wrap opportunity controls (word-break, overflow-wrap, line-break) threaded via UnifiedConstraints
+ fn convert_items_to_nodes<T: ParsedFontTrait>(
+     items: &[ShapedItem],
+     hyphenator: Option<&Standard>,
+-- 
+2.39.5 (Apple Git-154)
+

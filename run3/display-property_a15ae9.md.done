@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=47
+elapsed_secs=127
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:a15ae9`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/glyphs.rs`
+- **DESCRIPTION**: The half-leading model for `line-height` determining an inline box's contribution to line box height is already correctly implemented in `LineBoxMetrics::add_item`; added marker comment.

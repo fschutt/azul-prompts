@@ -1,0 +1,26 @@
+From 248ec91880e4ac34ee3c8367cbaf8f5c208c9471 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:26:37 +0100
+Subject: [PATCH] spec(display-contents): annotate text sequence generation
+ check
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..9f3d1df60 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1066,6 +1066,7 @@ impl LayoutTreeBuilder {
+ 
+         for child_id in children {
+             if is_block_level(styled_dom, child_id) {
++                // +spec:display-contents:02a534 - contiguous text sequences with no text don't generate boxes
+                 // End the current inline run — but skip if all nodes are whitespace-only text.
+                 // CSS 2.1 §9.2.2.1: "White space content that would subsequently be collapsed
+                 // away according to the 'white-space' property does not generate any anonymous
+-- 
+2.39.5 (Apple Git-154)
+

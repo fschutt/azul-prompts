@@ -1,0 +1,26 @@
+From 913a905f0385a0b4d912b9a2f32922ec87a8a431 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 11 Mar 2026 13:36:10 +0100
+Subject: [PATCH] spec(positioning): annotate relative positioning offset logic
+ with spec tags
+
+---
+ layout/src/solver3/positioning.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..1ef0f0908 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -534,6 +534,8 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+ 
+         let initial_pos = *current_pos;
+ 
++        // +spec:positioning:5eb813 - relative positioning offsets contents from normal flow position
++        // +spec:positioning:a2e5f1 - relative positioning shifts element from static position (vs absolute/float)
+         // top/bottom/left/right offsets are applied relative to the static position.
+         let mut delta_x = 0.0;
+         let mut delta_y = 0.0;
+-- 
+2.39.5 (Apple Git-154)
+

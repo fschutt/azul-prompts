@@ -1,0 +1,10 @@
+action=IMPLEMENTED
+patches=1
+slot=4
+elapsed_secs=231
+
+--- AGENT OUTPUT ---
+- **TAG**: `line-breaking:815882`
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `css/src/props/style/text.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added `StyleWordBreak::BreakWord` variant with parser support and wired it in `fc.rs` to map to `word_break: Normal` + `overflow_wrap: Anywhere`, matching the spec's deprecated `break-word` keyword behavior.

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=200
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:b87688`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Bidi reordering (via `unicode_bidi`) and white-space wrapping (via `WhiteSpaceMode` / `split_text_for_whitespace`) are already implemented; added marker comment at the primary white-space/bidi processing function.

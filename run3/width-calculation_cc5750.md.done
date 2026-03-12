@@ -1,0 +1,23 @@
+action=COMPLETED
+patches=0
+slot=31
+elapsed_secs=84
+
+--- AGENT OUTPUT ---
+The `initial-letter-wrap` property exists in the codebase but is marked as TODO/not fully implemented. However, this spec paragraph is specifically about the `initial-letter-wrap` property's wrapping behavior — it describes how different values (`none`, `all`, `first`, `<length>/<percentage>`) affect line box placement around drop caps.
+
+This is a very advanced CSS Inline Level 3 feature. The paragraph describes `initial-letter-wrap` values and their visual effects on line boxes around drop caps. While the codebase has the CSS property type defined, the actual layout behavior (glyph-shape-aware line wrapping) is not implemented and is explicitly marked as TODO.
+
+This paragraph describes `initial-letter-wrap` behavior which is:
+1. An extremely advanced typographic feature
+2. Explicitly marked TODO in the codebase
+3. The spec paragraph itself is from `css-inline-3.html`, not from the core width calculation spec (`CSS22/visudet.html#Computing_widths_and_margins`)
+
+The paragraph was matched to `width-calculation` only because it mentions "width" and "margin-right" keywords, but it's really about initial letter wrapping — not about core width calculation for block/inline boxes.
+
+Since the `initial-letter-wrap` layout behavior isn't implemented (only the CSS property type exists), and this paragraph doesn't describe core width calculation logic, I'll mark it as NOT_APPLICABLE. The feature is a CSS Inline Level 3 advanced feature that would require significant glyph-shape detection infrastructure that doesn't exist.
+
+**TAG**: `width-calculation:cc5750`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes `initial-letter-wrap` drop cap line wrapping behavior from CSS Inline Level 3, not core width calculation; the feature is explicitly marked TODO and requires glyph-shape detection infrastructure that doesn't exist in the codebase.

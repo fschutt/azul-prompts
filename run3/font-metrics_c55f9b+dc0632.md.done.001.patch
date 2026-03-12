@@ -1,0 +1,25 @@
+From 43d7f874318fd6b9a762243e4c802583d997eba9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:08:41 +0100
+Subject: [PATCH] spec(font-metrics): annotate raised initial letter sink field
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..88cc206ff 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1218,6 +1218,7 @@ pub enum WordBreak {
+ pub struct InitialLetter {
+     /// How many lines tall the initial letter should be.
+     pub size: f32,
++    // +spec:font-metrics:dc0632 - raised initial "sinks" to first text baseline (sink=1)
+     /// How many lines the letter should sink into.
+     pub sink: u32,
+     /// How many characters to apply this styling to.
+-- 
+2.39.5 (Apple Git-154)
+

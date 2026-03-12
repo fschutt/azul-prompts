@@ -1,0 +1,26 @@
+From b8eae9d25389932d85864f7bbf77bc9822f4a251 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:37:29 +0100
+Subject: [PATCH] spec(display-property): annotate bidi support for spec
+ paragraph 591355
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index ceccaa37a..b6727aba4 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -435,6 +435,7 @@ pub fn is_horizontal(writing_mode: LayoutWritingMode) -> bool {
+ /// - `writing-mode` determines the block flow direction and inline base direction
+ /// - `direction` determines the inline base direction (ltr or rtl)
+ /// - `text-orientation` determines glyph orientation in vertical writing modes
++// +spec:display-property:591355 - bidirectionality support via direction property in WritingModeContext
+ #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+ pub struct WritingModeContext {
+     pub writing_mode: LayoutWritingMode,
+-- 
+2.39.5 (Apple Git-154)
+

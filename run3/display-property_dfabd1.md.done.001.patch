@@ -1,0 +1,26 @@
+From 55c8532f35e07a755c97b9b7d3557a271866cfaf Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:06:46 +0100
+Subject: [PATCH] spec(display-property): annotate static-position rectangle
+ for abs-pos elements
+
+---
+ layout/src/solver3/cache.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/cache.rs b/layout/src/solver3/cache.rs
+index 686173aa9..36e6450ce 100644
+--- a/layout/src/solver3/cache.rs
++++ b/layout/src/solver3/cache.rs
+@@ -1535,7 +1535,7 @@ fn process_out_of_flow_children<T: ParsedFontTrait>(
+             continue;
+         }
+ 
+-        // Set static position to parent's content-box origin
++        // +spec:display-property:dfabd1 - static position of block-level abs-pos box set to parent content-box origin (hypothetical box)
+         super::pos_set(calculated_positions, child_index, self_content_box_pos);
+ 
+         // Recursively set static positions for nested out-of-flow descendants
+-- 
+2.39.5 (Apple Git-154)
+

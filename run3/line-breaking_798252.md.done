@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=17
+elapsed_secs=131
+
+--- AGENT OUTPUT ---
+- **TAG**: `line-breaking:798252`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The `word-break` property (normal/break-all/keep-all) is already correctly implemented in `is_break_opportunity_with_word_break`; added spec marker comment.

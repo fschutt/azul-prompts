@@ -1,0 +1,27 @@
+From 2b7c380daaaf11a36ac603b74e1a8fe71f020ba6 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:30:40 +0100
+Subject: [PATCH] spec(display-property): annotate intrinsic sizes for replaced
+ elements without natural sizes
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..a15530c23 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -204,7 +204,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+                 });
+             }
+             
+-            // but no intrinsic size uses initial CB inline size
++            // +spec:display-property:7127f9 - intrinsic sizes of replaced elements without natural sizes (300x150 fallback, aspect ratio)
+             if let NodeType::Image(image_ref) = node_data.get_node_type() {
+                 let size = image_ref.get_size();
+                 // Per css-sizing-3 §5.1: "use an inline size matching the corresponding dimension
+-- 
+2.39.5 (Apple Git-154)
+

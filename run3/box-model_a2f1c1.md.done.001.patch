@@ -1,0 +1,26 @@
+From b3562929dda8fcd82f7bfc4c1a1f4ac5b2db7490 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 06:59:34 +0100
+Subject: [PATCH] spec(box-model): annotate inline box content area sizing from
+ font metrics
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..178a9e0e1 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1083,6 +1083,7 @@ pub struct VerticalMetrics {
+ 
+ /// Layout-specific font metrics extracted from FontMetrics
+ /// Contains only the metrics needed for text layout and rendering
++// +spec:box-model:a2f1c1 - inline box content area sized from first available font metrics (ascent/descent)
+ #[derive(Debug, Clone)]
+ pub struct LayoutFontMetrics {
+     pub ascent: f32,
+-- 
+2.39.5 (Apple Git-154)
+

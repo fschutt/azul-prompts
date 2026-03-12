@@ -1,0 +1,28 @@
+From 2761375519331da4a0a708b91a75ae6f73340bbc Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:37:39 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate line-relative
+ direction mapping for vertical writing modes
+
++spec:block-formatting-context:6225cb - vertical modes have line-over on right, line-under on left
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index ceccaa37a..8fc714a37 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -420,6 +420,7 @@ impl IntrinsicSizes {
+ /// should proceed in horizontal or vertical mode. In horizontal mode, the
+ /// inline axis is horizontal (left-to-right or right-to-left) and the block
+ /// axis is vertical (top-to-bottom). In vertical modes, these are swapped.
++// +spec:block-formatting-context:6225cb - vertical writing modes: line-over is right, line-under is left
+ pub fn is_horizontal(writing_mode: LayoutWritingMode) -> bool {
+     matches!(writing_mode, LayoutWritingMode::HorizontalTb)
+ }
+-- 
+2.39.5 (Apple Git-154)
+

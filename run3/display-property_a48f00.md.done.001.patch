@@ -1,0 +1,26 @@
+From 8f5bdf557c6f2c300276d7df89a961fa8d345798 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:32:37 +0100
+Subject: [PATCH] spec(display-property): annotate additional box generation
+ (marker, table wrapper)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..d3e95e1e3 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -894,6 +894,7 @@ impl LayoutTreeBuilder {
+             }
+         }
+ 
++        // +spec:display-property:a48f00 - additional boxes (marker, table wrapper) placed w.r.t. principal box
+         // If this is a list-item, inject a ::marker pseudo-element as its first child
+         // Per CSS spec, the ::marker is generated as the first child of the list-item
+         if display_type == LayoutDisplay::ListItem {
+-- 
+2.39.5 (Apple Git-154)
+

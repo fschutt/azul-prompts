@@ -1,0 +1,15 @@
+action=ANNOTATED
+patches=1
+slot=28
+elapsed_secs=358
+
+--- AGENT OUTPUT ---
+**TAG**: `positioning:ddc554`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/display_list.rs`
+**DESCRIPTION**: Overflow clipping of absolutely positioned descendants is handled via the stacking context tree — `push_node_clips` applies clips before painting child stacking contexts (which include abs-pos elements).
+
+**TAG**: `positioning:9c261b`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/display_list.rs`
+**DESCRIPTION**: The legacy CSS 2.2 `clip` property (abs-pos only) is superseded by `clip-path` which is already implemented in `push_node_clips` and applies to all elements per CSS Masking Level 1.

@@ -1,0 +1,25 @@
+From 306f6dee57dd79eac2acac17a74a81f4e39eaf74 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:22:58 +0100
+Subject: [PATCH] spec(box-model): annotate RTL bidi inline box split handling
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..2a8214499 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1731,6 +1731,7 @@ impl InlineBorderInfo {
+             || self.padding_left > 0.0
+     }
+ 
++    // +spec:box-model:da0ba2 - RTL bidi inline box split: left/right edges assigned to correct fragments
+     /// Total left inset (border + padding), suppressed at split points per §8.6.
+     /// In LTR: left edge drawn on first fragment. In RTL: left edge drawn on last fragment.
+     pub fn left_inset(&self) -> f32 {
+-- 
+2.39.5 (Apple Git-154)
+

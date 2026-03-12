@@ -1,0 +1,28 @@
+From 08104f646fad103b3dbdd26c29685fc13b590418 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:49:46 +0100
+Subject: [PATCH] =?UTF-8?q?spec(table-layout):=20annotate=20anonymous=20ta?=
+ =?UTF-8?q?ble=20object=20generation=20(CSS=202.2=20=C2=A717.2.1)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..13f3842b7 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1162,6 +1162,7 @@ impl LayoutTreeBuilder {
+         Ok(())
+     }
+ 
++    // +spec:table-layout:6bb84e - Anonymous table object generation (stages 1-3: remove irrelevant boxes, generate missing child wrappers, generate missing parents)
+     /// CSS 2.2 Section 17.2.1 - Anonymous box generation for tables:
+     /// "If a child C of a 'table' or 'inline-table' box is not a proper table child,
+     /// then generate an anonymous 'table-row' box around C and all consecutive
+-- 
+2.39.5 (Apple Git-154)
+

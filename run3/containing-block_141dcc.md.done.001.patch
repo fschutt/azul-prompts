@@ -1,0 +1,26 @@
+From 0d17f6e55ec6cff319681323b20444ffa29ff93d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:23:28 +0100
+Subject: [PATCH] spec(containing-block): annotate initial containing block
+ fallback for abs positioning
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..260eeb6e7 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -650,6 +650,6 @@ pub fn find_absolute_containing_block_rect(
+         current_parent_idx = parent_node.parent;
+     }
+ 
+-    // No positioned ancestor found: fall back to initial containing block (viewport)
++    // +spec:containing-block:141dcc - absolute element with no positioned ancestor uses initial containing block
+     Ok(viewport)
+ }
+-- 
+2.39.5 (Apple Git-154)
+

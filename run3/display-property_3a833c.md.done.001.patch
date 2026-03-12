@@ -1,0 +1,34 @@
+From 628c26dd519fa6b61fb4990ff5f19d878092123e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:29:31 +0100
+Subject: [PATCH] spec(display-property): annotate letter-spacing atomic inline
+ handling
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Letter-spacing is only applied after Cluster (text) items, not after
+Object/CombinedBlock (atomic inline) items. This correctly implements
+CSS Text 3 §7.2: consecutive atomic inlines are treated as a single
+typographic character unit for letter-spacing purposes.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..5f397792a 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7456,6 +7456,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             if !is_outside_marker && extra_char_spacing > 0.0 && can_justify_after(&item) {
+                 main_axis_pen += extra_char_spacing;
+             }
++            // +spec:display-property:3a833c - consecutive atomic inlines treated as single unit for letter-spacing
+             if let ShapedItem::Cluster(c) = &item {
+                 if !is_outside_marker {
+                     let letter_spacing_px = match c.style.letter_spacing {
+-- 
+2.39.5 (Apple Git-154)
+

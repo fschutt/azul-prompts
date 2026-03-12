@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=17
+elapsed_secs=125
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:22f09b`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: The viewport is already used as the initial containing block for root nodes in `get_containing_block_for_node` (line 784); added spec marker comment.

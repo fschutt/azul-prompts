@@ -1,0 +1,27 @@
+From e51a34ed11fdf43da997cadd5c57a3106d177c30 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:20:33 +0100
+Subject: [PATCH] spec(box-model): annotate inline-level box
+ margin/border/padding handling
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..76ae5c0ce 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -5703,7 +5703,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+ 
+                 let baseline_offset = layout_result.output.baseline.unwrap_or(final_height);
+ 
+-                // Get margins for inline-block positioning in the inline flow
++                // +spec:box-model:66ad24 - inline-axis margins, borders, padding respected for inline-level boxes (no collapsing)
+                 // The margin-box size is used so text3 positions inline-blocks with proper spacing
+                 let margin = &box_props.margin;
+                 let margin_box_width = final_size.width + margin.left + margin.right;
+-- 
+2.39.5 (Apple Git-154)
+

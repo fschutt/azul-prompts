@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=13
+elapsed_secs=127
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:68ab22`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The initial-letter applicability constraint (float!=none or position!=static causes display to compute to block) is already naturally enforced because those elements are laid out in BFC, not IFC where initial-letter is processed.

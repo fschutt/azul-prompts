@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=30
+elapsed_secs=178
+
+--- AGENT OUTPUT ---
+**display-property:626c86** — `ANNOTATED` — `layout/src/text3/cache.rs` — Strut handling for inline boxes with no glyphs already correctly implemented at line 6176, using first available font metrics with half-leading.
+
+**display-property:15292f** — `NOT_APPLICABLE` — none — This paragraph specifies which CSS properties apply to `initial-letter` elements; the layout engine has no initial-letter layout implementation (CSS types exist but no layout dispatch).
+
+**display-property:8e018d** — `ANNOTATED` — `layout/src/text3/cache.rs` — Aligned subtree concept already used in vertical-align top/bottom positioning at line 7357, where the aligned subtree edges determine line box alignment.

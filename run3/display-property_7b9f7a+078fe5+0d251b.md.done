@@ -1,0 +1,13 @@
+action=ANNOTATED
+patches=1
+slot=23
+elapsed_secs=154
+
+--- AGENT OUTPUT ---
+**Summary:**
+
+- **`display-property:7b9f7a`** — `ANNOTATED` — `layout/src/solver3/layout_tree.rs` — `process_block_children()` already creates anonymous block wrappers for inline runs when mixed with block-level children, matching CSS 2.2 §9.2.1.1.
+
+- **`display-property:078fe5`** — `ANNOTATED` — `layout/src/solver3/layout_tree.rs` — Same function handles the anonymous block box splitting with whitespace collapsing, matching the spec's requirements for block containers with mixed content.
+
+- **`display-property:0d251b`** — `ANNOTATED` — `layout/src/solver3/layout_tree.rs` — `is_block_level()` correctly classifies `block`, `list-item`, `table` (and related) as block-level, matching the spec's definition. The paragraph itself is mostly a ToC with minimal normative content.

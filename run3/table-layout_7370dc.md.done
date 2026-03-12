@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=24
+elapsed_secs=184
+
+--- AGENT OUTPUT ---
+- **TAG**: `table-layout:7370dc`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/display_list.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The 6-layer table background painting order is already implemented in `paint_table_items` and empty-cells:hide handling exists in the separated borders model; added spec markers at both primary sites.

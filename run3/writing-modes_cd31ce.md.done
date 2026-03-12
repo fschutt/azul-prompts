@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=18
+elapsed_secs=191
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:cd31ce`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: Flow-relative direction mapping (block-start/end, inline-start/end → physical top/bottom/left/right) is already correctly implemented in `EdgeSizes::main_start/main_end/cross_start/cross_end` methods, which dispatch based on `LayoutWritingMode`.

@@ -1,0 +1,84 @@
+From a01f123c6474ecebd0e4c76de8f2806fd1d5218f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:28:06 +0100
+Subject: [PATCH] spec(intrinsic-sizing): implement abspos stretch-fit and
+ aspect-ratio exception
+
+- Fix abspos auto width with non-auto left/right insets to use stretch-fit
+  (was incorrectly keeping content-based width instead of solving from
+  constraint equation: width = cb_width - left - margin_left - margin_right - right)
+- Add aspect-ratio exception: when abspos box has aspect-ratio property,
+  the ratio-dependent axis keeps max-content size instead of stretch-fit
+- Annotate height stretch-fit (already implemented) with spec markers
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 35 ++++++++++++++++++++++++++-----
+ 1 file changed, 30 insertions(+), 5 deletions(-)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..879d68419 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -25,7 +25,7 @@ use crate::{
+     solver3::{
+         fc::{layout_formatting_context, LayoutConstraints, TextAlign},
+         getters::{
+-            get_direction_property, get_display_property, get_writing_mode, get_position, MultiValue,
++            get_aspect_ratio, get_direction_property, get_display_property, get_writing_mode, get_position, MultiValue,
+             get_css_top, get_css_bottom, get_css_left, get_css_right,
+             get_css_height, get_css_width,
+         },
+@@ -309,11 +309,20 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 let top_val = cb_height - used_margin_top - used_height - used_margin_bottom - bottom_val;
+                 final_pos.y = containing_block_rect.origin.y + top_val + used_margin_top;
+             } else if height_is_auto && !top_is_auto && !bottom_is_auto {
+-                // solve for height from constraint equation:
+-                // height = cb_height - top - margin_top - margin_bottom - bottom
++                // +spec:intrinsic-sizing:566a43 - abspos auto height with non-auto insets: stretch-fit size
++                // +spec:intrinsic-sizing:c7227f - except: if box has aspect-ratio, ratio-dependent axis uses max-content
++                let has_aspect_ratio = matches!(
++                    get_aspect_ratio(ctx.styled_dom, dom_id, node_state),
++                    MultiValue::Exact(azul_css::props::style::effects::StyleAspectRatio::Ratio(_))
++                );
+                 let top_val = offsets.top.unwrap();
+                 let bottom_val = offsets.bottom.unwrap();
+-                used_height = (cb_height - top_val - used_margin_top - used_margin_bottom - bottom_val).max(0.0);
++                if !has_aspect_ratio {
++                    // solve for height from constraint equation (stretch-fit):
++                    // height = cb_height - top - margin_top - margin_bottom - bottom
++                    used_height = (cb_height - top_val - used_margin_top - used_margin_bottom - bottom_val).max(0.0);
++                }
++                // else: keep content-based height (max-content) per aspect-ratio exception
+                 final_pos.y = containing_block_rect.origin.y + top_val + used_margin_top;
+                 // Update the element size with the resolved height
+                 if let Some(node_mut) = tree.get_mut(node_index) {
+@@ -445,8 +454,24 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                         let solved_left = cb_width - m_left - border_box_width - m_right - right;
+                         final_pos.x = containing_block_rect.origin.x + solved_left + m_left;
+                     } else if !left_is_auto && width_is_auto && !right_is_auto {
+-                        // width auto: position from left (width already resolved from content)
++                        // +spec:intrinsic-sizing:566a43 - abspos auto width with non-auto insets: stretch-fit size
++                        // +spec:intrinsic-sizing:c7227f - except: if box has aspect-ratio, ratio-dependent axis uses max-content
++                        let has_aspect_ratio = matches!(
++                            get_aspect_ratio(ctx.styled_dom, dom_id, node_state),
++                            Some(azul_css::props::style::effects::StyleAspectRatio::Ratio(_))
++                        );
+                         let left = left_val.unwrap();
++                        let right = right_val.unwrap();
++                        if !has_aspect_ratio {
++                            // width = cb_width - left - margin_left - margin_right - right
++                            let used_width = (cb_width - left - m_left - m_right - right).max(0.0);
++                            if let Some(node_mut) = tree.get_mut(node_index) {
++                                if let Some(ref mut size) = node_mut.used_size {
++                                    size.width = used_width;
++                                }
++                            }
++                        }
++                        // else: keep content-based width (max-content) per aspect-ratio exception
+                         final_pos.x = containing_block_rect.origin.x + left + m_left;
+                     } else if !left_is_auto && !width_is_auto && right_is_auto {
+                         // right auto: position from left
+-- 
+2.39.5 (Apple Git-154)
+

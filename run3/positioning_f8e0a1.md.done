@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=49
+elapsed_secs=295
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:f8e0a1`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The inset properties (top/right/bottom/left) are already correctly resolved for positioned elements in `resolve_position_offsets`, with `auto` treated as unconstrained per spec; added marker comment.

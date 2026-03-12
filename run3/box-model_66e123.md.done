@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=141
+
+--- AGENT OUTPUT ---
+**TAG**: `box-model:66e123`
+**ACTION**: `ANNOTATED`
+**FILES**: `css/src/props/basic/pixel.rs`
+**DESCRIPTION**: Margin/padding percentage resolution against containing block width (inline size in horizontal-tb) was already correctly implemented at line 606; added spec marker comment.

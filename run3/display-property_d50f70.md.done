@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=42
+elapsed_secs=96
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:d50f70`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Blockification already correctly applies only to the element's principal box (one LayoutNode per DOM element), matching the spec's requirement that non-principal non-anonymous boxes can't be blockified.

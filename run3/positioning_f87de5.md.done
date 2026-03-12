@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=23
+elapsed_secs=147
+
+--- AGENT OUTPUT ---
+This spec paragraph is a **security advisory to user agent implementors** about ensuring native browser dialogs can't be spoofed by `position: fixed` content. It describes no CSS layout algorithm behavior — it's about how the browser chrome (native UI) should be designed relative to web content.
+
+This is not something a CSS layout engine implements. It's a UA-level security concern about "poisoned pixels."
+
+**TAG**: `positioning:f87de5`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is a security advisory for browser UI design (native dialog placement vs. web content), not a CSS layout algorithm requirement — it has no implementation in a layout engine.

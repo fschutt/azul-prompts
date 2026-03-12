@@ -1,0 +1,26 @@
+From 3bb88a1ed58d803abc4112906ab471c0955e0f17 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:02:10 +0100
+Subject: [PATCH] spec(display-contents): annotate text-indent intrinsic sizing
+ and keyword handling
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..41a6e3ab3 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2911,6 +2911,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         constraints.available_size.width
+     );
+ 
++    // +spec:display-contents:5f95ac - text-indent: percentage=0 for intrinsic sizing, each-line and hanging keywords
+     let text_indent_prop = styled_dom
+         .css_property_cache
+         .ptr
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=114
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:aee879`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The `collect_inline_span_recursive` function already implements recursive inlinification of in-flow children inside inline boxes, with a catch-all match arm at line 6517 that treats block-level children as inline spans; added marker comment.

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=23
+elapsed_secs=209
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:9207bc`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/display_list.rs`
+- **DESCRIPTION**: The spec paragraph describes legacy CSS 2.2 `clip: rect()` offsets from border-box edges; the codebase already implements equivalent rectangular clipping via `push_node_clips` using border-box-relative coordinates, and has the modern `clip-path` property as a replacement.

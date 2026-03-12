@@ -1,0 +1,33 @@
+From a43bb770c2d250cf4502dbef948c1ad754c00463 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:44:37 +0100
+Subject: [PATCH] spec(positioning): annotate absolute positioning layout model
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..420947188 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -122,6 +122,7 @@ fn resolve_position_offsets(
+ 
+ /// After the main layout pass, this function iterates through the tree and correctly
+ /// calculates the final positions of out-of-flow elements (`absolute`, `fixed`).
++// +spec:positioning:ebff77 - absolute positioning layout model (replaces old §6 abspos model)
+ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     tree: &mut LayoutTree,
+@@ -216,6 +217,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 size
+             };
+ 
++            // +spec:positioning:623e45 - inset properties reduce the containing block into the inset-modified containing block
+             // Resolve offsets using the now-known containing block size.
+             let offsets =
+                 resolve_position_offsets(ctx.styled_dom, Some(dom_id), containing_block_rect.size);
+-- 
+2.39.5 (Apple Git-154)
+

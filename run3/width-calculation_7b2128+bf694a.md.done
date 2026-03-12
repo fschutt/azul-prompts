@@ -1,0 +1,15 @@
+action=ANNOTATED
+patches=1
+slot=36
+elapsed_secs=308
+
+--- AGENT OUTPUT ---
+**TAG**: `width-calculation:7b2128`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/sizing.rs`
+**DESCRIPTION**: fit-content formula (`min(max-content, max(min-content, arg))`), non-negative inner size flooring (`.max(0.0)`), and min-content/max-content sizing values are all correctly implemented at lines 1382-1394.
+
+**TAG**: `width-calculation:bf694a`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/sizing.rs`
+**DESCRIPTION**: Same implementation site — min-content, max-content, and fit-content() sizing values plus the "behaving as auto" fallback for indefinite percentage heights are all correctly handled.

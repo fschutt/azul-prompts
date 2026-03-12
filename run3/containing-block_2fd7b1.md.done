@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=47
+elapsed_secs=132
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:2fd7b1`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: The initial containing block is already correctly implemented as the viewport in `get_containing_block_for_node`; added spec marker noting that the principal writing mode propagation to the ICB (css-writing-modes-4 §8.1) is handled by per-element writing-mode resolution.

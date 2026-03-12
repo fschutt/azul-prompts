@@ -1,0 +1,27 @@
+From 476f9bf6e50926cb9cdcd3cf584ceaeff8f340b5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:24:46 +0100
+Subject: [PATCH] spec(line-height): annotate percentage vertical-align
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/getters.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/getters.rs b/layout/src/solver3/getters.rs
+index 4ed93a0bb..a31293e52 100644
+--- a/layout/src/solver3/getters.rs
++++ b/layout/src/solver3/getters.rs
+@@ -2063,7 +2063,7 @@ pub fn get_vertical_align_for_node(
+         StyleVerticalAlign::Superscript => crate::text3::cache::VerticalAlign::Super,
+         StyleVerticalAlign::TextTop => crate::text3::cache::VerticalAlign::TextTop,
+         StyleVerticalAlign::TextBottom => crate::text3::cache::VerticalAlign::TextBottom,
+-        // §10.8.1: <percentage> refers to line-height of the element itself
++        // +spec:line-height:b41ee3 - percentage vertical-align: raise/lower by % of line-height, 0% = baseline
+         StyleVerticalAlign::Percentage(p) => {
+             let font_size = get_element_font_size(styled_dom, dom_id, node_state);
+             let line_height = get_line_height_value(styled_dom, dom_id, node_state)
+-- 
+2.39.5 (Apple Git-154)
+

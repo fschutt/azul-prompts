@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=30
+elapsed_secs=183
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:1a7aff`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The spec paragraph covers clearance calculations (including negative clearance), clear on floating elements (constraint #10), absolute positioning, and fixed positioning — all already correctly implemented; added marker at `clearance_offset` function (`fc.rs:289`).

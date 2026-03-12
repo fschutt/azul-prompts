@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=22
+elapsed_secs=369
+
+--- AGENT OUTPUT ---
+**TAG**: `positioning:c7e5c5`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/fc.rs`
+**DESCRIPTION**: Out-of-flow elements are already skipped before text reaches the hyphenation/word-boundary system (line 890 of fc.rs), satisfying the spec requirement that they be ignored for hyphens word boundary determination.

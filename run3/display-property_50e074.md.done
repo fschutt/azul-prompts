@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=47
+elapsed_secs=153
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:50e074`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: The justify implementation already correctly only stretches word-separator glyphs (spaces), not inline-block or inline-table atomic boxes, matching the spec requirement.

@@ -1,0 +1,10 @@
+action=COMPLETED
+patches=0
+slot=29
+elapsed_secs=100
+
+--- AGENT OUTPUT ---
+**TAG**: `positioning:1dd317`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes the CSS `order` property which only affects flex/grid items — flex/grid layout is handled entirely by Taffy, so this is out of scope.

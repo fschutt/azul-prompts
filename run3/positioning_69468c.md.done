@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=26
+elapsed_secs=181
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:69468c`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/getters.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: All three requirements (blockification, float→none, independent FC) are already correctly implemented; added spec marker comments at the two primary implementation sites.

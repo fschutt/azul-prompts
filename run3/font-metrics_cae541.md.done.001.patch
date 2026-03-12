@@ -1,0 +1,25 @@
+From cd6013bd35532ff118bb6832fe9965a5b97ccfb2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:17:12 +0100
+Subject: [PATCH] spec(font-metrics): annotate dominant baseline alignment
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..998ce8537 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7338,6 +7338,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+         //
+         // Vertical alignment positioning (CSS vertical-align)
+         //
++        // +spec:font-metrics:cae541 - dominant baseline used for inline alignment
+         // Per CSS Inline Layout Level 3 § 4 (Baseline Alignment), each inline
+         // element can specify its own `vertical-align`. For Object items
+         // (inline-blocks, images), we use their per-item alignment stored in
+-- 
+2.39.5 (Apple Git-154)
+

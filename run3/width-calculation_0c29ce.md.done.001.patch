@@ -1,0 +1,30 @@
+From a6307f9c5340fd2dd4f1015cee6b7dcdcb4550d1 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:54:13 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20annotate=20abs=20pos?=
+ =?UTF-8?q?=20auto=20margin=20=E2=86=92=200=20rule?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..847ad926c 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -420,7 +420,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                         }
+                     }
+                 } else {
+-                    // Set auto margins to 0, apply six rules
++                    // +spec:width-calculation:0c29ce - set auto margins to 0, then apply six rules for abs pos width
+                     let m_left = if margin_left_auto { 0.0 } else { margin_left };
+                     let m_right = if margin_right_auto { 0.0 } else { margin_right };
+ 
+-- 
+2.39.5 (Apple Git-154)
+

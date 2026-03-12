@@ -1,0 +1,12 @@
+action=COMPLETED
+patches=0
+slot=38
+elapsed_secs=71
+
+--- AGENT OUTPUT ---
+The spec paragraph is a note about the "aural" box tree and CSS Speech Module interaction with the `display` property. This codebase is a visual CSS layout engine — it does not implement aural/speech rendering, which is defined in a separate CSS Speech Module spec.
+
+**TAG**: `display-property:b0f0c9`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes the aural box tree from CSS Speech Module, which is not implemented by this visual layout engine.

@@ -1,0 +1,25 @@
+From 31ced0d501904fd082d0822cbae2f951c6eb6daf Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:22:03 +0100
+Subject: [PATCH] spec(writing-modes): annotate unicode-bidi requirement for
+ direction reordering
+
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..e67aedb66 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5214,6 +5214,7 @@ pub fn reorder_logical_items(
+     let mut item_map = Vec::new();
+     for (idx, item) in logical_items.iter().enumerate() {
+         // are treated as neutral characters in the bidi algorithm. Replaced elements with
++        // +spec:writing-modes:d490bf - direction only affects reordering when unicode-bidi is embed/override (not yet enforced for inline elements)
+         // display:inline are also neutral unless unicode-bidi != normal (not yet implemented).
+         // U+FFFC (OBJECT REPLACEMENT CHARACTER) is a neutral bidi character.
+         let text = match item {
+-- 
+2.39.5 (Apple Git-154)
+

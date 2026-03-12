@@ -1,0 +1,27 @@
+From e0236bd26ebea15bdee564e17da20576aec6b658 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:20:57 +0100
+Subject: [PATCH] spec(writing-modes): annotate vertical-rl writing mode enum
+ variant
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..9ced76041 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -2520,7 +2520,7 @@ pub struct ShapeConstraints {
+ pub enum WritingMode {
+     #[default]
+     HorizontalTb, // horizontal-tb (normal horizontal)
+-    VerticalRl, // vertical-rl (vertical right-to-left)
++    VerticalRl, // +spec:writing-modes:6e22a7 - vertical-rl (vertical right-to-left, commonly used in East Asia)
+     VerticalLr, // vertical-lr (vertical left-to-right)
+     SidewaysRl, // sideways-rl (rotated horizontal in vertical context)
+     SidewaysLr, // sideways-lr (rotated horizontal in vertical context)
+-- 
+2.39.5 (Apple Git-154)
+

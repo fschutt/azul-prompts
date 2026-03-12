@@ -1,0 +1,26 @@
+From 79d3cf3b7b2f6149064de5c38b04de633696aef1 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:18:35 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate auto margin
+ resolution for orthogonal flows
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..6f9b0b36d 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1603,6 +1603,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+                 child_margin_auto.right
+             );
+             
++            // +spec:block-formatting-context:d52ce5 - auto margins resolved per containing block's writing mode for centering
+             // CSS 2.2 § 10.3.3: If both margin-left and margin-right are auto,
+             // center the element within the available space
+             let cross_pos = if child_margin_auto.left && child_margin_auto.right {
+-- 
+2.39.5 (Apple Git-154)
+

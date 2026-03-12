@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=10
+elapsed_secs=218
+
+--- AGENT OUTPUT ---
+**TAG**: `overflow:336917`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/sizing.rs`
+**DESCRIPTION**: The codebase already uses max-content block size for auto block sizing (the single-column fallback path allowed by the spec for UAs without orthogonal multi-column support); added spec marker at the intrinsic size computation site.

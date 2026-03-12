@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=48
+elapsed_secs=124
+
+--- AGENT OUTPUT ---
+**line-breaking:05e09a** — `ANNOTATED` — `layout/src/text3/cache.rs` — `is_break_opportunity` already checks U+002D/U+2010 before consulting `hyphens` property, so these always remain as soft wrap opportunities.
+
+**line-breaking:2bbda0** — `ANNOTATED` — `layout/src/text3/cache.rs` — `is_break_opportunity_with_word_break` handles `word-break` only for letter/CJK clusters; punctuation break opportunities are resolved earlier in `is_break_opportunity` independent of `word-break`.

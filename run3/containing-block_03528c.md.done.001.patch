@@ -1,0 +1,26 @@
+From 4cb5a4df141011718f1ba098b65e8d07ccf74dd9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:00:02 +0100
+Subject: [PATCH] spec(containing-block): annotate scroll-behavior viewport
+ rule
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/managers/scroll_into_view.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/managers/scroll_into_view.rs b/layout/src/managers/scroll_into_view.rs
+index cf1ef131e..044fd072e 100644
+--- a/layout/src/managers/scroll_into_view.rs
++++ b/layout/src/managers/scroll_into_view.rs
+@@ -437,6 +437,7 @@ pub fn calculate_axis_delta(
+ }
+ 
+ /// Resolve scroll behavior based on options and CSS properties
++// +spec:containing-block:03528c - scroll-behavior on root element applies to viewport
+ fn resolve_scroll_behavior(
+     requested: ScrollIntoViewBehavior,
+     _dom_id: DomId,
+-- 
+2.39.5 (Apple Git-154)
+

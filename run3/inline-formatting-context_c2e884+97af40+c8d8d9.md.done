@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=178
+
+--- AGENT OUTPUT ---
+**c2e884**: `NOT_APPLICABLE` — Obsolete SVG `glyph-orientation-horizontal` property explicitly "not part of CSS."
+
+**97af40**: `ANNOTATED` — Files: `layout/src/solver3/fc.rs`. Direction property already read from CSS cache and passed to text engine for bidi/alignment handling.
+
+**c8d8d9**: `ANNOTATED` — Files: `layout/src/solver3/fc.rs`. Text-combine-upright value already plumbed through to text shaping engine for glyph compression.

@@ -1,0 +1,29 @@
+From 185fe5a47ee9c9270c32c39885ef81b1bb07d804 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:45:49 +0100
+Subject: [PATCH] =?UTF-8?q?spec(table-layout):=20annotate=20table=20FC=20e?=
+ =?UTF-8?q?ntry=20point=20with=20=C2=A717.1-17.2=20spec=20tag?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..bac43258e 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3812,6 +3812,7 @@ fn is_cell_empty(tree: &LayoutTree, cell_index: usize) -> bool {
+ }
+ 
+ /// Main function to layout a table formatting context
++// +spec:table-layout:235e8e - CSS 2.2 §17.1-17.2 table model: fixed/auto algorithms, row/column/cell/caption structure
+ pub fn layout_table_fc<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     tree: &mut LayoutTree,
+-- 
+2.39.5 (Apple Git-154)
+

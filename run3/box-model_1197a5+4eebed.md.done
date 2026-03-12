@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=17
+elapsed_secs=111
+
+--- AGENT OUTPUT ---
+**box-model:1197a5** — `ANNOTATED` — `layout/src/solver3/layout_tree.rs` — Vertical margins already zeroed for non-replaced inline elements at line 1903.
+
+**box-model:4eebed** — `ANNOTATED` — `layout/src/solver3/fc.rs` — BFC auto-height already computed as distance from topmost child's top margin-edge to bottommost child's bottom margin-edge at line 2082.

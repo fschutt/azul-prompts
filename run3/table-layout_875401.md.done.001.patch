@@ -1,0 +1,25 @@
+From 7b1a7ca91b31ef16086d67185f107ac1125a27fa Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:51:10 +0100
+Subject: [PATCH] spec(table-layout): annotate fixed table layout algorithm
+ (17.5.2.1)
+
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..d7eb146fd 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -4298,6 +4298,7 @@ fn analyze_table_row<T: ParsedFontTrait>(
+     Ok(())
+ }
+ 
++// +spec:table-layout:875401 - Fixed table layout algorithm (17.5.2.1): column widths from first-row cells, remaining columns divide space equally, table width = max(width property, sum of columns)
+ /// Calculate column widths using the fixed table layout algorithm
+ ///
+ /// CSS 2.2 Section 17.5.2.1: In fixed table layout, the horizontal layout
+-- 
+2.39.5 (Apple Git-154)
+

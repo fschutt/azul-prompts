@@ -1,0 +1,10 @@
+action=COMPLETED
+patches=0
+slot=26
+elapsed_secs=109
+
+--- AGENT OUTPUT ---
+**TAG**: `writing-modes:28b156`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is an informational note about text-box-trim behavior in vertical-lr mode; text-box-trim has a CSS type and getter but is not yet wired into the layout engine, and this note doesn't prescribe implementable behavior — it merely clarifies that block-end ≠ line-under in vertical-lr.

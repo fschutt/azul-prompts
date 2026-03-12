@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=8
+elapsed_secs=140
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:1bcbb5`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/display_list.rs`
+- **DESCRIPTION**: Float paint order (floats rendered in front of non-positioned in-flow blocks) is already implemented by painting float children after non-float children in `paint_in_flow_descendants`; added spec marker.

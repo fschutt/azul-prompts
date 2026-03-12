@@ -1,0 +1,35 @@
+From 8a7b5328fbc8129e101f88c1d5a386845532aa0a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:39:23 +0100
+Subject: [PATCH] spec(positioning): annotate table formatting context spec
+ compliance
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..5b0eaa30f 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2527,7 +2527,7 @@ pub fn translate_taffy_point_back(point: taffy::Point<f32>) -> LogicalPosition {
+ /// This is critical for correct float interaction: normal blocks should overlap floats
+ /// (not shrink around them), while their inline content wraps around floats.
+ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &LayoutNode) -> bool {
+-    // Anonymous table wrapper boxes have no dom_node_id but must still establish BFC
++    // +spec:positioning:b780d3 - Table wrapper box establishes BFC (CSS 2.2 § 17.4)
+     if node.anonymous_type == Some(AnonymousBoxType::TableWrapper) {
+         return true;
+     }
+@@ -3191,6 +3191,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+ }
+ 
+ // Table Formatting Context (CSS 2.2 § 17)
++// +spec:positioning:930891 - Table formatting context implementation (CSS 2.2 § 17 introduction)
+ 
+ /// Lays out a Table Formatting Context.
+ /// Table column information for layout calculations
+-- 
+2.39.5 (Apple Git-154)
+

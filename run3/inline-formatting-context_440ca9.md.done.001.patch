@@ -1,0 +1,33 @@
+From e9cefacc1b02c6712457b6cddbca6f92f78b12c2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:09:31 +0100
+Subject: [PATCH] spec(inline-formatting-context): annotate table border model
+ properties
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Tag 440ca9 covers CSS 2.2 §17.5-17.6 (border-collapse, border-spacing,
+visibility:collapse, text-align in cells). All already implemented in
+TableLayoutContext.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..348f00a03 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3234,6 +3234,7 @@ struct TableLayoutContext {
+     row_heights: Vec<f32>,
+     /// Computed baseline offset for each row (distance from row top to row baseline)
+     row_baselines: Vec<f32>,
++    // +spec:inline-formatting-context:440ca9 - border-collapse/border-spacing/visibility:collapse table properties (CSS 2.2 §17.5-17.6)
+     /// Border collapse mode
+     border_collapse: StyleBorderCollapse,
+     /// Border spacing (only used when border_collapse is Separate)
+-- 
+2.39.5 (Apple Git-154)
+

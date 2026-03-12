@@ -1,0 +1,12 @@
+action=COMPLETED
+patches=0
+slot=29
+elapsed_secs=48
+
+--- AGENT OUTPUT ---
+This spec paragraph (Section 1.2, "placement") is purely **spec metadata** — it states that the CSS Overflow Module 3 replaces/supersedes CSS2 section 11.1 and CSS-UI-3 section 5.2. It contains no implementable requirements, no behavioral definitions, and no CSS property specifications.
+
+**TAG**: `overflow:46027a`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is spec metadata describing which older specs this module supersedes; it defines no behavior to implement or verify.

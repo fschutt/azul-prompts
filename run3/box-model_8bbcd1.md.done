@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=157
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:8bbcd1`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Marked `is_hanging_punctuation` as the relevant code path; the hanging-punctuation CSS property exists but its layout effect (including the border/padding inhibition rule from this paragraph) is not yet wired into line breaking.

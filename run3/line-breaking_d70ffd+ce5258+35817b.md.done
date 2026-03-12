@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=20
+elapsed_secs=131
+
+--- AGENT OUTPUT ---
+**d70ffd** — `ANNOTATED` — `layout/src/text3/cache.rs` — `BreakType` enum already implements forced (Hard) vs soft wrap (Soft) line break distinction per spec definitions.
+
+**ce5258** — `ANNOTATED` — `layout/src/text3/cache.rs` — `WhiteSpaceMode` enum and `break_one_line`/`position_one_line` already handle collapsing, wrapping, and forced break behavior per white-space values.
+
+**35817b** — `ANNOTATED` — `layout/src/text3/cache.rs` — Same `WhiteSpaceMode` enum covers all six white-space values (normal/pre/nowrap/pre-wrap/break-spaces/pre-line) with correct semantics.

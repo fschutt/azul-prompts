@@ -1,0 +1,26 @@
+From f33f4860c931e945c00ecd281dc86edbb2ffc06b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:29:05 +0100
+Subject: [PATCH] spec(display-property): annotate baseline-shift aligned
+ subtree impl
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..cf952bc05 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7351,6 +7351,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             // Use per-item alignment if available, otherwise fall back to global
+             let effective_align = get_item_vertical_align(&item)
+                 .unwrap_or(constraints.vertical_align);
++            // +spec:display-property:328cfc - baseline-shift / aligned subtree vertical alignment (sub, super, top, bottom, center)
+             // §10.8.1 vertical-align positioning
+             let item_baseline_pos = match effective_align {
+                 // top: align top of aligned subtree with top of line box
+-- 
+2.39.5 (Apple Git-154)
+

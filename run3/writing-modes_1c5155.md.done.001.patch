@@ -1,0 +1,26 @@
+From 444c1830e83c05382b55f6b99680f8c6dfec4e7a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:59:36 +0100
+Subject: [PATCH] spec(writing-modes): annotate line-relative direction
+ mappings in EdgeSizes
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index df3fb6ed8..3c15cde97 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -53,6 +53,7 @@ impl EdgeSizes {
+         self.top + self.bottom
+     }
+ 
++    // +spec:writing-modes:1c5155 - line-relative mappings: over/under/line-left/line-right → top/bottom/left/right in horizontal-tb
+     /// Returns the size of the edge at the start of the main/block axis.
+     pub fn main_start(&self, wm: LayoutWritingMode) -> f32 {
+         match wm {
+-- 
+2.39.5 (Apple Git-154)
+

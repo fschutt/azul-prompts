@@ -1,0 +1,39 @@
+From a7b6322074fe319723c4145e15f82ecc46c52ac9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:17:19 +0100
+Subject: [PATCH] spec(positioning): annotate containing block and stacking
+ context rules
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 1 +
+ layout/src/solver3/positioning.rs  | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..e94c4ebe0 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -3720,6 +3720,7 @@ where
+             return true;
+         }
+ 
++        // +spec:positioning:d06368 - relative/absolute with z-index:auto do not form stacking context
+         // z-index:auto on position:absolute does NOT establish stacking context
+         if position == LayoutPosition::Absolute {
+             return !z_auto;
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..f0465051b 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -177,6 +177,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 })
+             };
+ 
++            // +spec:positioning:067eab - CB for fixed = viewport, for absolute = nearest positioned ancestor
+             let containing_block_rect = if position_type == LayoutPosition::Fixed {
+                 viewport
+             } else {
+-- 
+2.39.5 (Apple Git-154)
+

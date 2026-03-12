@@ -1,0 +1,10 @@
+action=COMPLETED
+patches=0
+slot=20
+elapsed_secs=44
+
+--- AGENT OUTPUT ---
+**TAG**: `writing-modes:57b561`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is spec metadata describing the relationship between CSS Writing Modes Level 3 and Level 4 — it contains no implementable requirements.

@@ -1,0 +1,81 @@
+From c9f248775b430d0f25c6170e92cb0b29a505e9c4 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 20:06:01 +0100
+Subject: [PATCH] spec(writing-modes): implement upright text-orientation
+ forcing ltr direction
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+In vertical writing modes, when text-orientation is "upright", the used
+direction must be forced to ltr per CSS Writing Modes 4 §6.4. Added this
+override in translate_to_text3_constraints before direction resolution.
+
+Also annotated existing block/inline axis mapping (§1) and principal
+writing mode from root element (§8).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs       | 20 ++++++++++++++------
+ layout/src/solver3/geometry.rs |  1 +
+ layout/src/solver3/mod.rs      |  1 +
+ 3 files changed, 16 insertions(+), 6 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..e0ee6631c 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2894,12 +2894,20 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+     };
+ 
+     // Get the direction property from the CSS cache (defaults to LTR if not set)
+-    let direction = match get_direction_property(styled_dom, id, node_state) {
+-        MultiValue::Exact(d) => Some(match d {
+-            StyleDirection::Ltr => text3::cache::BidiDirection::Ltr,
+-            StyleDirection::Rtl => text3::cache::BidiDirection::Rtl,
+-        }),
+-        _ => None,
++    // +spec:writing-modes:fbb332 - in vertical writing modes, text-orientation:upright forces used direction to ltr
++    let direction = match writing_mode {
++        LayoutWritingMode::VerticalRl | LayoutWritingMode::VerticalLr
++            if matches!(text_orientation, text3::cache::TextOrientation::Upright) =>
++        {
++            Some(text3::cache::BidiDirection::Ltr)
++        }
++        _ => match get_direction_property(styled_dom, id, node_state) {
++            MultiValue::Exact(d) => Some(match d {
++                StyleDirection::Ltr => text3::cache::BidiDirection::Ltr,
++                StyleDirection::Rtl => text3::cache::BidiDirection::Rtl,
++            }),
++            _ => None,
++        },
+     };
+ 
+     debug_info!(
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index df3fb6ed8..2921b0fa1 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -53,6 +53,7 @@ impl EdgeSizes {
+         self.top + self.bottom
+     }
+ 
++    // +spec:writing-modes:5d1fd1 - writing mode maps block/inline axes via writing-mode, direction, text-orientation
+     /// Returns the size of the edge at the start of the main/block axis.
+     pub fn main_start(&self, wm: LayoutWritingMode) -> f32 {
+         match wm {
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index acc1640ba..c56f8fe5b 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -774,6 +774,7 @@ fn get_containing_block_for_node(
+         }
+     }
+     
++    // +spec:writing-modes:f666d1 - principal writing mode from root element's writing-mode/direction/text-orientation
+     // Root element's containing block is the initial containing block (CSS 2.2 §10.1, CSS Display 3 §2.8).
+     // for replaced elements with aspect ratio but no intrinsic size.
+     // For ROOT nodes: the containing block is the viewport (initial containing block).
+-- 
+2.39.5 (Apple Git-154)
+

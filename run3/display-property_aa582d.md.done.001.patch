@@ -1,0 +1,26 @@
+From bbc8c3477cfb78619e44996716350dbfb38e8b9a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:33:02 +0100
+Subject: [PATCH] spec(display-property): annotate formatting context mapping
+ for aa582d
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..ad4b5104e 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2284,6 +2284,7 @@ fn establishes_new_block_formatting_context(styled_dom: &StyledDom, node_id: Nod
+ 
+ /// Like `determine_formatting_context`, but uses an explicit (possibly blockified) display type
+ /// instead of reading it from the DOM. Used when blockification changes the display.
++// +spec:display-property:aa582d - maps display types to formatting contexts (inline-level, block-level, atomic inline, block container)
+ fn determine_formatting_context_for_display(
+     styled_dom: &StyledDom,
+     node_id: NodeId,
+-- 
+2.39.5 (Apple Git-154)
+

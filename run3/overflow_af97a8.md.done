@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=36
+elapsed_secs=160
+
+--- AGENT OUTPUT ---
+**TAG**: `overflow:af97a8`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/fc.rs`
+**DESCRIPTION**: The separated borders model (empty-cells, border-collapse) and collapsing border overflow handling are already implemented in `fc.rs`; added marker comment at the empty-cells/collapsing border implementation site.

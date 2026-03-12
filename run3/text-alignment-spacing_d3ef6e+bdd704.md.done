@@ -1,0 +1,15 @@
+action=ANNOTATED
+patches=1
+slot=12
+elapsed_secs=232
+
+--- AGENT OUTPUT ---
+**TAG**: `text-alignment-spacing:d3ef6e`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: Single-char element letter-spacing has no inter-character effect since spacing is applied as trailing space after each cluster.
+
+**TAG**: `text-alignment-spacing:bdd704`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: Letter-spacing is applied after each cluster (not before), so it's never applied at the beginning of a line, matching the spec requirement.

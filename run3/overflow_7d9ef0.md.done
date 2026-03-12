@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=44
+elapsed_secs=71
+
+--- AGENT OUTPUT ---
+The spec paragraph `overflow:7d9ef0` is about static media (print) behavior — it advises authors to use `@media print` to adjust layout so content is visible when scrolling is not possible. This is purely an authoring guideline, not a behavioral requirement for the layout engine to implement. It doesn't describe any algorithm, computed value, or layout behavior that a CSS engine must enforce.
+
+This is a non-normative note/recommendation to web authors, not an implementable feature.
+
+**TAG**: `overflow:7d9ef0`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is a non-normative authoring guideline about using `@media print` — it defines no engine behavior to implement.

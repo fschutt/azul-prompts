@@ -1,0 +1,35 @@
+From 32cac67a0d85af6c5929dda28fc248935d571f99 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:23:37 +0100
+Subject: [PATCH] spec(line-breaking): annotate existing line break and
+ white-space implementations
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..27864ae53 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1170,6 +1170,8 @@ pub enum Hyphens {
+     Auto,
+ }
+ 
++// +spec:line-breaking:ce5258 - white-space property controls collapsing, wrapping, and forced breaks
++// +spec:line-breaking:35817b - normal/pre/nowrap/pre-wrap/break-spaces/pre-line behaviors
+ #[derive(Debug, Clone, Copy, PartialEq, Hash, Eq, PartialOrd, Ord, Default)]
+ pub enum WhiteSpaceMode {
+     #[default]
+@@ -2490,6 +2492,7 @@ pub struct InlineBreak {
+     pub content_index: usize,
+ }
+ 
++// +spec:line-breaking:d70ffd - Defines forced line break (Hard) vs soft wrap break (Soft) types
+ #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+ pub enum BreakType {
+     Soft,   // Soft wrap break: UA creates unforced line breaks to fit content within the measure
+-- 
+2.39.5 (Apple Git-154)
+

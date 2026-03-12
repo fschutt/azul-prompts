@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=41
+elapsed_secs=249
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:00a918`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: Abstract-to-physical mappings (block-start/end, inline-start/end → top/right/bottom/left based on writing-mode) are already correctly implemented via `EdgeSizes::main_start/main_end/cross_start/cross_end` and the `LogicalSize`/`LogicalPosition` main/cross methods; added spec marker at the primary site.

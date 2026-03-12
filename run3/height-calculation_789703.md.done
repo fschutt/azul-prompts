@@ -1,0 +1,16 @@
+action=COMPLETED
+patches=0
+slot=3
+elapsed_secs=64
+
+--- AGENT OUTPUT ---
+The spec paragraph is:
+
+> Note: level 3 of CSS will probably include a property to select which measure of the font is used for the content height.
+
+This is a **non-normative note** — it's a forward-looking remark about future CSS specs, not a requirement to implement. It describes no behavior, no algorithm, and no property that exists in CSS 2.2.
+
+**TAG**: `height-calculation:789703`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is a non-normative note about a potential future CSS3 property, not a requirement to implement.

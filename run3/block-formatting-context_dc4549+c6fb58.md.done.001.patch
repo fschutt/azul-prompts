@@ -1,0 +1,39 @@
+From b04b3feca65c08a69af44e501fb7462fcff8d99a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:38:57 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate writing mode
+ dimension swap and text-combine compression
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 1 +
+ layout/src/text3/cache.rs    | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 86739fe0c..cf567f806 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1570,6 +1570,7 @@ pub fn calculate_used_size_for_node(
+         }
+     };
+ 
++    // +spec:block-formatting-context:c6fb58 - vertical writing modes swap layout dimensions
+     // Step 5: Map the resolved physical dimensions to logical dimensions.
+     //
+     // CSS Writing Modes Level 4:
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..d99c5d92e 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5790,6 +5790,7 @@ pub fn shape_visual_items<T: ParsedFontTrait>(
+                     })
+                     .collect::<Vec<_>>();
+ 
++                // +spec:block-formatting-context:dc4549 - text-combine-upright compression: UA may scale composition to match 水 advance height
+                 let total_width: f32 = shaped_glyphs.iter().map(|g| g.advance + g.kerning).sum();
+                 let bounds = Rect {
+                     x: 0.0,
+-- 
+2.39.5 (Apple Git-154)
+

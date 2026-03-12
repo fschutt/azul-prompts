@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=30
+elapsed_secs=180
+
+--- AGENT OUTPUT ---
+- **intrinsic-sizing:aede2a** — **ANNOTATED** — `layout/src/solver3/sizing.rs` — Min-content/max-content contributions are implemented via `AvailableSpace::MinContent` (zero-sized CB) and `AvailableSpace::MaxContent` (infinitely-sized CB) in `calculate_ifc_root_intrinsic_sizes`, matching the spec's "hypothetical auto-sized float" model.
+
+- **intrinsic-sizing:99acd7** — **NOT_APPLICABLE** — none — This is a "UA may" optional clause about enforcing minimum sizes on form controls for usability; falls under UA defaults that this layout engine does not manage.

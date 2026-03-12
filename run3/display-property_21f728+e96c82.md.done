@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=23
+elapsed_secs=161
+
+--- AGENT OUTPUT ---
+**`display-property:21f728`** — **ACTION**: `ANNOTATED` — **FILES**: `layout/src/solver3/fc.rs` — Vertical-align shorthand for inline-level box alignment is fully implemented with all CSS 2.2 values mapped at fc.rs:2862.
+
+**`display-property:e96c82`** — **ACTION**: `ANNOTATED` — **FILES**: `layout/src/solver3/fc.rs` — Inline formatting context (flow of elements/text into lines with block-axis alignment) is implemented via `layout_ifc` at fc.rs:2158.

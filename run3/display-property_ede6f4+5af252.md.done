@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=17
+elapsed_secs=237
+
+--- AGENT OUTPUT ---
+**display-property:ede6f4** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Introductory paragraph describing inline layout module; IFC implementation exists at the annotated site.
+
+**display-property:5af252** — `ANNOTATED` — `layout/src/solver3/fc.rs` — initial-letter bidi fallback condition; the code reads initial-letter at container level (line 3003) but the bidi edge case cannot arise since bidi reordering doesn't reposition inline boxes in this engine yet.

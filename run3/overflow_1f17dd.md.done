@@ -1,0 +1,16 @@
+action=COMPLETED
+patches=0
+slot=1
+elapsed_secs=66
+
+--- AGENT OUTPUT ---
+The spec paragraph is:
+
+> **Note**: This can lead to the element overflowing. It is not recommended to use percentage indents and intrinsic sizing together.
+
+This is a **non-normative note** — it's informational guidance about `text-indent` with percentage values and intrinsic sizing. It doesn't prescribe any specific behavior that needs implementing; it's just warning authors. There's no code requirement here.
+
+**TAG**: `overflow:1f17dd`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is a non-normative note warning CSS authors about percentage text-indent with intrinsic sizing — no implementation requirement.

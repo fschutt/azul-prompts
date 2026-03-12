@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=17
+elapsed_secs=139
+
+--- AGENT OUTPUT ---
+**TAG**: `block-formatting-context:861155`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: Vertical-align property handling for inline-level elements within line boxes is already fully implemented in `calculate_line_metrics()` with all CSS 2.2 §10.8.1 values (baseline, top, middle, bottom, sub, super, text-top, text-bottom, length, percentage); added marker comment.

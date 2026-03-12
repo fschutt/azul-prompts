@@ -1,0 +1,39 @@
+From 608c93ccf93305797012e4b07ce340e059b82105 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 06:57:49 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate vertical text
+ orientation and line-relative directions
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 1 +
+ layout/src/text3/cache.rs      | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index df3fb6ed8..2cd3ea605 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -53,6 +53,7 @@ impl EdgeSizes {
+         self.top + self.bottom
+     }
+ 
++    // +spec:block-formatting-context:a49f9e - line-relative directions mapped via writing mode
+     /// Returns the size of the edge at the start of the main/block axis.
+     pub fn main_start(&self, wm: LayoutWritingMode) -> f32 {
+         match wm {
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..3c8bdee40 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -2559,6 +2559,7 @@ pub enum TextAlign {
+     JustifyAll, // Justify including last line
+ }
+ 
++// +spec:block-formatting-context:458d31 - vertical text orientation: upright for horizontal scripts, intrinsic for vertical scripts
+ // Vertical text orientation for individual characters
+ #[derive(Debug, Clone, Copy, PartialEq, Default, Eq, PartialOrd, Ord, Hash)]
+ pub enum TextOrientation {
+-- 
+2.39.5 (Apple Git-154)
+

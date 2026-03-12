@@ -1,0 +1,47 @@
+From 896cdcdd6169eab8dab91a6d2ac0704ed5e8a741 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:23:00 +0100
+Subject: [PATCH] spec(intrinsic-sizing): annotate existing intrinsic sizing
+ implementation
+
+Mark the primary implementation sites for three css-sizing-3 spec paragraphs:
+- 560697: shrink-to-fit width = clamp(min-content, stretch-fit, max-content)
+- ed72bb: intrinsic contributions based on outer size, auto margins as zero
+- ae8beb: min-content/max-content defined via zero/infinite containing block
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..72032c1f6 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -414,6 +414,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+         // Get pre-loaded fonts from font manager
+         let loaded_fonts = self.ctx.font_manager.get_loaded_fonts();
+ 
++        // +spec:intrinsic-sizing:ae8beb - min-content = zero-width CB, max-content = infinite-width CB
+         // Layout with "min-content" constraints (wrap at every opportunity)
+         let min_fragments = vec![LayoutFragment {
+             id: "min".to_string(),
+@@ -522,6 +523,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+ 
+         for &child_index in tree.children(node_index) {
+             if let Some(child_intrinsic) = child_intrinsics.get(&child_index) {
++                // +spec:intrinsic-sizing:ed72bb - intrinsic contributions based on outer size, auto margins as zero
+                 // are based on the outer size of the box (margin-box). Add the child's margin,
+                 // border, and padding to its intrinsic content size. Auto margins are treated
+                 // as zero for this purpose.
+@@ -1262,6 +1264,7 @@ pub fn calculate_used_size_for_node(
+                 // The intrinsic sizes were already computed with the 300px fallback per §10.3.2.
+                 intrinsic.max_content_width
+             }
++            // +spec:intrinsic-sizing:560697 - shrink-to-fit = clamp(min-content, stretch-fit, max-content)
+             else if get_float(styled_dom, id, node_state).unwrap_or(LayoutFloat::None) != LayoutFloat::None {
+                 // CSS 2.2 §10.3.5: For floats, auto width = shrink-to-fit
+                 // shrink-to-fit = min(max(preferred minimum width, available width), preferred width)
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=116
+
+--- AGENT OUTPUT ---
+**floats:3d89d8** — `ANNOTATED` — `layout/src/solver3/fc.rs` — `position_float()` loop already shifts the float downward when insufficient horizontal room, matching spec requirement.
+
+**floats:2cec1b** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Float property check at BFC child iteration already selects the float positioning algorithm per spec.

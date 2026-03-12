@@ -1,0 +1,16 @@
+action=COMPLETED
+patches=0
+slot=38
+elapsed_secs=140
+
+--- AGENT OUTPUT ---
+The spec paragraph (17.6.2) describes the collapsing border model for tables — computing collapsed border widths and the border conflict resolution algorithm. The codebase currently reads `border-collapse` property but when it's `Collapse`, no special handling occurs (the `Separate` case is handled, but `Collapse` is essentially a no-op fallthrough).
+
+This paragraph is fundamentally about **table layout** behavior, not about overflow. It was matched to "overflow" only because one sentence mentions "overflow" in passing ("Any borders that spill into the margin are taken into account when determining if the table overflows some ancestor"). The entire border conflict resolution algorithm, the half-border-width computation, and the collapsing border model itself are table-layout features.
+
+Implementing the full collapsing border conflict resolution algorithm would be a major table-layout change (a tier-5 feature per the skill tree), not an overflow feature. The overflow-related sentence is just noting that spilled borders count for overflow — which is the default behavior for any content that extends into the margin area.
+
+**TAG**: `overflow:c8b3bd`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes the table collapsing border model (section 17.6.2) and border conflict resolution rules, which is a table-layout feature; it was matched to overflow only via an incidental keyword mention about borders spilling into margins affecting overflow, which is default box-model behavior.

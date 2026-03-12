@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=21
+elapsed_secs=174
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:6feb32`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Overflow values (visible/hidden/clip/scroll/auto) and their formatting-context/scroll-container behavior are already correctly implemented; added marker at the BFC establishment check where `clip` is correctly excluded.

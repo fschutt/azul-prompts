@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=27
+elapsed_secs=222
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-formatting-context:cb2a20`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/pagination.rs`
+- **DESCRIPTION**: Added spec marker at the monolithic content handling in pagination — initial letter boxes should be classified as monolithic during fragmentation, and lines alongside them should avoid breaks (like widows/orphans), though the classification path from IFC to pagination is not yet wired up.

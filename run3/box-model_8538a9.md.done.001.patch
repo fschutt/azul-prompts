@@ -1,0 +1,26 @@
+From c00e81183e98b92b9656beef56260664f3bf6786 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:21:16 +0100
+Subject: [PATCH] spec(box-model): annotate internal table elements margin
+ suppression
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..b03ae6ea8 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1884,6 +1884,7 @@ fn collect_box_props(
+         left: to_pixel_value(border_left_mv),
+     };
+ 
++    // +spec:box-model:8538a9 - Internal table elements do not have margins (CSS 2.2 §17.5)
+     // "These boxes have content and borders and cells have padding as well.
+     //  Internal table elements do not have margins."
+     let display_type = get_display_type(styled_dom, dom_id);
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=116
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:159830`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: The `get_containing_block_for_node` function already correctly implements the containing block chain (parent content-box for in-flow elements, viewport as initial containing block for root).

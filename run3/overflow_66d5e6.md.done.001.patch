@@ -1,0 +1,90 @@
+From 569c20ab46e655d3d59ed8b78b02a7c9315d6738 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:16:59 +0100
+Subject: [PATCH] spec(overflow): implement visibility:hidden skip in display
+ list painting
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+CSS 2.2 §11.2: Elements with visibility:hidden are invisible but still
+affect layout. Skip painting background/border/content for hidden nodes,
+while still recursing into children (which may have visibility:visible).
+
++spec:overflow:66d5e6
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 35 ++++++++++++++++++++++++++++--
+ 1 file changed, 33 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..8bc7007f2 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -53,8 +53,8 @@ use crate::{
+             get_background_color, get_background_contents, get_border_info, get_border_radius,
+             get_break_after, get_break_before, get_caret_style, get_overflow_x, get_overflow_y,
+             get_scrollbar_info_from_layout, get_scrollbar_style, get_selection_style,
+-            get_style_border_radius, get_z_index, is_forced_page_break, BorderInfo, CaretStyle,
+-            ComputedScrollbarStyle, SelectionStyle,
++            get_style_border_radius, get_visibility, get_z_index, is_forced_page_break,
++            BorderInfo, CaretStyle, ComputedScrollbarStyle, MultiValue, SelectionStyle,
+         },
+         layout_tree::{LayoutNode, LayoutTree},
+         positioning::get_position_type,
+@@ -1474,6 +1474,26 @@ where
+             .unwrap_or_default()
+     }
+ 
++    // +spec:overflow:66d5e6 - visibility:hidden makes box invisible but still affects layout
++    /// Returns true if the node has visibility:hidden or visibility:collapse (non-table).
++    /// Descendants with visibility:visible are still painted (checked per-node).
++    fn is_node_hidden(&self, node_index: usize) -> bool {
++        use azul_css::props::style::effects::StyleVisibility;
++        let node = match self.positioned_tree.tree.get(node_index) {
++            Some(n) => n,
++            None => return false,
++        };
++        let dom_id = match node.dom_node_id {
++            Some(id) => id,
++            None => return false,
++        };
++        let node_state = self.get_styled_node_state(dom_id);
++        match get_visibility(self.ctx.styled_dom, dom_id, &node_state) {
++            MultiValue::Exact(StyleVisibility::Hidden) | MultiValue::Exact(StyleVisibility::Collapse) => true,
++            _ => false,
++        }
++    }
++
+     /// Gets the cursor type for a text node from its CSS properties.
+     /// Defaults to Text (I-beam) cursor if no explicit cursor is set.
+     fn get_cursor_type_for_text_node(&self, node_id: NodeId) -> CursorType {
+@@ -2570,6 +2590,12 @@ where
+             }
+         }
+ 
++        // CSS 2.2 §11.2: visibility:hidden — box is invisible but still affects layout.
++        // Skip painting background/border for hidden nodes.
++        if self.is_node_hidden(node_index) {
++            return Ok(());
++        }
++
+         // Skip inline and inline-block elements ONLY if they participate in an IFC (Inline Formatting Context).
+         // In Flex or Grid containers, inline-block elements are treated as flex/grid items and must be painted here.
+         // Inline elements participate in inline formatting context and their backgrounds
+@@ -2884,6 +2910,11 @@ where
+         builder: &mut DisplayListBuilder,
+         node_index: usize,
+     ) -> Result<()> {
++        // CSS 2.2 §11.2: visibility:hidden — skip painting content for hidden nodes.
++        if self.is_node_hidden(node_index) {
++            return Ok(());
++        }
++
+         let node = self
+             .positioned_tree
+             .tree
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=40
+elapsed_secs=111
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:ea615c`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Inline box splitting across line boxes is already implemented in `break_one_line` / `perform_fragment_layout`; added spec marker at the primary call site.

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=98
+
+--- AGENT OUTPUT ---
+- **TAG**: `font-metrics:aa21f7`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The `vertical-align: sub` behavior (lower baseline to subscript position) is already implemented at line 7367 using a 0.3× line-ascent offset, which is a valid UA-discretionary interpretation of "proper position for subscripts".

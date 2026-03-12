@@ -1,0 +1,15 @@
+action=ANNOTATED
+patches=1
+slot=9
+elapsed_secs=139
+
+--- AGENT OUTPUT ---
+**TAG**: `intrinsic-sizing:407d8b`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: Hanging glyphs are not counted in intrinsic sizing — `is_hanging_punctuation` exists but is not used in line measurement, so behavior is correct by omission.
+
+**TAG**: `intrinsic-sizing:57e02d`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: Hyphenation opportunities are already considered during min-content sizing — the hyphenator is passed to `break_one_line` regardless of whether the layout is min-content or definite.

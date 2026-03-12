@@ -1,0 +1,10 @@
+action=COMPLETED
+patches=0
+slot=15
+elapsed_secs=67
+
+--- AGENT OUTPUT ---
+**TAG**: `block-formatting-context:a607d4`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes OpenType vertical font features (glyph rotation/substitution for vertical typesetting) which is a font shaping concern handled by the text shaping engine, not by the CSS layout solver.

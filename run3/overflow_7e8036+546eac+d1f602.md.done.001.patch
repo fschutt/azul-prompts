@@ -1,0 +1,106 @@
+From db61ea7d9dbfab9e41a9747189fad8281b3a93db Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:13:53 +0100
+Subject: [PATCH] spec(overflow): implement scrollbar-gutter space reservation
+ and annotate BFC establishment
+
+Integrate scrollbar-gutter property into scrollbar space reservation logic:
+- scrollbar-gutter: stable reserves gutter for scroll containers (overflow: auto/scroll/hidden)
+  even when not overflowing
+- scrollbar-gutter: stable both-edges reserves on both inline edges (2x width)
+- Annotate overflow-based BFC establishment for spec traceability
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 50 +++++++++++++++++++++++++++++-----------
+ 1 file changed, 37 insertions(+), 13 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..f248bdd80 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -813,6 +813,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         constraints.available_size
+     };
+ 
++    // +spec:overflow:7e8036 - scrollbar-gutter interaction with overflow for reserving scrollbar space
+     // Reserve space for vertical scrollbar when appropriate.
+     //
+     // - overflow: scroll  → ALWAYS reserve (CSS spec: scrollbar always shown)
+@@ -823,6 +824,9 @@ fn layout_bfc<T: ParsedFontTrait>(
+     //   `reflow_needed_for_scrollbars = true`, triggering a second pass where
+     //   `node.scrollbar_info.needs_vertical == true` and space IS reserved.
+     //   The merge uses `||` (keep once detected), preventing cross-frame jitter.
++    // - scrollbar-gutter: stable → ALWAYS reserve gutter for scroll containers
++    //   (overflow: auto/scroll/hidden), even if not overflowing
++    // - scrollbar-gutter: stable both-edges → reserve on both inline edges
+     let scrollbar_reservation = node
+         .dom_node_id
+         .map(|dom_id| {
+@@ -835,23 +839,42 @@ fn layout_bfc<T: ParsedFontTrait>(
+                 .unwrap_or_default();
+             let overflow_y =
+                 crate::solver3::getters::get_overflow_y(ctx.styled_dom, dom_id, &styled_node_state);
++            let scrollbar_gutter =
++                crate::solver3::getters::get_scrollbar_gutter(ctx.styled_dom, dom_id, &styled_node_state);
+             use azul_css::props::layout::LayoutOverflow;
+-            match overflow_y.unwrap_or_default() {
+-                LayoutOverflow::Scroll => {
+-                    crate::solver3::getters::get_layout_scrollbar_width_px(ctx, dom_id, &styled_node_state)
++            use azul_css::props::layout::StyleScrollbarGutter;
++
++            let gutter = scrollbar_gutter.unwrap_or(StyleScrollbarGutter::Auto);
++            let sb_width = crate::solver3::getters::get_layout_scrollbar_width_px(ctx, dom_id, &styled_node_state);
++
++            // With scrollbar-gutter: stable, always reserve gutter space for
++            // scroll containers (overflow: auto, scroll, or hidden)
++            let reserve_via_gutter = matches!(gutter, StyleScrollbarGutter::Stable | StyleScrollbarGutter::StableBothEdges)
++                && matches!(
++                    overflow_y.unwrap_or_default(),
++                    LayoutOverflow::Auto | LayoutOverflow::Scroll | LayoutOverflow::Hidden
++                );
++
++            if reserve_via_gutter {
++                // stable both-edges: reserve on both sides (double the width)
++                if matches!(gutter, StyleScrollbarGutter::StableBothEdges) {
++                    sb_width * 2.0
++                } else {
++                    sb_width
+                 }
+-                LayoutOverflow::Auto => {
+-                    let already_needs = node.scrollbar_info
+-                        .as_ref()
+-                        .map(|s| s.needs_vertical)
+-                        .unwrap_or(false);
+-                    if already_needs {
+-                        crate::solver3::getters::get_layout_scrollbar_width_px(ctx, dom_id, &styled_node_state)
+-                    } else {
+-                        0.0
++            } else {
++                // Fall back to overflow-based reservation
++                match overflow_y.unwrap_or_default() {
++                    LayoutOverflow::Scroll => sb_width,
++                    LayoutOverflow::Auto => {
++                        let already_needs = node.scrollbar_info
++                            .as_ref()
++                            .map(|s| s.needs_vertical)
++                            .unwrap_or(false);
++                        if already_needs { sb_width } else { 0.0 }
+                     }
++                    _ => 0.0,
+                 }
+-                _ => 0.0,
+             }
+         })
+         .unwrap_or(0.0);
+@@ -2568,6 +2591,7 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+         return true;
+     }
+ 
++    // +spec:overflow:546eac - overflow != visible/clip on block box establishes independent formatting context
+     // 5. Block boxes with overflow other than 'visible' or 'clip' establish BFC
+     // Note: 'clip' does NOT establish BFC per CSS Overflow Module Level 3
+     let overflow_x = get_overflow_x(ctx.styled_dom, dom_id, node_state);
+-- 
+2.39.5 (Apple Git-154)
+

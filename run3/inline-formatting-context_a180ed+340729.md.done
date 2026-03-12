@@ -1,0 +1,15 @@
+action=ANNOTATED
+patches=1
+slot=29
+elapsed_secs=183
+
+--- AGENT OUTPUT ---
+**TAG**: `inline-formatting-context:a180ed`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/fc.rs`
+**DESCRIPTION**: IFC establishment and line box fragmentation with baseline alignment is already implemented via `layout_ifc` dispatched from `FormattingContext::Inline`.
+
+**TAG**: `inline-formatting-context:340729`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: Alignment-baseline handling exists in the `VerticalAlign` enum with baseline/top/bottom/middle/sub/super/offset support; advanced baselines (ideographic-under, central, mathematical) from CSS Inline 3 are not yet implemented but are rarely needed.

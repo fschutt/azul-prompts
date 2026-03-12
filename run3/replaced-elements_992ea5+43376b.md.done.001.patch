@@ -1,0 +1,41 @@
+From 8cd7f307cdb9007a4e7412175dece7749cff734b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:44:56 +0100
+Subject: [PATCH] spec(replaced-elements): annotate inline/block replaced
+ element width rules
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark existing implementations of CSS 2.2 §10.3.4 (block-level replaced
+elements use inline replaced width rules) and §10.3.2 (300px fallback
+with 2:1 ratio when no intrinsic dimensions).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..faa730a2b 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -217,6 +217,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+                     // Has intrinsic height but no width — use initial CB inline dimension
+                     (self.ctx.viewport_size.width, size.height)
+                 } else {
++                    // +spec:replaced-elements:43376b - 300px fallback with 2:1 ratio for replaced elements
+                     // No intrinsic dimensions — cap at 300x150 per CSS 2.2 §10.3.2
+                     let w = self.ctx.viewport_size.width.min(300.0);
+                     (w, w / 2.0)
+@@ -1256,6 +1257,7 @@ pub fn calculate_used_size_for_node(
+         LayoutWidth::Auto => {
+             // CSS 2.2 §10.3.2: If 'width' has a computed value of 'auto', and the element
+             // has an intrinsic width, then that intrinsic width is the used value of 'width'.
++            // +spec:replaced-elements:992ea5 - block-level replaced elements use inline replaced width rules
+             // §10.3.4: "The used value of 'width' is determined as for inline replaced elements."
+             if is_replaced {
+                 // For replaced elements (inline or block-level), auto width = intrinsic width.
+-- 
+2.39.5 (Apple Git-154)
+

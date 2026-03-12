@@ -1,0 +1,8 @@
+action=ANNOTATED
+patches=1
+slot=26
+elapsed_secs=252
+
+--- AGENT OUTPUT ---
+- **table-layout:21053b**: `ANNOTATED` — `layout/src/solver3/fc.rs` — Border conflict resolution with `hidden` suppressing all borders and style priority ordering already correctly implemented in `resolve_conflict()`.
+- **table-layout:076617**: `ANNOTATED` — `layout/src/solver3/fc.rs` — Same function covers the full conflict resolution algorithm and border style semantics (hidden inhibits, inset/outset rendering equivalence is paint-level, not layout).

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=9
+elapsed_secs=137
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:f01a81`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Marked the bidi string construction site where `unicode-bidi: bidi-override` should insert LRO/RLO/PDF characters; the `unicode_bidi` crate handles the algorithm but the CSS property isn't yet wired in to prepend override characters.

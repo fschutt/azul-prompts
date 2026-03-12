@@ -1,0 +1,10 @@
+action=IMPLEMENTED
+patches=1
+slot=5
+elapsed_secs=363
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:efe07e`
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/display_list.rs`
+- **DESCRIPTION**: Added visibility checks in `paint_node_background_and_border` and `paint_node_content` to skip painting for `visibility: hidden` elements while preserving layout participation and allowing visible descendants to paint.

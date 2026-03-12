@@ -1,0 +1,36 @@
+From 967ac3a2ddc541f75c3020baa1d64beb25a9365e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:16:15 +0100
+Subject: [PATCH] spec(overflow): annotate overflow clipping implementation for
+ spec 8098ec
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The display list push_node_clips function correctly handles overflow
+clipping/scrolling per CSS 2.2 §11.1.1. Absolutely positioned elements
+whose containing block is outside the scroller are not affected by the
+scroll, which is inherently correct through the containing block logic
+in positioning.rs. The legacy clip property (§11.1.2) is superseded by
+clip-path which is already implemented.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..77039f341 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -2341,6 +2341,7 @@ where
+         }
+     }
+ 
++    // +spec:overflow:8098ec - overflow clipping/scrolling; abs-pos elements with containing block outside scroller are not scrolled
+     /// Checks if a node requires clipping or scrolling and pushes the appropriate commands.
+     /// Returns true if any command was pushed.
+     ///
+-- 
+2.39.5 (Apple Git-154)
+

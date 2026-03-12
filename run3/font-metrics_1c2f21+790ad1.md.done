@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=32
+elapsed_secs=249
+
+--- AGENT OUTPUT ---
+**font-metrics:1c2f21** — ACTION: `IMPLEMENTED` — FILES: `layout/src/text3/cache.rs` — Added `cap_height` and `x_height` fields to `LayoutFontMetrics` with extraction from OS/2 table data and scaled accessor methods, as required for drop initial cap-height alignment.
+
+**font-metrics:790ad1** — ACTION: `ANNOTATED` — FILES: `layout/src/text3/cache.rs` — `InitialLetter` struct already uses integral line count (`size`/`sink`) to maintain baseline grids as the spec note describes; added marker comment.

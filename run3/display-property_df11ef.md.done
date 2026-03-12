@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=30
+elapsed_secs=158
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:df11ef`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The bidi treatment of atomic inlines as neutral characters (U+FFFC) was already implemented at line 5216; added spec marker comment.

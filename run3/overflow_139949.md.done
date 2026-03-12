@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=3
+elapsed_secs=69
+
+--- AGENT OUTPUT ---
+This spec paragraph is about **rendering control characters as visible glyphs** (Unicode Cc category). It's from CSS Text 3, section "White Space Processing & Control Characters", matched to "overflow" only via the keyword "visible."
+
+This is a **text rendering/shaping** concern — how the font/glyph system synthesizes visible representations for control characters. The azul layout engine delegates font shaping to external libraries (HarfBuzz/platform text APIs) and doesn't implement glyph synthesis for individual Unicode categories at the layout solver level.
+
+**TAG**: `overflow:139949`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes glyph synthesis for Unicode control characters (Cc category), which is a font/text-shaping responsibility handled by HarfBuzz and platform text APIs, not by the CSS layout solver.

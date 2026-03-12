@@ -1,0 +1,27 @@
+From cf6bbf86a022c7f125b8e5ebcb5412aed5348843 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:51:14 +0100
+Subject: [PATCH] spec(table-layout): annotate display-internal table display
+ types
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/layout/display.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/css/src/props/layout/display.rs b/css/src/props/layout/display.rs
+index 9600b8bad..dc3e9764c 100644
+--- a/css/src/props/layout/display.rs
++++ b/css/src/props/layout/display.rs
+@@ -20,7 +20,7 @@ pub enum LayoutDisplay {
+     Flex,
+     InlineFlex,
+ 
+-    // Table layout
++    // +spec:table-layout:6cc828 - <display-internal> and <display-legacy> table display types
+     Table,
+     InlineTable,
+     TableRowGroup,
+-- 
+2.39.5 (Apple Git-154)
+

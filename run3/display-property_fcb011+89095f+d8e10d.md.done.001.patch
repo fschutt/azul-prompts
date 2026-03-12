@@ -1,0 +1,40 @@
+From 810035c4ee27e0b02a522395ed81a6433f7aeb24 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:09:08 +0100
+Subject: [PATCH] spec(display-property): annotate unicode-bidi and atomic
+ inline baseline spec coverage
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 1 +
+ layout/src/text3/cache.rs | 2 ++
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..f7b05a8c1 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -6106,6 +6106,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+             tree.get_mut(child_index).unwrap().used_size = Some(final_size);
+ 
+             // align the bottom margin edge with the parent's baseline"
++            // +spec:display-property:d8e10d - atomic inline baseline synthesis (alphabetic at under margin edge)
+             // CSS 2.2 § 10.8.1: For inline-block elements, the baseline is the baseline of the
+             // last line box in the normal flow, unless it has no in-flow line boxes, in which
+             // case the baseline is the bottom margin edge.
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..6561a9871 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5214,6 +5214,8 @@ pub fn reorder_logical_items(
+     let mut item_map = Vec::new();
+     for (idx, item) in logical_items.iter().enumerate() {
+         // are treated as neutral characters in the bidi algorithm. Replaced elements with
++        // +spec:display-property:fcb011 - unicode-bidi values on inline boxes insert bidi control codes
++        // +spec:display-property:89095f - isolate/bidi-override/isolate-override/plaintext semantics
+         // display:inline are also neutral unless unicode-bidi != normal (not yet implemented).
+         // U+FFFC (OBJECT REPLACEMENT CHARACTER) is a neutral bidi character.
+         let text = match item {
+-- 
+2.39.5 (Apple Git-154)
+

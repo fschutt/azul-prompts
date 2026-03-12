@@ -1,0 +1,33 @@
+From 5c2d18bb4d576026b3ec3523f33413055ba8ed77 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:13:04 +0100
+Subject: [PATCH] spec(overflow): annotate fixed table layout overflow clipping
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The spec paragraph (17.5.2.1) describes fixed and automatic table layout
+algorithms. The overflow-relevant requirement — cells use the overflow
+property to clip overflowing content — is handled by the general overflow
+mechanism already in place.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..3ab460fe3 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -4298,6 +4298,7 @@ fn analyze_table_row<T: ParsedFontTrait>(
+     Ok(())
+ }
+ 
++// +spec:overflow:66f584 - Fixed table layout: cells use overflow property to clip overflowing content
+ /// Calculate column widths using the fixed table layout algorithm
+ ///
+ /// CSS 2.2 Section 17.5.2.1: In fixed table layout, the horizontal layout
+-- 
+2.39.5 (Apple Git-154)
+

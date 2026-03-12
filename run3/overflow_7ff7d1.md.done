@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=32
+elapsed_secs=125
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:7ff7d1`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The hyphens property (none/manual/auto) is already fully implemented — CSS type, getter, and text layout integration all match the spec; added marker comment at the mapping site.

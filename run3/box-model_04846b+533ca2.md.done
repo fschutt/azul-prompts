@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=47
+elapsed_secs=186
+
+--- AGENT OUTPUT ---
+**TAG**: `box-model:533ca2` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/text3/glyphs.rs` | **DESCRIPTION**: The half-leading line box height model (line-fit-edge: leading default) is correctly implemented in `LineBoxMetrics::add_item` — inline box margins/padding/border don't affect line box height.
+
+**TAG**: `box-model:04846b` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/text3/glyphs.rs` | **DESCRIPTION**: The non-leading `line-fit-edge` modes (where margin/padding/border contribute to layout bounds) are not yet implemented, but the default `leading` mode is correct; annotated accordingly.

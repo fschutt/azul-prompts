@@ -1,0 +1,26 @@
+From 6deaf5969e0244ce8204b62748d80f89ef645a30 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:03:50 +0100
+Subject: [PATCH] spec(display-property): annotate dominant baseline alignment
+ for inline boxes
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..e0bdc2f9c 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1603,6 +1603,7 @@ impl Ord for ImageSource {
+ }
+ 
+ // CSS 2.2 §10.8.1 vertical-align property values
++// +spec:display-property:0b1deb - inline boxes use dominant baseline to align text and inline-level children
+ #[derive(Default, Debug, Clone, Copy, PartialEq, PartialOrd)]
+ pub enum VerticalAlign {
+     // Align baseline of box with baseline of parent box
+-- 
+2.39.5 (Apple Git-154)
+

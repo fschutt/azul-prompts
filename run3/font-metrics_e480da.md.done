@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=130
+
+--- AGENT OUTPUT ---
+- **TAG**: `font-metrics:e480da`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/getters.rs`
+- **DESCRIPTION**: Line-height property is correctly implemented — `normal` defaults to `1.2 × font-size`, number/percentage/length resolves via `normalized() × font-size`, and half-leading is properly distributed in `glyphs.rs:650-656`.

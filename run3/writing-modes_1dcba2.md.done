@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=22
+elapsed_secs=268
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:1dcba2`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Non-normative note mapping CSS2.1 "available width" to inline-axis auto size; already correctly implemented via `available_width` + writing-mode-aware `inner_size`.

@@ -1,0 +1,10 @@
+action=IMPLEMENTED
+patches=1
+slot=10
+elapsed_secs=108
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:8f5473`
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/display_list.rs`
+- **DESCRIPTION**: Added `overflow-clip-margin` support to expand the clip rect outward when `overflow: clip` is used, with negative values clamped to zero per spec.

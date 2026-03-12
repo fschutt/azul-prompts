@@ -1,0 +1,96 @@
+From 274c852e29e968704365c24a80d9010284ae6360 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 11 Mar 2026 13:40:36 +0100
+Subject: [PATCH] =?UTF-8?q?spec(table-layout):=20blockify=20table-internal?=
+ =?UTF-8?q?=20display=20values=20per=20CSS=202.2=20=C2=A79.7?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+When an element is absolutely positioned, floated, or is the root element,
+table-internal display values (table-row, table-cell, etc.) should compute
+to 'block' per CSS 2.2 §9.7. Added blockify_display_css22() which handles
+this, and updated process_node to check position/float for blockification.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 48 +++++++++++++++++++++++++------
+ 1 file changed, 40 insertions(+), 8 deletions(-)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..36857393b 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -863,15 +863,23 @@ impl LayoutTreeBuilder {
+         let node_idx = self.create_node_from_dom(styled_dom, dom_id, parent_idx, debug_messages)?;
+         let raw_display = get_display_type(styled_dom, dom_id);
+ 
+-        // type is always blockified (CSS Display 3 §2.8)
+-        // (CSS Display 3 §2.7)
+-        let display_type = if parent_idx.is_none() {
++        // +spec:table-layout:cfc60a - CSS 2.2 §9.7: display/position/float interaction
++        // Blockify display when element is root, abs-positioned, floated, or flex/grid child
++        let is_root = parent_idx.is_none();
++        let is_abs_or_fixed = self.nodes.get(node_idx)
++            .map(|n| matches!(n.computed_style.position, LayoutPosition::Absolute | LayoutPosition::Fixed))
++            .unwrap_or(false);
++        let is_floated = self.nodes.get(node_idx)
++            .map(|n| !matches!(n.computed_style.float, LayoutFloat::None))
++            .unwrap_or(false);
++        let is_flex_grid_child = parent_idx
++            .and_then(|p| self.nodes.get(p).map(|n| matches!(n.formatting_context, FormattingContext::Flex | FormattingContext::Grid)))
++            .unwrap_or(false);
++
++        let display_type = if is_root || is_abs_or_fixed || is_floated {
++            blockify_display_css22(raw_display)
++        } else if is_flex_grid_child {
+             blockify_display(raw_display)
+-        } else if let Some(parent_fc) = parent_idx.and_then(|p| self.nodes.get(p).map(|n| &n.formatting_context)) {
+-            match parent_fc {
+-                FormattingContext::Flex | FormattingContext::Grid => blockify_display(raw_display),
+-                _ => raw_display,
+-            }
+         } else {
+             raw_display
+         };
+@@ -923,6 +931,7 @@ impl LayoutTreeBuilder {
+             | LayoutDisplay::ListItem => {
+                 self.process_block_children(styled_dom, dom_id, node_idx, debug_messages)?
+             }
++            // +spec:table-layout:360da0 - table display values cause table formatting behavior
+             LayoutDisplay::Table | LayoutDisplay::InlineTable => {
+                 self.process_table_children(styled_dom, dom_id, node_idx, debug_messages)?
+             }
+@@ -2217,6 +2226,29 @@ pub fn blockify_display(display: LayoutDisplay) -> LayoutDisplay {
+     }
+ }
+ 
++/// Blockify per CSS 2.2 §9.7 table (for abs-positioned, floated, or root elements).
++/// In addition to inline-level blockification, table-internal display values
++/// (table-row-group, table-column, table-column-group, table-header-group,
++/// table-footer-group, table-row, table-cell, table-caption) become `block`.
++pub fn blockify_display_css22(display: LayoutDisplay) -> LayoutDisplay {
++    match display {
++        LayoutDisplay::InlineTable => LayoutDisplay::Table,
++        LayoutDisplay::Inline
++        | LayoutDisplay::InlineBlock
++        | LayoutDisplay::TableRowGroup
++        | LayoutDisplay::TableColumn
++        | LayoutDisplay::TableColumnGroup
++        | LayoutDisplay::TableHeaderGroup
++        | LayoutDisplay::TableFooterGroup
++        | LayoutDisplay::TableRow
++        | LayoutDisplay::TableCell
++        | LayoutDisplay::TableCaption => LayoutDisplay::Block,
++        LayoutDisplay::InlineFlex => LayoutDisplay::Flex,
++        LayoutDisplay::InlineGrid => LayoutDisplay::Grid,
++        other => other,
++    }
++}
++
+ /// CSS Flexbox §3: flex items with table-internal display values
+ /// (table-cell, table-row, table-row-group, table-header-group, table-footer-group,
+ /// table-column, table-column-group, table-caption) are blockified to display:block
+-- 
+2.39.5 (Apple Git-154)
+

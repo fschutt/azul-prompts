@@ -1,0 +1,46 @@
+From f4da80671067f90a5a453a596b4f9dd097e458d5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:16:35 +0100
+Subject: [PATCH] spec(font-metrics): annotate half-leading and font metrics
+ implementation sites
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark the existing CSS 2.2 half-leading model implementation with spec
+tags for line-fit-edge text edge metrics (css-inline-3 §5.2).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs  | 1 +
+ layout/src/text3/glyphs.rs | 2 ++
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..152d2d699 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1101,6 +1101,7 @@ impl LayoutFontMetrics {
+     ///
+     /// Per CSS 2.2 §10.8.1: prefer OS/2 sTypoAscender/sTypoDescender,
+     /// fall back to HHEA Ascent/Descent if OS/2 metrics are absent.
++    // +spec:font-metrics:3dc8c1 - text-over/text-under baselines from font ascent/descent metrics
+     pub fn from_font_metrics(metrics: &azul_css::props::basic::FontMetrics) -> Self {
+         let ascent = metrics.s_typo_ascender
+             .as_option()
+diff --git a/layout/src/text3/glyphs.rs b/layout/src/text3/glyphs.rs
+index 9bc66c76f..e3ef16b15 100644
+--- a/layout/src/text3/glyphs.rs
++++ b/layout/src/text3/glyphs.rs
+@@ -647,6 +647,8 @@ impl LineBoxMetrics {
+     /// - `line_height`: the computed CSS `line-height` for this item
+     ///
+     /// Half-leading = (line_height - (ascent + descent)) / 2, added above and below.
++    // +spec:font-metrics:5c5f79 - leading value: ascent/descent plus positive half-leading sizes line box
++    // +spec:font-metrics:3d59af - leading value uses half-leading; margin/padding/border ignored for line box sizing
+     pub fn add_item(&mut self, ascent: f32, descent: f32, line_height: f32) {
+         let content_height = ascent + descent;
+         let half_leading = (line_height - content_height) / 2.0;
+-- 
+2.39.5 (Apple Git-154)
+

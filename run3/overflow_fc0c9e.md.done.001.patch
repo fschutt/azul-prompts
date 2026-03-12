@@ -1,0 +1,26 @@
+From c1d6ea90362a9c6ff23690fbb03db0a81b9e659c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:17:47 +0100
+Subject: [PATCH] spec(overflow): annotate abspos overconstrained case with
+ overflow safety spec tag
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..a846711fc 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -276,6 +276,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 // All three auto: set top to static position, height from content, solve for bottom
+                 final_pos.y = static_pos.y;
+             } else if !top_is_auto && !height_is_auto && !bottom_is_auto {
++                // +spec:overflow:fc0c9e - over-constrained abspos: auto margins minimize overflow (CSS2.1 equivalent of Box Alignment 3 safe alignment)
+                 // None are auto: over-constrained case
+                 let top_val = offsets.top.unwrap();
+                 let bottom_val = offsets.bottom.unwrap();
+-- 
+2.39.5 (Apple Git-154)
+

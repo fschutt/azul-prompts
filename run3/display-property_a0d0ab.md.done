@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=26
+elapsed_secs=208
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:a0d0ab`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The IFC height is already correctly computed as `frag_bounds.height` from text3, which represents the distance from the topmost to bottommost line box per CSS 2.2 § 10.6.7.

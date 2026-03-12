@@ -1,0 +1,42 @@
+From fce3bcb191ee4826fbc476831de2543f3a440402 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:11:00 +0100
+Subject: [PATCH] spec(intrinsic-sizing): annotate existing min/max-content and
+ fit-content implementations
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 8eae7dcbf..4eb6c53c2 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -395,6 +395,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+         }
+     }
+     
++    // +spec:intrinsic-sizing:ea2c2c - §5.1 min-content size = size as float with auto; max-content = no wrapping
+     /// Calculate intrinsic sizes for an IFC root (a block containing inline content).
+     /// This collects ALL inline descendants' text and measures it ONCE.
+     fn calculate_ifc_root_intrinsic_sizes(
+@@ -479,6 +480,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             .map(|l| l.bounds().width)
+             .unwrap_or(0.0);
+ 
++        // +spec:intrinsic-sizing:c587fd - §2.1 min-content block size = max-content block size for block containers/tables/inline boxes
+         // block axis. For block containers, tables, and inline boxes, this is equivalent
+         // to the max-content block size." So min_content_height = max_content_height.
+         let max_content_height = max_layout
+@@ -1377,6 +1379,7 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:intrinsic-sizing:1ce4fa - §3.2 min-content/max-content/fit-content() sizing values
+         LayoutWidth::MinContent => intrinsic.min_content_width,
+         LayoutWidth::MaxContent => intrinsic.max_content_width,
+         // css-sizing-3 §3.2: fit-content(<length-percentage>) = min(max-content, max(min-content, <length-percentage>))
+-- 
+2.39.5 (Apple Git-154)
+

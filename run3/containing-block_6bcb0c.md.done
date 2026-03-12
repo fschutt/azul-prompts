@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=117
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:6bcb0c`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The containing block for absolutely positioned elements is correctly formed by the padding edge of the nearest positioned ancestor (or the initial containing block/viewport if none), matching the spec; added marker comment at `find_absolute_containing_block_rect`.

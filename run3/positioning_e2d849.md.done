@@ -1,0 +1,10 @@
+action=COMPLETED
+patches=0
+slot=25
+elapsed_secs=55
+
+--- AGENT OUTPUT ---
+**TAG**: `positioning:e2d849`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph contains only W3C spec page JavaScript infrastructure (linking syntax generators and reference hint boilerplate), not CSS positioning requirements — it's spec metadata, not normative content.

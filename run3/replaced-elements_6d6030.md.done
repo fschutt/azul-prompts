@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=16
+elapsed_secs=273
+
+--- AGENT OUTPUT ---
+- **TAG**: `replaced-elements:6d6030`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: The spec paragraph is a non-normative note about extending intrinsic sizes to iframes; the actual replaced element intrinsic sizing (images with aspect ratio, 300x150 fallback per CSS 2.2 §10.3.2) is already correctly implemented at `sizing.rs:192-232`.

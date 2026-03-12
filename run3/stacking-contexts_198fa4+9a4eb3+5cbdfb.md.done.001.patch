@@ -1,0 +1,48 @@
+From a3bf498149beb19813dd61ec74089a1c5ea4d630 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:19:22 +0100
+Subject: [PATCH] spec(stacking-contexts): annotate painting order
+ implementation with spec tags
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The CSS 2.2 Appendix E painting order is already correctly implemented
+in generate_for_stacking_context: background/borders → negative z-index
+→ in-flow descendants → z-index:0/auto → positive z-index, with proper
+sorting by z-index then tree order.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..5d1c0f433 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -1775,6 +1775,7 @@ where
+         })
+     }
+ 
++    // +spec:stacking-contexts:5cbdfb - full CSS painting order (bg, neg-z, in-flow, z0, pos-z)
+     /// Recursively traverses the stacking context tree, emitting drawing commands to the builder
+     /// according to the CSS Painting Algorithm specification.
+     fn generate_for_stacking_context(
+@@ -1940,11 +1941,13 @@ where
+         // 4. Paint the in-flow descendants of the context root.
+         self.paint_in_flow_descendants(builder, context.node_index, &context.in_flow_children)?;
+ 
++        // +spec:stacking-contexts:9a4eb3 - z-index:auto/0 positioned descendants painted in tree order
+         // 5. Paint child stacking contexts with z-index: 0 / auto.
+         for child in context.child_contexts.iter().filter(|c| c.z_index == 0) {
+             self.generate_for_stacking_context(builder, child)?;
+         }
+ 
++        // +spec:stacking-contexts:198fa4 - positive z-index stacking contexts painted in z-index order then tree order
+         // 6. Paint child stacking contexts with positive z-indices.
+         let mut positive_z_children: Vec<_> = context
+             .child_contexts
+-- 
+2.39.5 (Apple Git-154)
+

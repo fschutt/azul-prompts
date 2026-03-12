@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=45
+elapsed_secs=85
+
+--- AGENT OUTPUT ---
+The `hanging-punctuation` CSS property exists in the codebase as a parsed property, but the spec paragraph is just a **note** (prefixed with "Note:") about how hanging punctuation can trigger overflow if there isn't sufficient padding. This is informational guidance, not a normative requirement that needs implementation.
+
+This paragraph is from `css-text-3.html`, not from the CSS Box Model spec (`CSS22/box.html`). It was matched to `box-model` via the keyword "padding" but it's actually about text-level hanging punctuation behavior. The note itself doesn't specify any algorithm or behavior to implement — it's just warning authors about a potential visual side effect.
+
+**TAG**: `box-model:63e37a`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is a non-normative note from CSS Text Level 3 about hanging-punctuation potentially causing overflow — it describes author guidance, not an implementable algorithm requirement.

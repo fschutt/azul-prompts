@@ -1,0 +1,8 @@
+action=ANNOTATED
+patches=1
+slot=45
+elapsed_secs=121
+
+--- AGENT OUTPUT ---
+- **containing-block:ebcd87** — `NOT_APPLICABLE` — Top layer is a browser UA concept (fullscreen/dialog); this UI toolkit doesn't implement a document top layer. Files: none.
+- **containing-block:899e47** — `ANNOTATED` — Fixed elements already use the viewport as their containing block (`positioning.rs:181`). Files: `layout/src/solver3/positioning.rs`.

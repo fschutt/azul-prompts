@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=133
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:455786`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/layout/overflow.rs`
+- **DESCRIPTION**: The `StyleOverflowClipMargin` type already correctly documents it applies only to `overflow: clip`; added spec marker confirming it has no effect on `hidden`/`scroll`.

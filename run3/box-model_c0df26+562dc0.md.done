@@ -1,0 +1,27 @@
+action=COMPLETED
+patches=0
+slot=39
+elapsed_secs=92
+
+--- AGENT OUTPUT ---
+The CSS properties exist. These paragraphs describe the detailed behavior of `initial-letter-wrap` and `inline-sizing` - both are Level 3 features whose layout logic is not implemented (marked as TODO). The paragraphs describe very specific wrapping behavior around drop cap glyphs.
+
+Given that:
+- The initial-letter feature is explicitly marked as "not implemented" (`TODO`)
+- Both paragraphs describe detailed sub-behaviors of initial letters / inline-sizing
+- The CSS types exist but the layout logic is stub/placeholder
+- These are niche CSS Inline Level 3 features - implementing them properly requires glyph outline extraction, shape wrapping, etc.
+
+The spec paragraphs are about initial-letter-wrap glyph exclusion areas and inline-sizing stretch behavior. These aren't core box-model features - they were matched via the "margin edge" keyword. The actual box model (content/padding/border/margin calculation) is already implemented. These paragraphs describe how initial letters and inline boxes interact with margin edges, which is tangential.
+
+Since these describe unimplemented initial-letter wrapping behavior that requires glyph outline support (shape-outside, shape-margin) which is far beyond the scope of a box-model annotation task, and the `inline-sizing` paragraph is primarily introductory text about drop caps:
+
+**box-model:c0df26** — `NOT_APPLICABLE`: Describes `initial-letter-wrap` glyph outline wrapping with `shape-outside`/`shape-margin` — requires shape/glyph APIs not present in this engine. This is a CSS Inline Level 3 at-risk feature, not core box model.
+
+**box-model:562dc0** — `NOT_APPLICABLE`: Describes `inline-sizing` property (stretching inline boxes to fill line boxes) plus introductory drop cap text. This is a CSS Inline Level 3 feature, not core box model margin/padding/border calculation.
+
+---
+
+**box-model:c0df26** | ACTION: `NOT_APPLICABLE` | FILES: none | Initial-letter-wrap glyph outline wrapping requires shape-outside/shape-margin APIs not present in this engine; this is a CSS Inline Level 3 at-risk feature, not core box model.
+
+**box-model:562dc0** | ACTION: `NOT_APPLICABLE` | FILES: none | Inline-sizing property (stretching inline boxes to fill line boxes) is a CSS Inline Level 3 feature about drop caps, not core box model margin/padding/border calculation.

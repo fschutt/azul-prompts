@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=29
+elapsed_secs=127
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:b73c50`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: The `process_block_children` function already correctly wraps consecutive inline-level children in anonymous block containers when mixed with block-level content; added marker comment.

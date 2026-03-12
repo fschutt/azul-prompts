@@ -1,0 +1,25 @@
+From e2eef5f104bad924a1ace95bbd2e72d7f5e9a294 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:16:01 +0100
+Subject: [PATCH] spec(floats): annotate clear property implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..a1be26e62 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -285,6 +285,7 @@ impl FloatingContext {
+         (available_cross_start, available_cross_end)
+     }
+ 
++    // +spec:floats:f9bef1 - clear property moves element below preceding floats
+     /// Returns the main-axis offset needed to be clear of floats of the given type.
+     // (clearance = amount to place border edge even with bottom outer edge of lowest
+     // float to be cleared); clearance can be negative per spec example 2
+-- 
+2.39.5 (Apple Git-154)
+

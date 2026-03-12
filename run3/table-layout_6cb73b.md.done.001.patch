@@ -1,0 +1,25 @@
+From e9cec9406d54b1a4dc8eb1f890db2ea9bbf5bc71 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:49:50 +0100
+Subject: [PATCH] spec(table-layout): annotate position:relative undefined for
+ table elements
+
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..e022e0be5 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -485,6 +485,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+             continue;
+         }
+ 
++        // +spec:table-layout:6cb73b - position:relative effect on table elements is undefined; skip them
+         {
+             use azul_css::props::layout::LayoutDisplay;
+             let display = get_display_property(ctx.styled_dom, node.dom_node_id);
+-- 
+2.39.5 (Apple Git-154)
+

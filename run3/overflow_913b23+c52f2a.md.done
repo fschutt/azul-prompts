@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=133
+
+--- AGENT OUTPUT ---
+**overflow:c52f2a** — `ANNOTATED` — `layout/src/solver3/display_list.rs` — Clipping region is already rounded to border-radius via `push_clip(clip_rect, border_radius)`.
+
+**overflow:913b23** — `ANNOTATED` — `layout/src/solver3/display_list.rs` — Same clip path handles the `clip` overflow case; `overflow-clip-margin` getter exists but expansion logic is not yet wired in (future refinement).

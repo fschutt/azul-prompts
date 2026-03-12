@@ -1,0 +1,15 @@
+action=ANNOTATED
+patches=1
+slot=24
+elapsed_secs=160
+
+--- AGENT OUTPUT ---
+**TAG**: `block-formatting-context:458d31`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: TextOrientation enum (Mixed/Upright/Sideways) and apply_text_orientation() already handle vertical text orientation per spec.
+
+**TAG**: `block-formatting-context:a49f9e`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/geometry.rs`
+**DESCRIPTION**: EdgeSizes::main_start/main_end/cross_start/cross_end already map physical edges to line-relative directions based on WritingMode.

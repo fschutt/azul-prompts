@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=15
+elapsed_secs=308
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:14e6f0`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: Block axis (`main_start`/`main_end`) correctly depends only on `writing_mode`, and inline axis positioning correctly uses both `writing_mode` and `direction` (in `positioning.rs:350-420`); added marker comment at the primary implementation site.

@@ -1,0 +1,18 @@
+action=COMPLETED
+patches=0
+slot=6
+elapsed_secs=44
+
+--- AGENT OUTPUT ---
+The spec paragraph `17b92e` is entirely about CSS **table layout** — table model, table width/height algorithms, border models, cell alignment, etc. This is not about inline formatting contexts at all (it was matched via keyword overlap on "horizontal" and "baseline").
+
+Table layout in this codebase is handled by the `Table` formatting context in `fc.rs`, but the spec content here describes the full CSS 2.2 table processing model (fixed/automatic table layout algorithms, border collapsing, caption positioning, etc.). This is a table-specific feature, not an IFC feature.
+
+Since this codebase does have its own table layout implementation (not delegated to Taffy), let me verify whether this broad introductory/overview paragraph has specific actionable requirements or is just metadata.
+
+The paragraph is essentially the **table of contents and introduction** of Chapter 17 — it describes what tables are, shows an HTML example, and mentions basic CSS rules like `th { text-align: center }`. It contains no specific normative layout requirements beyond what's covered by more specific table-related spec paragraphs.
+
+**TAG**: `inline-formatting-context:17b92e`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is the introductory/overview section of CSS 2.2 Chapter 17 (Tables) — it contains no normative inline formatting requirements; it's spec metadata describing the table chapter structure and a basic HTML example.

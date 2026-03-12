@@ -1,0 +1,27 @@
+From aa9a2a1ccdc1ca5810bd634ee26e4f193848f227 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:22:15 +0100
+Subject: [PATCH] spec(line-breaking): annotate word-wrap legacy alias for
+ overflow-wrap
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/property.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/css/src/props/property.rs b/css/src/props/property.rs
+index c9abba11e..00324216c 100644
+--- a/css/src/props/property.rs
++++ b/css/src/props/property.rs
+@@ -92,7 +92,7 @@ const CSS_PROPERTY_KEY_MAP: [(CssPropertyType, &'static str); 166] = [
+     (CssPropertyType::Hyphens, "hyphens"),
+     (CssPropertyType::WordBreak, "word-break"),
+     (CssPropertyType::OverflowWrap, "overflow-wrap"),
+-    (CssPropertyType::OverflowWrap, "word-wrap"),
++    (CssPropertyType::OverflowWrap, "word-wrap"), // +spec:line-breaking:45074d - word-wrap is legacy name alias for overflow-wrap
+     (CssPropertyType::LineBreak, "line-break"),
+     (CssPropertyType::ObjectFit, "object-fit"),
+     (CssPropertyType::ObjectPosition, "object-position"),
+-- 
+2.39.5 (Apple Git-154)
+

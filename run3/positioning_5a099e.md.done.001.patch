@@ -1,0 +1,25 @@
+From 259cf0c99a849f6f16b0940a894a79cedd4e0583 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 11 Mar 2026 13:36:22 +0100
+Subject: [PATCH] spec(positioning): annotate relative positioning overlap note
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..b6975c8e2 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -544,6 +544,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+         //   - In LTR: if both specified, `left` wins and `right` is ignored
+         //   - In RTL: if both specified, `right` wins and `left` is ignored
+ 
++        // +spec:positioning:5a099e - negative offsets can cause overlapping (no clamping applied)
+         // both auto → 0; one auto → negative of other; neither auto → bottom ignored (top wins)
+         // Vertical positioning: `top` takes precedence over `bottom`
+         if let Some(top) = offsets.top {
+-- 
+2.39.5 (Apple Git-154)
+

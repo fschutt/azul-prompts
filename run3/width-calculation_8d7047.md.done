@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=76
+
+--- AGENT OUTPUT ---
+- **TAG**: `width-calculation:8d7047`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Shrink-to-fit width formula is correctly implemented for floats (§10.3.5), abs-pos (§10.3.7), and inline-block (§10.3.9); added marker at the primary float case.

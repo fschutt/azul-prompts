@@ -1,0 +1,8 @@
+action=ANNOTATED
+patches=1
+slot=23
+elapsed_secs=98
+
+--- AGENT OUTPUT ---
+- **box-model:984243** — `ANNOTATED` — `layout/src/solver3/positioning.rs` — Horizontal constraint equation (left + margin-left + border-left-width + padding-left + width + padding-right + border-right-width + margin-right + right = CB width) already correctly implemented using border-box simplification.
+- **box-model:b4f5b3** — `ANNOTATED` — `layout/src/solver3/positioning.rs` — Vertical constraint equation (top + margin-top + border-top-width + padding-top + height + padding-bottom + border-bottom-width + margin-bottom + bottom = CB height) already correctly implemented with all six auto-value resolution rules.

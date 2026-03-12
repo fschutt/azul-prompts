@@ -1,0 +1,13 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=178
+
+--- AGENT OUTPUT ---
+**Summary:**
+
+- **`intrinsic-sizing:560697`**: **ANNOTATED** — FILES: `layout/src/solver3/sizing.rs` — Shrink-to-fit width formula (`clamp(min-content, stretch-fit, max-content)`) already correctly implemented for floats, abs-pos, and inline-block at the auto-width resolution site.
+
+- **`intrinsic-sizing:ed72bb`**: **ANNOTATED** — FILES: `layout/src/solver3/sizing.rs` — Intrinsic size contributions use outer box size (margin+border+padding added to content intrinsic) with auto margins treated as zero, already implemented in `calculate_block_intrinsic_sizes`.
+
+- **`intrinsic-sizing:ae8beb`**: **ANNOTATED** — FILES: `layout/src/solver3/sizing.rs` — Min-content and max-content sizes computed by laying out with `AvailableSpace::MinContent` (zero-width CB) and `AvailableSpace::MaxContent` (infinite-width CB) in `calculate_ifc_root_intrinsic_sizes`.

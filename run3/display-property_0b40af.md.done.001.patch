@@ -1,0 +1,75 @@
+From 00ad5964e2062534362852316c980c24234d97fa Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:28:59 +0100
+Subject: [PATCH] =?UTF-8?q?spec(display-property):=20implement=20display/p?=
+ =?UTF-8?q?osition/float=20interaction=20per=20CSS=202.2=20=C2=A79.7?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- In process_node: blockify display for floated and absolutely/fixed
+  positioned elements, not just root and flex/grid children
+- Per §9.7: when position is absolute/fixed, float computes to 'none'
+- Fix blockify_display in getters.rs: InlineBlock→FlowRoot (was Block),
+  add missing InlineGrid→Grid mapping
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/getters.rs     |  3 ++-
+ layout/src/solver3/layout_tree.rs | 22 ++++++++++++++++++++--
+ 2 files changed, 22 insertions(+), 3 deletions(-)
+
+diff --git a/layout/src/solver3/getters.rs b/layout/src/solver3/getters.rs
+index 4ed93a0bb..463096ab8 100644
+--- a/layout/src/solver3/getters.rs
++++ b/layout/src/solver3/getters.rs
+@@ -2014,9 +2014,10 @@ pub fn blockify_display(raw_display: LayoutDisplay) -> LayoutDisplay {
+     match raw_display {
+         // Inline-level display types become their block-level equivalents
+         LayoutDisplay::Inline => LayoutDisplay::Block,
+-        LayoutDisplay::InlineBlock => LayoutDisplay::Block,
++        LayoutDisplay::InlineBlock => LayoutDisplay::FlowRoot,
+         LayoutDisplay::InlineFlex => LayoutDisplay::Flex,
+         LayoutDisplay::InlineTable => LayoutDisplay::Table,
++        LayoutDisplay::InlineGrid => LayoutDisplay::Grid,
+         // Already block-level or internal table types are unchanged
+         other => other,
+     }
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..c36582a2e 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -863,10 +863,28 @@ impl LayoutTreeBuilder {
+         let node_idx = self.create_node_from_dom(styled_dom, dom_id, parent_idx, debug_messages)?;
+         let raw_display = get_display_type(styled_dom, dom_id);
+ 
+-        // type is always blockified (CSS Display 3 §2.8)
+-        // (CSS Display 3 §2.7)
++        // +spec:display-property:0b40af - display/position/float interaction per CSS 2.2 §9.7
++        // Blockification rules (CSS Display 3 §2.7):
++        // 1. Root element → blockify
++        // 2. position:absolute or position:fixed → float computes to 'none', blockify
++        // 3. float is not 'none' → blockify
++        // 4. Flex/Grid children → blockify
++        let node_position = self.nodes.get(node_idx).map(|n| n.computed_style.position).unwrap_or_default();
++        let node_float = self.nodes.get(node_idx).map(|n| n.computed_style.float).unwrap_or_default();
++        let is_absolute_or_fixed = node_position.is_absolute_or_fixed();
++        let is_floated = node_float != LayoutFloat::None;
++
++        // Per CSS 2.2 §9.7: if position is absolute or fixed, float computes to 'none'
++        if is_absolute_or_fixed && is_floated {
++            if let Some(node) = self.nodes.get_mut(node_idx) {
++                node.computed_style.float = LayoutFloat::None;
++            }
++        }
++
+         let display_type = if parent_idx.is_none() {
+             blockify_display(raw_display)
++        } else if is_absolute_or_fixed || is_floated {
++            blockify_display(raw_display)
+         } else if let Some(parent_fc) = parent_idx.and_then(|p| self.nodes.get(p).map(|n| &n.formatting_context)) {
+             match parent_fc {
+                 FormattingContext::Flex | FormattingContext::Grid => blockify_display(raw_display),
+-- 
+2.39.5 (Apple Git-154)
+

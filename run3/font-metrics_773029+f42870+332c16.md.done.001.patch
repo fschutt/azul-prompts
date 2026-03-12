@@ -1,0 +1,38 @@
+From 231bfdadf826c8c33bfd2fb1219b9a1d09f8ed03 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:16:23 +0100
+Subject: [PATCH] spec(font-metrics): annotate font metrics spec paragraphs
+
+Mark existing implementations of CSS Inline Level 3 font metrics:
+- half-leading model (ascent/descent + leading distribution)
+- text-over/text-under baseline metrics from font tables
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..6c28c3767 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1101,6 +1101,7 @@ impl LayoutFontMetrics {
+     ///
+     /// Per CSS 2.2 §10.8.1: prefer OS/2 sTypoAscender/sTypoDescender,
+     /// fall back to HHEA Ascent/Descent if OS/2 metrics are absent.
++    // +spec:font-metrics:332c16 - text-over/text-under baseline metrics derived from font ascent/descent
+     pub fn from_font_metrics(metrics: &azul_css::props::basic::FontMetrics) -> Self {
+         let ascent = metrics.s_typo_ascender
+             .as_option()
+@@ -6168,6 +6169,8 @@ pub fn get_item_vertical_metrics_approx(item: &ShapedItem) -> (f32, f32) {
+ 
+ /// Gets the ascent (distance from baseline to top) and descent (distance from baseline to bottom)
+ /// for a single item, incorporating half-leading from line-height.
++// +spec:font-metrics:773029 - ascent/descent font metrics used for baseline calculations (visual centering depends on these)
++// +spec:font-metrics:f42870 - half-leading model: leading = line-height - (ascent + descent), distributed equally above/below
+ pub fn get_item_vertical_metrics(item: &ShapedItem, constraints: &UnifiedConstraints) -> (f32, f32) {
+     // (ascent, descent)
+     match item {
+-- 
+2.39.5 (Apple Git-154)
+

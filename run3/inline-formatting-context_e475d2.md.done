@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=18
+elapsed_secs=123
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-formatting-context:e475d2`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The codebase already implements baseline alignment and vertical-align handling for inline content (lines 2861-2886 map CSS vertical-align to internal alignment variants, lines 6108-6174 compute inline-block baselines); added marker comment at the primary site.

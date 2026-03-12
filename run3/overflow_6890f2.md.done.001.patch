@@ -1,0 +1,25 @@
+From 4e5dc577061baac4e58cc98297233820383915f8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:14:09 +0100
+Subject: [PATCH] spec(overflow): annotate text-overflow clip behavior in
+ display_list
+
+---
+ layout/src/solver3/display_list.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..c1d486fb0 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -2376,6 +2376,7 @@ where
+             self.ctx.viewport_size,
+         );
+ 
++        // +spec:overflow:6890f2 - text-overflow: clip inline content at end line box edge when overflow != visible
+         let needs_clip = overflow_x.is_clipped() || overflow_y.is_clipped();
+ 
+         if !needs_clip {
+-- 
+2.39.5 (Apple Git-154)
+

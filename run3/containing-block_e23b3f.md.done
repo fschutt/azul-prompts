@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=30
+elapsed_secs=117
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:e23b3f`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: The containing block rules from CSS 2.2 §10.1 are already correctly implemented: root→viewport (`mod.rs:784`), static/relative→parent content-box (`mod.rs:754-770`, `fc.rs:800-814`), fixed→viewport (`positioning.rs:180-181`), absolute→nearest positioned ancestor padding-box (`positioning.rs:610-655`).

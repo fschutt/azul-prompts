@@ -1,0 +1,26 @@
+From 73eb177016dfc723b5978ac2520a564d26291445 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:18:42 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate BFC+IFC simultaneous
+ establishment
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..951a4068b 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -368,6 +368,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         constraints.available_size
+     );
+ 
++    // +spec:block-formatting-context:9428cf - block container can establish both BFC and IFC simultaneously
+     match node.formatting_context {
+         FormattingContext::Block { .. } => {
+             layout_bfc(ctx, tree, text_cache, node_index, constraints, float_cache)
+-- 
+2.39.5 (Apple Git-154)
+

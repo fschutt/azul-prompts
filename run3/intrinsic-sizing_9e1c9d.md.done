@@ -1,0 +1,10 @@
+action=FIXED
+patches=1
+slot=26
+elapsed_secs=243
+
+--- AGENT OUTPUT ---
+- **TAG**: `intrinsic-sizing:9e1c9d`
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Fixed `box-sizing: border-box` to correctly add padding+border for non-quantitative values (`auto`, `min-content`, `max-content`) which the spec says are not influenced by `box-sizing`.

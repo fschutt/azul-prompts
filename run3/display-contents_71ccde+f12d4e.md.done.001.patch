@@ -1,0 +1,41 @@
+From 31efeaecd3b1c7269a357d048e10e1ca5e7072bb Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:26:51 +0100
+Subject: [PATCH] spec(display-contents): annotate extrinsic and intrinsic
+ sizing definitions
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark the primary implementation sites for CSS Sizing Level 3 §4 (extrinsic)
+and §5 (intrinsic) sizing concepts in the layout solver.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..c3c8b718b 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -111,6 +111,7 @@ pub fn resolve_percentage_with_box_model(
+ }
+ 
+ /// Phase 2a: Calculate intrinsic sizes (bottom-up pass)
++/// // +spec:display-contents:f12d4e - intrinsic sizing: size determined by contents, not context
+ pub fn calculate_intrinsic_sizes<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     tree: &mut LayoutTree,
+@@ -1197,6 +1198,8 @@ fn calculate_node_intrinsic_sizes_stub<T: ParsedFontTrait>(
+ /// Calculates the used size of a single node based on its CSS properties and
+ /// the available space provided by its containing block.
+ ///
++/// // +spec:display-contents:71ccde - extrinsic sizing: size determined by context (containing block), not contents
++///
+ /// This implementation correctly handles writing modes and percentage-based sizes
+ /// according to the CSS specification:
+ /// 1. `width` and `height` CSS properties are resolved to pixel values. Percentages are calculated
+-- 
+2.39.5 (Apple Git-154)
+

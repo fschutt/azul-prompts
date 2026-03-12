@@ -1,0 +1,41 @@
+From 588f48b79fe6bc2399e61cc49c23409a6588f1bd Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:34:52 +0100
+Subject: [PATCH] spec(display-property): blockify display for
+ floated/absolutely-positioned elements
+
+Add missing blockification for elements with float!=none or
+position:absolute/fixed in process_node(). Previously only root elements
+and flex/grid children were blockified during tree construction.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 12 +++++++++---
+ 1 file changed, 9 insertions(+), 3 deletions(-)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..27b5f1363 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -863,9 +863,15 @@ impl LayoutTreeBuilder {
+         let node_idx = self.create_node_from_dom(styled_dom, dom_id, parent_idx, debug_messages)?;
+         let raw_display = get_display_type(styled_dom, dom_id);
+ 
+-        // type is always blockified (CSS Display 3 §2.8)
+-        // (CSS Display 3 §2.7)
+-        let display_type = if parent_idx.is_none() {
++        // Blockification per CSS Display 3 §2.7 / §2.8:
++        // Root elements, floated elements, absolutely/fixed-positioned elements,
++        // and flex/grid children all have their display blockified.
++        let node_float = self.nodes.get(node_idx).map(|n| n.computed_style.float).unwrap_or_default();
++        let node_position = self.nodes.get(node_idx).map(|n| n.computed_style.position).unwrap_or_default();
++        let is_floated = node_float != LayoutFloat::None;
++        let is_absolute_or_fixed = node_position == LayoutPosition::Absolute || node_position == LayoutPosition::Fixed;
++        // +spec:display-property:ba53ba - float!=none or position!=static causes display to compute to block
++        let display_type = if parent_idx.is_none() || is_floated || is_absolute_or_fixed {
+             blockify_display(raw_display)
+         } else if let Some(parent_fc) = parent_idx.and_then(|p| self.nodes.get(p).map(|n| &n.formatting_context)) {
+             match parent_fc {
+-- 
+2.39.5 (Apple Git-154)
+

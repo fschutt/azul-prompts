@@ -1,0 +1,33 @@
+From 09bff756104786513a858d377aef9e78bed51430 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:27:43 +0100
+Subject: [PATCH] spec(display-property): annotate inlinification of block
+ boxes
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark the code path where block-level children inside inline spans are
+inlinified per CSS Display 3 §2.7: when a block box is inlinified, its
+inner display type becomes flow-root so it remains a block container.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..7e1f7c1fa 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -6514,6 +6514,7 @@ fn collect_inline_span_recursive<T: ParsedFontTrait>(
+                 );
+             }
+             _ => {
++                // +spec:display-property:0684c4 - block box inlinified: inner display becomes flow-root (treated as atomic inline)
+                 // in-flow children of an inline box are recursively inlinified so they
+                 // don't break the IFC. Treat them as inline spans and recurse into their
+                 // children to collect text and inline content.
+-- 
+2.39.5 (Apple Git-154)
+

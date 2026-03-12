@@ -1,0 +1,42 @@
+From dd6f43c6464b1a48e4876e0dd68e90cb6ce324ee Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 11 Mar 2026 13:37:58 +0100
+Subject: [PATCH] spec(white-space-processing): annotate existing segment break
+ and whitespace implementations
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..58b4669bb 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -7120,6 +7120,7 @@ fn is_east_asian_fullwidth_or_wide(ch: char) -> bool {
+         || (0xA000..=0xA4CF).contains(&cp)
+ }
+ 
++/// +spec:white-space-processing:79891b - segment break transform: convert to space or remove
+ /// Transforms segment breaks (newlines) in text according to CSS Text Level 3 §4.1.3.
+ /// - If adjacent to a zero-width space (U+200B), the segment break is removed.
+ /// - If both adjacent chars are East Asian F/W/H (not Hangul), removed entirely.
+@@ -7139,6 +7140,7 @@ fn apply_segment_break_transform(text: &str) -> String {
+                 i + 1
+             };
+ 
++            // +spec:white-space-processing:3c3680 - remove tabs/spaces around segment break before transform
+             // §4.1.1: remove collapsible whitespace around segment breaks
+             while result.ends_with(' ') || result.ends_with('\t') {
+                 result.pop();
+@@ -7269,6 +7271,7 @@ fn is_bidi_control(c: char) -> bool {
+     )
+ }
+ 
++/// +spec:white-space-processing:1188f6 - only spaces, tabs, and segment breaks are document white space
+ /// Returns true if `c` is a CSS "document white space character" per CSS Text Level 3 §4.1.
+ /// Only spaces (U+0020), tabs (U+0009), and segment breaks (LF, CR, FF) qualify.
+ /// Other Unicode whitespace (e.g. U+00A0 non-breaking space) is NOT document white space.
+-- 
+2.39.5 (Apple Git-154)
+

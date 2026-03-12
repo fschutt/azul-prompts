@@ -1,0 +1,50 @@
+From f531d94d08af484a8fd9c80c4248becd7ed12543 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:33:44 +0100
+Subject: [PATCH] spec(display-property): annotate display property spec
+ compliance
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark existing implementations of CSS 2.2 §9.2 display property behavior:
+- be80e3: Anonymous inline box generation in process_block_children
+- 23f111: Inline-level element classification in is_inline_level
+- c2520b: IFC establishment check in has_only_inline_children
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..53fd173ff 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1005,6 +1005,7 @@ impl LayoutTreeBuilder {
+         Ok(node_idx)
+     }
+ 
++    // +spec:display-property:be80e3 - Anonymous inline boxes: text in block containers treated as anonymous inlines, whitespace-only runs collapsed
+     /// Handles children of a block-level element, creating anonymous block
+     /// wrappers for consecutive runs of inline-level children if necessary.
+     fn process_block_children(
+@@ -1576,6 +1577,7 @@ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     )
+ }
+ 
++// +spec:display-property:23f111 - Inline-level elements: inline, inline-block, inline-table, inline-flex, inline-grid
+ /// Checks if a node is inline-level (including text nodes).
+ /// According to CSS spec, inline-level content includes:
+ ///
+@@ -1600,6 +1602,7 @@ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     )
+ }
+ 
++// +spec:display-property:c2520b - Block containers with only inline-level children establish IFC; mixed content gets anonymous block wrappers
+ /// Checks if a block container has only inline-level children.
+ /// According to CSS 2.2 Section 9.4.2: "An inline formatting context is established
+ /// by a block container box that contains no block-level boxes."
+-- 
+2.39.5 (Apple Git-154)
+

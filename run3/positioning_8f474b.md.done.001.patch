@@ -1,0 +1,29 @@
+From d928c96ea3da8cd3557a41219781949f5838983e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:39:28 +0100
+Subject: [PATCH] =?UTF-8?q?spec(positioning):=20annotate=20=C2=A710.6.4=20?=
+ =?UTF-8?q?vertical=20constraint=20for=20abs-pos=20elements?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..d74ec8a00 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -243,6 +243,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+ 
+             let mut final_pos = LogicalPosition::zero();
+ 
++            // +spec:positioning:8f474b - §10.6.4 vertical constraint for absolutely positioned non-replaced elements
+             // top + margin-top + border-top + padding-top + height + padding-bottom +
+             // border-bottom + margin-bottom + bottom = containing block height
+             let node_state = &ctx.styled_dom.styled_nodes.as_container()[dom_id].styled_node_state;
+-- 
+2.39.5 (Apple Git-154)
+

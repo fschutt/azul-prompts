@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=182
+
+--- AGENT OUTPUT ---
+- **TAG**: `block-formatting-context:0f802c`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The BFC layout already correctly uses the containing block's `writing_mode` (from constraints, line 783) for both margin collapsing (`main_start`/`main_end` at line 1117-1118) and auto margin expansion (cross-axis centering at lines 1593-1637), which matches the spec's requirement that orthogonal children follow the containing block's axes.

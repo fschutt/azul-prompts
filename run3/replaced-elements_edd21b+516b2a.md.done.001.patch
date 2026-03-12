@@ -1,0 +1,27 @@
+From 8c254dbff76d6baba41b0439d2812dd4ffdb30ba Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:19:28 +0100
+Subject: [PATCH] spec(replaced-elements): annotate atomic painting of replaced
+ elements per E.2
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..62f82e852 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -2994,6 +2994,8 @@ where
+                 builder.push_item(DisplayListItem::PopTextShadow);
+             }
+         } else if let Some(dom_id) = node.dom_node_id {
++            // +spec:replaced-elements:edd21b - block-level replaced element painted atomically per E.2
++            // +spec:replaced-elements:516b2a - replaced content painted atomically in painting order
+             // This node might be a simple replaced element, like an <img> tag.
+             let node_data = &self.ctx.styled_dom.node_data.as_container()[dom_id];
+             if let NodeType::Image(image_ref) = node_data.get_node_type() {
+-- 
+2.39.5 (Apple Git-154)
+

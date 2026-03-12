@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=10
+elapsed_secs=130
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:9a90a3`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The static position concept (position an element would have had in normal flow) is already correctly implemented — annotated at the primary usage site in absolute positioning logic.

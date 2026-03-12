@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=35
+elapsed_secs=331
+
+--- AGENT OUTPUT ---
+- **TAG**: `width-calculation:d172a4`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The over-constrained handling at fc.rs:1639 already correctly ignores margin-right in LTR and margin-left in RTL per §10.3.3; added spec marker comment.

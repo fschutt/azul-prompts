@@ -1,0 +1,40 @@
+From 9ce92bbcd3a01e7aaf2f50aa32cbfe07113d4a3a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 11 Mar 2026 13:38:05 +0100
+Subject: [PATCH] spec(text-alignment-spacing): fix text-justify auto to use
+ inter-word default
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Per CSS Text 3 §6.4, text-justify: auto should use a UA-chosen
+justification algorithm appropriate to the text. Previously, auto
+mapped to JustifyContent::None (no justification), which meant
+justified text with the default text-justify value would not actually
+be justified. Now auto maps to InterWord, which the spec describes
+as a simple universal compromise for all writing systems.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..d8ec6667f 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3139,9 +3139,10 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             StyleTextAlign::Center => text3::cache::TextAlign::Center,
+             StyleTextAlign::Justify => text3::cache::TextAlign::Justify,
+         },
++        // +spec:text-alignment-spacing:01244f - text-justify: none disables justification, auto uses inter-word as universal default
+         text_justify: match text_justify {
+             LayoutTextJustify::None => text3::cache::JustifyContent::None,
+-            LayoutTextJustify::Auto => text3::cache::JustifyContent::None,
++            LayoutTextJustify::Auto => text3::cache::JustifyContent::InterWord,
+             LayoutTextJustify::InterWord => text3::cache::JustifyContent::InterWord,
+             LayoutTextJustify::InterCharacter => text3::cache::JustifyContent::InterCharacter,
+             LayoutTextJustify::Distribute => text3::cache::JustifyContent::Distribute,
+-- 
+2.39.5 (Apple Git-154)
+

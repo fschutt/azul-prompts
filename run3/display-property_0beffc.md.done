@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=8
+elapsed_secs=155
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:0beffc`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Block containers with only inline children correctly establish an inline formatting context where all content flows as continuous text, and relative positioning is applied after layout — all already implemented.

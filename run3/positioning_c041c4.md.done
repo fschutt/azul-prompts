@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=101
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:c041c4`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/getters.rs`
+- **DESCRIPTION**: Stacking context creation for positioned elements with explicit z-index is already implemented in `display_list.rs:establishes_stacking_context()` using the `is_z_index_auto` helper in getters.rs; added marker comment at the helper.

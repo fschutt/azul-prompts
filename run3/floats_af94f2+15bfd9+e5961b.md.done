@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=24
+elapsed_secs=109
+
+--- AGENT OUTPUT ---
+- **floats:af94f2** — `ANNOTATED` — `layout/src/solver3/fc.rs` — `available_line_box_space()` shrinks line boxes to avoid float margin boxes, displacing content.
+- **floats:15bfd9** — `ANNOTATED` — `layout/src/solver3/fc.rs` — `position_float()` handles float:right by positioning at line-right edge.
+- **floats:e5961b** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Same `available_line_box_space()` enables remaining text to flow into vacated space around floats.

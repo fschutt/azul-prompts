@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=20
+elapsed_secs=160
+
+--- AGENT OUTPUT ---
+**writing-modes:8307e4** — `IMPLEMENTED` — Files: `geometry.rs`, `cache.rs`, `sizing.rs`, `fc.rs` — Added `WritingModeContext::new()` that forces `direction` to `ltr` when `text_orientation == Upright`, per CSS Writing Modes Level 4 §5.1.
+
+**writing-modes:3deddb** — `NOT_APPLICABLE` — Files: none — This is an authoring recommendation for HTML authors to use the `dir` attribute instead of CSS `direction`; no layout engine implementation required.

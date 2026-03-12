@@ -1,0 +1,13 @@
+action=FIXED
+patches=1
+slot=17
+elapsed_secs=459
+
+--- AGENT OUTPUT ---
+**Summary:**
+
+- **writing-modes:5d1fd1** — `ANNOTATED` — `geometry.rs` — Writing mode axis mapping already implemented via `EdgeSizes::main_start/cross_start` and `LayoutWritingMode` enum.
+
+- **writing-modes:fbb332** — `FIXED` — `fc.rs` — In vertical writing modes with `text-orientation: upright`, direction was not being forced to LTR. Added override in `translate_to_text3_constraints` before direction resolution.
+
+- **writing-modes:f666d1** — `ANNOTATED` — `mod.rs` — Principal writing mode from root element already handled: root's writing-mode/direction are read at initial containing block and propagate through layout.

@@ -1,0 +1,10 @@
+action=FIXED
+patches=1
+slot=4
+elapsed_secs=411
+
+--- AGENT OUTPUT ---
+- **TAG**: `width-calculation:c120b3`
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Fixed the "all three of left/width/right auto" case for absolutely positioned elements to correctly handle RTL direction by setting right (not left) to the static position and applying rule 1, matching the CSS Position Level 3 spec.

@@ -1,0 +1,28 @@
+From e9932fc4409111d79c6ea00b9c55793088db8f1d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 11 Mar 2026 13:38:11 +0100
+Subject: [PATCH] spec(positioning): annotate auto height for BFC (10.6.7)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..8820e32c2 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2079,6 +2079,10 @@ fn layout_bfc<T: ParsedFontTrait>(
+     // Sibling margins are *between* boxes (part of layout), not *outside* boxes
+     // (like escaped margins).
+ 
++    // +spec:positioning:e6712c - Auto height for BFC: distance between top/bottom margin-edges of
++    // block children (minus escaped margins), ignoring absolutely positioned children (skipped at
++    // line ~966), considering relatively positioned boxes without offset (applied after layout),
++    // and extending to include floats whose bottom margin edge exceeds content edge
+     let mut content_box_height = main_pen - total_escaped_top_margin;
+ 
+     // whose bottom margin edge exceeds bottom content edge; only floats participating
+-- 
+2.39.5 (Apple Git-154)
+

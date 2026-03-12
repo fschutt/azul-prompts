@@ -1,0 +1,10 @@
+action=IMPLEMENTED
+patches=1
+slot=9
+elapsed_secs=409
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:bac4e5`
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/positioning.rs`, `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Implemented sticky view rectangle computation from inset properties relative to nearest scrollport, with end-edge inset clamping per writing mode when the sticky view rectangle would be smaller than the border box.

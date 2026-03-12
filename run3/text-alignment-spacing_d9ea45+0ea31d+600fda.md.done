@@ -1,0 +1,20 @@
+action=ANNOTATED
+patches=1
+slot=33
+elapsed_secs=229
+
+--- AGENT OUTPUT ---
+**TAG**: `text-alignment-spacing:d9ea45`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/fc.rs`
+**DESCRIPTION**: Property index entries (text-align, text-justify, letter-spacing, word-spacing, text-align-last) are all defined as CSS types and wired into the text layout pipeline via fc.rs line 3134.
+
+**TAG**: `text-alignment-spacing:0ea31d`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/fc.rs`
+**DESCRIPTION**: text-justify inter-word (word-spacing only), inter-character (letter-spacing), and distribute (→inter-character) are correctly mapped and applied in `calculate_justification_spacing` (cache.rs:7552).
+
+**TAG**: `text-alignment-spacing:600fda`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/fc.rs`
+**DESCRIPTION**: text-align left/right/center/justify values are mapped at fc.rs:3134, with last-line fallback (justify→start) correctly handled by `resolve_effective_alignment` (cache.rs:2171).

@@ -1,0 +1,20 @@
+action=ANNOTATED
+patches=1
+slot=33
+elapsed_secs=169
+
+--- AGENT OUTPUT ---
+**TAG**: `containing-block:149255`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: Bidi reordering in `reorder_logical_items` already produces fragmented inline boxes that separate in wide containing blocks; added marker.
+
+**TAG**: `containing-block:c7c08f`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: Same bidi reordering function handles the narrow containing block case where fragments end up adjacent; added marker.
+
+**TAG**: `containing-block:c205e5`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/geometry.rs`
+**DESCRIPTION**: `WritingModeContext` with `is_horizontal()` provides the foundation for detecting orthogonal flows (perpendicular writing modes); added marker at the impl block.

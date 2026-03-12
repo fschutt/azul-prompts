@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=32
+elapsed_secs=121
+
+--- AGENT OUTPUT ---
+
+
+Looking at this spec paragraph, it's about W3C process metadata — specifically about when implementors should release unprefixed implementations of CR-level features. This is not a technical CSS specification requirement that affects layout code.
+
+**TAG**: `positioning:524a71`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is W3C process/testing metadata about when to release unprefixed implementations, not a CSS layout requirement.

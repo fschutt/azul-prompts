@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=16
+elapsed_secs=131
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:641ac5`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/getters.rs`
+- **DESCRIPTION**: Blockification/inlinification of the computed `display` value (for floated, absolutely positioned, or root elements) is already implemented in `get_computed_display()` and `blockify_display()`; added spec marker comment.

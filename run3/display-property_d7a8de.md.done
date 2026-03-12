@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=24
+elapsed_secs=113
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:d7a8de`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: The code already correctly filters out `display:none` elements before anonymous box generation (lines 962, 1020) and unwraps `display:contents` elements without generating a box (lines 904-917), matching the spec requirement that anonymous box rules ignore elided elements.

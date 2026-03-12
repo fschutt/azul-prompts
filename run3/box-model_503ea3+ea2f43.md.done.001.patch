@@ -1,0 +1,38 @@
+From feb8f3955a79d743621f95e3d1bf07d8f20f5ee2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:20:52 +0100
+Subject: [PATCH] spec(box-model): annotate box model constraint equations
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ layout/src/solver3/sizing.rs      | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..1d4c77184 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -243,6 +243,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+ 
+             let mut final_pos = LogicalPosition::zero();
+ 
++            // +spec:box-model:ea2f43 - top + margin + border + padding + height + bottom = CB height
+             // top + margin-top + border-top + padding-top + height + padding-bottom +
+             // border-bottom + margin-bottom + bottom = containing block height
+             let node_state = &ctx.styled_dom.styled_nodes.as_container()[dom_id].styled_node_state;
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..1b3f85542 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1299,6 +1299,7 @@ pub fn calculate_used_size_for_node(
+                 | LayoutDisplay::ListItem
+                 | LayoutDisplay::Flex
+                 | LayoutDisplay::Grid => {
++                    // +spec:box-model:503ea3 - margin + border + padding + width = containing block width
+                     // For block-level non-replaced elements,
+                     // 'auto' width fills the containing block (minus margins, borders, padding).
+                     // CSS 2.2 §10.3.3: width = containing_block_width - margin_left -
+-- 
+2.39.5 (Apple Git-154)
+

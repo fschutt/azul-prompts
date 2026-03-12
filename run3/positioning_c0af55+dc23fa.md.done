@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=14
+elapsed_secs=303
+
+--- AGENT OUTPUT ---
+**positioning:c0af55** — `ANNOTATED` — `layout/src/solver3/sizing.rs` — Automatic minimum size of abspos boxes defaults to 0.0 in `apply_constraint_violation_table` (lines 1609–1611).
+
+**positioning:dc23fa** — `ANNOTATED` — `layout/src/solver3/positioning.rs` — Inset-modified containing block sizing/positioning is implemented in `position_out_of_flow_elements` via `resolve_position_offsets` + `find_absolute_containing_block_rect`.

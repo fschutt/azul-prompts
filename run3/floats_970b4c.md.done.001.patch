@@ -1,0 +1,29 @@
+From 87a7aa7915b363ede99f2f500fc75a02ad23bbe2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:35:32 +0100
+Subject: [PATCH] =?UTF-8?q?spec(floats):=20annotate=20FloatingContext=20wi?=
+ =?UTF-8?q?th=20CSS2=C2=A79.5=20float=20spec=20reference?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..120151fdf 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -233,6 +233,7 @@ struct FloatBox {
+ }
+ 
+ /// Manages the state of all floated elements within a Block Formatting Context.
++/// +spec:floats:970b4c - Implements CSS2§9.5 float positioning and flow interaction
+ #[derive(Debug, Default, Clone)]
+ pub struct FloatingContext {
+     /// All currently positioned floats within the BFC.
+-- 
+2.39.5 (Apple Git-154)
+

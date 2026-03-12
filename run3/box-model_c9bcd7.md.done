@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=32
+elapsed_secs=198
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:c9bcd7`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Annotated `calculate_line_metrics` — the spec paragraph only applies when `line-fit-edge` is not `leading` (a feature not yet implemented); the default `leading` behavior correctly does not inflate layout bounds by margin/border/padding.

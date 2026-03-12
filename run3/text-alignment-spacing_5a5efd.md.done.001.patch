@@ -1,0 +1,59 @@
+From 14bf4f9e5921d6459ec79a0cae973ae7b7c1ece4 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:51:59 +0100
+Subject: [PATCH] spec(text-alignment-spacing): include letter-spacing and
+ word-spacing in tab-size calculation
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Per CSS Text 3 §4.2, tab-size as a <number> represents a multiple of the
+space character advance width INCLUDING its associated letter-spacing and
+word-spacing. The previous code only used the space advance approximation
+without adding these spacing values.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 19 ++++++++++++++-----
+ 1 file changed, 14 insertions(+), 5 deletions(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..b2bffc642 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5634,10 +5634,19 @@ pub fn shape_visual_items<T: ParsedFontTrait>(
+                 } else {
+                     // TODO: use actual font's space_width via ParsedFontTrait::get_space_width()
+                     // once we thread font resolution into the shaping phase for tab stops.
+-                    // For now, approximate ch unit as 0.5 * font_size (typical for Latin fonts).
+-                    let ch_approx = style.font_size_px * 0.5;
+-                    // Tab stop interval in pixels: tab_size (number) * ch unit
+-                    let tab_interval = style.tab_size * ch_approx;
++                    // For now, approximate space advance as 0.5 * font_size (typical for Latin fonts).
++                    let space_advance_approx = style.font_size_px * 0.5;
++                    // +spec:text-alignment-spacing:5a5efd - tab-size includes letter-spacing and word-spacing
++                    let ls = match style.letter_spacing {
++                        Spacing::Px(px) => px as f32,
++                        Spacing::Em(em) => em * style.font_size_px,
++                    };
++                    let ws = match style.word_spacing {
++                        Spacing::Px(px) => px as f32,
++                        Spacing::Em(em) => em * style.font_size_px,
++                    };
++                    // Tab stop interval: tab_size * (space advance + letter-spacing + word-spacing)
++                    let tab_interval = style.tab_size * (space_advance_approx + ls + ws);
+                     // Calculate current advance to find next tab stop
+                     let current_advance: f32 = shaped.iter().map(|item| {
+                         match item {
+@@ -5651,7 +5660,7 @@ pub fn shape_visual_items<T: ParsedFontTrait>(
+                     let next_tab_stop = ((current_advance / tab_interval).floor() + 1.0) * tab_interval;
+                     let mut tab_width = next_tab_stop - current_advance;
+                     // "If this distance is less than 0.5ch, then the subsequent tab stop is used instead."
+-                    let half_ch = ch_approx * 0.5;
++                    let half_ch = space_advance_approx * 0.5;
+                     if tab_width < half_ch {
+                         tab_width += tab_interval;
+                     }
+-- 
+2.39.5 (Apple Git-154)
+

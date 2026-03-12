@@ -1,0 +1,94 @@
+From ac97e194362720b379b65bcbeae7a171ffbe1af9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:02:35 +0100
+Subject: [PATCH] spec(box-model): zero border-width when border-style is
+ none/hidden
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+CSS 2.2 §8.5.1 specifies that the computed value of border-width is 0
+when border-style is 'none' or 'hidden'. Previously, collect_box_props
+read border widths without checking border styles, so a node with
+border-width: 5px but no border-style (default: none) would still
+reserve 5px of space in layout.
+
+Now reads border-style for each side and zeroes the width when style
+is None or Hidden, matching the spec requirement.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 56 ++++++++++++++++++++++++++++---
+ 1 file changed, 51 insertions(+), 5 deletions(-)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..839bf742a 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1876,12 +1876,58 @@ fn collect_box_props(
+     let border_bottom_mv = get_css_border_bottom_width(styled_dom, dom_id, &node_state);
+     let border_left_mv = get_css_border_left_width(styled_dom, dom_id, &node_state);
+ 
+-    // Build unresolved border
++    // +spec:box-model:17c0e0 - computed border-width is 0 if border-style is none or hidden
++    // +spec:box-model:5d2b66 - border-style none/hidden means no border
++    // CSS 2.2 §8.5.1: "Computed value: absolute length; '0' if the border style is 'none' or 'hidden'"
++    use azul_css::props::style::border::BorderStyle;
++
++    // Read border styles to check if widths should be zeroed
++    let (bs_top, bs_right, bs_bottom, bs_left) = if node_state.is_normal() {
++        if let Some(ref cc) = styled_dom.css_property_cache.ptr.compact_cache {
++            let idx = dom_id.index();
++            (
++                cc.get_border_top_style(idx),
++                cc.get_border_right_style(idx),
++                cc.get_border_bottom_style(idx),
++                cc.get_border_left_style(idx),
++            )
++        } else {
++            // Slow path: read from full cascade
++            let cache = &styled_dom.css_property_cache.ptr;
++            (
++                cache.get_border_top_style(node_data, &dom_id, &node_state)
++                    .and_then(|v| v.get_property()).map(|s| s.inner).unwrap_or(BorderStyle::None),
++                cache.get_border_right_style(node_data, &dom_id, &node_state)
++                    .and_then(|v| v.get_property()).map(|s| s.inner).unwrap_or(BorderStyle::None),
++                cache.get_border_bottom_style(node_data, &dom_id, &node_state)
++                    .and_then(|v| v.get_property()).map(|s| s.inner).unwrap_or(BorderStyle::None),
++                cache.get_border_left_style(node_data, &dom_id, &node_state)
++                    .and_then(|v| v.get_property()).map(|s| s.inner).unwrap_or(BorderStyle::None),
++            )
++        }
++    } else {
++        // Non-normal state: read from full cascade
++        let cache = &styled_dom.css_property_cache.ptr;
++        (
++            cache.get_border_top_style(node_data, &dom_id, &node_state)
++                .and_then(|v| v.get_property()).map(|s| s.inner).unwrap_or(BorderStyle::None),
++            cache.get_border_right_style(node_data, &dom_id, &node_state)
++                .and_then(|v| v.get_property()).map(|s| s.inner).unwrap_or(BorderStyle::None),
++            cache.get_border_bottom_style(node_data, &dom_id, &node_state)
++                .and_then(|v| v.get_property()).map(|s| s.inner).unwrap_or(BorderStyle::None),
++            cache.get_border_left_style(node_data, &dom_id, &node_state)
++                .and_then(|v| v.get_property()).map(|s| s.inner).unwrap_or(BorderStyle::None),
++        )
++    };
++
++    let style_zeroes_width = |s: BorderStyle| matches!(s, BorderStyle::None | BorderStyle::Hidden);
++
++    // Build unresolved border, zeroing width when style is none or hidden
+     let unresolved_border = UnresolvedEdge {
+-        top: to_pixel_value(border_top_mv),
+-        right: to_pixel_value(border_right_mv),
+-        bottom: to_pixel_value(border_bottom_mv),
+-        left: to_pixel_value(border_left_mv),
++        top: if style_zeroes_width(bs_top) { PixelValue::const_px(0) } else { to_pixel_value(border_top_mv) },
++        right: if style_zeroes_width(bs_right) { PixelValue::const_px(0) } else { to_pixel_value(border_right_mv) },
++        bottom: if style_zeroes_width(bs_bottom) { PixelValue::const_px(0) } else { to_pixel_value(border_bottom_mv) },
++        left: if style_zeroes_width(bs_left) { PixelValue::const_px(0) } else { to_pixel_value(border_left_mv) },
+     };
+ 
+     // "These boxes have content and borders and cells have padding as well.
+-- 
+2.39.5 (Apple Git-154)
+

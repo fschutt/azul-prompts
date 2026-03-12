@@ -1,0 +1,12 @@
+action=COMPLETED
+patches=0
+slot=14
+elapsed_secs=67
+
+--- AGENT OUTPUT ---
+This paragraph is specifically about SVG elements and SVG-specific attributes (layout/formatting attributes on SVG elements like `x`, `y`, `width`, `height`, `transform`, etc.). The azul layout engine does not implement SVG layout — it's a CSS box layout engine. SVG rendering is not part of the layout solver.
+
+**TAG**: `display-contents:e539bb`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes SVG-specific behavior (SVG layout attributes being ignored when an SVG element has `display: contents`), which is not applicable since azul does not implement SVG layout.

@@ -1,0 +1,16 @@
+action=COMPLETED
+patches=0
+slot=20
+elapsed_secs=76
+
+--- AGENT OUTPUT ---
+The spec paragraph in question is:
+
+> "This doesn't define a coordinate system for scroll offsets. Whether they increase downward/rightward, block/inline-axis endward, or away from the scroll origin is not defined. Should each API define its coordinate model?"
+
+This is an **editorial note/open question** in the CSS Overflow spec, not a normative requirement. It's asking spec editors whether coordinate models should be defined per-API. It doesn't prescribe any behavior that a layout engine needs to implement.
+
+**TAG**: `overflow:2ffaa0`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is a spec editorial note/open question about scroll offset coordinate systems, not a normative requirement — no implementation needed.

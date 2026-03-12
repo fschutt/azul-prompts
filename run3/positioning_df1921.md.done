@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=39
+elapsed_secs=328
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:df1921`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The containing block for absolutely positioned elements is already correctly computed as the padding box of the nearest positioned ancestor in `find_absolute_containing_block_rect`; added spec marker at the implementation site.

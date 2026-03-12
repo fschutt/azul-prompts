@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=11
+elapsed_secs=94
+
+--- AGENT OUTPUT ---
+- **TAG**: `text-alignment-spacing:b9d88e`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Justification via `text-justify` is already implemented in `position_one_line` with `calculate_justification_spacing`; the spec's permissive language ("not required" / "may") for non-collapsible whitespace means the current behavior is compliant.

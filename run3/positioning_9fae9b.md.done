@@ -1,0 +1,16 @@
+action=COMPLETED
+patches=0
+slot=41
+elapsed_secs=74
+
+--- AGENT OUTPUT ---
+The spec paragraph is a **note** from CSS Sizing 3 (section 3.1) that simply says:
+
+> "Note: Additional flow-relative aliases to these properties are defined in CSS-LOGICAL-1."
+
+This is purely informational metadata — it tells spec readers that logical-property aliases (like `inline-size`/`block-size` for `width`/`height`) exist in another spec. It doesn't define any behavior, layout algorithm, or rendering requirement.
+
+**TAG**: `positioning:9fae9b`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is a cross-reference note about logical property aliases defined in another spec, not a behavioral requirement to implement.

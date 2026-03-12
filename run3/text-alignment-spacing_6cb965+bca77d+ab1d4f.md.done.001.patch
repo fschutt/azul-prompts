@@ -1,0 +1,72 @@
+From a3b32e78cedfa17159350cdb18e2774d35f9d188 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 11 Mar 2026 13:38:58 +0100
+Subject: [PATCH] spec(text-alignment-spacing): annotate text-align/last, fix
+ unexpandable justify fallback
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Annotate text-align shorthand mapping (6cb965)
+- Annotate text-align-last auto→start fallback for justify (bca77d)
+- Fix: unexpandable text with justify now falls back to center per CSS
+  Text §6.4.3 instead of left-aligning (ab1d4f)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  |  1 +
+ layout/src/text3/cache.rs | 13 ++++++++++++-
+ 2 files changed, 13 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..67f3291fc 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3131,6 +3131,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             StyleHyphens::Auto => text3::cache::Hyphens::Auto,
+         },
+         text_orientation,
++        // +spec:text-alignment-spacing:6cb965 - text-align shorthand sets text-align-all (mapped here from computed value)
+         text_align: match text_align {
+             StyleTextAlign::Start => text3::cache::TextAlign::Start,
+             StyleTextAlign::End => text3::cache::TextAlign::End,
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..96c4ccba4 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -2168,6 +2168,7 @@ impl ShapeDefinition {
+ /// Resolve effective text alignment for a line, handling text-align-last per CSS Text §6.3.
+ /// For the last line (or lines before forced breaks), text-align-last overrides text-align.
+ /// When text-align-last is auto (default), justify falls back to start; others use text-align.
++// +spec:text-alignment-spacing:bca77d - text-align-last auto falls back to text-align-all, justify→start
+ pub(crate) fn resolve_effective_alignment(
+     text_align: TextAlign,
+     text_align_last: TextAlign,
+@@ -7272,13 +7273,23 @@ pub fn position_one_line<T: ParsedFontTrait>(
+         // we're measuring natural content width. We check for both infinite AND very large
+         // values (> 1e30) to catch the MaxContent case.
+         let is_indefinite_width = segment.width.is_infinite() || segment.width > 1e30;
++        // +spec:text-alignment-spacing:ab1d4f - unexpandable justify text aligns as center
+         let alignment_offset = if is_indefinite_width {
+             0.0 // No alignment offset for indefinite width
+         } else {
+             match physical_align {
+                 TextAlign::Center => remaining_space / 2.0,
+                 TextAlign::Right => remaining_space,
+-                _ => 0.0, // Left, Justify
++                TextAlign::Justify | TextAlign::JustifyAll
++                    if remaining_space > 0.0
++                        && extra_word_spacing == 0.0
++                        && extra_char_spacing == 0.0 =>
++                {
++                    // CSS Text §6.4.3: If text cannot be stretched to full width
++                    // and text-align-last is justify, align as center.
++                    remaining_space / 2.0
++                }
++                _ => 0.0, // Left, Justify (when justification succeeded)
+             }
+         };
+ 
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=28
+elapsed_secs=159
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:63a38b`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The `collect_and_measure_inline_content` function already collects text across inline box boundaries into a continuous stream, ignoring inline box boundaries and out-of-flow elements for white space processing, line-breaking, and text-transform adjacency as the spec requires.

@@ -1,0 +1,46 @@
+From 1d11a409bad81c9f85403006d914882e033b295a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:30:24 +0100
+Subject: [PATCH] spec(display-property): annotate anonymous block/inline box
+ generation
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark existing implementations of CSS 2.2 §9.2.1.1 anonymous block boxes
+and §9.2.2.1 anonymous inline boxes with spec tags.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/layout_tree.rs | 2 ++
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..4b700ae64 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2179,6 +2179,7 @@ fn layout_ifc<T: ParsedFontTrait>(
+     );
+     debug_ifc_layout!(ctx, "CALLED for node_index={}", node_index);
+ 
++    // +spec:display-property:7f3c1d - Anonymous inline boxes: text directly in block containers treated as anonymous inline elements in IFC
+     // For anonymous boxes, we need to find the DOM ID from a parent or child
+     // CSS 2.2 § 9.2.1.1: Anonymous boxes inherit properties from their enclosing box
+     let node = tree.get(node_index).ok_or(LayoutError::InvalidTree)?;
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..440af0d50 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1005,6 +1005,8 @@ impl LayoutTreeBuilder {
+         Ok(node_idx)
+     }
+ 
++    // +spec:display-property:5572e7 - Anonymous block boxes: wrap inline runs when block container has mixed block/inline children
++    // +spec:display-property:090043 - Anonymous block box properties inherited from enclosing non-anonymous box; non-inherited props get initial values
+     /// Handles children of a block-level element, creating anonymous block
+     /// wrappers for consecutive runs of inline-level children if necessary.
+     fn process_block_children(
+-- 
+2.39.5 (Apple Git-154)
+

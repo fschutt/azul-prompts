@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=26
+elapsed_secs=97
+
+--- AGENT OUTPUT ---
+The `StyleScrollbarGutter` type, parser, and getter all exist, but the property isn't actually consumed during layout. However, this specific spec paragraph is purely **definitional** — it defines the term "classic scrollbar" as one that consumes space in a scrollbar gutter. It doesn't prescribe any layout behavior to implement; it's background context for the `scrollbar-gutter` property spec.
+
+Since this is a terminology definition paragraph (not a behavioral requirement), and the `scrollbar-gutter` CSS property with its values (auto, stable, stable both-edges) is already fully parsed and has a getter, there's nothing to implement or annotate for this paragraph.
+
+**TAG**: `overflow:729676`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph defines the term "classic scrollbar" (one that consumes space in a gutter) — it's a definitional preamble, not a behavioral requirement; the `scrollbar-gutter` property types and parsing are already implemented.

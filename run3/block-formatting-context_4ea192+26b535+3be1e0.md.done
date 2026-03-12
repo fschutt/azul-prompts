@@ -1,0 +1,19 @@
+action=COMPLETED
+patches=0
+slot=7
+elapsed_secs=111
+
+--- AGENT OUTPUT ---
+All three paragraphs are informational/notes from the CSS Writing Modes 4 spec, not normative requirements that need implementation:
+
+1. **4ea192** — An *example* showing text-transform + text-combine-upright usage. `text-combine-upright` is already read and passed to the text engine at `fc.rs:3078`.
+2. **26b535** — About dominant baseline selection in vertical mode. The `get_dominant_baseline` getter exists. This is a text/baseline alignment concern, not BFC logic. The actual baseline selection during inline layout would be in the text engine.
+3. **3be1e0** — A *note* about UTR50 limitations with certain scripts. This is informational — it tells authors to use `sideways-lr`, not something the engine must implement differently.
+
+All three are notes/examples from CSS Writing Modes, matched to `block-formatting-context` only via the keyword "vertical". They don't impose normative BFC requirements on the layout engine.
+
+**4ea192**: `NOT_APPLICABLE` — This is an informational example for authors about combining `text-transform` with `text-combine-upright`. Not a normative implementation requirement; `text-combine-upright` is already wired through at `fc.rs:3078`.
+
+**26b535**: `NOT_APPLICABLE` — This describes dominant baseline selection rules for vertical typographic mode, which is a text/inline baseline concern handled by the text shaping/font engine, not the block formatting context layout. The `get_dominant_baseline` getter already exists.
+
+**3be1e0**: `NOT_APPLICABLE` — This is a non-normative note advising authors to use `sideways-lr` for certain scripts. No implementation action required.

@@ -1,0 +1,26 @@
+From f39d83854daa2057298fbbae085c6002e4f78899 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:38:47 +0100
+Subject: [PATCH] spec(positioning): annotate fixed positioning viewport
+ containment
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..0d54ac98f 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -177,6 +177,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 })
+             };
+ 
++            // +spec:positioning:9777da - Fixed positioning uses viewport as containing block
+             let containing_block_rect = if position_type == LayoutPosition::Fixed {
+                 viewport
+             } else {
+-- 
+2.39.5 (Apple Git-154)
+

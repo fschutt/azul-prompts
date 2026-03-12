@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=31
+elapsed_secs=108
+
+--- AGENT OUTPUT ---
+**Summary:**
+
+- **`display-contents:61992e`** — `ANNOTATED` — `layout/src/solver3/layout_tree.rs` — Element generates no boxes, children/pseudo-elements promoted to parent; correctly implemented at line 903.
+- **`display-contents:af8feb`** — `ANNOTATED` — `layout/src/solver3/layout_tree.rs` — Same core behavior (element replaced by its contents in box tree); same code path handles it.
+- **`display-contents:353e71`** — `ANNOTATED` — `layout/src/solver3/layout_tree.rs` — Same spec requirement repeated in context of box generation keywords section; same implementation.

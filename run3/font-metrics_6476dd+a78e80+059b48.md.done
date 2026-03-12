@@ -1,0 +1,13 @@
+action=IMPLEMENTED
+patches=1
+slot=42
+elapsed_secs=354
+
+--- AGENT OUTPUT ---
+**Summary:**
+
+- **`font-metrics:6476dd`** — **IMPLEMENTED** — Files: `layout/src/text3/cache.rs`, `layout/src/solver3/fc.rs` — Added `strut_x_height` to constraints with spec fallback (0.5em), fixed `vertical-align: middle` to use it instead of the approximation `line_ascent * 0.25`.
+
+- **`font-metrics:a78e80`** — **IMPLEMENTED** — Files: `layout/src/text3/cache.rs` — Added `x_height` and `cap_height` fields to `LayoutFontMetrics`, populated from OpenType OS/2 `sxHeight`/`sCapHeight`.
+
+- **`font-metrics:059b48`** — **IMPLEMENTED** — Files: `layout/src/text3/cache.rs` — Added `x_height_scaled()` method with spec-defined fallback values (x-height: 0.5em, cap-height: 0.66em when font metrics unavailable).

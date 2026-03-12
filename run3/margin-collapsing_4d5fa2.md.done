@@ -1,0 +1,17 @@
+action=COMPLETED
+patches=0
+slot=20
+elapsed_secs=56
+
+--- AGENT OUTPUT ---
+This spec paragraph describes an **optional** behavior for text shaping engines — it says a UA "could handle such cases, but is not required to" regarding passing extensive context across inline boundaries for font shaping. This is purely about font glyph selection in the text rendering/shaping layer, not about CSS box model margin collapsing.
+
+Since this paragraph:
+1. Describes **optional** behavior (UA is explicitly "not required to" handle it)
+2. Is about low-level font shaping, which is handled by platform text shaping engines (HarfBuzz, CoreText, etc.), not by the CSS layout solver
+3. Has no actionable requirement for the layout engine
+
+**TAG**: `margin-collapsing:4d5fa2`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes optional font shaping behavior across inline element boundaries (from css-text-3, not CSS2 margin collapsing); it explicitly states UAs are "not required to" handle this, and font shaping is delegated to platform text engines, not the layout solver.

@@ -1,0 +1,47 @@
+From 7f190f9ff521a7cc9a55a986ee2851401c5825f6 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 13:12:55 +0100
+Subject: [PATCH] spec(writing-modes): annotate existing implementations for
+ text-orientation, flow-relative directions, and abstract dimensions
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs       | 1 +
+ layout/src/solver3/geometry.rs | 2 ++
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..5887205d7 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2884,6 +2884,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             text3::cache::VerticalAlign::Offset(offset)
+         }
+     };
++    // +spec:writing-modes:2eb1b2 - text-orientation (mixed/upright/sideways) applied to vertical text layout
+     let text_orientation = match get_text_orientation_property(styled_dom, id, node_state) {
+         MultiValue::Exact(o) => match o {
+             StyleTextOrientation::Mixed => text3::cache::TextOrientation::Mixed,
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index df3fb6ed8..8a37b8ae2 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -53,6 +53,7 @@ impl EdgeSizes {
+         self.top + self.bottom
+     }
+ 
++    // +spec:writing-modes:f9af71 - flow-relative directions: block-start/end and inline-start/end mapped to physical edges
+     /// Returns the size of the edge at the start of the main/block axis.
+     pub fn main_start(&self, wm: LayoutWritingMode) -> f32 {
+         match wm {
+@@ -277,6 +278,7 @@ pub struct ResolvedBoxProps {
+ }
+ 
+ impl ResolvedBoxProps {
++    // +spec:writing-modes:a58616 - abstract dimensions: inline size maps to physical width/height per writing-mode
+     /// Calculates the inner content-box size from an outer border-box size,
+     /// correctly accounting for the specified writing mode.
+     pub fn inner_size(&self, outer_size: LogicalSize, wm: LayoutWritingMode) -> LogicalSize {
+-- 
+2.39.5 (Apple Git-154)
+

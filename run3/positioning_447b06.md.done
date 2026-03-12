@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=33
+elapsed_secs=104
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:447b06`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Absolute positioning correctly pulls elements out of normal flow at `fc.rs:890` by skipping them in BFC layout, then positions them separately via `position_out_of_flow_elements` in `mod.rs:699`.

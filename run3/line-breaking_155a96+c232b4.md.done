@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=34
+elapsed_secs=138
+
+--- AGENT OUTPUT ---
+- **line-breaking:155a96**: `ANNOTATED` — **FILES**: `layout/src/text3/cache.rs` — The pre-wrap conditional/unconditional hanging space logic at lines 7237-7263 already correctly implements the spec: spaces before forced breaks conditionally hang (only if overflowing), spaces on other lines unconditionally hang.
+
+- **line-breaking:c232b4**: `NOT_APPLICABLE` — **FILES**: none — This paragraph is JavaScript boilerplate from the spec's property index page, not actual CSS spec content.

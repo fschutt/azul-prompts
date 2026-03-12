@@ -1,0 +1,27 @@
+From 6830e087888776e984ea5cfd4e1bdf8f5553052f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:31:20 +0100
+Subject: [PATCH] spec(positioning): annotate static position fallback for
+ abs-pos vertical sizing
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..833a14618 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -273,7 +273,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             let mut used_margin_bottom = if margin_auto.bottom { 0.0 } else { margin_bottom_val };
+ 
+             if top_is_auto && height_is_auto && bottom_is_auto {
+-                // All three auto: set top to static position, height from content, solve for bottom
++                // +spec:positioning:460f2f - All three auto: set top to static position, height from content, solve for bottom
+                 final_pos.y = static_pos.y;
+             } else if !top_is_auto && !height_is_auto && !bottom_is_auto {
+                 // None are auto: over-constrained case
+-- 
+2.39.5 (Apple Git-154)
+

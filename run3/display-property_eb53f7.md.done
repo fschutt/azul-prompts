@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=115
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:eb53f7`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: The codebase already correctly implements the spec requirement — `display:none` children are filtered out (no box generation) while `visibility:hidden` nodes still participate in layout; added marker comment at the primary filter site.

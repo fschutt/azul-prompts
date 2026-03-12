@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=10
+elapsed_secs=132
+
+--- AGENT OUTPUT ---
+- **TAG**: `block-formatting-context:66eb6d`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: The `text-orientation` property (mixed/upright/sideways) is already implemented as `StyleTextOrientation` and integrated into `WritingModeContext`; added spec marker comment.

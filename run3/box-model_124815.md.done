@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=35
+elapsed_secs=167
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:124815`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/display_list.rs`
+- **DESCRIPTION**: Table background 6-layer painting order (table → col-group → col → row-group → row → cell) and empty-cells handling are already implemented; added spec marker at the primary implementation site.

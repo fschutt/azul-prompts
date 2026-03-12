@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=104
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:f704ef`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/layout/display.rs`
+- **DESCRIPTION**: Legacy single-keyword display values (`inline-block`, `inline-table`, `inline-flex`, `inline-grid`) are already correctly parsed and mapped to their corresponding `LayoutDisplay` enum variants; added marker comment at the parser.

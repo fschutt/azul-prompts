@@ -1,0 +1,25 @@
+From 9d7fccf1d802a9b04427b17b56cd706481dc2965 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 11 Mar 2026 13:36:25 +0100
+Subject: [PATCH] spec(positioning): annotate fixed/auto table layout algorithm
+ Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..72a49301e 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -4298,6 +4298,7 @@ fn analyze_table_row<T: ParsedFontTrait>(
+     Ok(())
+ }
+ 
++// +spec:positioning:46070a - Fixed table layout (17.5.2.1) and auto table layout (17.5.2.2) column width algorithms
+ /// Calculate column widths using the fixed table layout algorithm
+ ///
+ /// CSS 2.2 Section 17.5.2.1: In fixed table layout, the horizontal layout
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,26 @@
+From dc4b9dbdf9418406c6b1677577c7e555ad6a5f87 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 20:03:23 +0100
+Subject: [PATCH] spec(writing-modes): annotate direction inheritance for block
+ elements
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..cba9e7166 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2893,6 +2893,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         _ => text3::cache::TextOrientation::default(),
+     };
+ 
++    // +spec:writing-modes:73aaff - block elements inherit base direction from parent via CSS direction property
+     // Get the direction property from the CSS cache (defaults to LTR if not set)
+     let direction = match get_direction_property(styled_dom, id, node_state) {
+         MultiValue::Exact(d) => Some(match d {
+-- 
+2.39.5 (Apple Git-154)
+

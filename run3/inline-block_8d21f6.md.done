@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=16
+elapsed_secs=123
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-block:8d21f6`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Inline-block is already correctly implemented — it maps to `FormattingContext::InlineBlock` which establishes a BFC for its contents (block container inside) and participates as an atomic inline in the parent's IFC (inline-level outside), matching the spec exactly.

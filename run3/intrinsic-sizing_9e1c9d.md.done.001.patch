@@ -1,0 +1,70 @@
+From d056d593d47f2f1f496da60c68d294b31b5b3852 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:24:09 +0100
+Subject: [PATCH] spec(intrinsic-sizing): fix box-sizing for non-quantitative
+ width/height values
+
+The spec says non-quantitative values like auto, min-content, and
+max-content are not influenced by box-sizing. Previously, when
+box-sizing: border-box was set, these values incorrectly skipped
+adding padding+border, resulting in elements being too small.
+
+Now, auto/min-content/max-content always get padding+border added
+to produce the correct border-box dimensions, regardless of box-sizing.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 32 +++++++++++++++++++++++++++++++-
+ 1 file changed, 31 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..732964268 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1515,12 +1515,42 @@ pub fn calculate_used_size_for_node(
+         }
+     };
+ 
++    // +spec:intrinsic-sizing:9e1c9d - non-quantitative values (auto, min-content, max-content) are not influenced by box-sizing
++    let width_is_quantitative = matches!(
++        css_width.unwrap_or_default(),
++        LayoutWidth::Px(_) | LayoutWidth::FitContent(_) | LayoutWidth::Calc(_)
++    );
++    let height_is_quantitative = matches!(
++        css_height.unwrap_or_default(),
++        LayoutHeight::Px(_) | LayoutHeight::FitContent(_) | LayoutHeight::Calc(_)
++    );
++
+     let (border_box_width, border_box_height) = match box_sizing {
+         azul_css::props::layout::LayoutBoxSizing::BorderBox => {
+             // border-box: The width/height values already include border and padding
+             // CSS Box Sizing Level 3: "the specified width and height (and respective min/max
+             // properties) on this element determine the border box of the element"
+-            (constrained_width, constrained_height)
++            // However, non-quantitative values (auto, min-content, max-content) are not
++            // influenced by box-sizing, so they still need border+padding added.
++            let bw = if width_is_quantitative {
++                constrained_width
++            } else {
++                constrained_width
++                    + _box_props.padding.left
++                    + _box_props.padding.right
++                    + _box_props.border.left
++                    + _box_props.border.right
++            };
++            let bh = if height_is_quantitative {
++                constrained_height
++            } else {
++                constrained_height
++                    + _box_props.padding.top
++                    + _box_props.padding.bottom
++                    + _box_props.border.top
++                    + _box_props.border.bottom
++            };
++            (bw, bh)
+         }
+         azul_css::props::layout::LayoutBoxSizing::ContentBox => {
+             // content-box: The width/height values set the content size,
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=10
+elapsed_secs=139
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:bef3fc`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/cache.rs`
+- **DESCRIPTION**: The `is_whitespace_only_inline_run` check at line 916 already correctly removes anonymous blocks consisting entirely of collapsible whitespace from the rendering tree, including the `white-space: pre` exception; added marker comment.

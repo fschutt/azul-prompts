@@ -1,0 +1,26 @@
+From 671323d766ccc26efc1b80bec0ba92295c618c30 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:21:02 +0100
+Subject: [PATCH] spec(inline-formatting-context): annotate baseline field with
+ spec tag f7eebb
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..0344fac39 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -207,6 +207,7 @@ pub struct LayoutOutput {
+     pub positions: BTreeMap<usize, LogicalPosition>,
+     /// The total size occupied by the content, which may exceed `available_size`.
+     pub overflow_size: LogicalSize,
++    // +spec:inline-formatting-context:f7eebb - baseline along inline axis for glyph alignment
+     /// The baseline of the context, if applicable, measured from the top of its content box.
+     pub baseline: Option<f32>,
+ }
+-- 
+2.39.5 (Apple Git-154)
+

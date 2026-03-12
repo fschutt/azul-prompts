@@ -1,0 +1,20 @@
+action=IMPLEMENTED
+patches=1
+slot=8
+elapsed_secs=334
+
+--- AGENT OUTPUT ---
+**TAG**: `font-metrics:484108`
+**ACTION**: `IMPLEMENTED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: Added `x_height` and `cap_height` fields to `LayoutFontMetrics`, populated from OS/2 `sxHeight`/`sCapHeight` font metrics, enabling proper baseline calculations.
+
+**TAG**: `font-metrics:331e49`
+**ACTION**: `FIXED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: Fixed `vertical-align: middle` to use actual x-height from strut font instead of approximating as `0.25 * line_ascent` — spec says "x-middle baselines" means baseline + half the x-height.
+
+**TAG**: `font-metrics:f68d7c`
+**ACTION**: `IMPLEMENTED`
+**FILES**: `layout/src/text3/cache.rs`, `layout/src/solver3/fc.rs`
+**DESCRIPTION**: Added `strut_x_height` to `UnifiedConstraints` so the x-height of the block container's first font is available for vertical-align middle calculations.

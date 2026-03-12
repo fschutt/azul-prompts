@@ -1,0 +1,28 @@
+From 90ed732951f9fade1a26b33224fdef0afb63f884 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:13:28 +0100
+Subject: [PATCH] spec(overflow): annotate CSS painting order implementation
+
+The generate_for_stacking_context method already correctly implements
+the CSS 2.2 Appendix E.2 painting order algorithm.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..52f278491 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -1777,6 +1777,7 @@ where
+ 
+     /// Recursively traverses the stacking context tree, emitting drawing commands to the builder
+     /// according to the CSS Painting Algorithm specification.
++    // +spec:overflow:6e48b4 - CSS 2.2 Appendix E painting order: bg/border, negative z-index, in-flow, floats, z-index 0/auto, positive z-index
+     fn generate_for_stacking_context(
+         &mut self,
+         builder: &mut DisplayListBuilder,
+-- 
+2.39.5 (Apple Git-154)
+

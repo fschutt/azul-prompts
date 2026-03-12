@@ -1,0 +1,27 @@
+From 425b69c1220ba49ab0b7d73fd16297cbc64c75c9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:58:31 +0100
+Subject: [PATCH] spec(width-calculation): annotate min/max-width clamping
+ algorithm
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..bedce68cd 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1708,6 +1708,8 @@ fn apply_constraint_violation_table(
+     }
+ }
+ 
++// +spec:width-calculation:e77d58 - min/max-width clamping algorithm per CSS 2.2 § 10.4
++// +spec:width-calculation:1d63f0 - min-width/max-width property resolution and value meanings
+ /// Apply min-width and max-width constraints to tentative width
+ /// Per CSS 2.2 § 10.4: min-width overrides max-width if min > max
+ fn apply_width_constraints(
+-- 
+2.39.5 (Apple Git-154)
+

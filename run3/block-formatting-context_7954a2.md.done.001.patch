@@ -1,0 +1,26 @@
+From 2822c698a78f4b4ce0392f6722a3d3a6bdb69a35 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:19:42 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate 10.6.3 auto height
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..b6eef39d3 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2027,6 +2027,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+     // This matches Chrome/Firefox behavior where float margins escape through
+     // the container's padding when there's existing in-flow content.
+ 
++    // +spec:block-formatting-context:7954a2 - 10.6.3: auto height for block-level non-replaced elements in normal flow
+     // Content-box Height Calculation
+     //
+     // CSS 2.2 § 8.3.1: "The top border edge of the box is defined to coincide with
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,26 @@
+From 0033e73fbdfbb232140997a29b928049cc2e041d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 20:04:29 +0100
+Subject: [PATCH] spec(writing-modes): annotate vertical-lr writing mode
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/layout/wrapping.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/css/src/props/layout/wrapping.rs b/css/src/props/layout/wrapping.rs
+index 73b815717..de6693430 100644
+--- a/css/src/props/layout/wrapping.rs
++++ b/css/src/props/layout/wrapping.rs
+@@ -105,6 +105,7 @@ pub fn parse_layout_wrap<'a>(input: &'a str) -> Result<LayoutWrap, LayoutWrapPar
+ pub enum LayoutWritingMode {
+     HorizontalTb,
+     VerticalRl,
++    // +spec:writing-modes:f35728 - vertical-lr writing mode for left-to-right block flow (Manchu, Mongolian)
+     VerticalLr,
+ }
+ 
+-- 
+2.39.5 (Apple Git-154)
+

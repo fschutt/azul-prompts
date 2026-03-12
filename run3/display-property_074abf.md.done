@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=34
+elapsed_secs=141
+
+--- AGENT OUTPUT ---
+**TAG**: `display-property:074abf`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: The bidi algorithm already treats inline boxes as transparent when `unicode-bidi: normal` via the `unicode_bidi` crate; added marker comment at the bidi string construction site where this behavior is documented.

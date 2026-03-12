@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=173
+
+--- AGENT OUTPUT ---
+**TAG**: `display-property:0b1deb`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: The dominant baseline alignment for inline boxes is already implemented via the `VerticalAlign::Baseline` default — inline boxes align their text and inline-level children to the parent's dominant baseline; added marker comment.

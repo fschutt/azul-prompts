@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=44
+elapsed_secs=104
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:e8fdb2`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: The glossary paragraph points to CSS2 §9.1.2/§10.1 for containing block details; `get_containing_block_for_node` (line 738) already correctly resolves the containing block as the parent's content-box or the viewport for root nodes.

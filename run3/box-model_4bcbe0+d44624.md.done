@@ -1,0 +1,21 @@
+action=COMPLETED
+patches=0
+slot=18
+elapsed_secs=137
+
+--- AGENT OUTPUT ---
+Both spec paragraphs are about **initial letter (drop cap) sizing**. Let me review what they actually require:
+
+- **4bcbe0**: This is a **"Note:"** — informative, not normative. It warns authors about potential ascender collisions if insufficient margin is provided. No implementation action required.
+
+- **d44624**: States that the margin box of an initial letter contributes to its containing element's size, and raised/sunken caps don't extend into previous elements. This is describing behavior that is inherently handled by the existing initial letter implementation in `fc.rs` (lines 3002-3019) and the text layout engine in `text3/cache.rs` — when the initial letter's margin box is computed, it naturally contributes to the containing element's size through normal box model mechanics.
+
+Both paragraphs describe initial letter behavior that is either non-normative (a note) or is a natural consequence of the existing box model + initial letter implementation. These aren't box-model-specific requirements — they're about the CSS Initial Letter spec (css-inline-3), which happens to mention margins.
+
+**box-model:4bcbe0** — `NOT_APPLICABLE` — This is a non-normative "Note:" advising authors about margin usage, not a requirement for the layout engine.
+
+**box-model:d44624** — `NOT_APPLICABLE` — This describes initial letter margin-box contribution which is a natural outcome of the existing initial letter + box model implementation. The behavior it describes (margin box contributes to containing element size, raised caps don't extend into previous elements) is inherent to how the layout engine already processes initial letters via `fc.rs:3002-3019` and `text3/cache.rs`. No additional code is needed.
+
+**TAG**: `box-model:4bcbe0` | **ACTION**: `NOT_APPLICABLE` | **FILES**: none | **DESCRIPTION**: Non-normative note advising authors about margin sufficiency for initial letter ascenders.
+
+**TAG**: `box-model:d44624` | **ACTION**: `NOT_APPLICABLE` | **FILES**: none | **DESCRIPTION**: Describes initial letter margin-box contribution behavior already inherent in the existing box model and initial letter implementation.

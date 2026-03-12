@@ -1,0 +1,29 @@
+From e896b9d5827201feff4d99d6b15491fdff0bffeb Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:40:31 +0100
+Subject: [PATCH] spec(display-property): annotate bidi treatment of atomic
+ inlines
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..348d8f0cf 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5213,8 +5213,8 @@ pub fn reorder_logical_items(
+     let mut bidi_str = String::new();
+     let mut item_map = Vec::new();
+     for (idx, item) in logical_items.iter().enumerate() {
+-        // are treated as neutral characters in the bidi algorithm. Replaced elements with
+-        // display:inline are also neutral unless unicode-bidi != normal (not yet implemented).
++        // +spec:display-property:b4756e - replaced inline elements treated as neutral bidi chars;
++        // embed/bidi-override exception not yet implemented (would make them strong chars).
+         // U+FFFC (OBJECT REPLACEMENT CHARACTER) is a neutral bidi character.
+         let text = match item {
+             LogicalItem::Text { text, .. } => text.as_str(),
+-- 
+2.39.5 (Apple Git-154)
+

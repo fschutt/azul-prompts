@@ -1,0 +1,26 @@
+From f55290db5ff130e97f240c615e5cfcd4658c8c32 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:19:53 +0100
+Subject: [PATCH] spec(inline-formatting-context): annotate hanging-punctuation
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..5af5532cb 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5830,6 +5830,7 @@ pub fn shape_visual_items<T: ParsedFontTrait>(
+ }
+ 
+ /// Helper to check if a cluster contains only hanging punctuation.
++/// +spec:inline-formatting-context:135be2 - hanging punctuation placed outside the line box
+ fn is_hanging_punctuation(item: &ShapedItem) -> bool {
+     if let ShapedItem::Cluster(c) = item {
+         if c.glyphs.len() == 1 {
+-- 
+2.39.5 (Apple Git-154)
+

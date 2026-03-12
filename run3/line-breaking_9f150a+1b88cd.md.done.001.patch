@@ -1,0 +1,32 @@
+From 3ff69b0f737a335f48307470be2e07eab4a56927 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:24:04 +0100
+Subject: [PATCH] spec(line-breaking): annotate text-combine-upright mapping
+ for line-breaking spec
+
+Both spec paragraphs (9f150a, 1b88cd) describe text-combine-upright:all
+layout rules: compose glyphs horizontally ignoring letter-spacing and
+forced line breaks, effective size 1em square. The enum mapping exists
+but All variant behavior is not yet fully implemented in text shaping.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..f4ff105d4 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3036,6 +3036,8 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         .unwrap_or(false);
+ 
+     // Get text-combine-upright for vertical text combination
++    // +spec:line-breaking:9f150a - text-combine-upright:all composes glyphs horizontally, ignoring letter-spacing and forced line breaks
++    // +spec:line-breaking:1b88cd - text-combine-upright:all layout: inline-block with 1em square, ignoring forced line breaks
+     let text_combine_upright = styled_dom
+         .css_property_cache
+         .ptr
+-- 
+2.39.5 (Apple Git-154)
+

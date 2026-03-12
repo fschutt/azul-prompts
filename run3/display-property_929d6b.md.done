@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=118
+
+--- AGENT OUTPUT ---
+**TAG**: `display-property:929d6b`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: The Unicode bidirectional algorithm is already applied to inline-level box sequences in the text layout pipeline's Stage 2 bidi reordering step; added marker comment.

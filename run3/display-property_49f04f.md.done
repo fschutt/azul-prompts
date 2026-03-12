@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=139
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:49f04f`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Letter-spacing is already applied per-cluster using the innermost element's style; annotated the primary application site in the line positioning logic.

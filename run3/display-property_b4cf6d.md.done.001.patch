@@ -1,0 +1,43 @@
+From 08ccf7c1050040ca42c98cde90864a79fe025e16 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:39:43 +0100
+Subject: [PATCH] spec(display-property): fix unicode-bidi incorrectly marked
+ as inheritable
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Per CSS Writing Modes spec §2.2, unicode-bidi does not inherit. Setting
+bidi-override or plaintext on a block box should not affect descendant
+blocks. The property was incorrectly listed in is_inheritable(), causing
+it to be inherited to child elements.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/property.rs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/css/src/props/property.rs b/css/src/props/property.rs
+index e2a5d50bc..4ede22d98 100644
+--- a/css/src/props/property.rs
++++ b/css/src/props/property.rs
+@@ -1187,6 +1187,7 @@ impl CssPropertyType {
+     /// Returns whether this CSS property is inherited by default according to CSS specifications.
+     ///
+     /// Reference: https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Cascade/Inheritance
++    // +spec:display-property:b4cf6d - unicode-bidi does not inherit (removed from inheritable set)
+     pub fn is_inheritable(&self) -> bool {
+         use self::CssPropertyType::*;
+         match self {
+@@ -1196,7 +1197,7 @@ impl CssPropertyType {
+             // Text properties
+             TextColor | TextAlign | TextJustify | TextDecoration | WhiteSpace | Direction | Hyphens | TabSize |
+             WordBreak | OverflowWrap | LineBreak | TextAlignLast |
+-            TextOrientation | UnicodeBidi |
++            TextOrientation |
+             HangingPunctuation | TextCombineUpright | HyphenationLanguage |
+ 
+             // List properties
+-- 
+2.39.5 (Apple Git-154)
+

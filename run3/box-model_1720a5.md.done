@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=39
+elapsed_secs=139
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:1720a5`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: The `content_box()` method already correctly computes the content area (confined to content edges) by subtracting border+padding from border-box; added spec marker comment.

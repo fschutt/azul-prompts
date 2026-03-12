@@ -1,0 +1,34 @@
+From 7d1c4e1a8f88fa9f8e1c224de656ee2e97ce1a83 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:07:04 +0100
+Subject: [PATCH] spec(display-property): annotate bidi inline splitting and
+ text-box-trim for inline boxes
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..3893a4568 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2155,6 +2155,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+ ///     - Update the `positions` map for all `inline-block` children based on the positions
+ ///       calculated by `text3`.
+ ///     - Extract the final overflow size and baseline for the IFC root itself
++// +spec:display-property:574e7b - text-box-trim for inline boxes trims block-end to content edge (TODO: implement trimming per text-box-edge metric)
+ fn layout_ifc<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     text_cache: &mut crate::font_traits::TextLayoutCache,
+@@ -7251,6 +7252,7 @@ pub fn ws_phase4_resolve_tabs(text: &str) -> String {
+ ///
+ /// Returns a Vec of InlineContent items that correctly represent line breaks.
+ 
++// +spec:display-property:aad99b - inline boxes can be split into fragments due to bidi text processing
+ // Bidi_Control property (UAX #9). These characters are ignored during white-space processing.
+ fn is_bidi_control(c: char) -> bool {
+     matches!(c,
+-- 
+2.39.5 (Apple Git-154)
+

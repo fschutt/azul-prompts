@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=43
+elapsed_secs=271
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:46fed3`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/style/text.rs`
+- **DESCRIPTION**: The `StyleDirection` enum (Ltr/Rtl) and its usage throughout positioning and text layout already implement the `direction` property; added spec marker at the enum definition.

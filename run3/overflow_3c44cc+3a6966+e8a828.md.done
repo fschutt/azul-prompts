@@ -1,0 +1,11 @@
+action=IMPLEMENTED
+patches=1
+slot=22
+elapsed_secs=228
+
+--- AGENT OUTPUT ---
+**TAG**: `overflow:3c44cc` — **ACTION**: `ANNOTATED` — **FILES**: `layout/src/solver3/fc.rs` — Scrollbar side is OS/bidi-dependent; our code defaults to inline-end, which is correct.
+
+**TAG**: `overflow:3a6966` — **ACTION**: `ANNOTATED` — **FILES**: `layout/src/solver3/fc.rs` — Classic scrollbar gutter width already equals scrollbar width via `get_layout_scrollbar_width_px()`; overlay scrollbars return 0.
+
+**TAG**: `overflow:e8a828` — **ACTION**: `IMPLEMENTED` — **FILES**: `layout/src/solver3/fc.rs` — Wired the existing `StyleScrollbarGutter` property into BFC scrollbar reservation: `stable` always reserves gutter space, `stable both-edges` reserves on both inline edges.

@@ -1,0 +1,27 @@
+From 9b4d1019f3ec5c871ca1cfb91763c7a3915d1eb1 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:52:03 +0100
+Subject: [PATCH] spec(text-alignment-spacing): annotate letter-spacing spec
+ compliance
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..de0b7d20a 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7458,6 +7458,8 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             }
+             if let ShapedItem::Cluster(c) = &item {
+                 if !is_outside_marker {
++                    // +spec:text-alignment-spacing:bdd704 - letter-spacing applied after each cluster, not at line start
++                    // +spec:text-alignment-spacing:d3ef6e - single-char element: only trailing space, no inter-char effect
+                     let letter_spacing_px = match c.style.letter_spacing {
+                         Spacing::Px(px) => px as f32,
+                         Spacing::Em(em) => em * c.style.font_size_px,
+-- 
+2.39.5 (Apple Git-154)
+

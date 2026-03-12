@@ -1,0 +1,48 @@
+From e640886ff94acff4f264ee466428a4d2a46bd511 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:59:38 +0100
+Subject: [PATCH] spec(width-calculation): annotate table width algorithm
+ implementations
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark the existing table layout code with spec tags for CSS 2.2 §17.5.2
+table width algorithms (table-layout property, fixed layout, auto layout).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..7f5eafac5 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3905,6 +3905,7 @@ pub fn layout_table_fc<T: ParsedFontTrait>(
+     // Phase 1: Analyze table structure
+     let mut table_ctx = analyze_table_structure(tree, node_index, ctx)?;
+ 
++    // +spec:width-calculation:7a5b23 - table-layout property determines fixed vs auto algorithm (CSS 2.2 §17.5.2)
+     // Phase 2: Read CSS properties and determine layout algorithm
+     let table_layout = get_table_layout_property(ctx, &table_node);
+     table_ctx.use_fixed_layout = matches!(table_layout, LayoutTableLayout::Fixed);
+@@ -4308,6 +4309,7 @@ fn analyze_table_row<T: ParsedFontTrait>(
+ ///
+ /// CSS 2.2 Section 17.6: Columns with visibility:collapse are excluded
+ /// from width calculations
++/// +spec:width-calculation:8c958a - Fixed table layout: column widths from col elements, first-row cells, then equal distribution (CSS 2.2 §17.5.2.1)
+ fn calculate_column_widths_fixed<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     tree: &LayoutTree,
+@@ -4544,6 +4546,7 @@ fn calculate_column_widths_auto<T: ParsedFontTrait>(
+ }
+ 
+ /// Calculate column widths using the auto table layout algorithm with explicit table width
++/// +spec:width-calculation:335ef1 - Automatic table layout: width given by column widths and borders (CSS 2.2 §17.5.2.2)
+ fn calculate_column_widths_auto_with_width<T: ParsedFontTrait>(
+     table_ctx: &mut TableLayoutContext,
+     tree: &mut LayoutTree,
+-- 
+2.39.5 (Apple Git-154)
+

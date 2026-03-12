@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=29
+elapsed_secs=318
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:ca3e89`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The static-position rectangle already correctly defaults to block-start inline-start alignment (the hypothetical box position from CSS2.1§10.3.7), used when absolute positioning offsets are all auto.

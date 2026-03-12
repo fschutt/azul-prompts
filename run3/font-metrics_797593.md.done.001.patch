@@ -1,0 +1,26 @@
+From 4f2c879e569a012527617be99b258079dc2f5ba2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:08:14 +0100
+Subject: [PATCH] spec(font-metrics): annotate LayoutFontMetrics with spec
+ marker
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..3f22217d2 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1083,6 +1083,7 @@ pub struct VerticalMetrics {
+ 
+ /// Layout-specific font metrics extracted from FontMetrics
+ /// Contains only the metrics needed for text layout and rendering
++// +spec:font-metrics:797593 - font metrics (ascent, descent, line-gap) used for baseline calculations
+ #[derive(Debug, Clone)]
+ pub struct LayoutFontMetrics {
+     pub ascent: f32,
+-- 
+2.39.5 (Apple Git-154)
+

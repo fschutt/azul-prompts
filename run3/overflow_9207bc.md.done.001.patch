@@ -1,0 +1,31 @@
+From 1f3a83ca619cfa202e2b95ea4ebe3353e9d69107 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:14:57 +0100
+Subject: [PATCH] spec(overflow): annotate clip rect computation with spec tag
+ overflow:9207bc
+
+The spec paragraph describes CSS 2.2 clip: rect() shape offsets from border
+box edges. The codebase uses clip-path (modern replacement) and overflow-based
+clipping via push_node_clips, which computes clip rects from border-box edges
+using the same conceptual approach.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..acf421411 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -2389,6 +2389,7 @@ where
+         // Get scrollbar info to adjust clip rect for content area
+         let scrollbar_info = get_scrollbar_info_from_layout(node);
+ 
++        // +spec:overflow:9207bc - clip rect computed from border-box edges (analogous to CSS 2.2 clip: rect() offsets)
+         // The clip rect for content should exclude the scrollbar area
+         // Scrollbars are drawn inside the border-box, on the right/bottom edges
+         let clip_rect = LogicalRect {
+-- 
+2.39.5 (Apple Git-154)
+

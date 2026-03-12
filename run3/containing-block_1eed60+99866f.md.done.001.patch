@@ -1,0 +1,29 @@
+From 1c69edf497907345055b6fc4be8c429f465714f5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:23:16 +0100
+Subject: [PATCH] spec(containing-block): annotate initial containing block and
+ CB definition
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index acc1640ba..129f76b98 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -774,8 +774,9 @@ fn get_containing_block_for_node(
+         }
+     }
+     
++    // +spec:containing-block:1eed60 - Initial containing block establishes a BFC; viewport is the ICB
++    // +spec:containing-block:99866f - Containing block is a rectangle for sizing/positioning; ICB from viewport
+     // Root element's containing block is the initial containing block (CSS 2.2 §10.1, CSS Display 3 §2.8).
+-    // for replaced elements with aspect ratio but no intrinsic size.
+     // For ROOT nodes: the containing block is the viewport (initial containing block).
+     // Do NOT subtract margin here - margins are handled in calculate_used_size().
+     // The margin creates space between viewport edge and element's border-box,
+-- 
+2.39.5 (Apple Git-154)
+

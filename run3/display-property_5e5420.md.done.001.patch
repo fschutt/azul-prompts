@@ -1,0 +1,26 @@
+From edb61d5de1fa417e6bdb62bc665d34abfec5bbd1 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:30:47 +0100
+Subject: [PATCH] spec(display-property): annotate glossary definitions for
+ replaced elements and formatting contexts
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..27b1b1976 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2599,6 +2599,7 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+     false
+ }
+ 
++// +spec:display-property:5e5420 - replaced element identification (glossary: replaced elements have natural dimensions, establish independent formatting context)
+ /// CSS 2.2 § 9.5: "The border box of a table, a block-level replaced element, or an element
+ /// in the normal flow that establishes a new block formatting context [...] must not overlap
+ /// the margin box of any floats in the same block formatting context as the element itself."
+-- 
+2.39.5 (Apple Git-154)
+

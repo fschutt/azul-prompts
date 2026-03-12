@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=10
+elapsed_secs=278
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:d9bb3c`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The code already uses the static position as the hypothetical position for absolutely positioned elements when top/height/bottom are all auto, which aligns with the spec's permission for UAs to guess rather than fully compute the hypothetical box.

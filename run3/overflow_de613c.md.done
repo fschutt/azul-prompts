@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=21
+elapsed_secs=108
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:de613c`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Table layout algorithm (fixed vs auto, CSS 2.2 Section 17.5.2) is already fully implemented; added spec marker at the fixed layout column width calculation function.

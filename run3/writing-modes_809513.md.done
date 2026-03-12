@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=32
+elapsed_secs=228
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:809513`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The bidi string is already constructed across inline element boundaries without adding extra embedding levels (unicode-bidi:normal behavior), which is exactly what this spec paragraph requires — annotated at the bidi string construction site.

@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=46
+elapsed_secs=210
+
+--- AGENT OUTPUT ---
+**`line-height:e2253a`**: **ANNOTATED** — Files: `layout/src/text3/cache.rs` — Vertical-align positioning (all variants: baseline, top, middle, bottom, sub, super, text-top, text-bottom, percentage, length) is fully implemented at the line box positioning loop.
+
+**`line-height:0078fa`**: **ANNOTATED** — Files: `layout/src/text3/cache.rs` — Half-leading model (L = line-height - (A+D), split equally) and strut concept (zero-width inline box with block container's font metrics) are correctly implemented in `get_item_vertical_metrics` and the line positioning function.
+
+**`line-height:09b54e`**: **NOT_APPLICABLE** — Files: none — This is a table of contents for CSS 2.2 chapter 10 with no actionable requirements beyond what other paragraphs already specify.

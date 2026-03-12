@@ -1,0 +1,25 @@
+From db3be9cc0dea7de371e5f71c93f10959fccf4062 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 06:59:45 +0100
+Subject: [PATCH] spec(box-model): annotate scrollbar gutter definition
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/layout/overflow.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/css/src/props/layout/overflow.rs b/css/src/props/layout/overflow.rs
+index 7c5941ded..ec2a64ba9 100644
+--- a/css/src/props/layout/overflow.rs
++++ b/css/src/props/layout/overflow.rs
+@@ -139,6 +139,7 @@ pub fn parse_layout_overflow<'a>(
+ }
+ 
+ // -- StyleScrollbarGutter --
++// +spec:box-model:e98b7c - scrollbar gutter: space between inner border edge and outer padding edge
+ 
+ /// Represents the `scrollbar-gutter` CSS property.
+ ///
+-- 
+2.39.5 (Apple Git-154)
+

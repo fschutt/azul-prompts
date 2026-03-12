@@ -1,0 +1,37 @@
+From 7d5ae63462d0cd623ac352b2e174c6c130c4ee3a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 11 Mar 2026 13:40:52 +0100
+Subject: [PATCH] spec(min-max-sizing): annotate cyclic percentage contribution
+ handling
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The intrinsic size calculation already correctly handles css-sizing-3
+§5.2.1 by computing intrinsic sizes bottom-up from content without
+resolving CSS percentage heights. Percentage-sized boxes effectively
+contribute their intrinsic (auto-equivalent) size during intrinsic
+sizing, which matches the spec requirement that percentage block-sizes
+behave as auto when the containing block is content-sized.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..4653d9b05 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -497,6 +497,8 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+         })
+     }
+ 
++    // +spec:min-max-sizing:411904 - percentage block-sizes treated as auto during intrinsic sizing (content-sized CB)
++    // +spec:min-max-sizing:737e62 - percentage heights don't resolve inside content-sized containing blocks
+     fn calculate_block_intrinsic_sizes(
+         &mut self,
+         tree: &LayoutTree,
+-- 
+2.39.5 (Apple Git-154)
+

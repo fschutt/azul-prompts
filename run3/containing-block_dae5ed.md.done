@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=43
+elapsed_secs=83
+
+--- AGENT OUTPUT ---
+The spec paragraph is a non-normative **Note** about how `::first-letter` pseudo-element selection works with CSS `display: run-in` boxes. It describes selector behavior (which letter gets selected), not layout or containing block establishment rules.
+
+Run-in layout (`display: run-in`) is stubbed in the codebase (`LayoutDisplay::RunIn` exists at `layout_tree.rs:2336`) but not implemented — and `::first-letter` pseudo-element matching is a style/selector concern, not a layout engine concern.
+
+**TAG**: `containing-block:dae5ed`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is a non-normative note about `::first-letter` pseudo-element selection behavior in run-in layout contexts — neither run-in layout nor pseudo-element selector matching are implemented in the layout solver.

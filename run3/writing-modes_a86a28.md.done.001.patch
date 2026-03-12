@@ -1,0 +1,26 @@
+From 59447c4f42c7c129fd3d448c96c5cd7e2494a73b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:21:35 +0100
+Subject: [PATCH] spec(writing-modes): annotate tree-order traversal for
+ stacking contexts
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..129fba0fa 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -1737,6 +1737,7 @@ where
+     }
+ 
+     /// Recursively builds the tree of stacking contexts starting from a given layout node.
++    // +spec:writing-modes:a86a28 - preorder depth-first traversal of the rendering tree in logical order
+     fn collect_stacking_contexts(&mut self, node_index: usize) -> Result<StackingContext> {
+         let node = self
+             .positioned_tree
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,10 @@
+action=FIXED
+patches=1
+slot=11
+elapsed_secs=282
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:451a3e`
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added `.max(0.0)` to floor the line gap metric at zero as required by css-inline-3 §3.2.2, and annotated the existing correct OS/2-preferred ascent/descent/line-gap metric resolution.

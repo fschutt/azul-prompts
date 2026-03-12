@@ -1,0 +1,25 @@
+From e3ada8667071b86a3fef4ad3cc4774c031acdee5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:20:42 +0100
+Subject: [PATCH] spec(box-model): annotate stretch-fit implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..d629e312c 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1299,6 +1299,7 @@ pub fn calculate_used_size_for_node(
+                 | LayoutDisplay::ListItem
+                 | LayoutDisplay::Flex
+                 | LayoutDisplay::Grid => {
++                    // +spec:box-model:5ed651 - stretch fit: size minus margins (auto=0), border, padding, floored at 0
+                     // For block-level non-replaced elements,
+                     // 'auto' width fills the containing block (minus margins, borders, padding).
+                     // CSS 2.2 §10.3.3: width = containing_block_width - margin_left -
+-- 
+2.39.5 (Apple Git-154)
+

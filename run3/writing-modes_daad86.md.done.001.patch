@@ -1,0 +1,26 @@
+From fed03965dfa54fd853f6fd1c8bb68331e3d8ab84 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:41:29 +0100
+Subject: [PATCH] spec(writing-modes): annotate text-box-edge over/under
+ mapping
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/style/text.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/css/src/props/style/text.rs b/css/src/props/style/text.rs
+index c5961863f..d9d091d78 100644
+--- a/css/src/props/style/text.rs
++++ b/css/src/props/style/text.rs
+@@ -2509,6 +2509,7 @@ pub fn parse_style_text_box_trim(input: &str) -> Result<StyleTextBoxTrim, StyleT
+ ///
+ /// Specifies the metrics used for determining the over/under edges of text
+ /// for the purposes of `text-box-trim`.
++// +spec:writing-modes:daad86 - first value = over edge, second = under edge; single value applies to both (else "text" assumed for missing)
+ #[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+ #[repr(C)]
+ pub enum StyleTextBoxEdge {
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,26 @@
+From 696bdc34e440bff16f6fc0904add165c4bf1f85b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:30:41 +0100
+Subject: [PATCH] spec(display-property): annotate default display type per
+ spec
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/layout/display.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/css/src/props/layout/display.rs b/css/src/props/layout/display.rs
+index 9600b8bad..77a94d13e 100644
+--- a/css/src/props/layout/display.rs
++++ b/css/src/props/layout/display.rs
+@@ -11,6 +11,7 @@ use crate::props::formatter::PrintAsCssValue;
+ pub enum LayoutDisplay {
+     // Basic display types
+     None,
++    // +spec:display-property:7d945d - outer display defaults to block, inner defaults to flow
+     #[default]
+     Block,
+     Inline,
+-- 
+2.39.5 (Apple Git-154)
+

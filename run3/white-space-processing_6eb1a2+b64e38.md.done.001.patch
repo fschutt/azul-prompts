@@ -1,0 +1,34 @@
+From ebfca78ca2498d8121c3ba62f814502ae190a275 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:20:27 +0100
+Subject: [PATCH] spec(white-space-processing): annotate CR handling and parser
+ normalization notes
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..270de0e6f 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -7181,6 +7181,7 @@ fn apply_segment_break_transform(text: &str) -> String {
+ // WHITE-SPACE PROCESSING PIPELINE (CSS Text Level 3 §4)
+ // ============================================================================
+ //
++// +spec:white-space-processing:b64e38 - parser may normalize/collapse whitespace before CSS; CSS cannot restore
+ // The white-space processing pipeline is organized into four phases per the
+ // CSS Text Level 3 specification:
+ //
+@@ -7320,6 +7321,7 @@ pub fn split_text_for_whitespace(
+     
+     let mut result = Vec::new();
+ 
++    // +spec:white-space-processing:6eb1a2 - CR (U+000D) not treated as segment break by HTML; handle if inserted via DOM
+     // HTML parsers convert \r to \n during preprocessing, but \r can survive
+     // via escape sequences (e.g. &#x0d;). Any remaining U+000D must be
+     // treated identically to U+000A (line feed).
+-- 
+2.39.5 (Apple Git-154)
+

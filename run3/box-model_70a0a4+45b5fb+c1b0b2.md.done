@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=42
+elapsed_secs=174
+
+--- AGENT OUTPUT ---
+- **`box-model:45b5fb`**: `ANNOTATED` — **FILES**: `layout/src/solver3/fc.rs` — Scrollbar space subtraction from content area already implemented in `check_scrollbar_necessity` + `shrink_size`.
+- **`box-model:70a0a4`**: `ANNOTATED` — **FILES**: `layout/src/solver3/fc.rs` — "Assume no scrollbars, recalculate" pattern already implemented via the outer layout loop + `check_scrollbar_change`.
+- **`box-model:c1b0b2`**: `ANNOTATED` — **FILES**: `layout/src/solver3/fc.rs` — Scrollbar gutter concept (space between inner border edge and outer padding edge) is handled by the existing scrollbar width reservation; the `scrollbar-gutter` CSS property itself is not implemented but is a separate feature beyond core box model.

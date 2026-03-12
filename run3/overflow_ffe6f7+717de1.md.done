@@ -1,0 +1,15 @@
+action=ANNOTATED
+patches=1
+slot=15
+elapsed_secs=214
+
+--- AGENT OUTPUT ---
+**TAG**: `overflow:ffe6f7`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/fc.rs`
+**DESCRIPTION**: Scrollbar space reservation (line 816) already correctly subtracts scrollbar width from the containing block for `overflow: scroll` and `overflow: auto`, matching spec §11.1.1; table overflow special-casing and viewport propagation are UA-level concerns not applicable here.
+
+**TAG**: `overflow:717de1`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/fc.rs`
+**DESCRIPTION**: The `LayoutOverflow` enum implements all spec values (visible/hidden/scroll/auto), BFC establishment for overflow != visible/clip is correctly handled in `establishes_new_bfc()` (line 2572), and clipping behavior is implemented via `is_clipped()`.

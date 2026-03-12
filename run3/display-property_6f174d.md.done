@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=19
+elapsed_secs=90
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:6f174d`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Text-combine-upright horizontal-in-vertical composition is already implemented with CSS type, getter, mapping in fc.rs, and layout handling in text3/cache.rs; added spec marker at the mapping site.

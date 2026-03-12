@@ -1,0 +1,34 @@
+From 26ad00b7830a41471d08d5bf305da79ece817c5f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:23:13 +0100
+Subject: [PATCH] spec(box-model): annotate bidi inline fragment border/padding
+ assignment
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The InlineBorderInfo::left_inset()/right_inset() methods already correctly
+implement CSS 2.2 §8.6 / css-writing-modes-4 §2.4.5.2: margins, borders,
+and padding are assigned in visual order for bidi inline box fragments.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..726668b24 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1731,6 +1731,8 @@ impl InlineBorderInfo {
+             || self.padding_left > 0.0
+     }
+ 
++    // +spec:box-model:fac66f - Assigns margins/borders/padding in visual order for bidi inline fragments
++    // +spec:box-model:720688 - LTR: left on first, right on last; RTL: right on first, left on last
+     /// Total left inset (border + padding), suppressed at split points per §8.6.
+     /// In LTR: left edge drawn on first fragment. In RTL: left edge drawn on last fragment.
+     pub fn left_inset(&self) -> f32 {
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,26 @@
+From 4e9128e4b1bf9be343d17ea62efed191c3cb2fea Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:37:07 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate fullwidth/wide
+ character classification per UAX#11
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index fe045ada7..8910d3599 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -7170,6 +7170,7 @@ fn is_east_asian_wide(c: char) -> bool {
+     || (0xFFE0..=0xFFE6).contains(&cp)
+ }
+ 
++// +spec:block-formatting-context:b78223 - fullwidth/wide chars treated as vertical script, halfwidth as horizontal per UAX#11
+ fn is_east_asian_fullwidth_or_wide(ch: char) -> bool {
+     let cp = ch as u32;
+     // Exclude Hangul
+-- 
+2.39.5 (Apple Git-154)
+

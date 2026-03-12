@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=24
+elapsed_secs=198
+
+--- AGENT OUTPUT ---
+**display-property:3b0e76** — `ANNOTATED` — `layout/src/text3/cache.rs` — Baseline-shift super/sub/top/bottom and aligned subtree logic already implemented in vertical-align positioning at line 7369 and `calculate_line_metrics`.
+
+**display-property:8bf37e** — `ANNOTATED` — `layout/src/text3/cache.rs` — Dominant-baseline property exists (`StyleDominantBaseline` in getters.rs); default alphabetic baseline alignment already implemented at line 7380.

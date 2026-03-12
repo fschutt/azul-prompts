@@ -1,0 +1,10 @@
+action=IMPLEMENTED
+patches=1
+slot=37
+elapsed_secs=458
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:6180a2`
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/display_list.rs`
+- **DESCRIPTION**: Wired `overflow-clip-margin` into the clip calculation in `push_node_clips` — the clip rect now expands outward by the margin value, and corner radii increase by the same amount (shaped like outer box-shadow spread per CSS Overflow 3 §3.2).

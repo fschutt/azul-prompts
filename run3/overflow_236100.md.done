@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=43
+elapsed_secs=124
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:236100`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/layout/overflow.rs`
+- **DESCRIPTION**: The initial value of `overflow` is already correctly defaulted to `Visible` via `#[default]`; added spec marker comment.

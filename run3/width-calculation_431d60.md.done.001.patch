@@ -1,0 +1,26 @@
+From 6240256f8c0344b816315f712bf40f403d701556 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:55:59 +0100
+Subject: [PATCH] spec(width-calculation): annotate fixed/auto table layout
+ column width algorithms
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..20e69cd20 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3921,6 +3921,7 @@ pub fn layout_table_fc<T: ParsedFontTrait>(
+         table_ctx.border_spacing
+     );
+ 
++    // +spec:width-calculation:431d60 - fixed vs auto table layout column width algorithms (CSS 2.2 §17.5.2.1, §17.5.2.2)
+     // Phase 3: Calculate column widths
+     if table_ctx.use_fixed_layout {
+         // DEBUG: Log available width passed into fixed column calculation
+-- 
+2.39.5 (Apple Git-154)
+

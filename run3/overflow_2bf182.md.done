@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=46
+elapsed_secs=125
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:2bf182`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/layout/overflow.rs`
+- **DESCRIPTION**: The `overflow: scroll` always-show-scrollbar behavior is already correctly implemented in `needs_scrollbar()` (returns `true` unconditionally for `Scroll`) and in `fc.rs:840` (always reserves scrollbar width for `Scroll`); added spec marker comment.

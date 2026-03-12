@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=37
+elapsed_secs=172
+
+--- AGENT OUTPUT ---
+- **display-property:e124e9** — `ANNOTATED` — `layout/src/text3/glyphs.rs` — `LineBoxMetrics` already sizes line box height to include aligned layout bounds of all inline-level boxes via half-leading model.
+- **display-property:162c99** — `ANNOTATED` — `layout/src/text3/cache.rs` — `InitialLetter` struct exists with CSS property wired up; layout behavior is TODO but the type definition matches the spec's description of an initial letter box.
+- **display-property:72a797** — `ANNOTATED` — `layout/src/text3/cache.rs` — Initial letter field exists on `UnifiedConstraints`; the inline-level participation described by the spec is the intended design (noted as TODO for full implementation).

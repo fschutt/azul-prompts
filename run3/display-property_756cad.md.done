@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=40
+elapsed_secs=144
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:756cad`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Initial-letter drop/raise/sunken computation is already correctly implemented — sink defaults to size (drop behavior) when omitted, matching the spec.

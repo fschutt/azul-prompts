@@ -1,0 +1,12 @@
+action=COMPLETED
+patches=0
+slot=25
+elapsed_secs=67
+
+--- AGENT OUTPUT ---
+This paragraph is about table layout algorithms and table rendering, not margin collapsing. While table layout exists in our codebase, this specific paragraph content (empty-cells rendering, table-layout property algorithm, table layer transparency) is a table layout concern that was incorrectly matched to the margin-collapsing feature.
+
+**TAG**: `margin-collapsing:8a9215`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph covers table layout algorithms (table-layout property, fixed/auto algorithms, empty-cells rendering, table layer transparency) — it is table layout content incorrectly matched to margin-collapsing via keyword overlap and has no bearing on vertical margin collapse rules.

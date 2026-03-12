@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=18
+elapsed_secs=229
+
+--- AGENT OUTPUT ---
+**display-property:29b194** — `ANNOTATED` — `layout/src/text3/cache.rs` — Baseline determination for inline boxes cross-references CSS Box Alignment 3 §9.1; annotated at `get_item_vertical_metrics`.
+
+**display-property:a89adb** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Initial letter box types (non-replaced inline vs atomic inline); annotated at the initial-letter resolution code in IFC setup.
+
+**display-property:2987db** — `ANNOTATED` — `layout/src/text3/cache.rs` — Per-glyph font metrics affecting inline box layout bounds; the `line-height: normal` distinction is not yet tracked (StyleLineHeight has no `normal` variant), but the per-glyph metric calculation is in place.

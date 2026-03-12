@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=13
+elapsed_secs=165
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:30a49c`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/scrollbar.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Scrollbar space is already correctly subtracted from content area via `shrink_size()`, and the two-pass logic in `check_scrollbar_necessity()` already starts assuming no scrollbars and recalculates — added spec markers at both sites.

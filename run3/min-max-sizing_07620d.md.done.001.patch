@@ -1,0 +1,28 @@
+From e2f656f91117b345e3a8d024db59e24e75ffcda2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:25:11 +0100
+Subject: [PATCH] spec(min-max-sizing): annotate constraint violation table
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..e4c591d1f 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1554,7 +1554,8 @@ pub fn calculate_used_size_for_node(
+     Ok(result)
+ }
+ 
+-// with intrinsic ratios. Implements all 10 cases from the spec table, coordinating
++// +spec:min-max-sizing:07620d - CSS 2.2 §10.4 constraint violation table for replaced elements with intrinsic ratios
++// Implements all 11 cases from the spec table, coordinating
+ // width and height together to preserve the aspect ratio while respecting min/max constraints.
+ fn apply_constraint_violation_table(
+     styled_dom: &StyledDom,
+-- 
+2.39.5 (Apple Git-154)
+

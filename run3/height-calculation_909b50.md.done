@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=8
+elapsed_secs=165
+
+--- AGENT OUTPUT ---
+- **TAG**: `height-calculation:909b50`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The rule for absolutely positioned elements where `top` and `height` are auto but `bottom` is not (height from BFC auto heights, solve for top) is already correctly implemented at line 294 of positioning.rs.

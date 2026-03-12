@@ -1,0 +1,26 @@
+From eaa85e291c7615416ef79c266446c6c9d416987a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:15:55 +0100
+Subject: [PATCH] spec(font-metrics): annotate vertical-align offset impl
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..e302048ba 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1622,7 +1622,7 @@ pub enum VerticalAlign {
+     Sub,
+     // Raise baseline to proper superscript position
+     Super,
+-    // Raise (positive) or lower (negative) by this distance; 0 = baseline
++    // +spec:font-metrics:152df3 - Raise (positive) or lower (negative) by this distance; 0 = baseline
+     Offset(f32),
+ }
+ 
+-- 
+2.39.5 (Apple Git-154)
+

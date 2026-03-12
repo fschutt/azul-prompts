@@ -1,0 +1,33 @@
+From f673f7f7e7714c4212a3b3db7d0dc905a4c2612d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:14:36 +0100
+Subject: [PATCH] spec(overflow): annotate empty-cells and collapsing border
+ model
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Spec paragraph af97a8 covers CSS 2.2 §17.6.1-17.6.2 (separated/collapsing
+border models, empty-cells property, and how spilled table borders affect
+overflow). The implementation already handles these correctly.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..443d29e31 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3763,6 +3763,7 @@ fn is_visibility_collapsed<T: ParsedFontTrait>(
+     false
+ }
+ 
++// +spec:overflow:af97a8 - empty-cells in separated borders model; collapsing border overflow
+ /// CSS 2.2 Section 17.6.1.1 - Borders and Backgrounds around empty cells
+ ///
+ /// In the separated borders model, the 'empty-cells' property controls the rendering of
+-- 
+2.39.5 (Apple Git-154)
+

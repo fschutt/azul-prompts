@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=47
+elapsed_secs=120
+
+--- AGENT OUTPUT ---
+**TAG**: `display-property:cf8917`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: The `shape_visual_items` function already coalesces consecutive inline text items with matching layout-affecting properties into a single shaping call, correctly preserving text shaping across inline box boundaries as the spec requires.

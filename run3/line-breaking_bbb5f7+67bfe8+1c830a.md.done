@@ -1,0 +1,11 @@
+action=FIXED
+patches=1
+slot=15
+elapsed_secs=208
+
+--- AGENT OUTPUT ---
+**bbb5f7** — `FIXED` — Files: `layout/src/solver3/fc.rs` — Fixed `StyleOverflowWrap::BreakWord` being incorrectly mapped to `OverflowWrap::Anywhere`, which prevented the min-content distinction from working (break-word should NOT introduce soft wrap opportunities for min-content sizing, while anywhere should).
+
+**67bfe8** — `ANNOTATED` — Files: `layout/src/text3/cache.rs` — line-break strictness (auto/loose/normal/strict/anywhere) already implemented in `is_cjk_break_allowed_by_strictness` and wired through `fc.rs`.
+
+**1c830a** — `ANNOTATED` — Files: `layout/src/text3/cache.rs` — word-break normal/break-all/keep-all already implemented in `is_break_opportunity_with_word_break` with correct behavior per spec.

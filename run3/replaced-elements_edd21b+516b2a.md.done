@@ -1,0 +1,8 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=156
+
+--- AGENT OUTPUT ---
+- **replaced-elements:edd21b**: `ANNOTATED` — **FILES**: `layout/src/solver3/display_list.rs` — Block-level replaced element content is already painted atomically in `paint_node_content` at line 2997.
+- **replaced-elements:516b2a**: `ANNOTATED` — **FILES**: `layout/src/solver3/display_list.rs` — The full painting order algorithm including inline-level replaced element atomic painting is already implemented in `generate_for_stacking_context` and `paint_node_content`.

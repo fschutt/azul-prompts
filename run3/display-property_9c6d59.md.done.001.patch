@@ -1,0 +1,26 @@
+From 1a072837fc76edad331639b73f0ce9c5978cff3c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:33:05 +0100
+Subject: [PATCH] spec(display-property): annotate text shaping across inline
+ boundaries
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..463fc9d15 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5326,6 +5326,7 @@ pub fn reorder_logical_items(
+ ///
+ /// **Optimization: Inline Run Coalescing**
+ ///
++/// // +spec:display-property:9c6d59 - text shaping not broken across inline box boundaries when no effective formatting change
+ /// When consecutive text `VisualItem`s share the same layout-affecting properties
+ /// (font, size, spacing, etc.) but differ only in rendering properties (color,
+ /// background), they are coalesced into a single shaping call. This dramatically
+-- 
+2.39.5 (Apple Git-154)
+

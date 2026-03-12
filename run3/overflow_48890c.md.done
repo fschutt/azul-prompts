@@ -1,0 +1,10 @@
+action=IMPLEMENTED
+patches=1
+slot=10
+elapsed_secs=160
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:48890c`
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added logic in `compute_layout_style` to override `overflow: hidden` to `overflow: clip` on replaced elements (images, virtual views), as required by CSS Overflow 3.

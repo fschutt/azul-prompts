@@ -1,0 +1,26 @@
+From 700cf205787a1e32ba2e322a07746789eab6c615 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:17:52 +0100
+Subject: [PATCH] spec(positioning): annotate table layer painting order
+ (17.5.1)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..c7915e8b8 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -2711,6 +2711,7 @@ where
+     }
+ 
+     //   backgrounds are invisible, allowing table background to show through
++    // +spec:positioning:702985 - Table background painting in 6 layers (17.5.1)
+     /// CSS 2.2 Section 17.5.1: Table background painting in 6 layers
+     ///
+     /// Implements the CSS 2.2 specification for table background painting order.
+-- 
+2.39.5 (Apple Git-154)
+

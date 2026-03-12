@@ -1,0 +1,29 @@
+From 2578044502bf8b4f4dc933259e30e9db25021003 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:19:34 +0100
+Subject: [PATCH] =?UTF-8?q?spec(stacking-contexts):=20annotate=20stacking?=
+ =?UTF-8?q?=20context=20tree=20as=20implementing=20=C2=A79.9.1=20atomicity?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..1bd80a9e7 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -1427,6 +1427,7 @@ struct DisplayListGenerator<'a, 'b, T: ParsedFontTrait> {
+     dom_id: DomId,
+ }
+ 
++// +spec:stacking-contexts:9e85a3 - Stacking context tree: hierarchical, nested, atomic painting order
+ /// Represents a node in the CSS stacking context tree, not the DOM tree.
+ #[derive(Debug)]
+ struct StackingContext {
+-- 
+2.39.5 (Apple Git-154)
+

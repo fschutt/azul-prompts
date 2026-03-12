@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=12
+elapsed_secs=108
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:d1600a`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: The codebase already correctly suppresses box generation for `display:none` (layout_tree.rs:956) while visibility:hidden boxes still participate in layout since the layout solver doesn't filter them; added marker comment at the primary filtering site.

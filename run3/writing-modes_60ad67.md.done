@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=8
+elapsed_secs=265
+
+--- AGENT OUTPUT ---
+**TAG**: `writing-modes:60ad67`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/fc.rs`
+**DESCRIPTION**: Baseline alignment in inline layout (vertical-align handling, block-axis positioning via baselines) is already fully implemented; added marker comment at the vertical-align resolution site.

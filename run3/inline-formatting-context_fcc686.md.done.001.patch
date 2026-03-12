@@ -1,0 +1,33 @@
+From f098273884fa502fa5a049d45a5a8f540ced1335 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:21:37 +0100
+Subject: [PATCH] spec(inline-formatting-context): annotate baseline synthesis
+ for atomic inlines
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark the code path that synthesizes baselines from the margin box for
+atomic inline boxes that have no intrinsic baseline, per CSS Inline 3
+§3.3 (baseline-tables).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..b072f816a 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -5701,6 +5701,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+                 // Update the node in the tree with its now-known used size.
+                 tree.get_mut(child_index).unwrap().used_size = Some(final_size);
+ 
++                // +spec:inline-formatting-context:fcc686 - synthesize baseline from margin box for atomic inlines with no baseline
+                 let baseline_offset = layout_result.output.baseline.unwrap_or(final_height);
+ 
+                 // Get margins for inline-block positioning in the inline flow
+-- 
+2.39.5 (Apple Git-154)
+

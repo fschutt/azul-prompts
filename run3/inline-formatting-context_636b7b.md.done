@@ -1,0 +1,16 @@
+action=COMPLETED
+patches=0
+slot=12
+elapsed_secs=133
+
+--- AGENT OUTPUT ---
+This spec paragraph is about font-level baseline tables — fonts can provide separate baseline data for horizontal vs vertical typographic modes, and UAs should select the appropriate table based on the current writing mode. This is a font/text-shaping concern (typically handled by HarfBuzz or similar libraries), not a CSS layout algorithm concern.
+
+The azul text layer already tracks `WritingMode` per text run and passes it through to glyph positioning. The actual selection of horizontal vs vertical baseline tables from font data would happen at the font shaping level, which is outside the layout solver's scope.
+
+This paragraph is a general informative guideline about font baseline tables, not an actionable layout algorithm requirement. It doesn't specify any layout behavior we need to implement — it tells the UA which font metrics table to consult, which is handled by the text shaping backend.
+
+**TAG**: `inline-formatting-context:636b7b`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes font-level baseline table selection (horizontal vs vertical) which is handled by the text shaping backend, not the CSS layout solver.

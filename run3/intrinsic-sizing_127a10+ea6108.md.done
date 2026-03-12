@@ -1,0 +1,15 @@
+action=ANNOTATED
+patches=1
+slot=31
+elapsed_secs=212
+
+--- AGENT OUTPUT ---
+**TAG**: `intrinsic-sizing:127a10`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/geometry.rs`
+**DESCRIPTION**: The `IntrinsicSizes` struct already correctly defines min-content/max-content inline and block sizes per css-sizing-3 §2.1, including the rule that min-content block size equals max-content block size for block containers; added spec marker.
+
+**TAG**: `intrinsic-sizing:ea6108`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes UA-level behavior for HTML form controls (input/textarea) using content-based intrinsic sizing, which is a browser UA default stylesheet concern not handled by this layout engine.

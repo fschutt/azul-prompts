@@ -1,0 +1,39 @@
+From 2d0db7e73c9def9ccd605e47b42c97307aa82c97 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:45:08 +0100
+Subject: [PATCH] spec(positioning): annotate clearance and absolute
+ positioning definitions
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/positioning.rs | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..1e425c514 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -286,6 +286,7 @@ impl FloatingContext {
+     }
+ 
+     /// Returns the main-axis offset needed to be clear of floats of the given type.
++    // +spec:positioning:fe0912 - clearance computation: places border edge below bottom outer edge of cleared floats
+     // (clearance = amount to place border edge even with bottom outer edge of lowest
+     // float to be cleared); clearance can be negative per spec example 2
+     pub fn clearance_offset(
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..1782d3a39 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -137,6 +137,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+ 
+         let position_type = get_position_type(ctx.styled_dom, Some(dom_id));
+ 
++        // +spec:positioning:9020aa - "absolutely positioned" means position:absolute or position:fixed
+         if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+             // is a grid container have their CB determined by grid-placement properties;
+             // Taffy already handles this during grid layout, so skip re-positioning here.
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=24
+elapsed_secs=130
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:3dc18e`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/layout/overflow.rs`
+- **DESCRIPTION**: The `Hidden` variant already correctly clips content (`is_clipped()` returns true) and provides no scrollbar (`needs_scrollbar()` returns false), matching the spec requirement; added marker comment.

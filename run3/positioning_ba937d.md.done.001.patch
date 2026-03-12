@@ -1,0 +1,25 @@
+From cc7a0c040ddcb521f6a2d657695722ab63ae85f2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:39:24 +0100
+Subject: [PATCH] spec(positioning): annotate positioned element detection
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..953cd8283 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -43,6 +43,7 @@ pub struct PositionOffsets {
+ }
+ 
+ /// Looks up the `position` property using the compact-cache-aware getter.
++// +spec:positioning:ba937d - positioned elements have position != static
+ pub fn get_position_type(styled_dom: &StyledDom, dom_id: Option<NodeId>) -> LayoutPosition {
+     let Some(id) = dom_id else {
+         return LayoutPosition::Static;
+-- 
+2.39.5 (Apple Git-154)
+

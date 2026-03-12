@@ -1,0 +1,33 @@
+From ef22333d4ba713adbbb00be0d9dcfe4314ac0d61 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:05:17 +0100
+Subject: [PATCH] spec(display-property): annotate cross-direction hyphenation
+ suppression
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark the hyphenation call site in knuth_plass.rs with spec tag for
+CSS 2.2 §9.10 noting that suppression of hyphenation for LTR words
+in RTL context (and vice versa) is not yet implemented.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/knuth_plass.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index c3263d417..4b5717e01 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -162,6 +162,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+                 }
+ 
+                 // 2. Try to find all hyphenation opportunities for this word.
++                // +spec:display-property:508895 - cross-direction hyphenation suppression (LTR in RTL / RTL in LTR) not yet implemented
+                 let hyphenation_breaks = hyphenator.and_then(|h| {
+                     crate::text3::cache::find_all_hyphenation_breaks(
+                         &current_word_clusters,
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=49
+elapsed_secs=151
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:7dd6d1`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Absolute/fixed elements are already correctly skipped during normal BFC flow (no impact on siblings, no margin collapsing), and positioned via `position_out_of_flow_elements` using top/right/bottom/left offsets relative to their containing block.

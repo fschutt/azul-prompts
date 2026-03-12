@@ -1,0 +1,26 @@
+From 66db05492e7b9a4c8d9b1c05209196aba3fe16d5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:30:44 +0100
+Subject: [PATCH] spec(display-property): annotate letter-spacing
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..9ef08ea69 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7458,6 +7458,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             }
+             if let ShapedItem::Cluster(c) = &item {
+                 if !is_outside_marker {
++                    // +spec:display-property:756454 - letter-spacing applied between typographic character units
+                     let letter_spacing_px = match c.style.letter_spacing {
+                         Spacing::Px(px) => px as f32,
+                         Spacing::Em(em) => em * c.style.font_size_px,
+-- 
+2.39.5 (Apple Git-154)
+

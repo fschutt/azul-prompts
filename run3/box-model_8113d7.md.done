@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=27
+elapsed_secs=115
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:8113d7`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Text-indent is already fully implemented as a start-edge offset on line boxes in `fc.rs` (resolution) and `knuth_plass.rs`/`cache.rs` (application); added marker comment at the primary site.

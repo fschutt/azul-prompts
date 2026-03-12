@@ -1,0 +1,92 @@
+From 589ae8ac400ff4d42b811e2ab8ba3468223970c4 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:09:47 +0100
+Subject: [PATCH] spec(font-metrics): add cap_height and x_height to
+ LayoutFontMetrics
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Extract OS/2 sCapHeight and sxHeight from FontMetrics into
+LayoutFontMetrics so they are available for baseline calculations
+including drop initial / raised initial alignment (css-inline-3 §7.1).
+
+Add cap_height_scaled() and x_height_scaled() helper methods with
+appropriate fallbacks when font data is missing.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 30 ++++++++++++++++++++++++++++++
+ 1 file changed, 30 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..801bdbd8e 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1083,12 +1083,19 @@ pub struct VerticalMetrics {
+ 
+ /// Layout-specific font metrics extracted from FontMetrics
+ /// Contains only the metrics needed for text layout and rendering
++// +spec:font-metrics:1c2f21 - cap_height needed for drop initial alignment (cap height of initial letter vs first line)
+ #[derive(Debug, Clone)]
+ pub struct LayoutFontMetrics {
+     pub ascent: f32,
+     pub descent: f32,
+     pub line_gap: f32,
+     pub units_per_em: u16,
++    /// OS/2 sCapHeight: height of capital letters from baseline (in font units).
++    /// Used for drop cap / initial-letter alignment per css-inline-3 §7.1.1.
++    pub cap_height: Option<f32>,
++    /// OS/2 sxHeight: height of lowercase 'x' from baseline (in font units).
++    /// Used for vertical-align: middle approximation and baseline calculations.
++    pub x_height: Option<f32>,
+ }
+ 
+ impl LayoutFontMetrics {
+@@ -1114,13 +1121,35 @@ impl LayoutFontMetrics {
+             .as_option()
+             .map(|v| *v as f32)
+             .unwrap_or(metrics.line_gap as f32);
++        let cap_height = metrics.s_cap_height
++            .as_option()
++            .map(|v| *v as f32);
++        let x_height = metrics.sx_height
++            .as_option()
++            .map(|v| *v as f32);
+         Self {
+             ascent,
+             descent,
+             line_gap,
+             units_per_em: metrics.units_per_em,
++            cap_height,
++            x_height,
+         }
+     }
++
++    /// Returns the cap height scaled to the given font size in px.
++    /// Falls back to ascent if cap height is not available in the font.
++    pub fn cap_height_scaled(&self, font_size: f32) -> f32 {
++        let scale = font_size / self.units_per_em as f32;
++        self.cap_height.unwrap_or(self.ascent) * scale
++    }
++
++    /// Returns the x-height scaled to the given font size in px.
++    /// Falls back to 0.5 * ascent if x-height is not available in the font.
++    pub fn x_height_scaled(&self, font_size: f32) -> f32 {
++        let scale = font_size / self.units_per_em as f32;
++        self.x_height.unwrap_or(self.ascent * 0.5) * scale
++    }
+ }
+ 
+ #[derive(Debug, Clone)]
+@@ -1214,6 +1243,7 @@ pub enum WordBreak {
+ }
+ 
+ // initial-letter
++// +spec:font-metrics:790ad1 - InitialLetter uses integral line count (size/sink) to maintain baseline grids
+ #[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
+ pub struct InitialLetter {
+     /// How many lines tall the initial letter should be.
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,47 @@
+From 8c45270d777ea834a0b59301c4cd5ac818d18e89 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:52:00 +0100
+Subject: [PATCH] spec(text-alignment-spacing): annotate text-align inline
+ alignment implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 1 +
+ layout/src/text3/cache.rs | 2 ++
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..7b777b822 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3131,6 +3131,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             StyleHyphens::Auto => text3::cache::Hyphens::Auto,
+         },
+         text_orientation,
++        // +spec:text-alignment-spacing:838967 - map text-align values (start/end/left/right/center/justify) to inline alignment
+         text_align: match text_align {
+             StyleTextAlign::Start => text3::cache::TextAlign::Start,
+             StyleTextAlign::End => text3::cache::TextAlign::End,
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..e177a329c 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -2168,6 +2168,7 @@ impl ShapeDefinition {
+ /// Resolve effective text alignment for a line, handling text-align-last per CSS Text §6.3.
+ /// For the last line (or lines before forced breaks), text-align-last overrides text-align.
+ /// When text-align-last is auto (default), justify falls back to start; others use text-align.
++/// +spec:text-alignment-spacing:8d88ce - text-align-last overrides justify on last line/forced break
+ pub(crate) fn resolve_effective_alignment(
+     text_align: TextAlign,
+     text_align_last: TextAlign,
+@@ -7263,6 +7264,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+         };
+         let effective_segment_width = final_segment_width - trailing_ws_width;
+ 
++        // +spec:text-alignment-spacing:287316 - overflow content is start-aligned; alignment offset within line box
+         // 3. Calculate alignment offset *within this segment*.
+         let remaining_space = segment.width - effective_segment_width;
+ 
+-- 
+2.39.5 (Apple Git-154)
+

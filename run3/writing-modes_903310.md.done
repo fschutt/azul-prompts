@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=35
+elapsed_secs=211
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:903310`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Atomic initial letters (replaced elements / independent formatting contexts) follow normal sizing rules by architecture — only positioning is special; added marker comment at the initial-letter read site.

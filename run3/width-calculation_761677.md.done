@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=11
+elapsed_secs=332
+
+--- AGENT OUTPUT ---
+- **TAG**: `width-calculation:761677`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Float positioning, line box shortening around floats, clearance, and margin non-collapsing are all already implemented in the `FloatingContext` and `position_float` functions; added marker comment at the primary implementation site.

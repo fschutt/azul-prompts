@@ -1,0 +1,26 @@
+From 765ddf89b58c538d782d7802b386ab5f8b07aa25 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:21:31 +0100
+Subject: [PATCH] spec(inline-formatting-context): annotate line box / float
+ interaction
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..7d6fb93e3 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -245,6 +245,7 @@ impl FloatingContext {
+         self.floats.push(FloatBox { kind, rect, margin });
+     }
+ 
++    // +spec:inline-formatting-context:7cbe58 - shortened line boxes due to floats; shift down if too small
+     /// Finds the available space on the cross-axis for a line box at a given main-axis range.
+     ///
+     /// Returns a tuple of (`cross_start_offset`, `cross_end_offset`) relative to the
+-- 
+2.39.5 (Apple Git-154)
+

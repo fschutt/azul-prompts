@@ -1,0 +1,10 @@
+action=IMPLEMENTED
+patches=1
+slot=15
+elapsed_secs=465
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:ab9999`
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/display_list.rs`
+- **DESCRIPTION**: Added `fixed_item_indices` tracking to `DisplayList` so that position:fixed items are identified during display list generation and included on every page without clipping during pagination, per CSS 2.2 §9.3.1 "UAs must not paginate the content of fixed boxes."

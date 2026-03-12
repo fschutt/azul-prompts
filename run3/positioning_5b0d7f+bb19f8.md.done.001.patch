@@ -1,0 +1,35 @@
+From b68dde9e287d5e413da9df36ca7cfbde9daada01 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 11 Mar 2026 13:36:33 +0100
+Subject: [PATCH] spec(positioning): annotate positioning scheme implementation
+ with spec markers
+
+- 5b0d7f: relative positioning (adjust_relative_positions)
+- bb19f8: absolute/fixed positioning (position_out_of_flow_elements)
+---
+ layout/src/solver3/positioning.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..6c438c8d9 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -120,6 +120,7 @@ fn resolve_position_offsets(
+     offsets
+ }
+ 
++// +spec:positioning:bb19f8 - absolute/fixed positioning: out-of-flow, positioned relative to containing block/viewport
+ /// After the main layout pass, this function iterates through the tree and correctly
+ /// calculates the final positions of out-of-flow elements (`absolute`, `fixed`).
+ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+@@ -464,6 +465,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+     Ok(())
+ }
+ 
++// +spec:positioning:5b0d7f - relative positioning: offset from normal flow position, siblings unaffected
+ /// Final pass to shift relatively positioned elements from their static flow position.
+ ///
+ /// This function now correctly resolves percentage-based offsets for `top`, `left`, etc.
+-- 
+2.39.5 (Apple Git-154)
+

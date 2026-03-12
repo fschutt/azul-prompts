@@ -1,0 +1,27 @@
+From 304434b910588c111205e388a566fb5bdf664c66 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:17:38 +0100
+Subject: [PATCH] spec(height-calculation): annotate auto margin-top/bottom
+ handling for abs positioned elements
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..a6debde53 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -269,6 +269,8 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             // (border-top, padding-top, content-height, padding-bottom, border-bottom
+             //  are all inside border-box-height)
+             let mut used_height = element_size.height;
++            // +spec:height-calculation:44939a - set auto values for margin-top/margin-bottom to 0
++            // +spec:height-calculation:2f6e10 - if bottom is auto, replace auto margin-top/margin-bottom with 0
+             let mut used_margin_top = if margin_auto.top { 0.0 } else { margin_top_val };
+             let mut used_margin_bottom = if margin_auto.bottom { 0.0 } else { margin_bottom_val };
+ 
+-- 
+2.39.5 (Apple Git-154)
+

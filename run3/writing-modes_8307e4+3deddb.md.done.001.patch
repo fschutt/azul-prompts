@@ -1,0 +1,156 @@
+From 3b0726816dcbfea03258c541f8d22a050ae72aaa Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:42:23 +0100
+Subject: [PATCH] spec(writing-modes): text-orientation: upright forces
+ direction to ltr
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+CSS Writing Modes Level 4 §5.1 specifies that text-orientation: upright
+causes the used value of direction to be ltr. Added WritingModeContext::new()
+constructor that enforces this override, and updated all construction sites.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/cache.rs    |  8 ++++----
+ layout/src/solver3/fc.rs       | 24 ++++++++++++------------
+ layout/src/solver3/geometry.rs | 22 ++++++++++++++++++++++
+ layout/src/solver3/sizing.rs   | 10 +++++-----
+ 4 files changed, 43 insertions(+), 21 deletions(-)
+
+diff --git a/layout/src/solver3/cache.rs b/layout/src/solver3/cache.rs
+index ee44eaac3..09ab46184 100644
+--- a/layout/src/solver3/cache.rs
++++ b/layout/src/solver3/cache.rs
+@@ -1142,11 +1142,11 @@ fn prepare_layout_context<'a, T: ParsedFontTrait>(
+     // to avoid double-subtraction (layout_bfc already handles both the used_size
+     // and available_size code paths).
+ 
+-    let wm_ctx = crate::solver3::geometry::WritingModeContext {
++    let wm_ctx = crate::solver3::geometry::WritingModeContext::new(
+         writing_mode,
+-        direction: node.computed_style.direction,
+-        text_orientation: node.computed_style.text_orientation,
+-    };
++        node.computed_style.direction,
++        node.computed_style.text_orientation,
++    );
+     let constraints = LayoutConstraints {
+         available_size: available_size_for_children,
+         bfc_state: None,
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index fe045ada7..bccab8575 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -5703,13 +5703,13 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+                 let content_box_size = box_props.inner_size(tentative_size, writing_mode);
+ 
+                 // To find its height and baseline, we must lay out its contents.
+-                let child_wm_ctx = super::geometry::WritingModeContext {
++                let child_wm_ctx = super::geometry::WritingModeContext::new(
+                     writing_mode,
+-                    direction: get_direction_property(ctx.styled_dom, dom_id, &styled_node_state)
++                    get_direction_property(ctx.styled_dom, dom_id, &styled_node_state)
+                         .unwrap_or_default(),
+-                    text_orientation: get_text_orientation_property(ctx.styled_dom, dom_id, &styled_node_state)
++                    get_text_orientation_property(ctx.styled_dom, dom_id, &styled_node_state)
+                         .unwrap_or_default(),
+-                };
++                );
+                 let child_constraints = LayoutConstraints {
+                     available_size: LogicalSize::new(content_box_size.width, f32::INFINITY),
+                     writing_mode,
+@@ -6100,13 +6100,13 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+             );
+ 
+             // To find its height and baseline, we must lay out its contents.
+-            let child_wm_ctx = super::geometry::WritingModeContext {
++            let child_wm_ctx = super::geometry::WritingModeContext::new(
+                 writing_mode,
+-                direction: get_direction_property(ctx.styled_dom, dom_id, &styled_node_state)
++                get_direction_property(ctx.styled_dom, dom_id, &styled_node_state)
+                     .unwrap_or_default(),
+-                text_orientation: get_text_orientation_property(ctx.styled_dom, dom_id, &styled_node_state)
++                get_text_orientation_property(ctx.styled_dom, dom_id, &styled_node_state)
+                     .unwrap_or_default(),
+-            };
++            );
+             let child_constraints = LayoutConstraints {
+                 available_size: LogicalSize::new(content_box_size.width, f32::INFINITY),
+                 writing_mode,
+@@ -6523,13 +6523,13 @@ fn collect_inline_span_recursive<T: ParsedFontTrait>(
+                 let writing_mode =
+                     get_writing_mode(ctx.styled_dom, child_dom_id, &styled_node_state)
+                         .unwrap_or_default();
+-                let child_wm_ctx = super::geometry::WritingModeContext {
++                let child_wm_ctx = super::geometry::WritingModeContext::new(
+                     writing_mode,
+-                    direction: get_direction_property(ctx.styled_dom, child_dom_id, &styled_node_state)
++                    get_direction_property(ctx.styled_dom, child_dom_id, &styled_node_state)
+                         .unwrap_or_default(),
+-                    text_orientation: get_text_orientation_property(ctx.styled_dom, child_dom_id, &styled_node_state)
++                    get_text_orientation_property(ctx.styled_dom, child_dom_id, &styled_node_state)
+                         .unwrap_or_default(),
+-                };
++                );
+                 let child_constraints = LayoutConstraints {
+                     available_size: LogicalSize::new(width, f32::INFINITY),
+                     writing_mode,
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index ceccaa37a..0a178fb08 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -453,6 +453,28 @@ impl Default for WritingModeContext {
+ }
+ 
+ impl WritingModeContext {
++    /// Constructs a `WritingModeContext`, applying spec-mandated overrides.
++    // +spec:writing-modes:8307e4 - text-orientation: upright forces used direction to ltr
++    pub fn new(
++        writing_mode: LayoutWritingMode,
++        direction: StyleDirection,
++        text_orientation: StyleTextOrientation,
++    ) -> Self {
++        // CSS Writing Modes Level 4 §5.1: text-orientation: upright causes
++        // the used value of direction to be ltr, and all characters to be
++        // treated as strong LTR for bidi reordering purposes.
++        let used_direction = if text_orientation == StyleTextOrientation::Upright {
++            StyleDirection::Ltr
++        } else {
++            direction
++        };
++        Self {
++            writing_mode,
++            direction: used_direction,
++            text_orientation,
++        }
++    }
++
+     /// Returns true if the writing mode is horizontal (HorizontalTb).
+     ///
+     /// When true, the inline axis is horizontal and the block axis is vertical.
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 86739fe0c..faddbdccd 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1248,11 +1248,11 @@ pub fn calculate_used_size_for_node(
+ 
+     // Construct the full WritingModeContext from resolved styles.
+     // This determines how logical dimensions (inline/block) map to physical (width/height).
+-    let wm_ctx = WritingModeContext {
+-        writing_mode: writing_mode.unwrap_or_default(),
+-        direction: get_direction_property(styled_dom, id, node_state).unwrap_or_default(),
+-        text_orientation: get_text_orientation_property(styled_dom, id, node_state).unwrap_or_default(),
+-    };
++    let wm_ctx = WritingModeContext::new(
++        writing_mode.unwrap_or_default(),
++        get_direction_property(styled_dom, id, node_state).unwrap_or_default(),
++        get_text_orientation_property(styled_dom, id, node_state).unwrap_or_default(),
++    );
+     let is_vertical = !wm_ctx.is_horizontal();
+ 
+     // Determine if this element is a replaced element (images, virtual views)
+-- 
+2.39.5 (Apple Git-154)
+

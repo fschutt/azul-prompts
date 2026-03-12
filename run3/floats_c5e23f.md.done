@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=235
+
+--- AGENT OUTPUT ---
+- **TAG**: `floats:c5e23f`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added spec marker at the initial-letter exclusion code; the requirement that floats in subsequent lines must clear a sunk initial letter is noted but the scenario cannot currently arise since inline-level floats within IFC text are not yet supported.

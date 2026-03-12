@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=11
+elapsed_secs=368
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:c31c24`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/getters.rs`
+- **DESCRIPTION**: Annotated `get_computed_display` which centralizes blockification as a computed-value change for absolutely positioned, floated, and root elements, matching the spec's clarification that blockification/inlinification are computed value changes.

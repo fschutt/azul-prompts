@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=14
+elapsed_secs=163
+
+--- AGENT OUTPUT ---
+**TAG**: `text-alignment-spacing:80f9ec` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/text3/cache.rs` | **DESCRIPTION**: Letter-spacing is already applied per-cluster using each element's own style, which matches the spec's UA-allowed attachment behavior.
+
+**TAG**: `text-alignment-spacing:4357e6` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/text3/default.rs` | **DESCRIPTION**: Non-zero letter-spacing should disable optional ligatures, but the allsorts font library only supports additive feature enabling, so default `liga` cannot be disabled; annotated the limitation.
+
+**TAG**: `text-alignment-spacing:24d624` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/text3/default.rs` | **DESCRIPTION**: Cursive script letter-spacing behavior is an advisory note (explicitly "outside the scope of CSS"), no implementation needed.

@@ -1,0 +1,26 @@
+From ca41a233c94ceb8c985a7edb0691271df027146c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:58:29 +0100
+Subject: [PATCH] spec(width-calculation): annotate abs-replaced width auto
+ handling
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..e9883e4b9 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1258,6 +1258,7 @@ pub fn calculate_used_size_for_node(
+             // has an intrinsic width, then that intrinsic width is the used value of 'width'.
+             // §10.3.4: "The used value of 'width' is determined as for inline replaced elements."
+             if is_replaced {
++                // +spec:width-calculation:d87ca4 - abs-replaced: auto width+height uses intrinsic width
+                 // For replaced elements (inline or block-level), auto width = intrinsic width.
+                 // The intrinsic sizes were already computed with the 300px fallback per §10.3.2.
+                 intrinsic.max_content_width
+-- 
+2.39.5 (Apple Git-154)
+

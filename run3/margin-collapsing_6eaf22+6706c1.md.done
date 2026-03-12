@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=37
+elapsed_secs=121
+
+--- AGENT OUTPUT ---
+**`margin-collapsing:6706c1`**: `ANNOTATED` | FILES: `layout/src/text3/cache.rs` | The `is_word_separator_char` function already correctly excludes fixed-width spaces (U+2000–U+200A) and U+3000 from word separators per CSS Text §7.1.
+
+**`margin-collapsing:6eaf22`**: `NOT_APPLICABLE` | FILES: none | This paragraph is an illustrative example about font shaping/ligatures across element boundaries, which is handled by the text shaping engine (HarfBuzz), not by the CSS layout engine.

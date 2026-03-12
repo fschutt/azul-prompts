@@ -1,0 +1,32 @@
+From 625c2b1ebf7d2bdf973cfbb04d5d7c2d0ddb0a7b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:23:43 +0100
+Subject: [PATCH] spec(containing-block): annotate containing block
+ establishment
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark get_containing_block_for_node as the primary implementation site for
+CSS 2.2 §9.1.2 containing block definition.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index acc1640ba..695c6b5ce 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -735,6 +735,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+     Ok(display_list)
+ }
+ 
++// +spec:containing-block:2a5280 - boxes act as containing blocks for descendants; CB = parent's content box
+ fn get_containing_block_for_node(
+     tree: &LayoutTree,
+     styled_dom: &StyledDom,
+-- 
+2.39.5 (Apple Git-154)
+

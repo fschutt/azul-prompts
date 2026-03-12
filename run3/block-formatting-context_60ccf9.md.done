@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=18
+elapsed_secs=135
+
+--- AGENT OUTPUT ---
+- **TAG**: `block-formatting-context:60ccf9`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The `adjust_relative_positions` function already correctly implements the spec behavior of laying out in normal flow first, then shifting relatively positioned elements (including inline boxes) as a unit.

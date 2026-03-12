@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=38
+elapsed_secs=136
+
+--- AGENT OUTPUT ---
+- **TAG**: `stacking-contexts:33d435`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/display_list.rs`
+- **DESCRIPTION**: The CSS 2.2 painting order is already fully implemented via `collect_stacking_contexts` + `generate_for_stacking_context` which builds a stacking context tree and traverses it in z-order (negative → in-flow → zero → positive); added marker at the entry point.

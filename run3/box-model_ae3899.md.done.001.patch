@@ -1,0 +1,26 @@
+From 7bfad34ca6281bcd72f3d9cb7c052971999da3b9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:21:34 +0100
+Subject: [PATCH] spec(box-model): annotate static position for absolutely
+ positioned elements
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..0af7f3057 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -220,6 +220,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             let offsets =
+                 resolve_position_offsets(ctx.styled_dom, Some(dom_id), containing_block_rect.size);
+ 
++            // +spec:box-model:ae3899 - static position is the margin-edge position from normal flow
+             let mut static_pos = calculated_positions
+                 .get(node_index)
+                 .copied()
+-- 
+2.39.5 (Apple Git-154)
+

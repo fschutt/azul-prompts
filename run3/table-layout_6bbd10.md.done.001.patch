@@ -1,0 +1,25 @@
+From 02e06871974c101daf249d87182d36ec8e8fbd94 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:50:31 +0100
+Subject: [PATCH] spec(table-layout): annotate font ascent/descent metric
+ selection
+
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..20bb164e8 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1101,6 +1101,7 @@ impl LayoutFontMetrics {
+     ///
+     /// Per CSS 2.2 §10.8.1: prefer OS/2 sTypoAscender/sTypoDescender,
+     /// fall back to HHEA Ascent/Descent if OS/2 metrics are absent.
++    // +spec:table-layout:6bbd10 - use sTypoAscender/sTypoDescender as ascent/descent metrics per spec recommendation
+     pub fn from_font_metrics(metrics: &azul_css::props::basic::FontMetrics) -> Self {
+         let ascent = metrics.s_typo_ascender
+             .as_option()
+-- 
+2.39.5 (Apple Git-154)
+

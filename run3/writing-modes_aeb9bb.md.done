@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=25
+elapsed_secs=194
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:aeb9bb`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/layout/wrapping.rs`
+- **DESCRIPTION**: The `LayoutWritingMode` enum already correctly implements the three writing modes (`horizontal-tb`, `vertical-rl`, `vertical-lr`) that determine block flow direction, with full integration into the layout solver via `EdgeSizes` axis mapping and `BoxProps::inner_size`.

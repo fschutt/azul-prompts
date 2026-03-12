@@ -1,0 +1,26 @@
+From 23f2a4ec94fcc5dff5f159058d702b3864d46df6 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:28:22 +0100
+Subject: [PATCH] spec(overflow): annotate auto scrolling mechanism
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/layout/overflow.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/css/src/props/layout/overflow.rs b/css/src/props/layout/overflow.rs
+index 0f5fb6a40..2905c9692 100644
+--- a/css/src/props/layout/overflow.rs
++++ b/css/src/props/layout/overflow.rs
+@@ -30,6 +30,7 @@ impl LayoutOverflow {
+     /// - `overflow: scroll` always shows the scrollbar.
+     /// - `overflow: auto` only shows the scrollbar if the content is currently overflowing.
+     /// - `overflow: hidden`, `overflow: visible`, and `overflow: clip` do not show any scrollbars.
++    // +spec:overflow:8fcdd8 - auto causes scrolling mechanism for overflowing boxes (table exception is UA-level)
+     pub fn needs_scrollbar(&self, currently_overflowing: bool) -> bool {
+         match self {
+             LayoutOverflow::Scroll => true,
+-- 
+2.39.5 (Apple Git-154)
+

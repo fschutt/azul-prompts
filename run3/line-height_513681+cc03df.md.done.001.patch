@@ -1,0 +1,26 @@
+From 1d7a6a107eed41f919d55b3272b2f2db302c474e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:10:39 +0100
+Subject: [PATCH] spec(line-height): annotate text-box-edge auto resolution per
+ spec
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/style/text.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/css/src/props/style/text.rs b/css/src/props/style/text.rs
+index c5961863f..f4957dd55 100644
+--- a/css/src/props/style/text.rs
++++ b/css/src/props/style/text.rs
+@@ -2512,6 +2512,7 @@ pub fn parse_style_text_box_trim(input: &str) -> Result<StyleTextBoxTrim, StyleT
+ #[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+ #[repr(C)]
+ pub enum StyleTextBoxEdge {
++    // +spec:line-height:cc03df - Auto uses line-fit-edge value, interpreting leading (initial) as text
+     Auto,
+     TextEdge,
+     CapHeight,
+-- 
+2.39.5 (Apple Git-154)
+

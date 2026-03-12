@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=99
+
+--- AGENT OUTPUT ---
+- **TAG**: `floats:449158`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The `position_float` function at line 680 already correctly positions left floats at the line-left edge with content flowing on the right; added spec marker comment.

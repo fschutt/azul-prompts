@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=25
+elapsed_secs=105
+
+--- AGENT OUTPUT ---
+- **TAG**: `font-metrics:05193a`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/text3/glyphs.rs`
+- **DESCRIPTION**: Both the OS/2 sTypoAscender/sTypoDescender preference (with HHEA fallback) and the half-leading model (L = line-height - AD, split equally above/below) are already correctly implemented; added spec marker comments at the two primary implementation sites.

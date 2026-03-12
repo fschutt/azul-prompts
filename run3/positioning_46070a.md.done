@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=34
+elapsed_secs=115
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:46070a`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Table layout algorithms (fixed 17.5.2.1 and auto 17.5.2.2) are already fully implemented; added spec marker at the primary implementation site.

@@ -1,0 +1,18 @@
+action=COMPLETED
+patches=0
+slot=31
+elapsed_secs=91
+
+--- AGENT OUTPUT ---
+The spec paragraph describes how letter-spacing should be handled for **cursive scripts** — either via cursive elongation or by not applying spacing at all between cursive letter pairs. This is a very specific typography/shaping concern that relates to how the text shaping engine (like HarfBuzz) handles cursive connections.
+
+This is a text shaping/rendering detail that would be handled at the font shaping level (HarfBuzz or equivalent), not in the CSS layout solver. The azul layout engine applies letter-spacing as pixel offsets between glyphs (as seen in the code at `cache.rs:7461`), and doesn't have cursive script detection or cursive elongation capabilities — those are concerns of the text shaping engine.
+
+This paragraph is essentially a UA-level recommendation ("If it is able, the UA may...") about how to handle cursive scripts, and the fallback behavior ("must not apply spacing between cursive script letter pairs") requires script-level glyph analysis that's outside the scope of this CSS layout solver.
+
+**NOT_APPLICABLE** — this paragraph describes UA-level text shaping behavior for cursive scripts (cursive elongation, script detection, glyph connection analysis) that belongs in the font shaping layer, not the CSS layout solver.
+
+- **TAG**: `text-alignment-spacing:19088c`
+- **ACTION**: `NOT_APPLICABLE`
+- **FILES**: none
+- **DESCRIPTION**: Cursive script letter-spacing handling is a font shaping concern (HarfBuzz-level), not a CSS layout solver concern; the paragraph describes optional UA behavior for cursive elongation and script-aware spacing that is outside this codebase's scope.

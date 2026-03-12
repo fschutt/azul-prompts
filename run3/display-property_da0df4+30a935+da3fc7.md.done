@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=39
+elapsed_secs=170
+
+--- AGENT OUTPUT ---
+**da0df4**: `NOT_APPLICABLE` — FILES: none — Spec editorial note about multi-keyword display serialization order; our codebase uses single-keyword enum variants.
+
+**30a935**: `ANNOTATED` — FILES: layout/src/solver3/layout_tree.rs — Outer display without inner already defaults to flow context via the Block/Inline→FormattingContext mapping.
+
+**da3fc7**: `ANNOTATED` — FILES: layout/src/solver3/layout_tree.rs — display:none and display:contents already generate no boxes, handled via FormattingContext::None and FormattingContext::Contents.

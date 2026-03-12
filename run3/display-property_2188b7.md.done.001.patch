@@ -1,0 +1,26 @@
+From 63a31fa6dcf122c4e230cbac8bbda84e35122467 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:28:09 +0100
+Subject: [PATCH] spec(display-property): annotate box tree construction for
+ principal box hierarchy
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..334bbe345 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -849,6 +849,7 @@ impl LayoutTreeBuilder {
+         self.nodes.get_mut(index)
+     }
+ 
++    // +spec:display-property:2188b7 - builds box tree: each element's principal box is child of nearest ancestor's principal box, with anonymous boxes for tables/inline wrapping
+     /// Main entry point for recursively building the layout tree.
+     /// This function dispatches to specialized handlers based on the node's
+     /// `display` property to correctly generate anonymous boxes.
+-- 
+2.39.5 (Apple Git-154)
+

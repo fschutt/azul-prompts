@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=13
+elapsed_secs=175
+
+--- AGENT OUTPUT ---
+- **block-formatting-context:9a4269** — `ANNOTATED` — `layout/src/solver3/geometry.rs` — Marked `is_horizontal()` which classifies scripts as vertical or horizontal based on writing mode.
+- **block-formatting-context:bb9845** — `ANNOTATED` — `layout/src/solver3/geometry.rs` — Marked `inline_size_is_width()` which maps inline/block axes to physical dimensions for orthogonal flows.
+- **block-formatting-context:925cfe** — `ANNOTATED` — `layout/src/solver3/geometry.rs` — Marked `text_orientation` field in `WritingModeContext` which stores mixed/upright/sideways for glyph orientation in vertical modes.

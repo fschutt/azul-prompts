@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=8
+elapsed_secs=63
+
+--- AGENT OUTPUT ---
+Let me read the spec paragraph more carefully. It's from section 9.5 Floats and is just an **example** showing how float and margin properties work together — not a normative requirement.
+
+This is a CSS example demonstrating `float: left` and `margin-left: 0` on an IMG element. It doesn't describe any algorithm or behavior that needs implementation — it's illustrative documentation from the spec.
+
+**TAG**: `box-model:c44f5b`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is a non-normative example from the float spec showing CSS rule syntax, not an implementable requirement.

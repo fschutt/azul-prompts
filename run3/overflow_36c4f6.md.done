@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=21
+elapsed_secs=127
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:36c4f6`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/layout/overflow.rs`
+- **DESCRIPTION**: The `LayoutOverflow` enum already implements all requirements from this introductory paragraph (overflow-x/y properties with visible, hidden, clip, scroll, auto values).

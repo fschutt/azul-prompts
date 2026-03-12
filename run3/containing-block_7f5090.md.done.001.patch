@@ -1,0 +1,26 @@
+From cfd7fce3200f261586aff579089a029f850b1980 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:16:14 +0100
+Subject: [PATCH] spec(containing-block): annotate initial containing block
+ fallback
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..3ff85a458 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -650,6 +650,6 @@ pub fn find_absolute_containing_block_rect(
+         current_parent_idx = parent_node.parent;
+     }
+ 
+-    // No positioned ancestor found: fall back to initial containing block (viewport)
++    // +spec:containing-block:7f5090 - fallback to initial containing block when no positioned ancestor
+     Ok(viewport)
+ }
+-- 
+2.39.5 (Apple Git-154)
+

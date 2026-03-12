@@ -1,0 +1,26 @@
+From 28ace0237cd9b6eec880e009589d173bab34e8d3 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:35:12 +0100
+Subject: [PATCH] spec(display-property): annotate blockification as automatic
+ box type transformation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..61dc0a65c 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2198,6 +2198,7 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+     get_display_property(styled_dom, Some(node_id)).unwrap_or(LayoutDisplay::Inline)
+ }
+ 
++// +spec:display-property:f68848 - Automatic box type transformations: blockification of computed display values
+ /// Blockify a display type per CSS Display 3 §2.7.
+ /// Inline-level display types become their block-level equivalents:
+ /// - `inline` → `block`
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=44
+elapsed_secs=180
+
+--- AGENT OUTPUT ---
+**TAG**: `display-property:3bcac8`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: The core behavior (inline boxes sized in block axis via font metrics ascent/descent) is already implemented through `line_height`, `strut_ascent`, and `strut_descent`; the advanced `line-fit-edge` property for selecting alternative metrics is noted as missing but is beyond current scope.

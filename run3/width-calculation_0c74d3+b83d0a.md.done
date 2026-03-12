@@ -1,0 +1,8 @@
+action=ANNOTATED
+patches=1
+slot=19
+elapsed_secs=224
+
+--- AGENT OUTPUT ---
+- **TAG**: `width-calculation:0c74d3` — **ACTION**: `ANNOTATED` — **FILES**: `layout/src/solver3/geometry.rs` — max-content width (`max_content_width` field) already implements "preferred width" from CSS2.1§10.3.5.
+- **TAG**: `width-calculation:b83d0a` — **ACTION**: `ANNOTATED` — **FILES**: `layout/src/solver3/geometry.rs` — min-content width (`min_content_width` field) already implements "preferred minimum width" from CSS2.1§10.3.5.

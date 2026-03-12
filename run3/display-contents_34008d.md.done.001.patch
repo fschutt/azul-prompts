@@ -1,0 +1,31 @@
+From 5e8c69e4859d1a695a4b934021c6d17c25464edb Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:25:38 +0100
+Subject: [PATCH] spec(display-contents): annotate display:none box suppression
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark the primary code path where display:none elements are filtered
+out of the formatting structure, per CSS 2.2 §9.2.4.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..0102ef481 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -953,6 +953,7 @@ impl LayoutTreeBuilder {
+             // formatting context layout and don't require anonymous box generation at this stage.
+             // of table-internal display values is handled via blockify_flex_item_if_table_internal
+             _ => {
++                // +spec:display-contents:34008d - display:none elements generate no boxes; excluded from formatting structure
+                 // Filter out display: none children - they don't participate in layout
+                 // ALSO filter out whitespace-only text nodes for Flex/Grid/etc containers
+                 // to prevent them from becoming unwanted anonymous items.
+-- 
+2.39.5 (Apple Git-154)
+

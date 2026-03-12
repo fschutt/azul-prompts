@@ -1,0 +1,28 @@
+From 7b3e4a224d8bf5c22869530ffce602bc0b5ca3a4 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:28:18 +0100
+Subject: [PATCH] spec(overflow): annotate hanging trailing whitespace
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..33f610c3c 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7234,6 +7234,9 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             .map(|item| get_item_measure(item, is_vertical))
+             .sum();
+ 
++        // +spec:overflow:a68394 - Hanging trailing whitespace: unconditionally hang (not considered
++        // during alignment, may overflow) for lines without forced break; conditionally hang for
++        // lines ending with forced break (only hang if would overflow).
+         // For normal/nowrap/pre-line: unconditionally hang trailing WS.
+         // For pre-wrap: unconditionally hang, unless before forced break (then conditionally hang).
+         // For break-spaces: trailing spaces cannot hang.
+-- 
+2.39.5 (Apple Git-154)
+

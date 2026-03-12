@@ -1,0 +1,39 @@
+From db4d332bef6d1cf43fb67c9d6395ea69b0b42c25 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:44:24 +0100
+Subject: [PATCH] spec(positioning): annotate relative positioning and BFC
+ establishment
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/positioning.rs | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..81d7b298c 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2526,6 +2526,7 @@ pub fn translate_taffy_point_back(point: taffy::Point<f32>) -> LogicalPosition {
+ ///
+ /// This is critical for correct float interaction: normal blocks should overlap floats
+ /// (not shrink around them), while their inline content wraps around floats.
++// +spec:positioning:1e94f6 - floats, abspos, inline-blocks/table-cells/table-captions, overflow!=visible establish new BFC
+ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &LayoutNode) -> bool {
+     // Anonymous table wrapper boxes have no dom_node_id but must still establish BFC
+     if node.anonymous_type == Some(AnonymousBoxType::TableWrapper) {
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..50282fcc7 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -544,6 +544,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+         //   - In LTR: if both specified, `left` wins and `right` is ignored
+         //   - In RTL: if both specified, `right` wins and `left` is ignored
+ 
++        // +spec:positioning:ecc27c - relative positioning: left/right move box horizontally without changing size, left = -right
+         // both auto → 0; one auto → negative of other; neither auto → bottom ignored (top wins)
+         // Vertical positioning: `top` takes precedence over `bottom`
+         if let Some(top) = offsets.top {
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=22
+elapsed_secs=99
+
+--- AGENT OUTPUT ---
+- **TAG**: `floats:f9bef1`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The `clear` property is already correctly implemented via `clearance_offset()` and its callers in the BFC layout loop; added marker comment at the primary implementation site.

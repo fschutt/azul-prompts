@@ -1,0 +1,26 @@
+From 17773fdb66469521752b9e604e105468a4bf3d83 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:39:00 +0100
+Subject: [PATCH] spec(inline-formatting-context): annotate text-orientation
+ bi-orientational transform
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index fe045ada7..25f2318a6 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2901,6 +2901,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             text3::cache::VerticalAlign::Offset(offset)
+         }
+     };
++    // +spec:inline-formatting-context:cbe738 - text-orientation (mixed/upright/sideways) bi-orientational transform for vertical text
+     let text_orientation = match get_text_orientation_property(styled_dom, id, node_state) {
+         MultiValue::Exact(o) => match o {
+             StyleTextOrientation::Mixed => text3::cache::TextOrientation::Mixed,
+-- 
+2.39.5 (Apple Git-154)
+

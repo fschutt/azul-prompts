@@ -1,0 +1,8 @@
+action=FIXED
+patches=1
+slot=13
+elapsed_secs=398
+
+--- AGENT OUTPUT ---
+- **text-alignment-spacing:3e0655**: `FIXED` — Files: `layout/src/text3/cache.rs` — Added missing Unicode word separators (Ethiopic U+1361, Aegean U+10100/U+10101, Ugaritic U+1039F, Phoenician U+1091F) to `is_word_separator_char`; annotated letter-spacing application site.
+- **text-alignment-spacing:b39a04**: `ANNOTATED` — Files: `layout/src/text3/cache.rs` — Marked the `letter_spacing`/`word_spacing` fields in `InlineStyle` as the primary implementation site for CSS Text §7 spacing control.

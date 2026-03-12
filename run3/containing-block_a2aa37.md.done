@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=36
+elapsed_secs=102
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:a2aa37`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: The `get_containing_block_for_node` function already correctly implements containing block resolution — parent's content-box for descendants, viewport for the initial containing block — so only a spec marker was added.

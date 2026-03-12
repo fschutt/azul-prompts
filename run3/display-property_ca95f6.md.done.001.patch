@@ -1,0 +1,26 @@
+From 0fcfe33d1dca4dbe94250b7b8d75bde8e040c216 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:33:58 +0100
+Subject: [PATCH] spec(display-property): annotate text shaping boundary break
+ logic
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..e13178f76 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5362,6 +5362,7 @@ pub fn shape_visual_items<T: ParsedFontTrait>(
+                 let bidi_level = item.bidi_level;
+                 let script = item.script;
+ 
++                // +spec:display-property:ca95f6 - text shaping breaks at inline box boundaries when layout-affecting properties differ
+                 // when layout-affecting properties (font weight, family, size, etc.) change
+                 // across element boundaries, preventing ligatures from forming across such changes.
+                 // Look ahead: find consecutive text items with the same layout-affecting
+-- 
+2.39.5 (Apple Git-154)
+

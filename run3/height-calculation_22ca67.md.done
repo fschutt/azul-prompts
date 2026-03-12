@@ -1,0 +1,22 @@
+action=COMPLETED
+patches=0
+slot=19
+elapsed_secs=122
+
+--- AGENT OUTPUT ---
+The spec paragraph describes how `line-height` inherits differently depending on whether it's specified as a unitless number (inherits as number, recomputed per descendant's font size) vs. as `em`/`%` (inherits as computed absolute length). 
+
+This is CSS inheritance/computed-value semantics. In azul, `StyleLineHeight` is stored as a `PercentageValue` — it doesn't distinguish between unitless `1.2` and `120%`. The actual line-height inheritance behavior would be handled by the CSS cascade system in the styled DOM, not by the layout solver (`solver3/`) or text engine (`text3/`).
+
+Since:
+1. This paragraph describes CSS value inheritance semantics, not layout computation
+2. The layout solver doesn't reference line-height at all
+3. CSS inheritance is handled by the styled DOM system outside `layout/src/`
+4. The `StyleLineHeight` type already exists but the inheritance distinction is a CSS cascade concern
+
+This is not something implementable in the layout solver files.
+
+**TAG**: `height-calculation:22ca67`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes CSS `line-height` inheritance semantics (unitless number vs em/% computed value), which is a CSS cascade/computed-value concern handled outside the layout solver — the layout engine only consumes already-resolved values.

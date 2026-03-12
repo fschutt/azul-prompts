@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=33
+elapsed_secs=180
+
+--- AGENT OUTPUT ---
+- **TAG**: `block-formatting-context:9428cf`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The block container already correctly dispatches to `layout_bfc` (which handles block children) and `layout_ifc` (which handles inline children), allowing both formatting contexts simultaneously; added marker comment at the dispatch site.

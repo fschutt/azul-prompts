@@ -1,0 +1,26 @@
+From fbb0134713df94cc082b99b4924636b751eebdce Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:16:36 +0100
+Subject: [PATCH] spec(positioning): annotate abs-non-replaced-height
+ constraint
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..1defa3086 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -243,6 +243,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+ 
+             let mut final_pos = LogicalPosition::zero();
+ 
++            // +spec:positioning:16d82c - vertical dimension constraint for abs-positioned non-replaced elements
+             // top + margin-top + border-top + padding-top + height + padding-bottom +
+             // border-bottom + margin-bottom + bottom = containing block height
+             let node_state = &ctx.styled_dom.styled_nodes.as_container()[dom_id].styled_node_state;
+-- 
+2.39.5 (Apple Git-154)
+

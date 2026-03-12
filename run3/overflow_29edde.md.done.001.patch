@@ -1,0 +1,26 @@
+From 9bd4d0effa77ac417c9bd49c2af525824f63d64e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:27:17 +0100
+Subject: [PATCH] spec(overflow): annotate auto table layout algorithm
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..070042921 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -4544,6 +4544,7 @@ fn calculate_column_widths_auto<T: ParsedFontTrait>(
+ }
+ 
+ /// Calculate column widths using the auto table layout algorithm with explicit table width
++/// +spec:overflow:29edde - CSS 2.2 §17.5.2.2 automatic table layout: MCW/max-content per cell, column min/max, colspan distribution, final width determination
+ fn calculate_column_widths_auto_with_width<T: ParsedFontTrait>(
+     table_ctx: &mut TableLayoutContext,
+     tree: &mut LayoutTree,
+-- 
+2.39.5 (Apple Git-154)
+

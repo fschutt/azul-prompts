@@ -1,0 +1,41 @@
+From 7575fa172376cb9080f75c1714153546d83a9f6f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:31:30 +0100
+Subject: [PATCH] spec(display-property): annotate block-level/anonymous block
+ box implementation
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark existing code that implements CSS 2.2 §9.2.1 block-level elements,
+block boxes, and anonymous block box creation for mixed inline/block content.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..882f6c3b8 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1005,6 +1005,8 @@ impl LayoutTreeBuilder {
+         Ok(node_idx)
+     }
+ 
++    // +spec:display-property:7b9f7a - Block-level vs inline-level classification and anonymous block box creation
++    // +spec:display-property:078fe5 - Anonymous block boxes wrapping inline content in mixed block/inline contexts
+     /// Handles children of a block-level element, creating anonymous block
+     /// wrappers for consecutive runs of inline-level children if necessary.
+     fn process_block_children(
+@@ -1559,6 +1561,7 @@ impl LayoutTreeBuilder {
+     }
+ }
+ 
++// +spec:display-property:0d251b - Block-level elements: display 'block', 'list-item', 'table' generate block-level boxes
+ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     matches!(
+         get_display_type(styled_dom, node_id),
+-- 
+2.39.5 (Apple Git-154)
+

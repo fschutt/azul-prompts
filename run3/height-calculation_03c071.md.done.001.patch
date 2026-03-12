@@ -1,0 +1,34 @@
+From 329665d0e2aa3db8173fdda2329f961ea136a017 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:18:00 +0100
+Subject: [PATCH] spec(height-calculation): annotate abs pos non-replaced
+ margin resolution
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark the code path handling CSS 2.2 §10.6.4 for absolutely positioned
+non-replaced elements when none of top/height/bottom are auto: equal
+auto margins, single auto margin solve, or over-constrained bottom ignore.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..31a7d0c11 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -276,7 +276,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 // All three auto: set top to static position, height from content, solve for bottom
+                 final_pos.y = static_pos.y;
+             } else if !top_is_auto && !height_is_auto && !bottom_is_auto {
+-                // None are auto: over-constrained case
++                // +spec:height-calculation:03c071 - none auto: equal auto margins, solve single auto margin, or ignore bottom if over-constrained
+                 let top_val = offsets.top.unwrap();
+                 let bottom_val = offsets.bottom.unwrap();
+                 if margin_auto.top && margin_auto.bottom {
+-- 
+2.39.5 (Apple Git-154)
+

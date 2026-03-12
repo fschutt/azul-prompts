@@ -1,0 +1,10 @@
+action=FIXED
+patches=1
+slot=28
+elapsed_secs=154
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:c3aca2`
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Fixed `blockify_display()` in `layout_tree.rs` which incorrectly mapped `InlineBlock => FlowRoot` instead of `InlineBlock => Block` — the spec requires inline-block to lose its flow-root nature when blockified (the `getters.rs` copy was already correct).

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=13
+elapsed_secs=104
+
+--- AGENT OUTPUT ---
+**TAG**: `positioning:1732e8`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/positioning.rs`
+**DESCRIPTION**: The `adjust_relative_positions` function already correctly applies `left`/`right` offsets per section 9.4.3 rules (separate from width calculation), with proper direction-aware precedence; added marker comment.

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=34
+elapsed_secs=134
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:3a6297`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/cache.rs`
+- **DESCRIPTION**: The overflow initial value (`visible`), clipping behavior for `hidden`, scrollbar logic for `scroll`/`auto`, and the `to_overflow_behavior` mapping are all correctly implemented; the `clip` property section (11.1.2) is paint-time rendering, not layout.

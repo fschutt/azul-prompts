@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=27
+elapsed_secs=192
+
+--- AGENT OUTPUT ---
+**box-model:acb81f** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Separated borders model with border-spacing is already implemented in the table size calculation at line ~3985.
+
+**box-model:e480b1** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Table width from inner padding edge to inner padding edge including border-spacing, plus empty-cells property, already implemented in the same block and `is_cell_empty`/`hidden_empty_rows` logic.
+
+**box-model:1e9cf1** — `ANNOTATED` — `layout/src/solver3/fc.rs` — visibility:collapse for rows/columns and empty-cells:hide zero-height row handling already implemented at line ~5134.

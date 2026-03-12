@@ -1,0 +1,10 @@
+action=IMPLEMENTED
+patches=1
+slot=37
+elapsed_secs=332
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:33aaf7`
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `css/src/props/property.rs`
+- **DESCRIPTION**: Added the `text-box` CSS shorthand parser that expands to `text-box-trim` + `text-box-edge` longhands, implementing the spec's rules that "normal" maps to trim=none/edge=auto and that omitting the trim value defaults to "both" (not the initial "none").

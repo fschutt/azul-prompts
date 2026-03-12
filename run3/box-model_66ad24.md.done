@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=49
+elapsed_secs=120
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:66ad24`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The inline formatting context already correctly respects inline-axis margins, borders, and padding for inline-level boxes (using margin-box sizing at fc.rs:5706) without collapsing margins; added spec marker comment.

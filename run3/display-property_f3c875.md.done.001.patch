@@ -1,0 +1,26 @@
+From b14c7097d74561d3cc34799026cf374160287ddf Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:35:25 +0100
+Subject: [PATCH] spec(display-property): annotate inline-level box size
+ contribution calculation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..d8b786a0c 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2207,6 +2207,7 @@ fn layout_ifc<T: ParsedFontTrait>(
+ 
+     debug_ifc_layout!(ctx, "ifc_root_dom_id={:?}", ifc_root_dom_id);
+ 
++    // +spec:display-property:f3c875 - calculate layout bounds (size contributions) of each inline-level box
+     // Phase 1: Collect and measure all inline-level children.
+     let phase1_start = (ctx.get_system_time_fn.cb)();
+     let (inline_content, child_map) =
+-- 
+2.39.5 (Apple Git-154)
+

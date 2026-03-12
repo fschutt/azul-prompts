@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=397
+
+--- AGENT OUTPUT ---
+**TAG**: `width-calculation:bef810`
+**ACTION**: `ANNOTATED`
+**FILES**: `css/src/props/basic/pixel.rs`
+**DESCRIPTION**: Margin percentage resolution against containing block width (including top/bottom margins) is already correctly implemented at `pixel.rs:604-608`; added spec marker comment.

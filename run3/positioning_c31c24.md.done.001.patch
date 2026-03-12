@@ -1,0 +1,25 @@
+From 89a1770f8ae5c925481d91cb8d20e79968df2a12 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:43:56 +0100
+Subject: [PATCH] spec(positioning): annotate blockification for absolute
+ positioning
+
+---
+ layout/src/solver3/getters.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/getters.rs b/layout/src/solver3/getters.rs
+index 4ed93a0bb..981a4ca91 100644
+--- a/layout/src/solver3/getters.rs
++++ b/layout/src/solver3/getters.rs
+@@ -2022,6 +2022,7 @@ pub fn blockify_display(raw_display: LayoutDisplay) -> LayoutDisplay {
+     }
+ }
+ 
++/// // +spec:positioning:c31c24 - blockification is a computed-value change for absolute/float/root elements
+ /// Resolves the computed display value for an element, applying blockification
+ /// rules per CSS Display Module Level 3 §2.7.
+ ///
+-- 
+2.39.5 (Apple Git-154)
+

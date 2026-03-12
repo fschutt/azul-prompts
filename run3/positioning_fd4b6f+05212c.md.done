@@ -1,0 +1,13 @@
+action=COMPLETED
+patches=0
+slot=8
+elapsed_secs=79
+
+--- AGENT OUTPUT ---
+Both spec paragraphs describe static-position rectangle behavior specifically for children of **flex containers** and **grid containers**. Since flex/grid layout is handled entirely by Taffy, these paragraphs are not applicable to our layout solver.
+
+**positioning:fd4b6f** — `NOT_APPLICABLE` — Grid container static-position rectangle and static position finding rules; handled by Taffy.
+
+**positioning:05212c** — `NOT_APPLICABLE` — Flex/grid container static-position rectangle rules; handled by Taffy.
+
+**FILES**: none

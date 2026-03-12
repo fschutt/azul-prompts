@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=12
+elapsed_secs=94
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:d4b3b9`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The `resolve_position_offsets` function already correctly resolves percentage offsets against the containing block's width (for left/right) and height (for top/bottom), with negative values naturally supported.

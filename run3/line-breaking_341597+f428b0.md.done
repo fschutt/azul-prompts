@@ -1,0 +1,17 @@
+action=COMPLETED
+patches=0
+slot=45
+elapsed_secs=74
+
+--- AGENT OUTPUT ---
+Both spec paragraphs are informational notes, not normative requirements:
+
+**Paragraph 1** (`line-breaking:341597`): "Note: The CSSWG recognizes that in a future edition of the specification finer control over line breaking may be necessary..." — This is a forward-looking editorial note about future spec editions, not a requirement to implement.
+
+**Paragraph 2** (`line-breaking:f428b0`): "Note: Such characters therefore take up space, and depending on the available space and applicable line breaking controls will either overflow or cause the line to wrap." — This is an explanatory note about white-space behavior during Phase II trimming, not a normative requirement.
+
+Both are CSS spec "Note:" paragraphs — they describe intent or context but impose no implementable requirements.
+
+**line-breaking:341597** — `NOT_APPLICABLE` — Editorial note about future spec editions; no implementable requirement.
+
+**line-breaking:f428b0** — `NOT_APPLICABLE` — Explanatory note about white-space characters taking up space; this is descriptive context for the white-space-phase-2 section, not a distinct normative requirement.

@@ -1,0 +1,24 @@
+action=COMPLETED
+patches=0
+slot=13
+elapsed_secs=81
+
+--- AGENT OUTPUT ---
+This spec paragraph describes CSS border style properties (`border-style`, `border-top-style`, etc.) and border shorthand properties. These are CSS property definitions and parsing rules — not block formatting context layout logic. The codebase already has:
+
+- `BorderStyle` enum with all variants (None, Solid, Double, Dotted, Dashed, Hidden, etc.)
+- Individual border style properties (`StyleBorderTopStyle`, `StyleBorderRightStyle`, etc.)
+- Border shorthand parsing
+
+This paragraph is about CSS property definitions and visual rendering of borders. It has nothing to do with BFC establishment or block layout. It was matched to `block-formatting-context` only due to keyword overlap ("vertical"). The border rendering itself would be in display list/painting code, which is a separate concern.
+
+Since this is purely about border style property definitions (already fully implemented in `css/src/props/style/border.rs`) and border rendering (painting, not layout), and the spec content has no bearing on block formatting context logic:
+
+**NOT_APPLICABLE** — This paragraph defines border-style CSS properties and their rendering. It was incorrectly matched to block-formatting-context via keyword overlap. Border style properties are already fully implemented in `css/src/props/style/border.rs`. Border rendering is a painting concern, not BFC layout.
+
+---
+
+**TAG**: `block-formatting-context:655266`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph defines border-style CSS property syntax and border shorthand properties — it's about property definitions and visual rendering, not block formatting context layout; border types are already fully implemented in `css/src/props/style/border.rs`.

@@ -1,0 +1,26 @@
+From c581a490127a41d8fedb020e9cf33c926a847690 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:31:33 +0100
+Subject: [PATCH] spec(overflow): annotate relative positioning left:auto
+ handling
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..a36e670de 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -572,6 +572,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+                 if let Some(left) = offsets.left {
+                     delta_x = left;
+                 } else if let Some(right) = offsets.right {
++                    // +spec:overflow:fb426c - left auto: used value is minus the value of right
+                     delta_x = -right;
+                 }
+             }
+-- 
+2.39.5 (Apple Git-154)
+

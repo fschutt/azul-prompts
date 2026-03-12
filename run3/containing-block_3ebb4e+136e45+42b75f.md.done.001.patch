@@ -1,0 +1,35 @@
+From 0ff7f486647d8ff23953a2015f405c612ba8a226 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:25:02 +0100
+Subject: [PATCH] spec(containing-block): annotate float positioning and block
+ containing block establishment
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..77ec37020 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -648,6 +648,8 @@ fn resolve_explicit_dimension_height<T: ParsedFontTrait>(
+ 
+ /// Position a float within a BFC, considering existing floats.
+ /// Returns the LogicalRect (margin box) for the float.
++// +spec:containing-block:136e45 - Float shifted left/right until outer edge touches containing block edge or another float
++// +spec:containing-block:3ebb4e - Content moves below floats when containing block too narrow
+ fn position_float(
+     float_ctx: &FloatingContext,
+     float_type: LayoutFloat,
+@@ -797,6 +799,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+     // so that subsequent layout passes (for auto-sizing) have access to the positioned floats
+     let mut float_context = FloatingContext::default();
+ 
++    // +spec:containing-block:42b75f - Block element establishes containing block for inline content (IFC)
+     // Calculate this node's content-box size for use as containing block for children
+     // CSS 2.2 § 10.1: The containing block for in-flow children is formed by the
+     // content edge of the parent's content box.
+-- 
+2.39.5 (Apple Git-154)
+

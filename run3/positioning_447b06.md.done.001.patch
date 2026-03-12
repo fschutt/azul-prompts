@@ -1,0 +1,26 @@
+From be9ffb50f11a43450e77f66f7ee446ed9bff07fe Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 11 Mar 2026 13:36:15 +0100
+Subject: [PATCH] spec(positioning): annotate absolute positioning out-of-flow
+ skip
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..eb4c2ddb5 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -887,6 +887,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+             let child_node = tree.get(child_index).ok_or(LayoutError::InvalidTree)?;
+             let child_dom_id = child_node.dom_node_id;
+ 
++            // +spec:positioning:447b06 - Absolute positioning pulls element out of flow, skip from normal layout
+             // Skip absolutely/fixed positioned children — they're laid out separately
+             let position_type = get_position_type(ctx.styled_dom, child_dom_id);
+             if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+-- 
+2.39.5 (Apple Git-154)
+

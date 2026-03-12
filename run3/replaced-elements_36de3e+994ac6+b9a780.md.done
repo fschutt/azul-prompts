@@ -1,0 +1,13 @@
+action=ANNOTATED
+patches=1
+slot=13
+elapsed_secs=327
+
+--- AGENT OUTPUT ---
+**Summary:**
+
+- **`replaced-elements:36de3e`**: ANNOTATED — `layout/src/solver3/sizing.rs` — §10.3.2/§10.3.4 auto width for replaced elements already correctly uses intrinsic width with 300px/2:1 fallback.
+
+- **`replaced-elements:994ac6`**: ANNOTATED — `layout/src/solver3/sizing.rs` — §10.6.2 auto height for replaced elements already uses intrinsic height; ratio-based height is pre-computed in intrinsic size calculation.
+
+- **`replaced-elements:b9a780`**: ANNOTATED — `layout/src/solver3/sizing.rs` — §10.3.2 detailed inline replaced width conditions (intrinsic width, ratio-based width, 300px fallback) are handled in the intrinsic size calculator at lines 208-232 and applied via the auto-width path.

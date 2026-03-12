@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=25
+elapsed_secs=196
+
+--- AGENT OUTPUT ---
+**TAG**: `height-calculation:37bc8c` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/solver3/sizing.rs` | **DESCRIPTION**: Percentage heights correctly resolve against containing block height at line 1428.
+
+**TAG**: `height-calculation:ca9f19` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/solver3/sizing.rs` | **DESCRIPTION**: Percentage-sized boxes fall back to intrinsic size during intrinsic size calculation (line 996), which is the basic handling for cyclic percentage contributions.
+
+**TAG**: `height-calculation:1c899b` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/solver3/sizing.rs` | **DESCRIPTION**: `calculate_used_size_for_node` (line 1208) resolves width/height properties as preferred sizes per the spec.

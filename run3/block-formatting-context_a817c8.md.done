@@ -1,0 +1,10 @@
+action=COMPLETED
+patches=0
+slot=30
+elapsed_secs=66
+
+--- AGENT OUTPUT ---
+**TAG**: `block-formatting-context:a817c8`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is a spec changelog entry (from "Changes Prior to Candidate Recommendation Status") noting an editorial improvement to the BFC/IFC interaction definition — it is spec metadata, not a normative requirement to implement.

@@ -1,0 +1,33 @@
+From 7fdcdd4a120407b4ad4a263cb8d0afb9509b37c9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:18:37 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate writing-mode
+ property for vertical writing modes
+
+Mark LayoutWritingMode enum with spec tags for writing-mode property
+(387117), vertical-rl example (3815e7), and vertical text layout
+introduction (9d7cd4). All three spec paragraphs are already implemented
+via the LayoutWritingMode enum and its use throughout the layout solver.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/layout/wrapping.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/css/src/props/layout/wrapping.rs b/css/src/props/layout/wrapping.rs
+index 73b815717..5e857a31b 100644
+--- a/css/src/props/layout/wrapping.rs
++++ b/css/src/props/layout/wrapping.rs
+@@ -102,6 +102,9 @@ pub fn parse_layout_wrap<'a>(input: &'a str) -> Result<LayoutWrap, LayoutWrapPar
+ /// Represents a `writing-mode` attribute
+ #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+ #[repr(C)]
++// +spec:block-formatting-context:387117 - writing-mode specifies horizontal/vertical line layout and block progression direction
++// +spec:block-formatting-context:3815e7 - vertical-rl writing mode supported via VerticalRl variant
++// +spec:block-formatting-context:9d7cd4 - vertical writing mode support (VerticalRl, VerticalLr)
+ pub enum LayoutWritingMode {
+     HorizontalTb,
+     VerticalRl,
+-- 
+2.39.5 (Apple Git-154)
+

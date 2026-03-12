@@ -1,0 +1,75 @@
+From 7c59b640d5a2e1130111fb7ecbe2846b8c2fa643 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:03:52 +0100
+Subject: [PATCH] spec(display-property): replaced elements with
+ layout-internal display use inline
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+CSS Display 3 §2.4: When a replaced element (image, video, embed, object,
+virtual view) has a layout-internal display value (table-row, table-cell, etc.),
+treat it as display:inline instead.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/layout/display.rs   | 17 +++++++++++++++++
+ layout/src/solver3/layout_tree.rs | 14 ++++++++++++++
+ 2 files changed, 31 insertions(+)
+
+diff --git a/css/src/props/layout/display.rs b/css/src/props/layout/display.rs
+index 9600b8bad..935f31c39 100644
+--- a/css/src/props/layout/display.rs
++++ b/css/src/props/layout/display.rs
+@@ -69,6 +69,23 @@ impl LayoutDisplay {
+         matches!(self, LayoutDisplay::Table | LayoutDisplay::InlineTable)
+     }
+ 
++    /// Returns true for layout-internal display types (CSS Display 3 §2.4):
++    /// table-row-group, table-header-group, table-footer-group, table-row,
++    /// table-column-group, table-column, table-cell, table-caption.
++    pub fn is_layout_internal(&self) -> bool {
++        matches!(
++            self,
++            LayoutDisplay::TableRowGroup
++                | LayoutDisplay::TableHeaderGroup
++                | LayoutDisplay::TableFooterGroup
++                | LayoutDisplay::TableRow
++                | LayoutDisplay::TableColumnGroup
++                | LayoutDisplay::TableColumn
++                | LayoutDisplay::TableCell
++                | LayoutDisplay::TableCaption
++        )
++    }
++
+     pub fn is_inline_level(&self) -> bool {
+         matches!(
+             self,
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..d6c95eea8 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -863,6 +863,20 @@ impl LayoutTreeBuilder {
+         let node_idx = self.create_node_from_dom(styled_dom, dom_id, parent_idx, debug_messages)?;
+         let raw_display = get_display_type(styled_dom, dom_id);
+ 
++        // +spec:display-property:042f56 - replaced elements with layout-internal display use inline
++        // CSS Display 3 §2.4: "When the display property of a replaced element computes to
++        // one of the layout-internal values, it is handled as having a used value of inline."
++        let raw_display = if raw_display.is_layout_internal() {
++            let is_replaced = matches!(
++                node_data.get_node_type(),
++                NodeType::Image(_) | NodeType::VirtualView
++                | NodeType::Object | NodeType::Embed | NodeType::Video
++            );
++            if is_replaced { LayoutDisplay::Inline } else { raw_display }
++        } else {
++            raw_display
++        };
++
+         // type is always blockified (CSS Display 3 §2.8)
+         // (CSS Display 3 §2.7)
+         let display_type = if parent_idx.is_none() {
+-- 
+2.39.5 (Apple Git-154)
+

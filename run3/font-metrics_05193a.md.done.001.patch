@@ -1,0 +1,39 @@
+From b872ac81f79eba2566e4b2ba4024acea255804d3 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:16:04 +0100
+Subject: [PATCH] spec(font-metrics): annotate half-leading and OS/2 font
+ metric implementations
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs  | 1 +
+ layout/src/text3/glyphs.rs | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..7317ab3a7 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1099,6 +1099,7 @@ impl LayoutFontMetrics {
+ 
+     /// Convert from full FontMetrics to layout-specific metrics.
+     ///
++    // +spec:font-metrics:05193a - prefer OS/2 sTypoAscender/sTypoDescender, fall back to HHEA
+     /// Per CSS 2.2 §10.8.1: prefer OS/2 sTypoAscender/sTypoDescender,
+     /// fall back to HHEA Ascent/Descent if OS/2 metrics are absent.
+     pub fn from_font_metrics(metrics: &azul_css::props::basic::FontMetrics) -> Self {
+diff --git a/layout/src/text3/glyphs.rs b/layout/src/text3/glyphs.rs
+index 9bc66c76f..401431160 100644
+--- a/layout/src/text3/glyphs.rs
++++ b/layout/src/text3/glyphs.rs
+@@ -646,6 +646,7 @@ impl LineBoxMetrics {
+     /// - `descent`: font descent (positive, distance from baseline to bottom of text)
+     /// - `line_height`: the computed CSS `line-height` for this item
+     ///
++    // +spec:font-metrics:05193a - half-leading model: L = line-height - AD, split above/below
+     /// Half-leading = (line_height - (ascent + descent)) / 2, added above and below.
+     pub fn add_item(&mut self, ascent: f32, descent: f32, line_height: f32) {
+         let content_height = ascent + descent;
+-- 
+2.39.5 (Apple Git-154)
+

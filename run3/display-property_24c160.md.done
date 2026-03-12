@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=145
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:24c160`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/getters.rs`
+- **DESCRIPTION**: The vertical-align property for inline-level box alignment is already implemented via `StyleVerticalAlign` enum and `get_vertical_align_for_node()`, which maps all CSS 2.2 values (baseline, top, middle, bottom, sub, super, text-top, text-bottom, percentage, length) to the text3 inline layout system; added spec marker at the primary implementation site.

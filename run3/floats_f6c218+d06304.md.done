@@ -1,0 +1,8 @@
+action=ANNOTATED
+patches=1
+slot=21
+elapsed_secs=112
+
+--- AGENT OUTPUT ---
+- **floats:f6c218** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Float positioning (pulled out of flow, line boxes shorten) already implemented in `position_float()` and `available_line_box_space()`.
+- **floats:d06304** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Clear property (element moves below floats leaving blank space) already implemented in `clearance_offset()` and clearance logic in `layout_bfc`.

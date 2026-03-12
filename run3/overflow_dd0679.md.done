@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=48
+elapsed_secs=178
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:dd0679`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The auto-sizing initial letter box already fits content exactly without applying alignment properties, matching the spec's default behavior.

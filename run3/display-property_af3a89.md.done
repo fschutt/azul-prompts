@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=9
+elapsed_secs=115
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:af3a89`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: The spec paragraph defines baseline tables (alignment baseline, dominant baseline) for inline-level boxes; the existing `LayoutNode.baseline` field already implements this concept, so added a marker comment.

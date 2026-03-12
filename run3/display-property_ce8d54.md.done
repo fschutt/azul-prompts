@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=43
+elapsed_secs=136
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:ce8d54`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: The `text-justify` property is fully implemented — enum with all values, getter, inheritance, and justification logic in Knuth-Plass — so added a marker comment at the primary usage site.

@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=35
+elapsed_secs=92
+
+--- AGENT OUTPUT ---
+Hyphenation is already implemented in the text layout system. The spec paragraph is a non-normative **Note** explaining *why* hyphenation is useful in table contexts — it doesn't prescribe any specific algorithm or behavior for containing block establishment.
+
+This paragraph is essentially informational context about the `hyphens` property, not a containing-block requirement. Since it's a non-normative note and the hyphenation feature is already implemented, I'll mark it as `NOT_APPLICABLE`.
+
+**TAG**: `containing-block:250393`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: Non-normative note about hyphenation being useful in tables to avoid overflowing containing blocks; no actionable containing-block requirement — hyphenation is already implemented in the text layout system.

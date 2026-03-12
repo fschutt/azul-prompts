@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=46
+elapsed_secs=115
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:b118fe`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The `clearance_offset` function already correctly implements the requirement that the top border edge be below the bottom outer edge of earlier left-floating boxes; added spec marker comment.

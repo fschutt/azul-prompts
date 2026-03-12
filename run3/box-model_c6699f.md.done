@@ -1,0 +1,22 @@
+action=COMPLETED
+patches=0
+slot=13
+elapsed_secs=67
+
+--- AGENT OUTPUT ---
+The spec paragraph is about CSS `initial-letter` (drop caps / raised and sunken caps) — specifically about making glyph ink above cap height an exclusion area for line boxes and border boxes. This is a very advanced CSS Inline Level 3 feature.
+
+The codebase has `initial-letter` CSS property types defined, but the spec paragraph describes a highly specialized rendering behavior for initial-letter exclusion areas. This is:
+
+1. From `css-inline-3.html`, not from the core box model spec (`CSS22/box.html`)
+2. About initial-letter glyph exclusion areas — a feature that requires complex text shaping integration
+3. More of a "proposal" than a finalized requirement ("Proposal: Make it an exclusion area")
+
+This paragraph was matched to `box-model` via keywords "margin" and "border" but it's actually about initial-letter layout, which is not implemented in this codebase's layout solver (the basic initial-letter CSS properties exist but the exclusion area layout logic does not).
+
+Given that this is a proposal-level spec text about an advanced initial-letter feature that would require significant text shaping infrastructure not present in this codebase, and it was only keyword-matched to box-model:
+
+**TAG**: `box-model:c6699f`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes a proposal for initial-letter glyph exclusion areas (raised/sunken caps) from css-inline-3, which is an advanced text shaping feature not part of the core box model spec and not implementable without significant initial-letter layout infrastructure that doesn't exist in this codebase.

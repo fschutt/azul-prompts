@@ -1,0 +1,28 @@
+From a38858af196d6c37be4f386a60c02c6a8d247cc5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:23:25 +0100
+Subject: [PATCH] spec(containing-block): annotate initial containing block
+ from viewport
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index acc1640ba..b82a028b8 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -774,8 +774,8 @@ fn get_containing_block_for_node(
+         }
+     }
+     
++    // +spec:containing-block:22f09b - viewport serves as initial containing block for root element
+     // Root element's containing block is the initial containing block (CSS 2.2 §10.1, CSS Display 3 §2.8).
+-    // for replaced elements with aspect ratio but no intrinsic size.
+     // For ROOT nodes: the containing block is the viewport (initial containing block).
+     // Do NOT subtract margin here - margins are handled in calculate_used_size().
+     // The margin creates space between viewport edge and element's border-box,
+-- 
+2.39.5 (Apple Git-154)
+

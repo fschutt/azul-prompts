@@ -1,0 +1,34 @@
+From a0757207c79b5b2c793432255b9103c9bfbe6929 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 20:04:30 +0100
+Subject: [PATCH] spec(writing-modes): annotate baseline table selection and
+ initial letter for Han scripts
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..962f93931 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1214,6 +1214,7 @@ pub enum WordBreak {
+ }
+ 
+ // initial-letter
++// +spec:writing-modes:9698b0 - Han-derived scripts: initial letter extends from block-start to block-end of Nth line
+ #[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
+ pub struct InitialLetter {
+     /// How many lines tall the initial letter should be.
+@@ -6168,6 +6169,7 @@ pub fn get_item_vertical_metrics_approx(item: &ShapedItem) -> (f32, f32) {
+ 
+ /// Gets the ascent (distance from baseline to top) and descent (distance from baseline to bottom)
+ /// for a single item, incorporating half-leading from line-height.
++// +spec:writing-modes:531c2e - UAs should use vertical baseline tables in vertical typographic modes
+ pub fn get_item_vertical_metrics(item: &ShapedItem, constraints: &UnifiedConstraints) -> (f32, f32) {
+     // (ascent, descent)
+     match item {
+-- 
+2.39.5 (Apple Git-154)
+

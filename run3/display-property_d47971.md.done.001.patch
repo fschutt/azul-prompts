@@ -1,0 +1,26 @@
+From 8911be88664efaaf654f60b4a15330d88fccb6d5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:06:32 +0100
+Subject: [PATCH] spec(display-property): annotate bidi control code injection
+ site for d47971
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..a03f2497d 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5213,6 +5213,7 @@ pub fn reorder_logical_items(
+     let mut bidi_str = String::new();
+     let mut item_map = Vec::new();
+     for (idx, item) in logical_items.iter().enumerate() {
++        // +spec:display-property:d47971 - bidi control codes should be injected at inline box boundaries based on unicode-bidi + direction
+         // are treated as neutral characters in the bidi algorithm. Replaced elements with
+         // display:inline are also neutral unless unicode-bidi != normal (not yet implemented).
+         // U+FFFC (OBJECT REPLACEMENT CHARACTER) is a neutral bidi character.
+-- 
+2.39.5 (Apple Git-154)
+

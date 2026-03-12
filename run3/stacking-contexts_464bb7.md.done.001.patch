@@ -1,0 +1,26 @@
+From 3cdbdf5bc54091ee9e2b8837f37cc97412e1e3ce Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:19:40 +0100
+Subject: [PATCH] spec(stacking-contexts): annotate painting order
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..99ecd6245 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -1775,6 +1775,7 @@ where
+         })
+     }
+ 
++    // +spec:stacking-contexts:464bb7 - CSS 2.2 §9.9.1 painting order: negative z-index, in-flow, z-index 0, positive z-index (recursive)
+     /// Recursively traverses the stacking context tree, emitting drawing commands to the builder
+     /// according to the CSS Painting Algorithm specification.
+     fn generate_for_stacking_context(
+-- 
+2.39.5 (Apple Git-154)
+

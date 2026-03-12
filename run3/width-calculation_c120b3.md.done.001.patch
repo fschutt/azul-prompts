@@ -1,0 +1,47 @@
+From 2a679ac840d26b1ebb71e2c58d1de79c09778307 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 20:00:37 +0100
+Subject: [PATCH] spec(width-calculation): handle RTL direction for abs-pos
+ all-three-auto case
+
+When left, width, and right are all auto for absolutely positioned
+non-replaced elements, the spec requires checking the direction of the
+static-position containing block. For LTR, left is set to the static
+position (rule 3). For RTL, right is set to the static position (rule 1).
+The code previously always used the LTR path.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 16 ++++++++++++++--
+ 1 file changed, 14 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..d20840398 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -425,8 +425,20 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                     let m_right = if margin_right_auto { 0.0 } else { margin_right };
+ 
+                     if left_is_auto && width_is_auto && right_is_auto {
+-                        // All three auto: use static position
+-                        final_pos.x = static_pos.x;
++                        // +spec:width-calculation:c120b3 - all three of left/width/right auto: set auto margins to 0, then use direction to pick static position
++                        match cb_direction {
++                            StyleDirection::Ltr => {
++                                // Set left to static position, apply rule 3 (width from content, solve for right)
++                                final_pos.x = static_pos.x;
++                            }
++                            StyleDirection::Rtl => {
++                                // Set right to static position, apply rule 1 (width from content, solve for left)
++                                let static_offset = static_pos.x - containing_block_rect.origin.x;
++                                let right_static = (cb_width - static_offset - border_box_width).max(0.0);
++                                let solved_left = cb_width - m_left - border_box_width - m_right - right_static;
++                                final_pos.x = containing_block_rect.origin.x + solved_left + m_left;
++                            }
++                        }
+                     } else if left_is_auto && width_is_auto && !right_is_auto {
+                         // left+width auto, right not auto: width from content, solve for left
+                         let right = right_val.unwrap();
+-- 
+2.39.5 (Apple Git-154)
+

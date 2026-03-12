@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=11
+elapsed_secs=135
+
+--- AGENT OUTPUT ---
+- **TAG**: `block-formatting-context:b78223`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The `is_east_asian_fullwidth_or_wide()` function already implements the UAX#11 character width classification (fullwidth/wide as vertical script, halfwidth as horizontal); added spec marker comment.

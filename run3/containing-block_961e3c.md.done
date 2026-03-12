@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=132
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:961e3c`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Bidi paragraph embedding level already uses the CSS `direction` property from containing block constraints (not Unicode auto-detection), per the spec requirement; added marker comment.

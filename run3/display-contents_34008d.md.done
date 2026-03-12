@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=75
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-contents:34008d`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: The spec paragraph describes `display: none` box suppression, which is already correctly implemented — children with `display: none` are filtered out at `layout_tree.rs:956-963` and map to `FormattingContext::None` at line 2316, so descendants never generate boxes.

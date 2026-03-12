@@ -1,0 +1,25 @@
+From 240680444b321ebcacb063b009b2ab8a5e124a77 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:53:35 +0100
+Subject: [PATCH] spec(white-space-processing): annotate white-space processing
+ entry point
+
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..ad87a0ec0 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -7277,6 +7277,7 @@ pub fn is_css_document_whitespace(c: char) -> bool {
+     matches!(c, ' ' | '\t' | '\n' | '\r' | '\x0C')
+ }
+ 
++// +spec:white-space-processing:efbece - white-space property controls collapsing/preserving of formatting characters for rendering
+ // white space characters are processed prior to line breaking and bidi reordering
+ pub fn split_text_for_whitespace(
+     styled_dom: &StyledDom,
+-- 
+2.39.5 (Apple Git-154)
+

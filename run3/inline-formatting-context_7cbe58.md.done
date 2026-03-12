@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=33
+elapsed_secs=198
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-formatting-context:7cbe58`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The spec's "shortened line box shifts down" and "inline reflow around floats" behavior is implemented via `available_line_box_space()` (computes narrowed line box width), the shift-down loop in `position_float()`, and float-to-exclusion conversion in `translate_to_text3_constraints()` which passes exclusion zones to text3 for inline content reflow.

@@ -1,0 +1,15 @@
+action=IMPLEMENTED
+patches=1
+slot=36
+elapsed_secs=269
+
+--- AGENT OUTPUT ---
+**TAG**: `replaced-elements:5a85ce`
+**ACTION**: `IMPLEMENTED`
+**FILES**: `layout/src/solver3/sizing.rs`
+**DESCRIPTION**: Added abs-pos replaced element width derivation from height × intrinsic ratio when width is auto and height is specified or has intrinsic height+ratio (CSS Position 3 §6.2).
+
+**TAG**: `replaced-elements:aedb26`
+**ACTION**: `IMPLEMENTED`
+**FILES**: `layout/src/solver3/sizing.rs`
+**DESCRIPTION**: Added block-level constraint equation fallback for abs-pos replaced elements when both width/height are auto but only an intrinsic ratio exists (no intrinsic dimensions).

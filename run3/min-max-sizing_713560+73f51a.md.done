@@ -1,0 +1,15 @@
+action=ANNOTATED
+patches=1
+slot=17
+elapsed_secs=163
+
+--- AGENT OUTPUT ---
+**TAG**: `min-max-sizing:73f51a`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/sizing.rs`
+**DESCRIPTION**: The 3-step tentative-width algorithm (calculate without min/max, clamp to max-width, then clamp to min-width) is correctly implemented at line 1459 with independent `apply_width_constraints`/`apply_height_constraints` for non-replaced elements and the constraint violation table for replaced elements.
+
+**TAG**: `min-max-sizing:713560`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/sizing.rs`
+**DESCRIPTION**: The full 11-row constraint violation table for replaced elements with intrinsic ratio is correctly implemented at line 1658, including the `max(min, max)` normalization so that min ≤ max holds true.

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=138
+
+--- AGENT OUTPUT ---
+- **TAG**: `block-formatting-context:ef493f`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Clearance computation (`clearance_offset`), margin collapsing inhibition, clear on floats (constraint #10), and empty-element handling are all already correctly implemented; added marker comment at the primary implementation site.

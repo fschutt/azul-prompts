@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=10
+elapsed_secs=133
+
+--- AGENT OUTPUT ---
+**box-model:20c3c8** — `ANNOTATED` — `layout/src/solver3/scrollbar.rs` — `shrink_size` correctly reserves scrollbar space between border and padding edges by reducing the content-box dimensions.
+
+**box-model:c3d73f** — `ANNOTATED` — `layout/src/solver3/fc.rs` — `check_scrollbar_necessity` handles how scrollbar presence affects available content area, with padding preserved at scroll boundaries.

@@ -1,0 +1,26 @@
+From 6768e037524c4fdca5c0d2f86f00d7fc5b4c203d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:35:25 +0100
+Subject: [PATCH] spec(display-property): annotate BFC layout for normal flow,
+ relative positioning, and floats
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..ca43125fa 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -768,6 +768,7 @@ fn position_float(
+ ///
+ /// This approach is compliant with the CSS visual formatting model and works within
+ /// the constraints of the existing layout engine architecture.
++// +spec:display-property:f38f52 - BFC handles normal flow, relative positioning offsets, and float extraction (CSS 2.2 § 9.8)
+ fn layout_bfc<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     tree: &mut LayoutTree,
+-- 
+2.39.5 (Apple Git-154)
+

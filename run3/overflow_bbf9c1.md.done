@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=154
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:bbf9c1`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/display_list.rs`
+- **DESCRIPTION**: Added spec marker at the existing text-overflow TODO in `display_list.rs:3337`, noting that text-overflow ellipsis must only apply to actually-clipped content and should reveal content as it scrolls into view.

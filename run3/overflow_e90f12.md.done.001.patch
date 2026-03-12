@@ -1,0 +1,63 @@
+From d2c05dbd9f1e081cb569e0078e9c464a5c317cdb Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:17:17 +0100
+Subject: [PATCH] spec(overflow): wire scrollbar-gutter property into layout
+ solver
+
+The scrollbar-gutter CSS property was already defined as a type with
+parsing and getters, but was not used in the layout solver. This wires
+it into compute_scrollbar_info_core so that `stable` and `stable
+both-edges` values correctly reserve scrollbar gutter space even when
+no scrollbar is currently needed.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/cache.rs | 32 ++++++++++++++++++++++++++++++++
+ 1 file changed, 32 insertions(+)
+
+diff --git a/layout/src/solver3/cache.rs b/layout/src/solver3/cache.rs
+index 686173aa9..95ecb934c 100644
+--- a/layout/src/solver3/cache.rs
++++ b/layout/src/solver3/cache.rs
+@@ -1204,6 +1204,38 @@ pub fn compute_scrollbar_info_core<T: ParsedFontTrait>(
+         scrollbar_width_px,
+     );
+     reqs.visual_width_px = scrollbar_style.visual_width_px;
++
++    // +spec:overflow:e90f12 - scrollbar-gutter reserves space independently of scrollbar presence
++    let scrollbar_gutter = get_scrollbar_gutter(ctx.styled_dom, dom_id, styled_node_state)
++        .unwrap_or(azul_css::props::layout::overflow::StyleScrollbarGutter::Auto);
++    match scrollbar_gutter {
++        azul_css::props::layout::overflow::StyleScrollbarGutter::Stable => {
++            // Reserve gutter on the inline-end edge even if no scrollbar is needed,
++            // as long as overflow would allow a scrollbar (scroll or auto).
++            let ob_y = to_overflow_behavior(overflow_y);
++            if !reqs.needs_vertical
++                && (ob_y == fc::OverflowBehavior::Scroll || ob_y == fc::OverflowBehavior::Auto)
++            {
++                reqs.scrollbar_width = scrollbar_width_px;
++            }
++        }
++        azul_css::props::layout::overflow::StyleScrollbarGutter::StableBothEdges => {
++            // Reserve gutter on both inline edges.
++            let ob_y = to_overflow_behavior(overflow_y);
++            if ob_y == fc::OverflowBehavior::Scroll || ob_y == fc::OverflowBehavior::Auto {
++                // scrollbar_width already set if needs_vertical; double it for both-edges
++                if reqs.needs_vertical {
++                    reqs.scrollbar_width = scrollbar_width_px * 2.0;
++                } else {
++                    reqs.scrollbar_width = scrollbar_width_px * 2.0;
++                }
++            }
++        }
++        azul_css::props::layout::overflow::StyleScrollbarGutter::Auto => {
++            // Default: gutter only present when scrollbar is present (already handled)
++        }
++    }
++
+     reqs
+ }
+ 
+-- 
+2.39.5 (Apple Git-154)
+

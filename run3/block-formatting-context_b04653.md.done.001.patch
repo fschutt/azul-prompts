@@ -1,0 +1,26 @@
+From 526a35c5872a0a1a6312338174d216d339bccd65 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:18:04 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate formatting context
+ dispatcher
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..1f1cee624 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -350,6 +350,7 @@ pub struct LayoutResult {
+ /// - CSS 2.2 § 9.4: Formatting contexts
+ /// - CSS Flexbox § 3: Flex formatting contexts
+ /// - CSS Grid § 5: Grid formatting contexts
++// +spec:block-formatting-context:b04653 - dispatches layout by formatting context type (BFC, IFC, Table, Flex, Grid)
+ pub fn layout_formatting_context<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     tree: &mut LayoutTree,
+-- 
+2.39.5 (Apple Git-154)
+

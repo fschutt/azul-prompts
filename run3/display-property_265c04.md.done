@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=43
+elapsed_secs=163
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:265c04`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added spec marker at the missing-features documentation for initial-letter (drop caps) in `position_one_line`, noting that the exclusion area must continue into subsequent blocks when a paragraph is shorter than the initial letter — the full initial-letter layout algorithm is not yet implemented but infrastructure (types, getters, CSS property) exists.

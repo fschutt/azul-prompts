@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=15
+elapsed_secs=164
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:e4d9de`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Annotated the text-combine-upright digit sequence handling — the paragraph describes how digits sharing an ancestor with the same `text-combine-upright` value form one combinable sequence across box boundaries; current code handles per-node digit combination at the primary site.

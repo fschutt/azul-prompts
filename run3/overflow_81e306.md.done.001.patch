@@ -1,0 +1,25 @@
+From fe8a6dd04546df64325422908462333c26253d12 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:27:58 +0100
+Subject: [PATCH] spec(overflow): annotate clipping region spec paragraph
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/layout/overflow.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/css/src/props/layout/overflow.rs b/css/src/props/layout/overflow.rs
+index 0f5fb6a40..2167f0bc0 100644
+--- a/css/src/props/layout/overflow.rs
++++ b/css/src/props/layout/overflow.rs
+@@ -38,6 +38,7 @@ impl LayoutOverflow {
+         }
+     }
+ 
++    // +spec:overflow:81e306 - clipping region clips all aspects outside it; clipped content does not cause overflow
+     pub fn is_clipped(&self) -> bool {
+         // All overflow values except 'visible' clip their content
+         matches!(
+-- 
+2.39.5 (Apple Git-154)
+

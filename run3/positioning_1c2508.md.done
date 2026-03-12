@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=20
+elapsed_secs=115
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:1c2508`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Clearance calculation for `clear` property is already implemented in `FloatingContext::clearance_offset()` and the BFC layout loop, including margin collapse inhibition and float clear constraint (#10); added marker comment at primary implementation site.

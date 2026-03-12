@@ -1,0 +1,26 @@
+From 3be5eaf2e64dfb1647748d1e0c533cbe99530765 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 20:03:44 +0100
+Subject: [PATCH] spec(writing-modes): annotate bidi reordering and white-space
+ wrapping
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..f5c2523d9 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -7277,6 +7277,7 @@ pub fn is_css_document_whitespace(c: char) -> bool {
+     matches!(c, ' ' | '\t' | '\n' | '\r' | '\x0C')
+ }
+ 
++// +spec:writing-modes:b87688 - inlines laid out with bidi reordering and white-space wrapping
+ // white space characters are processed prior to line breaking and bidi reordering
+ pub fn split_text_for_whitespace(
+     styled_dom: &StyledDom,
+-- 
+2.39.5 (Apple Git-154)
+

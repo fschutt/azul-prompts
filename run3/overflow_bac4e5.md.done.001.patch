@@ -1,0 +1,262 @@
+From b2b4c6cdb74ab89a06371e8bc5f40fc5b6c1246a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:44:28 +0100
+Subject: [PATCH] spec(overflow): implement sticky view rectangle constraint
+ computation
+
+Add StickyConstraints struct and compute_sticky_constraints() function
+that resolves inset properties for position:sticky elements relative to
+the nearest scrollport. Per spec, auto insets = 0, and if the sticky
+view rectangle would be smaller than the border box, the end-edge inset
+is reduced (relative to writing mode of containing block).
+
++spec:overflow:bac4e5
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs         |  10 ++
+ layout/src/solver3/positioning.rs | 203 ++++++++++++++++++++++++++++++
+ 2 files changed, 213 insertions(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index acc1640ba..b7445a22c 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -703,6 +703,16 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+         viewport,
+     )?;
+ 
++    // --- Step 3.6: Compute Sticky Constraints ---
++    // Compute sticky view rectangles for position:sticky elements, to be used
++    // at scroll time for clamping their positions within the scrollport.
++    let _sticky_constraints = positioning::compute_sticky_constraints(
++        &mut ctx,
++        &new_tree,
++        &calculated_positions,
++        viewport,
++    );
++
+     // --- Step 3.75: Compute Stable Scroll IDs ---
+     // This must be done AFTER layout but BEFORE display list generation
+     use crate::window::LayoutWindow;
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..4e6ffa90e 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -42,6 +42,28 @@ pub struct PositionOffsets {
+     left: Option<f32>,
+ }
+ 
++/// Sticky positioning constraints computed at layout time.
++/// At scroll time, the sticky box's position is clamped so that
++/// it remains within the sticky view rectangle (scrollport inset by these values).
++// +spec:overflow:bac4e5 - sticky view rectangle from inset properties relative to nearest scrollport
++#[derive(Debug, Clone)]
++pub struct StickyConstraints {
++    /// Inset from the top edge of the nearest scrollport (0 if auto).
++    pub top_inset: f32,
++    /// Inset from the right edge of the nearest scrollport (0 if auto).
++    pub right_inset: f32,
++    /// Inset from the bottom edge of the nearest scrollport (0 if auto).
++    pub bottom_inset: f32,
++    /// Inset from the left edge of the nearest scrollport (0 if auto).
++    pub left_inset: f32,
++    /// Normal-flow position of the sticky element (margin-box).
++    pub normal_flow_position: LogicalPosition,
++    /// Border-box size of the sticky element.
++    pub border_box_size: LogicalSize,
++    /// The scrollport rect (content-box of nearest scroll container).
++    pub scrollport: LogicalRect,
++}
++
+ /// Looks up the `position` property using the compact-cache-aware getter.
+ pub fn get_position_type(styled_dom: &StyledDom, dom_id: Option<NodeId>) -> LayoutPosition {
+     let Some(id) = dom_id else {
+@@ -653,3 +675,184 @@ pub fn find_absolute_containing_block_rect(
+     // No positioned ancestor found: fall back to initial containing block (viewport)
+     Ok(viewport)
+ }
++
++/// Finds the nearest scrollport (ancestor with overflow: scroll or auto) for a node.
++/// Returns the content-box rect of the scrollport, or the viewport if none found.
++fn find_nearest_scrollport(
++    tree: &LayoutTree,
++    node_index: usize,
++    styled_dom: &StyledDom,
++    calculated_positions: &super::PositionVec,
++    viewport: LogicalRect,
++) -> LogicalRect {
++    use crate::solver3::getters::{get_overflow_x, get_overflow_y};
++    use azul_css::props::layout::LayoutOverflow;
++
++    let mut current_parent_idx = tree.get(node_index).and_then(|n| n.parent);
++
++    while let Some(parent_index) = current_parent_idx {
++        let parent_node = match tree.get(parent_index) {
++            Some(n) => n,
++            None => break,
++        };
++        let parent_dom_id = match parent_node.dom_node_id {
++            Some(id) => id,
++            None => {
++                current_parent_idx = parent_node.parent;
++                continue;
++            }
++        };
++
++        let node_state = &styled_dom.styled_nodes.as_container()[parent_dom_id].styled_node_state;
++        let ox = get_overflow_x(styled_dom, parent_dom_id, node_state);
++        let oy = get_overflow_y(styled_dom, parent_dom_id, node_state);
++
++        let is_scrollport = matches!(
++            ox,
++            MultiValue::Exact(LayoutOverflow::Scroll | LayoutOverflow::Auto)
++        ) || matches!(
++            oy,
++            MultiValue::Exact(LayoutOverflow::Scroll | LayoutOverflow::Auto)
++        );
++
++        if is_scrollport {
++            let margin_box_pos = calculated_positions
++                .get(parent_index)
++                .copied()
++                .unwrap_or_default();
++            let border_box_size = parent_node.used_size.unwrap_or_default();
++
++            // Content-box = margin-box pos + border + padding, size - border - padding
++            let content_pos = LogicalPosition::new(
++                margin_box_pos.x
++                    + parent_node.box_props.border.left
++                    + parent_node.box_props.padding.left,
++                margin_box_pos.y
++                    + parent_node.box_props.border.top
++                    + parent_node.box_props.padding.top,
++            );
++            let content_size = LogicalSize::new(
++                (border_box_size.width
++                    - parent_node.box_props.border.left
++                    - parent_node.box_props.border.right
++                    - parent_node.box_props.padding.left
++                    - parent_node.box_props.padding.right)
++                    .max(0.0),
++                (border_box_size.height
++                    - parent_node.box_props.border.top
++                    - parent_node.box_props.border.bottom
++                    - parent_node.box_props.padding.top
++                    - parent_node.box_props.padding.bottom)
++                    .max(0.0),
++            );
++            return LogicalRect::new(content_pos, content_size);
++        }
++
++        current_parent_idx = parent_node.parent;
++    }
++
++    viewport
++}
++
++/// Computes sticky positioning constraints for all sticky-positioned elements.
++///
++/// For each sticky element, resolves inset properties relative to the nearest
++/// scrollport and computes the sticky view rectangle. If the sticky view rectangle
++/// would be smaller than the border box in any axis, the end-edge inset is reduced
++/// per the spec.
++// +spec:overflow:bac4e5 - compute sticky view rectangle, clamp end-edge insets to border box size
++pub fn compute_sticky_constraints<T: ParsedFontTrait>(
++    ctx: &mut LayoutContext<'_, T>,
++    tree: &LayoutTree,
++    calculated_positions: &super::PositionVec,
++    viewport: LogicalRect,
++) -> Vec<(usize, StickyConstraints)> {
++    let mut constraints = Vec::new();
++
++    for node_index in 0..tree.nodes.len() {
++        let node = &tree.nodes[node_index];
++        let position_type = get_position_type(ctx.styled_dom, node.dom_node_id);
++
++        if position_type != LayoutPosition::Sticky {
++            continue;
++        }
++
++        let scrollport = find_nearest_scrollport(
++            tree,
++            node_index,
++            ctx.styled_dom,
++            calculated_positions,
++            viewport,
++        );
++
++        // Resolve inset properties; auto => 0 per spec
++        let offsets = resolve_position_offsets(
++            ctx.styled_dom,
++            node.dom_node_id,
++            scrollport.size,
++        );
++        let mut top_inset = offsets.top.unwrap_or(0.0);
++        let mut right_inset = offsets.right.unwrap_or(0.0);
++        let mut bottom_inset = offsets.bottom.unwrap_or(0.0);
++        let mut left_inset = offsets.left.unwrap_or(0.0);
++
++        let border_box_size = node.used_size.unwrap_or_default();
++        let normal_flow_position = calculated_positions
++            .get(node_index)
++            .copied()
++            .unwrap_or_default();
++
++        // Per spec: if sticky view rectangle size < border box size in any axis,
++        // reduce the end-edge inset to make them equal.
++        // "end" is determined by writing mode of the containing block.
++        let wm = node.dom_node_id.map(|id| {
++            let ns = &ctx.styled_dom.styled_nodes.as_container()[id].styled_node_state;
++            get_writing_mode(ctx.styled_dom, id, ns)
++        });
++        let horizontal = wm
++            .map(|w| w != LayoutWritingMode::VerticalRl && w != LayoutWritingMode::VerticalLr)
++            .unwrap_or(true);
++
++        // Horizontal writing mode: inline = left/right, block = top/bottom
++        // Vertical writing mode: inline = top/bottom, block = left/right
++        let sticky_view_width = scrollport.size.width - left_inset - right_inset;
++        if sticky_view_width < border_box_size.width {
++            // Reduce end-edge inset in inline axis
++            if horizontal {
++                // LTR: end = right; reduce right_inset
++                right_inset = scrollport.size.width - left_inset - border_box_size.width;
++            } else {
++                // Vertical: end = left for VerticalRl, right for VerticalLr
++                if wm == Some(LayoutWritingMode::VerticalRl) {
++                    left_inset = scrollport.size.width - right_inset - border_box_size.width;
++                } else {
++                    right_inset = scrollport.size.width - left_inset - border_box_size.width;
++                }
++            }
++        }
++
++        let sticky_view_height = scrollport.size.height - top_inset - bottom_inset;
++        if sticky_view_height < border_box_size.height {
++            // Reduce end-edge inset in block axis
++            if horizontal {
++                // Horizontal: block end = bottom
++                bottom_inset = scrollport.size.height - top_inset - border_box_size.height;
++            } else {
++                // Vertical: block end = bottom (for both VerticalRl and VerticalLr)
++                bottom_inset = scrollport.size.height - top_inset - border_box_size.height;
++            }
++        }
++
++        constraints.push((node_index, StickyConstraints {
++            top_inset,
++            right_inset,
++            bottom_inset,
++            left_inset,
++            normal_flow_position,
++            border_box_size,
++            scrollport,
++        }));
++    }
++
++    constraints
++}
+-- 
+2.39.5 (Apple Git-154)
+

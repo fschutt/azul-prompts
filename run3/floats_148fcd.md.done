@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=13
+elapsed_secs=107
+
+--- AGENT OUTPUT ---
+- **TAG**: `floats:148fcd`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The `available_line_box_space()` function already correctly narrows line box width by tracking overlapping left/right floats and adjusting the available cross-axis span, matching the spec requirement that floating boxes reduce the space available to impacted line boxes.

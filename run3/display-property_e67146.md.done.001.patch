@@ -1,0 +1,35 @@
+From fb7881bb7aeb22c4efcff3f1104c63988cc25422 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:34:50 +0100
+Subject: [PATCH] spec(display-property): annotate anonymous box property
+ inheritance
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark the create_anonymous_node function with spec tag for CSS 2.2 § 9.2.1.1:
+anonymous boxes inherit from enclosing non-anonymous box, non-inherited
+properties use initial values (BoxProps::default() provides margin=0 etc).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..92537f3b7 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1355,8 +1355,7 @@ impl LayoutTreeBuilder {
+     ) -> usize {
+         let index = self.nodes.len();
+ 
+-        // CSS 2.2 Section 17.2.1: Anonymous boxes inherit properties from their
+-        // enclosing non-anonymous box
++        // +spec:display-property:e67146 - Anonymous boxes inherit from enclosing non-anonymous box; non-inherited props use initial values
+         let parent_fc = self.nodes.get(parent).map(|n| n.formatting_context.clone());
+ 
+         self.nodes.push(LayoutNode {
+-- 
+2.39.5 (Apple Git-154)
+

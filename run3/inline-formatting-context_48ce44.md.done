@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=23
+elapsed_secs=98
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-formatting-context:48ce44`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The `overflow-wrap` property is already fully implemented — CSS type, getter, mapping to text layout's `OverflowWrap` enum, and emergency line-breaking logic in `break_one_line` — so added a spec marker at the primary mapping site in `fc.rs`.

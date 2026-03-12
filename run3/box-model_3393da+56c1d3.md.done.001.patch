@@ -1,0 +1,50 @@
+From b8192e0f2a6c6ca08328526d7871182879609e3e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:39:30 +0100
+Subject: [PATCH] spec(box-model): annotate margin edge specs and fix baseline
+ synthesis
+
+- Add +spec:box-model:3393da marker at layout_initial_letter for
+  shape-margin clipping by initial letter margin edges
+- Fix +spec:box-model:56c1d3: synthesized baseline for atomic inlines
+  without natural baselines now uses halfway between margin edges
+  per CSS Inline Level 3 A.3, instead of bottom margin edge
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 12 ++++++++++--
+ 1 file changed, 10 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index fe045ada7..064f60979 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -6188,8 +6188,15 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+                     (final_height - baseline_from_border_box_top).max(0.0)
+                 }
+                 None => {
+-                    // No baseline found - use bottom margin edge (baseline at bottom)
+-                    0.0
++                    // +spec:box-model:56c1d3 - synthesized baseline halfway between margin edges
++                    // CSS Inline Level 3 A.3: For atomic inlines without a natural baseline,
++                    // the baseline is halfway between line-under and line-over margin edges.
++                    let margin_top = box_props.margin.top;
++                    let margin_bottom = box_props.margin.bottom;
++                    let total_margin_box_height = final_height + margin_top + margin_bottom;
++                    // Baseline offset from bottom = half of total margin-box height
++                    // (halfway between top and bottom margin edges)
++                    total_margin_box_height / 2.0
+                 }
+             };
+             
+@@ -7626,6 +7633,7 @@ fn apply_text_transform(text: &str, transform: crate::text3::cache::TextTransfor
+ ///
+ /// The caller should use these dimensions to create a float-like exclusion at the
+ /// start of the block container, causing subsequent lines to wrap around the letter.
++// +spec:box-model:3393da - shape-margin expands outline, clipped by initial letter's margin edges
+ pub fn layout_initial_letter(
+     initial_letter_size: f32,
+     initial_letter_sink: u32,
+-- 
+2.39.5 (Apple Git-154)
+

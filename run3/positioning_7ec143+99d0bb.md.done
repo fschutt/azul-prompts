@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=19
+elapsed_secs=148
+
+--- AGENT OUTPUT ---
+**positioning:7ec143** — `ANNOTATED` — `layout/src/solver3/positioning.rs` — Box offset properties (top/right/bottom/left) with percentage resolution against containing block already implemented in `resolve_position_offsets()`.
+
+**positioning:99d0bb** — `ANNOTATED` — `layout/src/solver3/positioning.rs` — Absolute positioning containing block search (nearest positioned ancestor or initial CB) already implemented in `find_absolute_containing_block_rect()`. z-index stacking is a paint-order concern handled in display list generation, not layout positioning.

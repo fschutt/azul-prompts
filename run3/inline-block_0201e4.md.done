@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=37
+elapsed_secs=114
+
+--- AGENT OUTPUT ---
+**TAG**: `inline-block:0201e4`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/fc.rs`
+**DESCRIPTION**: Baseline synthesis for atomic inlines without content-derived baselines is already correctly implemented at line 6119-6134 — when no baseline exists, it falls back to the bottom margin edge (0.0), matching the spec requirement.

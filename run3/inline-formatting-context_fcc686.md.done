@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=38
+elapsed_secs=119
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-formatting-context:fcc686`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The code already correctly synthesizes baselines from the margin box for atomic inlines with no intrinsic baseline (line 5705: `unwrap_or(final_height)` plus margin adjustment at line 5731), so added a marker comment.

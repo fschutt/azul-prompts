@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=31
+elapsed_secs=147
+
+--- AGENT OUTPUT ---
+- **TAG**: `line-height:b3be30`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/glyphs.rs`
+- **DESCRIPTION**: Half-leading model and line box growth are already correctly implemented in `LineBoxMetrics::add_item` (glyphs.rs:650) and `get_item_vertical_metrics` (cache.rs:6180-6202), using `(line_height - content_height) / 2` distributed above and below with `.max()` to grow the line box.

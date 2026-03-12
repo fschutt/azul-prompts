@@ -1,0 +1,25 @@
+From 03c471a72df637539a16d414fc07e22b54d7a4a6 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:43:56 +0100
+Subject: [PATCH] spec(positioning): annotate relative positioning does not
+ adjust line height
+
+---
+ layout/src/solver3/mod.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index acc1640ba..617317663 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -679,6 +679,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+     }
+ 
+     // --- Step 3: Adjust Relatively Positioned Elements ---
++    // +spec:positioning:e2647b - Relative positioning applied after line height calculation, so line height is not adjusted for relative offsets
+     // This must be done BEFORE positioning out-of-flow elements, because
+     // relatively positioned elements establish containing blocks for their
+     // absolutely positioned descendants. If we adjust relative positions after
+-- 
+2.39.5 (Apple Git-154)
+

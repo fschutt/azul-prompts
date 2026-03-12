@@ -1,0 +1,10 @@
+action=IMPLEMENTED
+patches=1
+slot=7
+elapsed_secs=236
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:e90f12`
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/cache.rs`
+- **DESCRIPTION**: Wired the existing `scrollbar-gutter` CSS property into `compute_scrollbar_info_core` so that `stable` reserves gutter space on one edge and `stable both-edges` reserves space on both edges, even when no scrollbar is currently needed (for `overflow: auto` or `overflow: scroll`).

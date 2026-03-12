@@ -1,0 +1,29 @@
+From 6e41658a2d42c20328b7e087fe532cfd60b235ea Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:17:33 +0100
+Subject: [PATCH] =?UTF-8?q?spec(positioning):=20annotate=20positioning=20s?=
+ =?UTF-8?q?cheme=20dispatch=20for=20=C2=A79.8?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index acc1640ba..ed572e28f 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -678,6 +678,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+         break;
+     }
+ 
++    // +spec:positioning:8d1286 - normal flow, relative, float, absolute positioning dispatch
+     // --- Step 3: Adjust Relatively Positioned Elements ---
+     // This must be done BEFORE positioning out-of-flow elements, because
+     // relatively positioned elements establish containing blocks for their
+-- 
+2.39.5 (Apple Git-154)
+

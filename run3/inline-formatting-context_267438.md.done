@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=27
+elapsed_secs=182
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-formatting-context:267438`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The content positioning within line boxes (aligned subtree + baseline-shift values) is already implemented in `perform_fragment_layout` via the vertical-align positioning loop at line ~7349 and the two-pass `calculate_line_metrics` function; added marker comment.

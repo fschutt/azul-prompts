@@ -1,0 +1,16 @@
+action=COMPLETED
+patches=0
+slot=19
+elapsed_secs=282
+
+--- AGENT OUTPUT ---
+The `text-box-trim` property has a getter defined but is not actually used in the text layout code. The spec paragraph describes how `text-box-trim` interacts with fragmentation and `box-decoration-break` — this is a very advanced interaction between two features, neither of which is actively used in the layout engine's text processing.
+
+This paragraph is about `text-box-trim` (a CSS Inline Layout 3 property), not about white-space processing. It was matched to this feature via the keyword "trimming" but it's about trimming leading/trailing text metrics (ascent/descent), not about white-space trimming. The codebase has the CSS type defined but no layout implementation of `text-box-trim` at all, and implementing the fragmentation interaction described in this paragraph without the base feature would be meaningless.
+
+NOT_APPLICABLE — this paragraph describes `text-box-trim` interaction with fragmentation/`box-decoration-break`, which is a CSS Inline Layout 3 feature unrelated to white-space processing. The property type exists but has no layout implementation, and implementing just this fragmentation edge case without the base feature would be a no-op.
+
+**TAG**: `white-space-processing:9d95c2`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes `text-box-trim` fragmentation behavior (CSS Inline 3), not white-space processing; the property has no layout implementation and this edge case cannot be meaningfully implemented in isolation.

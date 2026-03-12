@@ -1,0 +1,13 @@
+action=ANNOTATED
+patches=1
+slot=12
+elapsed_secs=140
+
+--- AGENT OUTPUT ---
+**Summary:**
+
+- **writing-modes:257296** — `ANNOTATED` — `layout/src/solver3/getters.rs` — text-orientation getter exists for vertical typesetting (upright/sideways); actual glyph rotation is a text shaping concern handled downstream.
+
+- **writing-modes:ec496c** — `ANNOTATED` — `css/src/props/layout/wrapping.rs` — `LayoutWritingMode` enum already defines horizontal-tb, vertical-rl, vertical-lr with correct block flow semantics (sideways-rl/sideways-lr are Level 4 additions not yet needed).
+
+- **writing-modes:70daf1** — `ANNOTATED` — `layout/src/solver3/geometry.rs` — `EdgeSizes::main_start/cross_start` methods correctly map physical edges to logical block/inline axes based on writing-mode, used throughout BFC layout.

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=37
+elapsed_secs=128
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:c90924`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/style/text.rs`
+- **DESCRIPTION**: The `alignment-baseline` property is already fully implemented with all spec values, correct initial value (`baseline`), parser, and getter — added marker comment at the enum definition.

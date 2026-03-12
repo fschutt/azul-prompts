@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=22
+elapsed_secs=197
+
+--- AGENT OUTPUT ---
+**display-property:aad99b** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Bidi splitting of inline boxes is handled via `is_bidi_control` and `bidi_level` on glyphs in the text shaping pipeline.
+
+**display-property:574e7b** — `ANNOTATED` — `layout/src/solver3/fc.rs` — CSS types for `text-box-trim`/`text-box-edge` exist with getters; actual block-end trimming in IFC layout is not yet implemented (marked with TODO).

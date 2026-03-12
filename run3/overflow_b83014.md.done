@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=20
+elapsed_secs=128
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:b83014`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/getters.rs`
+- **DESCRIPTION**: Overlay scrollbars not creating scrollbar gutters is already correctly implemented in `get_layout_scrollbar_width_px` which returns `0.0` for overlay scrollbars; added spec marker comment.

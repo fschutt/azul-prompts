@@ -1,0 +1,25 @@
+From ad5cf009d4a2af6fa3d6b93a2e00b3efb1709981 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:32:34 +0100
+Subject: [PATCH] spec(display-property): annotate inline baseline alignment
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/glyphs.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/glyphs.rs b/layout/src/text3/glyphs.rs
+index 9bc66c76f..de1f7d408 100644
+--- a/layout/src/text3/glyphs.rs
++++ b/layout/src/text3/glyphs.rs
+@@ -617,6 +617,7 @@ pub fn get_glyph_positions(layout: &UnifiedLayout) -> Vec<PositionedGlyph> {
+ 
+ /// Accumulates metrics for a single line box during inline layout.
+ ///
++// +spec:display-property:adc520 - inline-level baseline alignment: each glyph/inline-box aligned to parent baseline, then shifted by vertical-align
+ /// Implements the CSS 2.2 §10.8.1 "half-leading" model:
+ /// - Each inline item has a content area (ascent + descent from font metrics)
+ /// - CSS `line-height` distributes "half-leading" equally above and below
+-- 
+2.39.5 (Apple Git-154)
+

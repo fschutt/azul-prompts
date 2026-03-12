@@ -1,0 +1,42 @@
+From a558deb98c666398b7a0b90072ee3a2838668795 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 11 Mar 2026 13:38:38 +0100
+Subject: [PATCH] spec(width-calculation): annotate width calculation dispatch
+ for spec compliance
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..eca4d676d 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1241,6 +1241,7 @@ pub fn calculate_used_size_for_node(
+     let is_replaced = matches!(node_data.get_node_type(), NodeType::Image(_))
+         || node_data.is_virtual_view_node();
+ 
++    // +spec:width-calculation:79cdf8 - inline non-replaced: width property does not apply
+     // For inline non-replaced elements, override any explicit width to Auto.
+     let css_width = if display.unwrap_or_default() == LayoutDisplay::Inline
+         && !is_replaced
+@@ -1250,6 +1251,7 @@ pub fn calculate_used_size_for_node(
+         css_width
+     };
+ 
++    // +spec:width-calculation:564315 - §10.3 width calculation dispatch for all box types
+     // Step 1: Resolve the CSS `width` property into a concrete pixel value.
+     // Percentage values for `width` are resolved against the containing block's width.
+     let resolved_width = match css_width.unwrap_or_default() {
+@@ -1258,6 +1260,7 @@ pub fn calculate_used_size_for_node(
+             // has an intrinsic width, then that intrinsic width is the used value of 'width'.
+             // §10.3.4: "The used value of 'width' is determined as for inline replaced elements."
+             if is_replaced {
++                // +spec:width-calculation:b41dbe - floating/inline replaced: auto width = intrinsic width
+                 // For replaced elements (inline or block-level), auto width = intrinsic width.
+                 // The intrinsic sizes were already computed with the 300px fallback per §10.3.2.
+                 intrinsic.max_content_width
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,36 @@
+From 7f5a4b9577f3888ab2164735ff064ca48efc884f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:20:16 +0100
+Subject: [PATCH] spec(text-alignment-spacing): annotate text-align shorthand
+ and bidi line box direction
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..2bf55582e 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -2165,6 +2165,7 @@ impl ShapeDefinition {
+     }
+ }
+ 
++// +spec:text-alignment-spacing:25e82a - text-align shorthand resolves text-align-all / text-align-last
+ /// Resolve effective text alignment for a line, handling text-align-last per CSS Text §6.3.
+ /// For the last line (or lines before forced breaks), text-align-last overrides text-align.
+ /// When text-align-last is auto (default), justify falls back to start; others use text-align.
+@@ -7120,7 +7121,8 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             line_text
+         )));
+     }
+-    // NEW: Resolve the final physical alignment here, inside the function.
++    // +spec:text-alignment-spacing:d497af - line box inline base direction affects text-align resolution
++    // +spec:text-alignment-spacing:68332e - bidi direction determines start/end to left/right mapping
+     let physical_align = match (text_align, base_direction) {
+         (TextAlign::Start, BidiDirection::Ltr) => TextAlign::Left,
+         (TextAlign::Start, BidiDirection::Rtl) => TextAlign::Right,
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=39
+elapsed_secs=108
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:47b791`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/display_list.rs`
+- **DESCRIPTION**: The `establishes_stacking_context` function already correctly implements z-index behavior for positioned boxes (z-index:auto does not create a stacking context for absolute/relative; fixed always does), so added the spec marker comment.

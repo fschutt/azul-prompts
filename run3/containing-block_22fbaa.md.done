@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=46
+elapsed_secs=126
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:22fbaa`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: The `get_containing_block_for_node` function already correctly computes the original containing block (parent's content-box or viewport for root) before any positioning effects are applied in later steps.

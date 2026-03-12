@@ -1,0 +1,11 @@
+action=IMPLEMENTED
+patches=1
+slot=8
+elapsed_secs=323
+
+--- AGENT OUTPUT ---
+**overflow:ea10a3** — `NOT_APPLICABLE` — Viewport propagation of scrollbar-gutter from root/body element is a browser UA concept; Azul has no separate viewport entity.
+
+**overflow:55ce1f** — `NOT_APPLICABLE` — Informative/advisory UX implementation details for text-overflow + scroll interaction, not normative requirements.
+
+**overflow:f30a51** — `IMPLEMENTED` — Files: `layout/src/solver3/display_list.rs` — Added visibility check in `paint_scrollbars()` to suppress scrollbar rendering when CSS visibility is hidden/collapse and overflow is scroll/auto.

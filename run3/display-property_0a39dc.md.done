@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=49
+elapsed_secs=105
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:0a39dc`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: The spec note that text-orientation affects inline-level alignment is already implemented via `WritingModeContext` which bundles text-orientation and is used throughout inline layout; added marker comment.

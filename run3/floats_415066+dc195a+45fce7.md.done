@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=27
+elapsed_secs=144
+
+--- AGENT OUTPUT ---
+- **floats:415066** — `ANNOTATED` — `layout/src/solver3/fc.rs` — `clearance_offset()` correctly implements clear property: top border edge placed below bottom outer edge of cleared floats, with left/right/both handling and margin collapsing inhibition.
+- **floats:dc195a** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Clear property is applied only to block-level elements in `layout_bfc`, matching the CSS 2.2 restriction (inline clear not supported, which is acceptable per spec note).
+- **floats:45fce7** — `ANNOTATED` — `layout/src/solver3/fc.rs` — `position_float()` correctly pulls floats out of flow, positions left/right, and line boxes are shortened via `available_line_box_space()` with clear property support.

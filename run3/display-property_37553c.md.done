@@ -1,0 +1,12 @@
+action=COMPLETED
+patches=0
+slot=36
+elapsed_secs=94
+
+--- AGENT OUTPUT ---
+This spec paragraph is about how form input controls (textarea, input) should calculate their intrinsic sizes based on their values and placeholder text. Azul doesn't implement native HTML form controls with value/placeholder text semantics - it uses a custom DOM with `VirtualView` for such elements. The intrinsic sizing of input controls based on their text content/placeholder is a UA (user agent) behavior specific to HTML form controls.
+
+**TAG**: `display-property:37553c`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes UA-level intrinsic sizing behavior for HTML input/textarea form controls (measuring value text and placeholder text as child text runs), which does not apply to Azul's custom widget system where input controls are composed from regular DOM nodes rather than being native replaced elements with built-in value/placeholder semantics.

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=15
+elapsed_secs=118
+
+--- AGENT OUTPUT ---
+- **TAG**: `floats:49a491`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The `available_line_box_space` method already correctly implements line box space calculation accounting for floats, and `clearance_offset` handles the float clearance exception; added marker comment at the primary integration point.

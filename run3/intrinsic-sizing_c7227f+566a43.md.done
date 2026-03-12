@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=19
+elapsed_secs=459
+
+--- AGENT OUTPUT ---
+**`intrinsic-sizing:c7227f`** — **ACTION**: `IMPLEMENTED` — **FILES**: `layout/src/solver3/positioning.rs` — Added aspect-ratio exception to abspos stretch-fit: when box has `aspect-ratio`, the ratio-dependent axis keeps max-content size instead of being stretched.
+
+**`intrinsic-sizing:566a43`** — **ACTION**: `FIXED` — **FILES**: `layout/src/solver3/positioning.rs` — Height stretch-fit was already implemented; fixed missing width stretch-fit for abspos with `width:auto` and non-auto left/right insets (was keeping content width instead of solving from constraint equation).

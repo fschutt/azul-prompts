@@ -1,0 +1,20 @@
+action=ANNOTATED
+patches=1
+slot=42
+elapsed_secs=355
+
+--- AGENT OUTPUT ---
+**TAG**: `width-calculation:c01de8` (§10.3.8 abs-pos replaced, §10.3.9 inline-block, §10.3.10)
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/sizing.rs`
+**DESCRIPTION**: Inline-block shrink-to-fit (§10.3.9) and abs-pos replaced width from intrinsic (§10.3.8) already correctly implemented in the auto width resolution at line 1316 and 1260 respectively.
+
+**TAG**: `width-calculation:1661b4` (§10.3.7 abs-pos non-replaced)
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/positioning.rs`
+**DESCRIPTION**: Constraint equation with six rules for abs-pos horizontal positioning and shrink-to-fit width already implemented across sizing.rs (auto width) and positioning.rs (margin/offset resolution).
+
+**TAG**: `width-calculation:0bb038` (§10.3.5 floating shrink-to-fit available width)
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/sizing.rs`
+**DESCRIPTION**: Shrink-to-fit formula for floats correctly computes available width as containing block minus margins/border/padding at line 1268.

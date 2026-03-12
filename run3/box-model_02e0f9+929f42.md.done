@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=22
+elapsed_secs=708
+
+--- AGENT OUTPUT ---
+**box-model:929f42** — `IMPLEMENTED` — `layout/src/solver3/fc.rs` — Implemented text-box-trim trim-start behavior: trims half-leading from the first formatted line in block containers, with no effect if intervening padding/border exists.
+
+**box-model:02e0f9** — `IMPLEMENTED` — `layout/src/solver3/fc.rs` — Implemented text-box-trim trim-end and trim-both behavior: trims half-leading from the last formatted line, suppressed by non-zero padding/border; does not apply to flex/grid/table (IFC-only code path).

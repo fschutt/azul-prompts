@@ -1,0 +1,19 @@
+action=COMPLETED
+patches=0
+slot=9
+elapsed_secs=47
+
+--- AGENT OUTPUT ---
+
+
+Both spec paragraphs are metadata/status text from the CSS Writing Modes Level 4 specification — they contain editor names, W3C process boilerplate, patent policy information, and publication status. They describe no CSS layout requirements whatsoever.
+
+**TAG**: `block-formatting-context:698286`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is W3C spec metadata (editors, status, copyright) with no implementable CSS requirements.
+
+**TAG**: `block-formatting-context:626b8d`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is W3C spec metadata (patent policy, publication status) with no implementable CSS requirements.

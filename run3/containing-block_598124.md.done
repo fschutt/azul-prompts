@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=39
+elapsed_secs=159
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:598124`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: The cyclic percentage contribution rule (percentage-sized boxes use intrinsic size when computing containing block's intrinsic contributions) is already implemented at line 996 of sizing.rs where percentage metrics fall back to `max_content_width`.

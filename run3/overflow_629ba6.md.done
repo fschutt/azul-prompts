@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=31
+elapsed_secs=111
+
+--- AGENT OUTPUT ---
+This spec paragraph describes OS-level behavior ("clipped to a UA's document window by the native operating environment"). This is inherently handled by the windowing system — any content outside the window bounds is simply not visible. The layout engine doesn't need special code for this; it's a fundamental property of how window systems work.
+
+This is an informational/advisory note in the spec, not an implementable requirement. It's essentially saying "don't expect `overflow: visible` to make content visible outside the application window." This is NOT_APPLICABLE to the layout engine — it's a note about native OS behavior.
+
+**TAG**: `overflow:629ba6`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is an informational note that the native OS may clip content to the document window regardless of `overflow: visible` — this is inherent to windowing systems, not a layout engine responsibility.

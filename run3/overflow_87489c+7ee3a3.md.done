@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=5
+elapsed_secs=54
+
+--- AGENT OUTPUT ---
+Both spec paragraphs are the title page, abstract, status section, and patent policy of the CSS Overflow Module Level 3. They contain no normative requirements — only metadata about the spec document itself.
+
+- **overflow:87489c**: `NOT_APPLICABLE` — Spec title/abstract/status metadata, no normative requirements
+- **overflow:7ee3a3**: `NOT_APPLICABLE` — Spec title/abstract/status/patent metadata, no normative requirements
+
+**FILES**: none
+
+Zero commits — nothing to implement or annotate.

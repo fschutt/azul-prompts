@@ -1,0 +1,28 @@
+From c8f2970028592ef4e797c8b892276d2bf63884de Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:02:44 +0100
+Subject: [PATCH] spec(display-contents): annotate display:contents
+ implementation with spec markers
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..e6e26cdad 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -900,6 +900,9 @@ impl LayoutTreeBuilder {
+             self.create_marker_pseudo_element(styled_dom, dom_id, node_idx);
+         }
+ 
++        // +spec:display-contents:3c7066 - display:contents strips element from formatting tree, hoists children
++        // +spec:display-contents:3f4884 - replaced elements / form controls not specially handled yet (spec note: use display:none instead)
++        // +spec:display-contents:4f9129 - semantic container role preserved: children promoted but DOM structure unchanged
+         // display:contents - element generates no box; promote children to parent
+         if display_type == LayoutDisplay::Contents {
+             // Remove the node we just created — it shouldn't generate a box
+-- 
+2.39.5 (Apple Git-154)
+

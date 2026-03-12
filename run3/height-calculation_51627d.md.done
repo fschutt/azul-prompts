@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=13
+elapsed_secs=125
+
+--- AGENT OUTPUT ---
+- **TAG**: `height-calculation:51627d`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The all-three-auto case for absolute non-replaced height is already correctly implemented at line 275 — auto margins zeroed before the branch, top set to static position, height from content (rule 3).

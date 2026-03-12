@@ -1,0 +1,26 @@
+From a45813b94de178f4db8c7bec41c3a46c3ea187d9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 20:01:56 +0100
+Subject: [PATCH] spec(writing-modes): annotate StyleDirection with spec tag
+ 46fed3
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/style/text.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/css/src/props/style/text.rs b/css/src/props/style/text.rs
+index 1637d4819..5ea1d3a19 100644
+--- a/css/src/props/style/text.rs
++++ b/css/src/props/style/text.rs
+@@ -451,6 +451,7 @@ impl PrintAsCssValue for StyleTextAlignLast {
+ // -- StyleDirection --
+ 
+ /// Text direction.
++// +spec:writing-modes:46fed3 - direction property provides explicit bidi controls in CSS
+ #[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+ #[repr(C)]
+ pub enum StyleDirection {
+-- 
+2.39.5 (Apple Git-154)
+

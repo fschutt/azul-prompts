@@ -1,0 +1,26 @@
+From 53ff0e76823a526f8518641005e5cdc00de12313 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:34:08 +0100
+Subject: [PATCH] spec(display-property): annotate display:none/contents box
+ generation handling
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..10965001f 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -900,6 +900,7 @@ impl LayoutTreeBuilder {
+             self.create_marker_pseudo_element(styled_dom, dom_id, node_idx);
+         }
+ 
++        // +spec:display-property:d7a8de - display:none/contents elements generate no box; anonymous box generation ignores them
+         // display:contents - element generates no box; promote children to parent
+         if display_type == LayoutDisplay::Contents {
+             // Remove the node we just created — it shouldn't generate a box
+-- 
+2.39.5 (Apple Git-154)
+

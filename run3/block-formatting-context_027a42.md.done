@@ -1,0 +1,21 @@
+action=COMPLETED
+patches=0
+slot=0
+elapsed_secs=92
+
+--- AGENT OUTPUT ---
+This spec paragraph is about `line-fit-edge`, a CSS Inline Level 3 property that controls which font metrics contribute to line height calculations. It's about text/inline-level layout, specifically about vertical rhythm when font metrics or vertical alignment change within a paragraph.
+
+This is a CSS Inline Level 3 feature (`line-fit-edge`) that:
+1. Is not implemented in the codebase (only mentioned as "MISSING" in comments)
+2. Relates to inline formatting context text metrics, not block formatting context establishment
+3. Was matched to `block-formatting-context` only because of the keyword "vertical"
+
+The paragraph describes a behavior of `line-fit-edge: leading` (the initial value) — it's an observational statement about when vertical rhythm breaks, not a normative requirement to implement. The actual `line-fit-edge` property is a text/inline-level feature far beyond the scope of BFC establishment.
+
+NOT_APPLICABLE
+
+- **TAG**: `block-formatting-context:027a42`
+- **ACTION**: `NOT_APPLICABLE`
+- **FILES**: none
+- **DESCRIPTION**: This paragraph describes `line-fit-edge` (CSS Inline Level 3 text metrics property), which is unrelated to BFC establishment — it was matched solely due to the keyword "vertical" and describes an observational note about vertical rhythm, not a normative BFC requirement.

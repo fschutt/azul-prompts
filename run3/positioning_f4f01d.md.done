@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=30
+elapsed_secs=325
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:f4f01d`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: The intrinsic size contribution outer-size rule (auto margins treated as zero) is already correctly implemented at line 369; added spec marker comment.

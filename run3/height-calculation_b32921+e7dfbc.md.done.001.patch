@@ -1,0 +1,71 @@
+From ba57f6fc8e007f38d48b8e33099623a042d6b55f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:20:45 +0100
+Subject: [PATCH] spec(height-calculation): auto height for replaced elements
+ uses intrinsic ratio
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+For abs-pos replaced elements with height:auto and an intrinsic ratio,
+compute height = used_width * (intrinsic_height / intrinsic_width) instead
+of always using intrinsic.max_content_height. This matches CSS Position 3
+§6.4 and CSS 2.2 §10.6.2.
+
+Also annotates the vertical positioning constraint equation for abs-pos
+replaced elements (b32921).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs |  1 +
+ layout/src/solver3/sizing.rs      | 22 ++++++++++++++++++----
+ 2 files changed, 19 insertions(+), 4 deletions(-)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..2bca711ad 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -243,6 +243,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+ 
+             let mut final_pos = LogicalPosition::zero();
+ 
++            // +spec:height-calculation:b32921 - position replaced element after height established
+             // top + margin-top + border-top + padding-top + height + padding-bottom +
+             // border-bottom + margin-bottom + bottom = containing block height
+             let node_state = &ctx.styled_dom.styled_nodes.as_container()[dom_id].styled_node_state;
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..597676e62 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1397,10 +1397,24 @@ pub fn calculate_used_size_for_node(
+     // Percentage values for `height` are resolved against the containing block's height.
+     let resolved_height = match css_height.unwrap_or_default() {
+         LayoutHeight::Auto => {
+-            // For 'auto' height, we initially use the intrinsic content height.
+-            // For block containers, this will be updated later in the layout process
+-            // after the children's heights are known.
+-            intrinsic.max_content_height
++            // +spec:height-calculation:e7dfbc - auto height with intrinsic ratio uses width/ratio
++            // For replaced elements with intrinsic ratio and non-auto width,
++            // height = used_width * (intrinsic_height / intrinsic_width)
++            // CSS Position 3 §6.4 / CSS 2.2 §10.6.2
++            let has_ratio = intrinsic.preferred_width.is_some()
++                && intrinsic.preferred_height.is_some()
++                && intrinsic.preferred_width.unwrap_or(0.0) > 0.0;
++            let width_is_not_auto = !css_width.is_auto();
++            if is_replaced && has_ratio && width_is_not_auto {
++                let iw = intrinsic.preferred_width.unwrap();
++                let ih = intrinsic.preferred_height.unwrap_or(0.0);
++                resolved_width * ih / iw
++            } else {
++                // For 'auto' height, we initially use the intrinsic content height.
++                // For block containers, this will be updated later in the layout process
++                // after the children's heights are known.
++                intrinsic.max_content_height
++            }
+         }
+         LayoutHeight::Px(px) => {
+             // Resolve percentage or absolute pixel value
+-- 
+2.39.5 (Apple Git-154)
+

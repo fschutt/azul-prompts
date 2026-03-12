@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=11
+elapsed_secs=140
+
+--- AGENT OUTPUT ---
+- **TAG**: `min-max-sizing:07620d`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: The CSS 2.2 §10.4 constraint violation table (all 11 rows including `max(min, max)` normalization) is already correctly implemented in `apply_constraint_violation_table()` at line 1559; added spec marker comment.

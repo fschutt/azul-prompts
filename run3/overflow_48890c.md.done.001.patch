@@ -1,0 +1,43 @@
+From cdd3ac6be4a9c9b6546b58038f0e8a52eb16fd88 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:27:55 +0100
+Subject: [PATCH] spec(overflow): treat overflow:hidden as clip on replaced
+ elements
+
++spec:overflow:48890c - On replaced elements (images, virtual views),
+overflow:hidden is treated as overflow:clip per CSS Overflow 3 spec.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 15 +++++++++++++--
+ 1 file changed, 13 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..b888962c9 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1666,8 +1666,19 @@ fn compute_layout_style(styled_dom: &StyledDom, dom_id: NodeId) -> ComputedLayou
+     let float = get_float(styled_dom, dom_id, &styled_node_state).unwrap_or_default();
+ 
+     // Get overflow properties
+-    let overflow_x = get_overflow_x(styled_dom, dom_id, &styled_node_state).unwrap_or_default();
+-    let overflow_y = get_overflow_y(styled_dom, dom_id, &styled_node_state).unwrap_or_default();
++    // +spec:overflow:48890c - overflow:hidden treated as overflow:clip on replaced elements
++    let is_replaced = matches!(
++        styled_dom.node_data.as_container()[dom_id].get_node_type(),
++        NodeType::Image(_) | NodeType::VirtualView
++    );
++    let overflow_x = {
++        let v = get_overflow_x(styled_dom, dom_id, &styled_node_state).unwrap_or_default();
++        if is_replaced && v == LayoutOverflow::Hidden { LayoutOverflow::Clip } else { v }
++    };
++    let overflow_y = {
++        let v = get_overflow_y(styled_dom, dom_id, &styled_node_state).unwrap_or_default();
++        if is_replaced && v == LayoutOverflow::Hidden { LayoutOverflow::Clip } else { v }
++    };
+ 
+     // Get writing mode
+     let writing_mode = get_writing_mode(styled_dom, dom_id, &styled_node_state).unwrap_or_default();
+-- 
+2.39.5 (Apple Git-154)
+

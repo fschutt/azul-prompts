@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=44
+elapsed_secs=118
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:cc8e70`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/style/text.rs`
+- **DESCRIPTION**: The `StyleAlignmentBaseline` enum already defines all the correct variants (baseline, text-bottom, alphabetic, ideographic, middle, central, mathematical, text-top) matching the spec's alignment-baseline property values; added spec marker at the type definition.

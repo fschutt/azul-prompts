@@ -1,0 +1,29 @@
+From 382c3d124bbda57fdf3e1cb9fe6568c88011920c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:27:41 +0100
+Subject: [PATCH] =?UTF-8?q?spec(overflow):=20annotate=20table=20cell=20bas?=
+ =?UTF-8?q?eline=20computation=20per=20CSS=202.2=20=C2=A717.5.3?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..b6bb1c991 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -4938,6 +4938,7 @@ fn layout_cell_for_height<T: ParsedFontTrait>(
+ }
+ 
+ // or bottom of content edge if no such line box exists
++// +spec:overflow:3fa86f - Table cell baseline: first in-flow line box or bottom of content edge; scrolling boxes treated as at origin
+ fn compute_cell_baseline(cell_index: usize, tree: &LayoutTree) -> f32 {
+     let Some(cell_node) = tree.nodes.get(cell_index) else {
+         return 0.0;
+-- 
+2.39.5 (Apple Git-154)
+

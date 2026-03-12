@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=13
+elapsed_secs=75
+
+--- AGENT OUTPUT ---
+The spec paragraph `font-metrics:015c6b` is from `css-overflow-3.html` section on `scrolling`. It's an editorial note/question asking whether baseline alignment depends on initial scroll position or scroll origin — it's not a normative requirement, and it pertains to scroll behavior, not font metrics.
+
+This codebase doesn't implement scrolling behavior at the layout solver level (scrolling is a rendering/interaction concern), and this paragraph is a spec editor's open question, not an actionable requirement.
+
+**TAG**: `font-metrics:015c6b`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is a non-normative editorial question in the css-overflow-3 spec about scroll position vs baseline alignment — not an implementable requirement for the layout engine.

@@ -1,0 +1,27 @@
+From e6d6965c8927f67ecf4ecd5188df1e3fb8ed8d73 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:51:24 +0100
+Subject: [PATCH] spec(text-alignment-spacing): annotate bidi line box
+ direction resolution
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..b084dbc27 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7120,7 +7120,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             line_text
+         )));
+     }
+-    // NEW: Resolve the final physical alignment here, inside the function.
++    // +spec:text-alignment-spacing:13b72d - line box start/end determined by inline base direction
+     let physical_align = match (text_align, base_direction) {
+         (TextAlign::Start, BidiDirection::Ltr) => TextAlign::Left,
+         (TextAlign::Start, BidiDirection::Rtl) => TextAlign::Right,
+-- 
+2.39.5 (Apple Git-154)
+

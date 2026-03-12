@@ -1,0 +1,20 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=179
+
+--- AGENT OUTPUT ---
+**TAG**: `text-alignment-spacing:25e82a`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: text-align shorthand behavior (setting text-align-all/text-align-last, with auto fallback for justify→start) is correctly implemented in `resolve_effective_alignment`.
+
+**TAG**: `text-alignment-spacing:d497af`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: Line box inline base direction affecting text-align resolution is implemented in `position_one_line`'s start/end→left/right mapping; hanging punctuation interaction with justify is declared but not yet wired (existing TODO).
+
+**TAG**: `text-alignment-spacing:68332e`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: Bidi direction determining start/end→left/right mapping is implemented; `unicode-bidi: plaintext` per-line direction detection is not yet supported but the basic resolution works.

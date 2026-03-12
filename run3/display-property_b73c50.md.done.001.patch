@@ -1,0 +1,26 @@
+From e28c4de66e701c0d7a43d8468bac307110dc6e62 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:33:13 +0100
+Subject: [PATCH] spec(display-property): annotate anonymous block wrapper for
+ inline content
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..4f30ee44f 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1007,6 +1007,7 @@ impl LayoutTreeBuilder {
+ 
+     /// Handles children of a block-level element, creating anonymous block
+     /// wrappers for consecutive runs of inline-level children if necessary.
++    // +spec:display-property:b73c50 - blockify inline content by wrapping in anonymous block containers
+     fn process_block_children(
+         &mut self,
+         styled_dom: &StyledDom,
+-- 
+2.39.5 (Apple Git-154)
+

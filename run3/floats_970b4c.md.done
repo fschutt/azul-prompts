@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=28
+elapsed_secs=85
+
+--- AGENT OUTPUT ---
+- **TAG**: `floats:970b4c`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The spec paragraph is a cross-reference to CSS2§9.5 for float layout, which is already fully implemented via `FloatingContext`, `position_float`, float clearance, and available-space calculations in `fc.rs`; added marker comment at the primary `FloatingContext` struct.

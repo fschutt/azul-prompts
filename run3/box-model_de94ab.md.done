@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=20
+elapsed_secs=89
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:de94ab`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/display_list.rs`
+- **DESCRIPTION**: The stacking context painting order (layers 1-7 from CSS 2.2 §9.9.1) is already correctly implemented in `generate_for_stacking_context`, which paints background/borders first, then negative z-index children, in-flow descendants, z-index 0 children, and positive z-index children in order.

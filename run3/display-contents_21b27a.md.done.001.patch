@@ -1,0 +1,26 @@
+From a9814bd29c6bca3737ee5efd572ff88a3ffe775c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:02:26 +0100
+Subject: [PATCH] spec(display-contents): annotate text-indent interaction with
+ initial letters
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/knuth_plass.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index c3263d417..baedfb446 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -514,6 +514,7 @@ fn position_lines_from_breaks(
+             _ => 0.0,
+         };
+ 
++        // +spec:display-contents:21b27a - text-indent applies to initial letter's originating line as usual
+         if constraints.text_indent != 0.0 {
+             let is_indent_target = if constraints.text_indent_each_line {
+                 line_index == 0 // TODO: also detect lines after forced breaks in KP path
+-- 
+2.39.5 (Apple Git-154)
+

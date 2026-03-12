@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=26
+elapsed_secs=477
+
+--- AGENT OUTPUT ---
+**positioning:495cec** — `ANNOTATED` — `layout/src/solver3/cache.rs` — Static position computation already correctly uses parent content-box origin with auto margins implicitly zero, and fixed elements use viewport as initial containing block.
+
+**positioning:418c74** — `ANNOTATED` — `layout/src/solver3/positioning.rs` — Inset percentage resolution already correctly resolves against containing block height (top/bottom) and width (left/right), with auto returning None (unconstrained) and negative values allowed.

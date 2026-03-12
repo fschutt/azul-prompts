@@ -1,0 +1,30 @@
+From 152a98fba80d39fdd5c55cc979e19e2cd0294b2e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 11 Mar 2026 13:36:29 +0100
+Subject: [PATCH] =?UTF-8?q?spec(positioning):=20annotate=20clearance=20cal?=
+ =?UTF-8?q?culation=20for=20clear=20property=20(CSS=202.2=20=C2=A7=209.5.2?=
+ =?UTF-8?q?)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..ba0a4211c 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -286,6 +286,7 @@ impl FloatingContext {
+     }
+ 
+     /// Returns the main-axis offset needed to be clear of floats of the given type.
++    // +spec:positioning:1c2508 - clearance calculation: places border edge even with bottom outer edge of lowest cleared float (CSS 2.2 § 9.5.2)
+     // (clearance = amount to place border edge even with bottom outer edge of lowest
+     // float to be cleared); clearance can be negative per spec example 2
+     pub fn clearance_offset(
+-- 
+2.39.5 (Apple Git-154)
+

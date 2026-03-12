@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=15
+elapsed_secs=171
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:8d8ef3`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: The block container constraint (only block-level or only inline-level children, with anonymous block boxes generated for mixed content) is already correctly implemented in `process_block_children()`, with supporting `has_only_inline_children()` and `establishes_new_block_formatting_context()` functions.

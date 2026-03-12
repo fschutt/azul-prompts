@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=15
+elapsed_secs=388
+
+--- AGENT OUTPUT ---
+**TAG**: `text-alignment-spacing:13b72d`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: The `position_one_line` function already correctly resolves logical `Start`/`End` alignment to physical `Left`/`Right` based on the line box's inline base direction (`base_direction: BidiDirection`), matching the spec requirement that the line box's inline base direction determines its start and end sides for text-align.

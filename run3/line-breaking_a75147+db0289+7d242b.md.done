@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=13
+elapsed_secs=133
+
+--- AGENT OUTPUT ---
+**line-breaking:a75147** | ACTION: `ANNOTATED` | FILES: `layout/src/text3/cache.rs` | word-break property (normal/break-all/keep-all) is implemented in `is_break_opportunity_with_word_break()` with correct CJK handling for each variant.
+
+**line-breaking:db0289** | ACTION: `ANNOTATED` | FILES: `layout/src/text3/cache.rs` | line-break `anywhere` is implemented: `break_one_line()` treats every typographic character unit as a soft wrap opportunity and skips hyphenation, matching spec.
+
+**line-breaking:7d242b** | ACTION: `ANNOTATED` | FILES: `layout/src/text3/cache.rs` | line-break strictness levels (loose/normal/strict/anywhere) are implemented in `is_cjk_break_allowed_by_strictness()` with correct small kana and CJK hyphen restrictions per spec.

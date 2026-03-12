@@ -1,0 +1,26 @@
+From 2a18de70b47d105ed346e850a9da58ec2f5aa756 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:21:43 +0100
+Subject: [PATCH] spec(writing-modes): annotate LayoutWritingMode with line
+ orientation spec
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/layout/wrapping.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/css/src/props/layout/wrapping.rs b/css/src/props/layout/wrapping.rs
+index 73b815717..a1d2083e2 100644
+--- a/css/src/props/layout/wrapping.rs
++++ b/css/src/props/layout/wrapping.rs
+@@ -100,6 +100,7 @@ pub fn parse_layout_wrap<'a>(input: &'a str) -> Result<LayoutWrap, LayoutWrapPar
+ // --- writing-mode (LayoutWritingMode) ---
+ 
+ /// Represents a `writing-mode` attribute
++// +spec:writing-modes:a7f174 - line orientation: in vertical-lr the line-over (ascender) side is block-end, not block-start
+ #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+ #[repr(C)]
+ pub enum LayoutWritingMode {
+-- 
+2.39.5 (Apple Git-154)
+

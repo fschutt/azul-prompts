@@ -1,0 +1,40 @@
+From ea84f0deb1acfa900eb1079663f0629038f36c52 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:38:57 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate vertical text
+ orientation and text-combine-upright
+
+Mark existing implementations for three spec paragraphs:
+- 227171: vertical glyph orientation fallback in apply_text_orientation
+- df20a5: mixed vertical orientation dispatch via TextOrientation enum
+- 9e7c79: text-combine-upright combining characters into 1em space
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..4cb6bbbae 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5084,6 +5084,7 @@ pub fn create_logical_items(
+                         run.style.clone()
+                     };
+ 
++                    // +spec:block-formatting-context:9e7c79 - text-combine-upright combines multiple characters into 1em in vertical writing
+                     let is_combinable_chunk = if let Some(TextCombineUpright::Digits(max_digits)) =
+                         &style_to_use.text_combine_upright
+                     {
+@@ -6049,6 +6050,8 @@ fn measure_inline_object(item: &InlineContent) -> Result<(Rect, f32), LayoutErro
+ // --- Stage 4 Implementation: Vertical Text ---
+ 
+ /// Applies orientation and vertical metrics to glyphs if the writing mode is vertical.
++// +spec:block-formatting-context:227171 - vertical glyph orientation with fallback vertical metrics
++// +spec:block-formatting-context:df20a5 - mixed vertical orientation dispatch (TextOrientation::Mixed)
+ fn apply_text_orientation(
+     items: Arc<Vec<ShapedItem>>,
+     constraints: &UnifiedConstraints,
+-- 
+2.39.5 (Apple Git-154)
+

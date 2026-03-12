@@ -1,0 +1,65 @@
+From 0447b7582bd700648fc0f342325f3a24c1de886e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 11 Mar 2026 13:38:17 +0100
+Subject: [PATCH] spec(replaced-elements): fix abs-pos replaced element
+ constraint equation
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+For absolutely positioned replaced elements (§10.6.5, §10.3.8), the used
+width and height are determined first as for inline replaced elements,
+then treated as known values in the constraint equation. Previously, the
+code treated `height: auto` / `width: auto` the same for replaced and
+non-replaced elements, which meant rule 5 (height auto, top+bottom known)
+would override the intrinsic height with a constraint-computed value.
+
+// +spec:replaced-elements:7d8ba8
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 14 +++++++++++---
+ 1 file changed, 11 insertions(+), 3 deletions(-)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..a8f68603f 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -4,7 +4,7 @@
+ use std::collections::BTreeMap;
+ 
+ use azul_core::{
+-    dom::NodeId,
++    dom::{NodeId, NodeType},
+     geom::{LogicalPosition, LogicalRect, LogicalSize},
+     hit_test::ScrollPosition,
+     resources::RendererResources,
+@@ -259,7 +259,13 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             let cb_height = containing_block_rect.size.height;
+ 
+             let css_height = get_css_height(ctx.styled_dom, dom_id, node_state);
+-            let height_is_auto = css_height.is_auto();
++            // +spec:replaced-elements:7d8ba8 - §10.6.5: for absolutely positioned replaced
++            // elements, height is determined first (as for inline replaced elements), so treat
++            // it as "not auto" in the constraint equation even if CSS says auto.
++            let node_data = &ctx.styled_dom.node_data.as_container()[dom_id];
++            let is_replaced = matches!(node_data.get_node_type(), NodeType::Image(_))
++                || node_data.is_virtual_view_node();
++            let height_is_auto = css_height.is_auto() && !is_replaced;
+             let top_is_auto = offsets.top.is_none();
+             let bottom_is_auto = offsets.bottom.is_none();
+ 
+@@ -379,7 +385,9 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                     }
+                 };
+ 
+-                let width_is_auto = get_css_width(ctx.styled_dom, dom_id, node_state).is_auto();
++                // §10.3.8: for absolutely positioned replaced elements, width is determined
++                // first (as for inline replaced), so treat as "not auto" in the constraint.
++                let width_is_auto = get_css_width(ctx.styled_dom, dom_id, node_state).is_auto() && !is_replaced;
+ 
+                 if !left_is_auto && !width_is_auto && !right_is_auto {
+                     // None of left/width/right are auto — solve for margins or handle over-constrained
+-- 
+2.39.5 (Apple Git-154)
+

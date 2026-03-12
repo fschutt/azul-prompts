@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=182
+
+--- AGENT OUTPUT ---
+- **TAG**: `intrinsic-sizing:8f3c0c`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Hanging glyphs are not yet implemented in the line breaker (`hanging_punctuation` field exists but is TODO), so the exclusion from intrinsic sizes is trivially satisfied; added spec marker at the IFC intrinsic size computation site for when hanging punctuation is fully wired in.

@@ -1,0 +1,39 @@
+From 020ad561a8faf88de44a674f3e35f0616e1d7ec8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:36:51 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate writing modes and
+ text-orientation sideways
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs       | 1 +
+ layout/src/solver3/geometry.rs | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index fe045ada7..2ba863395 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2905,6 +2905,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         MultiValue::Exact(o) => match o {
+             StyleTextOrientation::Mixed => text3::cache::TextOrientation::Mixed,
+             StyleTextOrientation::Upright => text3::cache::TextOrientation::Upright,
++            // +spec:block-formatting-context:a606e6 - sideways text typeset rotated 90° CW in vertical modes
+             StyleTextOrientation::Sideways => text3::cache::TextOrientation::Sideways,
+         },
+         _ => text3::cache::TextOrientation::default(),
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index ceccaa37a..41543c8b6 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -435,6 +435,7 @@ pub fn is_horizontal(writing_mode: LayoutWritingMode) -> bool {
+ /// - `writing-mode` determines the block flow direction and inline base direction
+ /// - `direction` determines the inline base direction (ltr or rtl)
+ /// - `text-orientation` determines glyph orientation in vertical writing modes
++// +spec:block-formatting-context:8be1b0 - writing modes and vertical text orientation context (UTN#22)
+ #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+ pub struct WritingModeContext {
+     pub writing_mode: LayoutWritingMode,
+-- 
+2.39.5 (Apple Git-154)
+

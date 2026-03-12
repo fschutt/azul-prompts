@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=41
+elapsed_secs=68
+
+--- AGENT OUTPUT ---
+The spec paragraph describes UA behavior (providing scrolling when viewport is smaller than canvas, one viewport per canvas). This is about the browser chrome / scroll mechanism, not about CSS layout algorithm logic. The codebase already has a `viewport_size` in `LayoutContext` which is the layout engine's representation of the viewport.
+
+This paragraph doesn't prescribe any specific layout algorithm behavior — it's a UA requirement about scroll UI and canvas management, which is outside the scope of the layout solver.
+
+**TAG**: `containing-block:6b3d32`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes UA-level scrolling behavior and viewport-per-canvas constraints, which are browser chrome concerns outside the layout algorithm's scope.

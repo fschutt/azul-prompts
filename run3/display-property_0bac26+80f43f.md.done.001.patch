@@ -1,0 +1,34 @@
+From ef033782abdc226d5c9d620b5ff34639d9ad659c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:28:12 +0100
+Subject: [PATCH] spec(display-property): annotate list-item flow restriction
+ and inner display type mapping
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..ab5bbf321 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2284,6 +2284,7 @@ fn establishes_new_block_formatting_context(styled_dom: &StyledDom, node_id: Nod
+ 
+ /// Like `determine_formatting_context`, but uses an explicit (possibly blockified) display type
+ /// instead of reading it from the DOM. Used when blockification changes the display.
++// +spec:display-property:80f43f - inner display type defines formatting context for non-replaced elements
+ fn determine_formatting_context_for_display(
+     styled_dom: &StyledDom,
+     node_id: NodeId,
+@@ -2295,6 +2296,7 @@ fn determine_formatting_context_for_display(
+     }
+     match display_type {
+         LayoutDisplay::Inline => FormattingContext::Inline,
++        // +spec:display-property:0bac26 - list-item limited to flow layout inner types (block/flow-root)
+         LayoutDisplay::Block | LayoutDisplay::FlowRoot | LayoutDisplay::ListItem => {
+             if has_only_inline_children(styled_dom, node_id) {
+                 FormattingContext::Inline
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,27 @@
+From df43690d93568dc3ccc78351db45a7685fc04ebb Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:20:35 +0100
+Subject: [PATCH] spec(inline-formatting-context): annotate content positioning
+ within line boxes
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..3954aab0e 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7336,6 +7336,8 @@ pub fn position_one_line<T: ParsedFontTrait>(
+ 
+         // 4. Position the items belonging to this segment.
+         //
++        // +spec:inline-formatting-context:267438 - Content positioning: position aligned subtree and baseline-shift values within line box
++        //
+         // Vertical alignment positioning (CSS vertical-align)
+         //
+         // Per CSS Inline Layout Level 3 § 4 (Baseline Alignment), each inline
+-- 
+2.39.5 (Apple Git-154)
+

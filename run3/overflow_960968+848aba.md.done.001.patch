@@ -1,0 +1,65 @@
+From 1d5e62670246bdfb22873d9b892f904d2a543147 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:16:19 +0100
+Subject: [PATCH] spec(overflow): suppress scrollbar painting and scroll
+ interaction for visibility:hidden
+
+When a scroll container has visibility:hidden, the scrollbar must not be
+painted (though its layout space is preserved) and interactive scrolling
+must be suppressed even if a visible descendant is targeted.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 18 ++++++++++++++++--
+ 1 file changed, 16 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..081326dcb 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -53,7 +53,7 @@ use crate::{
+             get_background_color, get_background_contents, get_border_info, get_border_radius,
+             get_break_after, get_break_before, get_caret_style, get_overflow_x, get_overflow_y,
+             get_scrollbar_info_from_layout, get_scrollbar_style, get_selection_style,
+-            get_style_border_radius, get_z_index, is_forced_page_break, BorderInfo, CaretStyle,
++            get_style_border_radius, get_visibility, get_z_index, is_forced_page_break, BorderInfo, CaretStyle,
+             ComputedScrollbarStyle, SelectionStyle,
+         },
+         layout_tree::{LayoutNode, LayoutTree},
+@@ -1912,11 +1912,15 @@ where
+         // so the hit-test covers the entire container box (including visible area),
+         // not just the scrolled content. This ensures scroll wheel events hit the
+         // container regardless of scroll position.
++        // +spec:overflow:960968 - visibility:hidden scroll containers must not allow
++        // interactive scrolling, even if a visible descendant is interacted with
+         if let Some(dom_id) = node.dom_node_id {
+             let styled_node_state = self.get_styled_node_state(dom_id);
+             let overflow_x = get_overflow_x(self.ctx.styled_dom, dom_id, &styled_node_state);
+             let overflow_y = get_overflow_y(self.ctx.styled_dom, dom_id, &styled_node_state);
+-            if overflow_x.is_scroll() || overflow_y.is_scroll() {
++            let visibility = get_visibility(self.ctx.styled_dom, dom_id, &styled_node_state);
++            let is_visible = visibility != azul_css::props::style::StyleVisibility::Hidden;
++            if is_visible && (overflow_x.is_scroll() || overflow_y.is_scroll()) {
+                 if let Some(tag_id) = get_tag_id(self.ctx.styled_dom, node.dom_node_id) {
+                     builder.push_hit_test_area(node_bounds, tag_id);
+                 }
+@@ -3060,6 +3064,16 @@ where
+             return Ok(());
+         }
+ 
++        // +spec:overflow:848aba - visibility:hidden scroll containers must not paint scrollbars,
++        // but their layout space is preserved (already handled by layout)
++        if let Some(dom_id) = node.dom_node_id {
++            let styled_node_state = self.get_styled_node_state(dom_id);
++            let visibility = get_visibility(self.ctx.styled_dom, dom_id, &styled_node_state);
++            if visibility == azul_css::props::style::StyleVisibility::Hidden {
++                return Ok(());
++            }
++        }
++
+         // Get border dimensions to position scrollbar inside the border-box
+         let border = &node.box_props.border;
+ 
+-- 
+2.39.5 (Apple Git-154)
+

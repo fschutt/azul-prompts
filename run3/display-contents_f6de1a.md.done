@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=9
+elapsed_secs=109
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-contents:f6de1a`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The spec paragraph describes general content height overflow behavior (not `display: contents` specifically — matched via keyword "contents"), which is already implemented via `overflow_size` tracking in BFC layout; added marker comment at the primary computation site.

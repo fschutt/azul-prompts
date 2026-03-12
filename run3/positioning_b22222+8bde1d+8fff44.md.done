@@ -1,0 +1,20 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=207
+
+--- AGENT OUTPUT ---
+**TAG**: `positioning:b22222`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/positioning.rs`
+**DESCRIPTION**: Relative positioning is correctly implemented in `adjust_relative_positions` — offsets element from static position as a purely visual effect without affecting siblings.
+
+**TAG**: `positioning:8bde1d`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/positioning.rs`
+**DESCRIPTION**: Absolute positioning is correctly implemented in `position_out_of_flow_elements` — element is taken out of flow and positioned relative to its absolute positioning containing block (nearest positioned ancestor's padding box).
+
+**TAG**: `positioning:8fff44`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/positioning.rs`
+**DESCRIPTION**: Fixed positioning is correctly implemented as a subset of absolute positioning, using the viewport as the containing block instead of the nearest positioned ancestor.

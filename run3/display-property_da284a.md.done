@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=8
+elapsed_secs=140
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:da284a`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The `layout_ifc` function already implements flowing inline-level boxes into line boxes and sizing/positioning each fragment; added marker comment.

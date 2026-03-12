@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=23
+elapsed_secs=92
+
+--- AGENT OUTPUT ---
+The code already handles text-indent and hanging whitespace. The specific rule about "non-zero inline-axis borders or padding between a hangable glyph and the edge of the line prevent the glyph from hanging" is a fine detail of glyph-level hanging (not whitespace hanging), which is about typographic hanging punctuation — a feature not yet implemented in most engines and separate from the whitespace hanging that IS implemented.
+
+This paragraph is primarily about CSS Text Level 3 features (text-indent, hanging glyphs) that were keyword-matched to box-model. The text-indent handling is already implemented. The hanging glyph behavior described here is about typographic features (hanging punctuation marks) which is a CSS Text Level 3/4 feature (`hanging-punctuation` property) — not part of the box model spec.
+
+**TAG**: `box-model:b94cbd`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is from CSS Text Level 3 (text-indent and hanging glyphs), not the CSS 2.2 box model spec; text-indent is already implemented in the text layout engine, and hanging punctuation is a separate CSS Text feature not part of box-model scope.

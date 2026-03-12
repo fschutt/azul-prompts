@@ -1,0 +1,29 @@
+From 35a8436efee63ba734359e7b3eb09f75c462811a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:30:31 +0100
+Subject: [PATCH] =?UTF-8?q?spec(display-property):=20annotate=20anonymous?=
+ =?UTF-8?q?=20table=20object=20generation=20(=C2=A717.2.1)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..c9c2727ee 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1167,6 +1167,7 @@ impl LayoutTreeBuilder {
+     /// then generate an anonymous 'table-row' box around C and all consecutive
+     /// siblings of C that are not proper table children."
+     ///
++    // +spec:display-property:6f8f13 - anonymous table object generation (§17.2.1): suppress table-column/table-column-group children, wrap non-proper children in anonymous rows/cells
+     /// Proper table children are: table-row-group, table-header-group,
+     /// table-footer-group, table-row, table-column-group, table-column, table-caption.
+     fn process_table_children(
+-- 
+2.39.5 (Apple Git-154)
+

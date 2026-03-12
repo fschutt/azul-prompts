@@ -1,0 +1,15 @@
+action=IMPLEMENTED
+patches=1
+slot=9
+elapsed_secs=565
+
+--- AGENT OUTPUT ---
+**TAG**: `line-height:a5626f`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: Half-leading calculation at `cache.rs:6199-6202` already correctly applies positive and negative half-leading equally above and below text, matching the spec.
+
+**TAG**: `line-height:4f78ff`
+**ACTION**: `IMPLEMENTED`
+**FILES**: `layout/src/text3/cache.rs`, `layout/src/solver3/fc.rs`
+**DESCRIPTION**: Added `TextBoxTrim` enum, wired the `text-box-trim` CSS property through `UnifiedConstraints` into `perform_fragment_layout`, which shifts positioned items upward to trim half-leading at block container start/end.

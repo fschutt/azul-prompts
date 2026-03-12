@@ -1,0 +1,26 @@
+From 626420fc3895ef0097c650254815edbc854808bc Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:06:44 +0100
+Subject: [PATCH] spec(display-property): annotate text-combine-upright
+ tate-chu-yoko implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..967f30495 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -3131,6 +3131,7 @@ pub enum LogicalItem {
+         /// None for generated content (list markers, ::before/::after, etc.)
+         source_node_id: Option<NodeId>,
+     },
++    // +spec:display-property:b1533f - text-combine-upright tate-chu-yoko horizontal-in-vertical composition
+     /// Tate-chu-yoko: Run of text to be laid out horizontally within a vertical context.
+     CombinedText {
+         source: ContentIndex,
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=105
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:f323cb`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Auto-inset abspos alignment to stronger inset edge (allowing overflow) is already correctly implemented in the six-rule resolution at line 423.

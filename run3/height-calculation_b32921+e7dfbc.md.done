@@ -1,0 +1,8 @@
+action=FIXED
+patches=1
+slot=3
+elapsed_secs=271
+
+--- AGENT OUTPUT ---
+- **height-calculation:b32921** — **ANNOTATED** — `positioning.rs` — Vertical positioning constraint equation for abs-pos elements already correctly positions replaced elements after height is established.
+- **height-calculation:e7dfbc** — **FIXED** — `sizing.rs` — Auto height for replaced elements with intrinsic ratio now computes `width * (intrinsic_h / intrinsic_w)` instead of always using intrinsic content height.

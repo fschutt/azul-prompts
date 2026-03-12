@@ -1,0 +1,25 @@
+From 3a075a1f25b30033fccf7c78d360018007a1eb48 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:14:46 +0100
+Subject: [PATCH] spec(overflow): annotate letter-spacing Cf char handling
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..d126619fc 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7458,6 +7458,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             }
+             if let ShapedItem::Cluster(c) = &item {
+                 if !is_outside_marker {
++                    // +spec:overflow:e63bc0 - letter-spacing ignores zero-width formatting chars (Cf); handled by shaper merging them into clusters
+                     let letter_spacing_px = match c.style.letter_spacing {
+                         Spacing::Px(px) => px as f32,
+                         Spacing::Em(em) => em * c.style.font_size_px,
+-- 
+2.39.5 (Apple Git-154)
+

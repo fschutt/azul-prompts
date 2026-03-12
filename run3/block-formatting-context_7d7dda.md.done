@@ -1,0 +1,16 @@
+action=COMPLETED
+patches=0
+slot=19
+elapsed_secs=56
+
+--- AGENT OUTPUT ---
+
+
+`NOT_APPLICABLE`
+
+This spec paragraph is about Unicode character properties (Vertical_Orientation, grapheme clusters, writing system identification via BCP47 script subtags) from CSS Text Level 3, Appendix E/F. It describes how to identify content writing systems and typographic character unit properties for text shaping — this is not related to Block Formatting Context establishment or block layout. It was matched to this feature via keyword overlap ("vertical") but the content is about Unicode text processing internals that are handled by lower-level text shaping libraries (like HarfBuzz), not by the CSS block layout engine.
+
+- **TAG**: `block-formatting-context:7d7dda`
+- **ACTION**: `NOT_APPLICABLE`
+- **FILES**: none
+- **DESCRIPTION**: Paragraph describes Unicode character properties and BCP47 writing system identification from CSS Text L3 appendices, unrelated to block formatting context layout.

@@ -1,0 +1,10 @@
+action=FIXED
+patches=1
+slot=47
+elapsed_secs=260
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:449d69`
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/display_list.rs`
+- **DESCRIPTION**: When one overflow axis is `clip` and the other is `visible`, the clipping region now uses zero border-radius (not rounded), per CSS Overflow 3 §3.1.2.

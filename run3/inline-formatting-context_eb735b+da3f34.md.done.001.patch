@@ -1,0 +1,27 @@
+From 38de691c691b06ceb28e2e2424e2f466e4f14a1b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:21:49 +0100
+Subject: [PATCH] spec(inline-formatting-context): annotate baseline alignment
+ in IFC line layout
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..2357e204e 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7346,6 +7346,8 @@ pub fn position_one_line<T: ParsedFontTrait>(
+         // to the global `constraints.vertical_align` from the containing block.
+         //
+         // Reference: https://www.w3.org/TR/css-inline-3/#baseline-alignment
++        // +spec:inline-formatting-context:eb735b - alignment-baseline: inline-level boxes aligned to parent's baseline via vertical-align
++        // +spec:inline-formatting-context:da3f34 - baseline alignment of in-flow inline-level boxes in block axis per dominant-baseline/vertical-align
+         for item in justified_segment_items {
+             let (item_ascent, item_descent) = get_item_vertical_metrics(&item, constraints);
+             // Use per-item alignment if available, otherwise fall back to global
+-- 
+2.39.5 (Apple Git-154)
+

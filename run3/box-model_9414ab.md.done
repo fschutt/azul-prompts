@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=106
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:9414ab`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: Flow-relative mapping of box properties (margins, padding, borders) based on writing mode is already correctly implemented via `EdgeSizes::main_start/main_end/cross_start/cross_end` methods; added spec marker comment.

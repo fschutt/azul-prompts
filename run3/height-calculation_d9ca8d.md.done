@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=47
+elapsed_secs=200
+
+--- AGENT OUTPUT ---
+- **TAG**: `height-calculation:d9ca8d`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Annotated `calculate_block_intrinsic_sizes` — the cyclic percentage contribution algorithm (where percentage `min-height` should behave as `auto` during intrinsic size computation to break cycles) is not yet implemented; the current code simply aggregates children's intrinsic sizes without cycle-breaking logic.

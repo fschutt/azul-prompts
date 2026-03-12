@@ -1,0 +1,173 @@
+From 5a3cafa615493ee5f7dd3eb86a50624d5c267116 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 13:14:56 +0100
+Subject: [PATCH] spec(positioning): replicate fixed-position boxes on every
+ page in paged media
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Implements CSS Positioned Layout §2.1: in paged media, fixed positioned
+boxes are replicated on every page (fixed with respect to the page box).
+
+- Add `fixed_position_item_ranges` to DisplayList to track which items
+  belong to fixed-position elements
+- DisplayListBuilder tracks begin/end of fixed-position stacking contexts
+- Pagination function replicates fixed-position items on every page
+  instead of clipping them to a single page's Y range
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 72 +++++++++++++++++++++++++++++-
+ 1 file changed, 71 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..2a8344f9e 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -297,6 +297,10 @@ pub struct DisplayList {
+     /// These are absolute Y coordinates in the infinite canvas coordinate system.
+     /// The slicer will ensure page boundaries align with these positions.
+     pub forced_page_breaks: Vec<f32>,
++    // +spec:positioning:4c5432 - fixed positioned boxes are replicated on every page in paged media
++    /// Index ranges (start, end) of display list items that belong to fixed-position elements.
++    /// In paged media, these items are replicated on every page (CSS Positioned Layout §2.1).
++    pub fixed_position_item_ranges: Vec<(usize, usize)>,
+ }
+ 
+ impl DisplayList {
+@@ -788,6 +792,10 @@ struct DisplayListBuilder {
+     debug_enabled: bool,
+     /// Y-positions where forced page breaks should occur
+     forced_page_breaks: Vec<f32>,
++    /// Index ranges of items from fixed-position elements (for paged media replication)
++    fixed_position_item_ranges: Vec<(usize, usize)>,
++    /// Start index of the current fixed-position element being built, if any
++    fixed_position_start: Option<usize>,
+ }
+ 
+ impl DisplayListBuilder {
+@@ -803,6 +811,8 @@ impl DisplayListBuilder {
+             debug_messages: Vec::new(),
+             debug_enabled,
+             forced_page_breaks: Vec::new(),
++            fixed_position_item_ranges: Vec::new(),
++            fixed_position_start: None,
+         }
+     }
+ 
+@@ -826,6 +836,7 @@ impl DisplayListBuilder {
+             items: self.items,
+             node_mapping: self.node_mapping,
+             forced_page_breaks: self.forced_page_breaks,
++            fixed_position_item_ranges: self.fixed_position_item_ranges,
+         }
+     }
+ 
+@@ -834,6 +845,23 @@ impl DisplayListBuilder {
+         self.current_node = node_id;
+     }
+ 
++    /// Mark the start of a fixed-position element's display items.
++    /// Call `end_fixed_position_element` when done to record the range.
++    pub fn begin_fixed_position_element(&mut self) {
++        self.fixed_position_start = Some(self.items.len());
++    }
++
++    /// Mark the end of a fixed-position element's display items.
++    /// Records the (start, end) index range for paged media replication.
++    pub fn end_fixed_position_element(&mut self) {
++        if let Some(start) = self.fixed_position_start.take() {
++            let end = self.items.len();
++            if end > start {
++                self.fixed_position_item_ranges.push((start, end));
++            }
++        }
++    }
++
+     /// Register a forced page break at the given Y position.
+     /// This is used for CSS break-before: always and break-after: always.
+     pub fn add_forced_page_break(&mut self, y_position: f32) {
+@@ -855,6 +883,7 @@ impl DisplayListBuilder {
+             items: self.items,
+             node_mapping: self.node_mapping,
+             forced_page_breaks: self.forced_page_breaks,
++            fixed_position_item_ranges: self.fixed_position_item_ranges,
+         }
+     }
+ 
+@@ -1808,6 +1837,14 @@ where
+         // This is critical for drag visual offset matching.
+         builder.set_current_node(node.dom_node_id);
+ 
++        // Track fixed-position elements for paged media replication
++        let is_fixed_position = node.dom_node_id
++            .map(|dom_id| get_position_type(self.ctx.styled_dom, Some(dom_id)) == LayoutPosition::Fixed)
++            .unwrap_or(false);
++        if is_fixed_position {
++            builder.begin_fixed_position_element();
++        }
++
+         // Check if this node has a GPU-accelerated transform (CSS transform or drag).
+         // If so, wrap in a reference frame so WebRender can animate it on the GPU.
+         let has_reference_frame = node.dom_node_id.and_then(|dom_id| {
+@@ -1982,6 +2019,11 @@ where
+             builder.pop_reference_frame();
+         }
+ 
++        // End fixed-position tracking (records the item range for paged media replication)
++        if is_fixed_position {
++            builder.end_fixed_position_element();
++        }
++
+         // After painting the node and all its descendants, pop any contexts it pushed.
+         // For VirtualView nodes, emit the placeholder INSIDE the clip (before PopClip)
+         // so the virtualized view viewport is clipped to the container.
+@@ -4877,8 +4919,14 @@ pub fn paginate_display_list_with_slicer_and_breaks(
+         // 3. Calculate content offset (after header and repeated table headers)
+         let content_y_offset = header_space + thead_total_height;
+ 
+-        // 4. Slice and offset content items
++        // 4. Slice and offset content items (skip fixed-position items, they are added in step 4b)
+         for (item_idx, item) in full_display_list.items.iter().enumerate() {
++            // Skip items that belong to fixed-position elements (they are replicated separately)
++            let is_fixed = full_display_list.fixed_position_item_ranges.iter()
++                .any(|&(start, end)| item_idx >= start && item_idx < end);
++            if is_fixed {
++                continue;
++            }
+             if let Some(clipped_item) =
+                 clip_and_offset_display_item(item, content_start_y, content_end_y)
+             {
+@@ -4897,6 +4945,28 @@ pub fn paginate_display_list_with_slicer_and_breaks(
+             }
+         }
+ 
++        // 4b. Replicate fixed-position items on every page (CSS Positioned Layout §2.1)
++        // Fixed-position boxes are fixed relative to the page box, so they appear
++        // at the same position on every page without Y-offset adjustment.
++        for &(start, end) in &full_display_list.fixed_position_item_ranges {
++            for item_idx in start..end {
++                if let Some(item) = full_display_list.items.get(item_idx) {
++                    let final_item = if content_y_offset > 0.0 {
++                        offset_display_item_y(item, content_y_offset)
++                    } else {
++                        item.clone()
++                    };
++                    page_items.push(final_item);
++                    let node_mapping = full_display_list
++                        .node_mapping
++                        .get(item_idx)
++                        .copied()
++                        .flatten();
++                    page_node_mapping.push(node_mapping);
++                }
++            }
++        }
++
+         // 5. Add footer if enabled
+         if config.header_footer.show_footer && !skip_this_page {
+             let footer_text = config.header_footer.footer_text(page_info);
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=122
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:7127f9`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: The intrinsic sizing of replaced elements without natural sizes (300x150 fallback, aspect ratio calculation) and float sizing (shrink-to-fit per CSS2) are already correctly implemented; added marker comment at the replaced-element intrinsic size code path.

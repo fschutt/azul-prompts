@@ -1,0 +1,34 @@
+From 1d2fb7b52ddbf4189c4960e9fbda672b9ad47a0d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:28:46 +0100
+Subject: [PATCH] spec(display-property): annotate vertical-align and inline
+ formatting context
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..f00b8d416 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2147,6 +2147,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+ ///
+ /// 3. **Invoke Text Layout**: Call the `text3` cache's `layout_flow` method to perform the complex
+ ///    tasks of BIDI analysis, shaping, line breaking, justification, and vertical alignment.
++/// +spec:display-property:e96c82 - inline formatting context: flow of elements/text wrapped into lines
+ ///
+ /// 4. **Integrate Results**: Process the `UnifiedLayout` returned by `text3`:
+ ///
+@@ -2858,6 +2859,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+ 
+     let overflow_behaviour = get_overflow_x(styled_dom, id, node_state).unwrap_or_default();
+ 
++    // +spec:display-property:21f728 - vertical-align shorthand resolves inline-level box alignment
+     // Get vertical-align from CSS property cache (defaults to Baseline per CSS spec)
+     let vertical_align = match get_vertical_align_property(styled_dom, id, node_state) {
+         MultiValue::Exact(v) => v,
+-- 
+2.39.5 (Apple Git-154)
+

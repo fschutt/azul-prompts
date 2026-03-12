@@ -1,0 +1,20 @@
+action=COMPLETED
+patches=0
+slot=25
+elapsed_secs=40
+
+--- AGENT OUTPUT ---
+
+
+Looking at this spec paragraph about SVG legacy `baseline` keyword for `vertical-align` / `baseline-shift`, this is specifically about SVG content support.
+
+Let me verify by checking the paragraph details:
+
+> "User agents may additionally support the keyword baseline as computing to 0 if is necessary for them to support legacy SVG content. This value is not allowed in the vertical-align shorthand."
+
+This is about SVG legacy support for `baseline-shift`, which is an SVG-specific feature. Azul is a CSS layout engine for UI, not an SVG renderer.
+
+**TAG**: `inline-formatting-context:0f6442`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes optional SVG legacy support for the `baseline` keyword in `baseline-shift`, which is an SVG-specific feature not applicable to this UI layout engine.

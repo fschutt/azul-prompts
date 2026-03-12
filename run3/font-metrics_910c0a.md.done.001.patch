@@ -1,0 +1,34 @@
+From b083952cc98bb8a92ff5a324b19c1747d741836c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:16:22 +0100
+Subject: [PATCH] spec(font-metrics): annotate dominant-baseline default in
+ baseline_scaled
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The dominant-baseline property (css-inline-3 §4.1) specifies the default
+baseline type for aligning content. The default value "auto" resolves to
+"alphabetic" for horizontal text, which is what baseline_scaled() already
+implements by using the font ascender.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..a0d71a6ae 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1092,6 +1092,7 @@ pub struct LayoutFontMetrics {
+ }
+ 
+ impl LayoutFontMetrics {
++    // +spec:font-metrics:910c0a - dominant-baseline: auto resolves to alphabetic for horizontal text
+     pub fn baseline_scaled(&self, font_size: f32) -> f32 {
+         let scale = font_size / self.units_per_em as f32;
+         self.ascent * scale
+-- 
+2.39.5 (Apple Git-154)
+

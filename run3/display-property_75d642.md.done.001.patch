@@ -1,0 +1,26 @@
+From af813d799e9f768006d11d673f368a241abf7475 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:31:01 +0100
+Subject: [PATCH] spec(display-property): annotate IFC establishment for
+ inline-only block containers
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..a0e3a4f43 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1603,6 +1603,7 @@ fn is_inline_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+ /// Checks if a block container has only inline-level children.
+ /// According to CSS 2.2 Section 9.4.2: "An inline formatting context is established
+ /// by a block container box that contains no block-level boxes."
++// +spec:display-property:75d642 - block container with only inline-level content establishes IFC
+ fn has_only_inline_children(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     let hierarchy = styled_dom.node_hierarchy.as_container();
+     let node_hier = match hierarchy.get(node_id) {
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=48
+elapsed_secs=204
+
+--- AGENT OUTPUT ---
+**font-metrics:506abb** — `ANNOTATED` — `layout/src/text3/cache.rs` — Half-leading model (A/D from font metrics, L = line-height - (A+D), half-leading added to both) correctly implemented in `get_item_vertical_metrics()` with strut fallback.
+
+**font-metrics:3aa518** — `ANNOTATED` — `layout/src/text3/cache.rs` — `initial-letter-align` property getter and `InitialLetter` struct exist; the paragraph describes alignment modes (cap-height, ideographic, hanging, leading, border-box) for drop caps which are stubbed but not yet fully laid out.

@@ -1,0 +1,59 @@
+From 2667ca889476e213a3fb0729bbddce97278a1c55 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:42:10 +0100
+Subject: [PATCH] spec(inline-formatting-context): fix text-combine-upright
+ baseline centering
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The CombinedBlock (tate-chu-yoko) baseline_offset was hardcoded to 0.0,
+placing all height as ascent with no descent. Per CSS Writing Modes 4
+§9.1.2, the composition square must be centered between text-over and
+text-under baselines. Fix by using 1em as the square height and setting
+baseline_offset to em_size/2 for proper centering.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 15 +++++++++++++--
+ 1 file changed, 13 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..a90917e63 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5791,18 +5791,29 @@ pub fn shape_visual_items<T: ParsedFontTrait>(
+                     .collect::<Vec<_>>();
+ 
+                 let total_width: f32 = shaped_glyphs.iter().map(|g| g.advance + g.kerning).sum();
++                // +spec:inline-formatting-context:8c5969 - text-combine-upright baseline centering
++                // The composition forms a 1em square. Per spec, its baseline must be
++                // chosen so the square is centered between the text-over and text-under
++                // baselines of the parent inline box. We approximate by using font_size
++                // as the square height and centering it (baseline_offset = em_size / 2).
++                // For bidi reordering the composition is treated as upright; for line
++                // breaking it behaves as a regular inline; for other text layout purposes
++                // (emphasis marks, decoration, spacing) it is treated as a single U+FFFC glyph.
++                let em_size = shaped_glyphs.first()
++                    .map(|g| g.style.font_size_px)
++                    .unwrap_or(style.font_size_px);
+                 let bounds = Rect {
+                     x: 0.0,
+                     y: 0.0,
+                     width: total_width,
+-                    height: style.line_height,
++                    height: em_size,
+                 };
+ 
+                 shaped.push(ShapedItem::CombinedBlock {
+                     source: *source,
+                     glyphs: shaped_glyphs,
+                     bounds,
+-                    baseline_offset: 0.0,
++                    baseline_offset: em_size / 2.0,
+                 });
+             }
+             LogicalItem::Object {
+-- 
+2.39.5 (Apple Git-154)
+

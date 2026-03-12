@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=33
+elapsed_secs=134
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:941a06`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The spec paragraph about resolving auto inset properties is already implemented via the absolute positioning constraint equations at lines 263–331; added marker comment at the primary resolution site.

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=103
+
+--- AGENT OUTPUT ---
+- **TAG**: `line-breaking:45074d`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/property.rs`
+- **DESCRIPTION**: The `word-wrap` legacy name alias for `overflow-wrap` is already implemented — both strings map to `CssPropertyType::OverflowWrap` in the CSS property parser; added spec marker comment.

@@ -1,0 +1,84 @@
+From 88f3c4b7575938485e61011edc6b96cb4f9267c9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:51:28 +0100
+Subject: [PATCH] spec(table-layout): fix relative positioning for table
+ row/group elements
+
+Previously all table display types were skipped for relative positioning.
+Per CSS spec, only table-column-group and table-column should be skipped
+(position does not apply to them). Table-row-group, table-header-group,
+table-footer-group, and table-row DO support relative positioning, and
+the shift must propagate to all contents including table cells.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 39 +++++++++++++++++++++++++------
+ 1 file changed, 32 insertions(+), 7 deletions(-)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..563ac717c 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -485,20 +485,15 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+             continue;
+         }
+ 
++        // +spec:table-layout:ec2600 - position does not apply to table-column-group or table-column
+         {
+             use azul_css::props::layout::LayoutDisplay;
+             let display = get_display_property(ctx.styled_dom, node.dom_node_id);
+             if let MultiValue::Exact(d) = display {
+                 if matches!(
+                     d,
+-                    LayoutDisplay::TableRowGroup
+-                        | LayoutDisplay::TableHeaderGroup
+-                        | LayoutDisplay::TableFooterGroup
+-                        | LayoutDisplay::TableRow
+-                        | LayoutDisplay::TableColumnGroup
++                    LayoutDisplay::TableColumnGroup
+                         | LayoutDisplay::TableColumn
+-                        | LayoutDisplay::TableCell
+-                        | LayoutDisplay::TableCaption
+                 ) {
+                     continue;
+                 }
+@@ -593,6 +588,36 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+                 "Adjusted relative element #{} from {:?} to {:?} (delta: {}, {})",
+                 node_index, initial_pos, *current_pos, delta_x, delta_y
+             ));
++
++            // For table-row-group, table-header-group, table-footer-group, or table-row,
++            // the relative shift affects all contents of the box including table cells.
++            // Propagate the delta to all descendant nodes.
++            {
++                use azul_css::props::layout::LayoutDisplay;
++                let display = get_display_property(ctx.styled_dom, node.dom_node_id);
++                let is_table_row_like = matches!(
++                    display,
++                    MultiValue::Exact(
++                        LayoutDisplay::TableRowGroup
++                        | LayoutDisplay::TableHeaderGroup
++                        | LayoutDisplay::TableFooterGroup
++                        | LayoutDisplay::TableRow
++                    )
++                );
++                if is_table_row_like {
++                    // Shift all children (and their descendants) by the same delta
++                    let mut stack = node.children.clone();
++                    while let Some(child_idx) = stack.pop() {
++                        if let Some(child_pos) = calculated_positions.get_mut(child_idx) {
++                            child_pos.x += delta_x;
++                            child_pos.y += delta_y;
++                        }
++                        if let Some(child_node) = tree.get(child_idx) {
++                            stack.extend_from_slice(&child_node.children);
++                        }
++                    }
++                }
++            }
+         }
+     }
+     Ok(())
+-- 
+2.39.5 (Apple Git-154)
+

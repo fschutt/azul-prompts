@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=20
+elapsed_secs=40
+
+--- AGENT OUTPUT ---
+The spec paragraph `display-property:4f4782` is from the **Introduction** section of CSS Display Level 3. It describes the general concept of **fragmentation** — boxes and text sequences being broken into fragments during layout (line breaking, page breaking, bidi reordering, block-in-inline splitting).
+
+This is purely introductory/informational text. It doesn't specify any particular behavior to implement — it just describes that fragmentation exists and points to other specs (CSS Break, CSS Writing Modes, CSS Multi-column) for details.
+
+**TAG**: `display-property:4f4782`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is introductory prose from the CSS Display spec explaining the concept of fragmentation; it contains no implementable requirements — actual fragmentation behavior is defined in CSS Break, Writing Modes, and Multi-column specs.

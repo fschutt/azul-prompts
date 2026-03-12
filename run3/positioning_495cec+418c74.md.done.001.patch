@@ -1,0 +1,41 @@
+From c1d62f1a5190584ab988d55f885f400ca8e5b8ef Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:38:29 +0100
+Subject: [PATCH] spec(positioning): annotate static-position and inset
+ property implementations
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/cache.rs       | 2 +-
+ layout/src/solver3/positioning.rs | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/cache.rs b/layout/src/solver3/cache.rs
+index 686173aa9..4f7978ed3 100644
+--- a/layout/src/solver3/cache.rs
++++ b/layout/src/solver3/cache.rs
+@@ -1535,7 +1535,7 @@ fn process_out_of_flow_children<T: ParsedFontTrait>(
+             continue;
+         }
+ 
+-        // Set static position to parent's content-box origin
++        // +spec:positioning:495cec - static position uses parent content-box origin; auto margins treated as zero
+         super::pos_set(calculated_positions, child_index, self_content_box_pos);
+ 
+         // Recursively set static positions for nested out-of-flow descendants
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..f82a38b01 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -523,7 +523,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+             // The root element is relatively positioned. Its containing block is the viewport.
+             .unwrap_or(viewport.size);
+ 
+-        // Resolve offsets using the calculated containing block size.
++        // +spec:positioning:418c74 - inset percentages resolve against containing block size per axis; auto is unconstrained
+         let offsets =
+             resolve_position_offsets(ctx.styled_dom, node.dom_node_id, containing_block_size);
+ 
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,42 @@
+From e0dc8c210bca47b27d874a6960d1d9b36f15e58d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:14:22 +0100
+Subject: [PATCH] spec(overflow): annotate scrollbar sizing and gutter behavior
+
+Mark existing implementations for two overflow spec paragraphs:
+- Background painting at border-box with scrollbars overlaying (40052b)
+- Scrollbar gutter block-direction behavior follows auto rules (5d15e2)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 1 +
+ layout/src/solver3/getters.rs      | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..fa2cdf3fa 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -1906,6 +1906,7 @@ where
+         // 1. Paint background and borders for the context's root element.
+         // This must be BEFORE push_node_clips so the container background
+         // is rendered in parent space (stationary), not scroll space.
++        // +spec:overflow:40052b - backgrounds paint at border-box, scrollbars overlay on top (scrollbar-extended background positioning area)
+         self.paint_node_background_and_border(builder, context.node_index)?;
+ 
+         // 1b. For scrollable containers, push the hit-test area BEFORE the scroll frame
+diff --git a/layout/src/solver3/getters.rs b/layout/src/solver3/getters.rs
+index 88252756e..293e65ce1 100644
+--- a/layout/src/solver3/getters.rs
++++ b/layout/src/solver3/getters.rs
+@@ -1141,6 +1141,7 @@ get_css_property!(
+     azul_css::props::property::CssPropertyType::InitialLetterWrap
+ );
+ 
++// +spec:overflow:5d15e2 - block-start/block-end scrollbar gutter follows same rules as inline gutters when auto
+ get_css_property!(
+     get_scrollbar_gutter_property,
+     get_scrollbar_gutter,
+-- 
+2.39.5 (Apple Git-154)
+

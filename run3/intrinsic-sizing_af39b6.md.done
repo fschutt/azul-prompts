@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=116
+
+--- AGENT OUTPUT ---
+- **TAG**: `intrinsic-sizing:af39b6`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: The `IntrinsicSizes` struct already correctly models the css-sizing-3 §2.1 definitions (min-content size = smallest size avoiding overflow, max-content size = ideal size with infinite space, stretch fit = fill available space), and the calculation functions in `sizing.rs` correctly compute these by laying out with zero-width (min-content) and infinite-width (max-content) constraints.

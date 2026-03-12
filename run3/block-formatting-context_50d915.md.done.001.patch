@@ -1,0 +1,26 @@
+From 6a77022c5aeecd9a3c537c9ec8a70073b0b33ba5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:18:05 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate
+ overflow-x/overflow-y axis handling
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..4d06bba9a 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -6637,6 +6637,7 @@ fn get_clear_property(styled_dom: &StyledDom, dom_id: Option<NodeId>) -> LayoutC
+ ///
+ /// # CSS Spec Reference
+ /// CSS Overflow Module Level 3 § 3: Scrollable overflow
++// +spec:block-formatting-context:50d915 - overflow-x handles horizontal, overflow-y handles vertical
+ pub fn check_scrollbar_necessity(
+     content_size: LogicalSize,
+     container_size: LogicalSize,
+-- 
+2.39.5 (Apple Git-154)
+

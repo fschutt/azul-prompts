@@ -1,0 +1,26 @@
+From 5a161a35ac2c15c1a490577b7bbcd86fbf477bc2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 06:58:35 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate border style
+ conflict resolution
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..22df36651 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3300,6 +3300,7 @@ impl BorderInfo {
+         }
+     }
+ 
++    // +spec:block-formatting-context:f772ae - border style priority for table border conflict resolution
+     /// Get the priority of a border style for conflict resolution
+     /// Higher number = higher priority
+     pub fn style_priority(style: &BorderStyle) -> u8 {
+-- 
+2.39.5 (Apple Git-154)
+

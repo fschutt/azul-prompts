@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=31
+elapsed_secs=217
+
+--- AGENT OUTPUT ---
+- **TAG**: `white-space-processing:75d91e`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Hanging whitespace logic already correctly implemented — trailing WS is measured and subtracted from effective segment width per white-space mode, affecting intrinsic sizing; added marker comment.

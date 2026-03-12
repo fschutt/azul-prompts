@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=46
+elapsed_secs=185
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-formatting-context:7351bf`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Default vertical-align is `Baseline` (alphabetic) in horizontal typographic mode, matching the spec's statement that the dominant baseline defaults to alphabetic — already correctly implemented.

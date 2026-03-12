@@ -1,0 +1,26 @@
+From 2d298056b7c6d0c47102e3de6ba880b6c9a31466 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 06:59:54 +0100
+Subject: [PATCH] spec(box-model): annotate margin type with spec reference for
+ continuous/paged media
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index df3fb6ed8..57436d893 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -101,6 +101,7 @@ impl EdgeSizes {
+ // ============================================================================
+ 
+ /// An unresolved CSS margin value.
++// +spec:box-model:ff1730 - margin properties apply to both continuous and paged media
+ ///
+ /// Margins can be `auto` (for centering) or a length value that needs
+ /// resolution against the containing block.
+-- 
+2.39.5 (Apple Git-154)
+

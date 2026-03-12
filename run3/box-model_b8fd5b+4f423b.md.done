@@ -1,0 +1,15 @@
+action=COMPLETED
+patches=0
+slot=29
+elapsed_secs=85
+
+--- AGENT OUTPUT ---
+Both paragraphs are notes about browser behavior outside our layout engine's scope:
+
+**box-model:b8fd5b** — `NOT_APPLICABLE`
+This paragraph describes UA default stylesheets (HTML elements like `<button>` defaulting to `border-box`). We don't control UA defaults; the `box-sizing` property itself is already fully implemented in `sizing.rs:1507-1533`.
+
+**box-model:4f423b** — `NOT_APPLICABLE`
+This paragraph describes how `getComputedStyle()` (a CSSOM/JavaScript API) exposes used values referring to the border box. This is a browser DOM API concern, not a layout algorithm concern.
+
+No commits needed — both paragraphs refer to UA defaults and CSSOM API behavior that are outside this codebase's scope.

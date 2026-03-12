@@ -1,0 +1,10 @@
+action=IMPLEMENTED
+patches=1
+slot=43
+elapsed_secs=371
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:3dfb2c`
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/display_list.rs`
+- **DESCRIPTION**: Added gutter background painting in `paint_scrollbars` — when `scrollbar-gutter: stable` (or `stable both-edges`) is set but no scrollbar is needed, the gutter area is painted with the element's background color as a padding extension per CSS Overflow 3 §4.2.

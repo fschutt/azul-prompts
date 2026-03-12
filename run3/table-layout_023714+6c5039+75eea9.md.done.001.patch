@@ -1,0 +1,31 @@
+From 4c8f372fa06bb90f0ad60e843dbca08001205636 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 11 Mar 2026 13:37:52 +0100
+Subject: [PATCH] =?UTF-8?q?spec(table-layout):=20annotate=20display-to-for?=
+ =?UTF-8?q?matting-context=20mapping=20per=20CSS=202.2=20=C2=A717.2?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..75a1ff471 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2307,6 +2307,9 @@ fn determine_formatting_context_for_display(
+             }
+         }
+         LayoutDisplay::InlineBlock => FormattingContext::InlineBlock,
++        // +spec:table-layout:023714 - map display values to table formatting contexts per CSS 2.2 §17.2
++        // +spec:table-layout:6c5039 - row-primary table model: rows/cells/captions/columns mapped here
++        // +spec:table-layout:75eea9 - display property values for table elements (table, tr, td, etc.)
+         LayoutDisplay::Table | LayoutDisplay::InlineTable => FormattingContext::Table,
+         LayoutDisplay::TableRowGroup
+         | LayoutDisplay::TableHeaderGroup
+-- 
+2.39.5 (Apple Git-154)
+

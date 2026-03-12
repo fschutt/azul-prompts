@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=17
+elapsed_secs=173
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-contents:644c78`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added marker comment at the text-combine-upright combinable chunk logic; the basic combining is implemented but the cross-inline-box-boundary suppression check (a niche writing-modes edge case) is not yet fully handled.

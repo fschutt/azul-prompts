@@ -1,0 +1,29 @@
+From c67ee7988e2bb3a17700fb03621171d3b1735765 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:43:55 +0100
+Subject: [PATCH] spec(positioning): annotate inset property resolution
+
+Mark resolve_position_offsets as implementing the inset properties
+spec paragraph (top/right/bottom/left with auto = unconstrained for
+positioned elements).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..d9b659e98 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -57,6 +57,7 @@ fn get_position_property(styled_dom: &StyledDom, node_id: NodeId) -> LayoutPosit
+     get_position(styled_dom, node_id, node_state).unwrap_or(LayoutPosition::Static)
+ }
+ 
++// +spec:positioning:f8e0a1 - inset properties (top/right/bottom/left) resolved for positioned elements; auto = unconstrained
+ /// **NEW API:** Correctly reads and resolves `top`, `right`, `bottom`, `left` properties,
+ /// including percentages relative to the containing block's size, and em/rem units.
+ /// Uses the modern resolve_with_context() API.
+-- 
+2.39.5 (Apple Git-154)
+

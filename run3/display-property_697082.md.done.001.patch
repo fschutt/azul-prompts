@@ -1,0 +1,26 @@
+From 9360ec19e69c992daba40d04d69e17af6e18aad6 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:30:17 +0100
+Subject: [PATCH] spec(display-property): annotate outer display role
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..483f2e28c 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1559,6 +1559,7 @@ impl LayoutTreeBuilder {
+     }
+ }
+ 
++// +spec:display-property:697082 - outer display type determines principal box's role in flow layout (block vs inline)
+ pub fn is_block_level(styled_dom: &StyledDom, node_id: NodeId) -> bool {
+     matches!(
+         get_display_type(styled_dom, node_id),
+-- 
+2.39.5 (Apple Git-154)
+

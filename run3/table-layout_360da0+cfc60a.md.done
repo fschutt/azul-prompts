@@ -1,0 +1,15 @@
+action=FIXED
+patches=1
+slot=43
+elapsed_secs=320
+
+--- AGENT OUTPUT ---
+**TAG**: `table-layout:360da0`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/layout_tree.rs`
+**DESCRIPTION**: Table display values (table, inline-table, table-row-group, etc.) are already routed to table formatting in `process_node`; added marker comment.
+
+**TAG**: `table-layout:cfc60a`
+**ACTION**: `FIXED`
+**FILES**: `layout/src/solver3/layout_tree.rs`
+**DESCRIPTION**: Added `blockify_display_css22()` which blockifies table-internal display values to `block` per CSS 2.2 §9.7, and updated `process_node` to blockify for floated/absolutely-positioned elements (previously only handled root and flex/grid children).

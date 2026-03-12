@@ -1,0 +1,47 @@
+From 774e20b968cbd0d3551e9ae8a19348d31ce477ba Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:11:52 +0100
+Subject: [PATCH] spec(line-breaking): annotate word-break, shaping, and
+ hyphens implementations
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs       | 2 ++
+ layout/src/text3/knuth_plass.rs | 1 +
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..0399757c5 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1158,6 +1158,7 @@ pub enum OverflowWrap {
+     BreakWord,
+ }
+ 
++// +spec:line-breaking:68c6ad - hyphens property controls hyphenation opportunities (none/manual/auto)
+ /// Controls whether hyphenation is allowed to create soft wrap opportunities.
+ #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
+ pub enum Hyphens {
+@@ -8269,6 +8270,7 @@ fn is_cjk_cluster(cluster: &ShapedCluster) -> bool {
+     cluster.text.chars().any(is_cjk_character)
+ }
+ 
++// +spec:line-breaking:8fed57 - word-break: break-all treats all clusters as break opportunities, keep-all suppresses CJK breaks
+ // §5.2 word-break property: break opportunity logic
+ fn is_break_opportunity_with_word_break(item: &ShapedItem, word_break: WordBreak, hyphens: Hyphens) -> bool {
+     // Break after spaces or explicit break items (always, regardless of word-break).
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index c3263d417..1ae170087 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -106,6 +106,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+     let mut item_iter = items.iter().peekable();
+ 
+     while let Some(item) = item_iter.next() {
++        // +spec:line-breaking:f12241 - shaping across intra-word breaks: shaped clusters preserve joining forms
+         // NOTE: word-break property is not yet threaded through to kp_layout.
+         // Currently uses normal break behavior (spaces are break opportunities).
+         // To fully support break-all/keep-all, UnifiedConstraints.word_break
+-- 
+2.39.5 (Apple Git-154)
+

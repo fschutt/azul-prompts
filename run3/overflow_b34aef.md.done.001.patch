@@ -1,0 +1,27 @@
+From ae28306441e8a6739a134499319cb27b705b5085 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:28:12 +0100
+Subject: [PATCH] spec(overflow): annotate BFC establishment for
+ non-visible/clip overflow
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..557cb0160 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2568,7 +2568,7 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+         return true;
+     }
+ 
+-    // 5. Block boxes with overflow other than 'visible' or 'clip' establish BFC
++    // +spec:overflow:b34aef - Block boxes with overflow other than 'visible' or 'clip' establish BFC
+     // Note: 'clip' does NOT establish BFC per CSS Overflow Module Level 3
+     let overflow_x = get_overflow_x(ctx.styled_dom, dom_id, node_state);
+     let overflow_y = get_overflow_y(ctx.styled_dom, dom_id, node_state);
+-- 
+2.39.5 (Apple Git-154)
+

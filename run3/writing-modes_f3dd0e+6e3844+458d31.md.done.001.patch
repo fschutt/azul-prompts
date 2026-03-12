@@ -1,0 +1,60 @@
+From a3025518676dca6ca1b5098adcb75e7b5f233f30 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:41:37 +0100
+Subject: [PATCH] spec(writing-modes): text-orientation:upright forces
+ direction to ltr
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Implement CSS Writing Modes 4 §5.1 requirement that text-orientation:upright
+causes the used value of direction to be ltr in vertical writing modes.
+Added used_direction() method to WritingModeContext and updated
+is_inline_reversed() to use it. SVG1.1 legacy value paragraphs are
+NOT_APPLICABLE (no SVG support in this engine).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 23 ++++++++++++++++-------
+ 1 file changed, 16 insertions(+), 7 deletions(-)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index ceccaa37a..5c1272133 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -476,16 +476,25 @@ impl WritingModeContext {
+         self.is_horizontal()
+     }
+ 
+-    /// Returns true if the inline direction is reversed (RTL in horizontal,
+-    /// or bottom-to-top in certain vertical modes).
+-    pub fn is_inline_reversed(&self) -> bool {
++    // +spec:writing-modes:458d31 - text-orientation:upright forces used direction to ltr
++    /// Returns the used value of `direction`, accounting for `text-orientation: upright`
++    /// which forces direction to `ltr` in vertical writing modes per CSS Writing Modes 4 §5.1.
++    pub fn used_direction(&self) -> StyleDirection {
+         match self.writing_mode {
+-            LayoutWritingMode::HorizontalTb => self.direction == StyleDirection::Rtl,
+-            // TODO(writing-modes): In vertical modes, the inline direction
+-            // is top-to-bottom by default; RTL reverses it to bottom-to-top
++            LayoutWritingMode::HorizontalTb => self.direction,
+             LayoutWritingMode::VerticalRl | LayoutWritingMode::VerticalLr => {
+-                self.direction == StyleDirection::Rtl
++                if self.text_orientation == StyleTextOrientation::Upright {
++                    StyleDirection::Ltr
++                } else {
++                    self.direction
++                }
+             }
+         }
+     }
++
++    /// Returns true if the inline direction is reversed (RTL in horizontal,
++    /// or bottom-to-top in certain vertical modes).
++    pub fn is_inline_reversed(&self) -> bool {
++        self.used_direction() == StyleDirection::Rtl
++    }
+ }
+-- 
+2.39.5 (Apple Git-154)
+

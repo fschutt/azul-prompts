@@ -1,0 +1,16 @@
+action=COMPLETED
+patches=0
+slot=38
+elapsed_secs=138
+
+--- AGENT OUTPUT ---
+
+
+This spec paragraph is about the `unicode-bidi` property from CSS Writing Modes, not about table layout. It was matched to "table-layout" only because the word "table" appears in the sentence "The following informative table summarizes...". This is an informative (non-normative) summary table about unicode-bidi's effects, not a requirement for table formatting context layout.
+
+The `unicode-bidi` property affects bidi text reordering, which is handled at the text shaping/rendering level, not in the table layout algorithm. This paragraph doesn't impose any requirements on the table formatting context implementation.
+
+**TAG**: `table-layout:59d8f0`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is an informative summary of `unicode-bidi` effects from CSS Writing Modes, not a table layout requirement — it matched "table-layout" only because of the word "table" in "informative table summarizes."

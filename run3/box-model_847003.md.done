@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=28
+elapsed_secs=155
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:847003`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Phantom line boxes (CSS Inline 3 §2.3) are already handled — `position_one_line` returns zero height for empty line items, treating them as non-existent for layout purposes.

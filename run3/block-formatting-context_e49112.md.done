@@ -1,0 +1,10 @@
+action=COMPLETED
+patches=0
+slot=18
+elapsed_secs=111
+
+--- AGENT OUTPUT ---
+**TAG**: `block-formatting-context:e49112`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is an informational note from the CSS Writing Modes spec appendix about how vertical-only script glyphs (Mongolian, Phags Pa) appear in Unicode charts vs horizontal text — glyph rotation is handled by the text shaping engine (HarfBuzz/font level), not by the CSS layout solver.

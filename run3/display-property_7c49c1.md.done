@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=24
+elapsed_secs=108
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:7c49c1`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Block containers with only inline children correctly establish an IFC, matching the spec's description of P elements containing anonymous inline text and SPAN elements.

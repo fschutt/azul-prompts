@@ -1,0 +1,66 @@
+From 68c7239f7f14e194ca17e73865bbabf98767d87b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:24:46 +0100
+Subject: [PATCH] spec(line-breaking): fix overflow-wrap break-word mapping,
+ annotate word-break/line-break
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Fix bug in fc.rs where StyleOverflowWrap::BreakWord was mapped to
+OverflowWrap::Anywhere, losing the distinction that matters for
+min-content intrinsic sizes. Per CSS Text 3 §5.5, break-word soft
+wrap opportunities are NOT considered for min-content, while anywhere
+ones ARE. The cache.rs code at line 6563-6571 already handles this
+distinction correctly, but the fc.rs mapping collapsed both variants.
+
++spec:line-breaking:bbb5f7 - overflow-wrap anywhere vs break-word
++spec:line-breaking:67bfe8 - line-break strictness controls
++spec:line-breaking:1c830a - word-break break opportunity rules
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 4 +++-
+ layout/src/text3/cache.rs | 2 ++
+ 2 files changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..f20748019 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3154,9 +3154,11 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         // ch unit width: try to get actual space width from font, fall back to 0.5 * font_size
+         ch_width: font_size * 0.5, // TODO: resolve from ParsedFontTrait::get_space_width()
+         vertical_align,
++        // +spec:line-breaking:bbb5f7 - overflow-wrap: anywhere vs break-word distinction for min-content
+         overflow_wrap: match overflow_wrap_css {
+             StyleOverflowWrap::Normal => text3::cache::OverflowWrap::Normal,
+-            StyleOverflowWrap::Anywhere | StyleOverflowWrap::BreakWord => text3::cache::OverflowWrap::Anywhere,
++            StyleOverflowWrap::Anywhere => text3::cache::OverflowWrap::Anywhere,
++            StyleOverflowWrap::BreakWord => text3::cache::OverflowWrap::BreakWord,
+         },
+         text_align_last: match text_align_last_css {
+             StyleTextAlignLast::Auto => text3::cache::TextAlign::default(),
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..b4cc744b5 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -8269,6 +8269,7 @@ fn is_cjk_cluster(cluster: &ShapedCluster) -> bool {
+     cluster.text.chars().any(is_cjk_character)
+ }
+ 
++// +spec:line-breaking:1c830a - word-break: normal/break-all/keep-all break opportunity rules
+ // §5.2 word-break property: break opportunity logic
+ fn is_break_opportunity_with_word_break(item: &ShapedItem, word_break: WordBreak, hyphens: Hyphens) -> bool {
+     // Break after spaces or explicit break items (always, regardless of word-break).
+@@ -8312,6 +8313,7 @@ fn is_break_opportunity_with_word_break(item: &ShapedItem, word_break: WordBreak
+     }
+ }
+ 
++// +spec:line-breaking:67bfe8 - line-break strictness (auto/loose/normal/strict/anywhere) controls
+ // CSS Text Level 3 §5.3: Determines whether a break opportunity before a character is
+ // allowed based on the line-break strictness level. The spec defines:
+ // - strict: forbids breaks before small kana (class CJ), CJK hyphens, and certain punctuation
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,34 @@
+From 6331dfea2a4167fc6045371289712c2dfba02788 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:05:12 +0100
+Subject: [PATCH] spec(display-property): annotate inline-sizing default
+ behavior
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The inline-sizing property (CSS Inline 3 §6.4) specifies how the content
+area height of an inline box is measured. The default value (normal) uses
+font metrics (ascent+descent), which matches the existing implementation
+in LineBoxMetrics. The property has no effect on layout.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/glyphs.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/glyphs.rs b/layout/src/text3/glyphs.rs
+index 9bc66c76f..5b1515670 100644
+--- a/layout/src/text3/glyphs.rs
++++ b/layout/src/text3/glyphs.rs
+@@ -617,6 +617,7 @@ pub fn get_glyph_positions(layout: &UnifiedLayout) -> Vec<PositionedGlyph> {
+ 
+ /// Accumulates metrics for a single line box during inline layout.
+ ///
++// +spec:display-property:61a267 - inline-sizing default (normal): content area height = font metrics (ascent+descent), no layout effect
+ /// Implements the CSS 2.2 §10.8.1 "half-leading" model:
+ /// - Each inline item has a content area (ascent + descent from font metrics)
+ /// - CSS `line-height` distributes "half-leading" equally above and below
+-- 
+2.39.5 (Apple Git-154)
+

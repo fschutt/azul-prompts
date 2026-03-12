@@ -1,0 +1,39 @@
+From bd69938d47692126e31dff14f060427f92e9bd0a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:16:12 +0100
+Subject: [PATCH] spec(box-model): annotate height/margin rules for inline
+ elements and BFC auto height
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/layout_tree.rs | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..f5d90be86 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2079,6 +2079,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+     // Sibling margins are *between* boxes (part of layout), not *outside* boxes
+     // (like escaped margins).
+ 
++    // +spec:box-model:4eebed - auto height for BFC = top margin-edge of topmost child to bottom margin-edge of bottommost child
+     let mut content_box_height = main_pen - total_escaped_top_margin;
+ 
+     // whose bottom margin edge exceeds bottom content edge; only floats participating
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..383506d8b 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1900,6 +1900,7 @@ fn collect_box_props(
+             bottom: UnresolvedMargin::Zero,
+             left: UnresolvedMargin::Zero,
+         },
++        // +spec:box-model:1197a5 - height property does not apply to non-replaced inline elements; vertical margins zeroed
+         // "These properties apply to all elements, but vertical margins will not have
+         //  any effect on non-replaced inline elements."
+         LayoutDisplay::Inline => {
+-- 
+2.39.5 (Apple Git-154)
+

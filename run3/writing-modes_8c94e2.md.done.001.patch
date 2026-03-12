@@ -1,0 +1,26 @@
+From 568ba15c074f0b6661bb65aa79be6c8dec3a1203 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 20:03:28 +0100
+Subject: [PATCH] spec(writing-modes): annotate max-content block size
+ definition
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index df3fb6ed8..25ae3fed1 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -396,6 +396,7 @@ pub struct IntrinsicSizes {
+     /// §2.1 min-content block size: for block containers, tables, and inline boxes,
+     /// equivalent to max-content block size.
+     pub min_content_height: f32,
++    // +spec:writing-modes:8c94e2 - max-content block size is the "ideal" block size after layout
+     /// §2.1 max-content block size: "ideal" block size, usually content height after layout.
+     pub max_content_height: f32,
+     /// The height specified by CSS properties, if any.
+-- 
+2.39.5 (Apple Git-154)
+

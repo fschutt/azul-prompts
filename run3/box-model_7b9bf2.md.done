@@ -1,0 +1,16 @@
+action=COMPLETED
+patches=0
+slot=38
+elapsed_secs=73
+
+--- AGENT OUTPUT ---
+The codebase has `initial-letter` as a CSS property, but this specific paragraph describes inline kerning behavior for initial letters — a very specialized typographic feature. The paragraph describes how a non-atomic inline initial letter with automatic inline size and zero padding/borders gets its margin box negatively inset based on glyph bounding box vs. side bearing.
+
+This is an advanced typographic feature specific to CSS Initial Letters Level 3. The azul layout engine has the CSS property parsed but this level of glyph-level kerning for initial letters is not implemented and would require deep font metrics integration (glyph bounding boxes, side bearings) that goes beyond the current text layout system.
+
+However, this paragraph is about a very specific initial-letter behavior, not general box-model behavior. It was matched to "box-model" only because it mentions "margin, padding, border" keywords. The feature it describes (`initial-letter` inline kerning) is not part of the core box model — it's a specialized CSS Inline Layout Level 3 feature.
+
+**TAG**: `box-model:7b9bf2`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes CSS Initial Letters Level 3 inline kerning behavior requiring glyph bounding box metrics — it's a specialized typographic feature matched to box-model only via keyword overlap, and the codebase has no initial-letter layout implementation beyond parsing the property.

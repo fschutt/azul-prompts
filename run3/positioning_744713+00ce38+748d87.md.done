@@ -1,0 +1,11 @@
+action=FIXED
+patches=1
+slot=9
+elapsed_secs=273
+
+--- AGENT OUTPUT ---
+**positioning:744713** — `FIXED` — `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/positioning.rs` — Added missing blockification for `position:absolute/fixed` elements and annotated fixed-position viewport CB usage.
+
+**positioning:00ce38** — `ANNOTATED` — `layout/src/solver3/positioning.rs` — Containing block for absolute positioning correctly uses padding edge of nearest positioned ancestor.
+
+**positioning:748d87** — `ANNOTATED` — `layout/src/solver3/positioning.rs` — CB lookup chain correctly walks up to nearest positioned ancestor, falling back to viewport.

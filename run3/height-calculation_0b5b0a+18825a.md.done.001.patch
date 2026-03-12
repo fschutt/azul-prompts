@@ -1,0 +1,46 @@
+From a94ca348b728d697006a17a117752faa26f7610a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:18:35 +0100
+Subject: [PATCH] spec(height-calculation): annotate abs-pos replaced height
+ and half-leading
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark existing implementations for two spec paragraphs:
+- §10.6.5: abs-pos replaced elements use intrinsic height (sizing.rs)
+- §10.8.1: half-leading model for line box height (glyphs.rs)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 1 +
+ layout/src/text3/glyphs.rs   | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..c2af071f6 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1395,6 +1395,7 @@ pub fn calculate_used_size_for_node(
+ 
+     // Step 2: Resolve the CSS `height` property into a concrete pixel value.
+     // Percentage values for `height` are resolved against the containing block's height.
++    // +spec:height-calculation:0b5b0a - abs-pos replaced elements use intrinsic height for auto
+     let resolved_height = match css_height.unwrap_or_default() {
+         LayoutHeight::Auto => {
+             // For 'auto' height, we initially use the intrinsic content height.
+diff --git a/layout/src/text3/glyphs.rs b/layout/src/text3/glyphs.rs
+index 9bc66c76f..7012b0ab2 100644
+--- a/layout/src/text3/glyphs.rs
++++ b/layout/src/text3/glyphs.rs
+@@ -613,6 +613,7 @@ pub fn get_glyph_positions(layout: &UnifiedLayout) -> Vec<PositionedGlyph> {
+ 
+ // ============================================================================
+ // LINE BOX METRICS ACCUMULATOR (CSS 2.2 §10.8.1)
++// +spec:height-calculation:18825a - half-leading model for line box height calculation
+ // ============================================================================
+ 
+ /// Accumulates metrics for a single line box during inline layout.
+-- 
+2.39.5 (Apple Git-154)
+

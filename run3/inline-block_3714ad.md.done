@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=44
+elapsed_secs=67
+
+--- AGENT OUTPUT ---
+The spec paragraph is a **Note** (non-normative) that merely observes that when all inline boxes in a block container have the same font and line-height, and there are no replaced elements or inline-block elements, baselines of successive lines will be exactly `line-height` apart. It doesn't prescribe any new behavior — it's a consequence of the leading/half-leading algorithm.
+
+The codebase already handles line-height computation (fc.rs lines ~2813-2878, ~6330-6364) and inline-block participation in line boxes. This note doesn't require any code changes.
+
+**TAG**: `inline-block:3714ad`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is a non-normative note observing a consequence of the leading/half-leading algorithm; it prescribes no implementable behavior and the underlying line-height mechanics are already handled.

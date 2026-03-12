@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=130
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:8d1286`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: The spec paragraph is illustrative (§9.8 intro to examples comparing normal flow, relative, floats, absolute); the positioning dispatch at mod.rs steps 3/3.5 already correctly handles all four schemes.

@@ -1,0 +1,26 @@
+From 1c6ee923b0c49273e53ca6c4111cceedcbcbeb66 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:53:29 +0100
+Subject: [PATCH] spec(white-space-processing): annotate Phase I collapsing
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..30fd5e460 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -7404,6 +7404,7 @@ pub fn split_text_for_whitespace(
+             }
+         }
+         StyleWhiteSpace::Normal | StyleWhiteSpace::Nowrap => {
++            // +spec:white-space-processing:adbebb - Phase I collapsing for normal/nowrap modes
+             // CSS Text Level 3, Section 4.1.1 - Phase I: Collapsing and Transformation
+             // https://www.w3.org/TR/css-text-3/#white-space-phase-1
+             //
+-- 
+2.39.5 (Apple Git-154)
+

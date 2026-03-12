@@ -1,0 +1,20 @@
+action=COMPLETED
+patches=0
+slot=37
+elapsed_secs=60
+
+--- AGENT OUTPUT ---
+
+
+Looking at this spec paragraph, it's about W3C specification conformance testing requirements (releasing unprefixed implementations of CR-level features), not about actual CSS positioning behavior.
+
+Let me verify by checking the paragraph content more carefully:
+
+> "Once a specification reaches the Candidate Recommendation stage, implementers should release an unprefixed implementation of any CR-level feature they can demonstrate to be correctly implemented according to spec, and should avoid exposing a prefixed variant of that feature."
+
+This is spec metadata about how implementations should handle vendor prefixes at the CR stage. It's not a layout algorithm requirement.
+
+**TAG**: `positioning:b9f3f2`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is W3C conformance/testing metadata about vendor prefixes at CR stage, not a CSS positioning layout requirement — no implementation needed.

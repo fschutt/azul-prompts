@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=45
+elapsed_secs=109
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:8fcdd8`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/layout/overflow.rs`
+- **DESCRIPTION**: The `auto` scrolling behavior is already correctly implemented in `needs_scrollbar()` — added spec marker; the table-box exception (auto=visible on tables) is a UA-level rendering concern not applicable to the layout solver.

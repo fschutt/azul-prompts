@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=19
+elapsed_secs=106
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:472a62`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/layout/display.rs`
+- **DESCRIPTION**: The `LayoutDisplay` enum already implements all CSS 2.2 box generation types (block, inline, inline-block, table variants, list-item, none, etc.) as described in §9.2; added marker comment at the enum definition.

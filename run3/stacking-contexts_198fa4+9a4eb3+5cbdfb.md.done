@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=49
+elapsed_secs=154
+
+--- AGENT OUTPUT ---
+**stacking-contexts:198fa4** — `ANNOTATED` — `layout/src/solver3/display_list.rs` — Positive z-index stacking contexts already painted in z-index order then tree order (step 6, line 1949).
+
+**stacking-contexts:9a4eb3** — `ANNOTATED` — `layout/src/solver3/display_list.rs` — Positioned descendants with z-index:auto/0 already painted in tree order (step 5, line 1944).
+
+**stacking-contexts:5cbdfb** — `ANNOTATED` — `layout/src/solver3/display_list.rs` — Full painting algorithm (bg → neg-z → in-flow → z0 → pos-z) already correctly implemented in `generate_for_stacking_context` (line 1780).

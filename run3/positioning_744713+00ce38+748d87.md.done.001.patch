@@ -1,0 +1,76 @@
+From 940f216c8d41c262d24585038f0b1ea805df5dcd Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:20:01 +0100
+Subject: [PATCH] spec(positioning): blockify absolute/fixed elements and
+ annotate CB logic
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add missing blockification for position:absolute/fixed elements per CSS
+Position 3 §2 - these boxes must be blockified (inline→block, etc.) just
+like root elements and flex/grid children.
+
+Annotate existing correct implementations:
+- Fixed position uses viewport as containing block (744713)
+- Absolute CB is padding edge of nearest positioned ancestor (00ce38)
+- CB lookup walks up ancestor chain to nearest positioned element (748d87)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 6 ++++++
+ layout/src/solver3/positioning.rs | 5 +++--
+ 2 files changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..d7e3c41e4 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -865,8 +865,14 @@ impl LayoutTreeBuilder {
+ 
+         // type is always blockified (CSS Display 3 §2.8)
+         // (CSS Display 3 §2.7)
++        // +spec:positioning:744713 - absolute/fixed position blockifies the box and forces independent FC
++        let node_state = &styled_dom.styled_nodes.as_container()[dom_id].styled_node_state;
++        let position_type = get_position(styled_dom, dom_id, node_state).unwrap_or_default();
+         let display_type = if parent_idx.is_none() {
+             blockify_display(raw_display)
++        } else if matches!(position_type, LayoutPosition::Absolute | LayoutPosition::Fixed) {
++            // CSS Position 3 §2: "A position value of absolute or fixed blockifies the box"
++            blockify_display(raw_display)
+         } else if let Some(parent_fc) = parent_idx.and_then(|p| self.nodes.get(p).map(|n| &n.formatting_context)) {
+             match parent_fc {
+                 FormattingContext::Flex | FormattingContext::Grid => blockify_display(raw_display),
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..26663c645 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -177,6 +177,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 })
+             };
+ 
++            // +spec:positioning:744713 - fixed position uses viewport as containing block
+             let containing_block_rect = if position_type == LayoutPosition::Fixed {
+                 viewport
+             } else {
+@@ -605,8 +606,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+ /// Returns a `LogicalRect` representing the padding-box of the nearest
+ /// positioned ancestor, or the viewport (initial containing block) if none exists.
+ /// This is the unified entry point used by both sizing and positioning phases.
+-// Containing block for absolutely positioned elements is established by
+-// nearest positioned ancestor (relative/absolute/fixed), or initial containing block if none.
++// +spec:positioning:00ce38 - CB for absolute is padding edge of nearest positioned ancestor
+ pub fn find_absolute_containing_block_rect(
+     tree: &LayoutTree,
+     node_index: usize,
+@@ -614,6 +614,7 @@ pub fn find_absolute_containing_block_rect(
+     calculated_positions: &super::PositionVec,
+     viewport: LogicalRect,
+ ) -> Result<LogicalRect> {
++    // +spec:positioning:748d87 - walk up to nearest positioned ancestor for CB
+     let mut current_parent_idx = tree.get(node_index).and_then(|n| n.parent);
+ 
+     while let Some(parent_index) = current_parent_idx {
+-- 
+2.39.5 (Apple Git-154)
+

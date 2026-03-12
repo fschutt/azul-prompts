@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=116
+
+--- AGENT OUTPUT ---
+**display-property:a15ae9** — `ANNOTATED` — `layout/src/text3/glyphs.rs` — LineBoxMetrics already implements the half-leading model where line-height determines the box's layout bounds contribution to line box height.
+
+**display-property:593b40** — `NOT_APPLICABLE` — none — This is an informative browser interop note about Firefox-specific outline rendering on phantom (empty) line boxes, not a normative spec requirement.

@@ -1,0 +1,26 @@
+From d5b13378c0236376dd4dbe7f56f8d9a8c1f1fbe5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:40:50 +0100
+Subject: [PATCH] spec(overflow): annotate orthogonal flow auto-sizing with
+ spec marker
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 86739fe0c..c9f0a2ff3 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -480,6 +480,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             .map(|l| l.bounds().width)
+             .unwrap_or(0.0);
+ 
++        // +spec:overflow:336917 - orthogonal flow auto-sizing: use max-content block size (single column fallback)
+         // block axis. For block containers, tables, and inline boxes, this is equivalent
+         // to the max-content block size." So min_content_height = max_content_height.
+         let max_content_height = max_layout
+-- 
+2.39.5 (Apple Git-154)
+

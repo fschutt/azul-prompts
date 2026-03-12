@@ -1,0 +1,35 @@
+From 893dd232add14abbc3f0d9c8a425b0c784d0429f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:23:46 +0100
+Subject: [PATCH] spec(containing-block): annotate ICB writing mode propagation
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark the initial containing block (viewport fallback) in
+get_containing_block_for_node with spec tag for css-writing-modes-4 §8.1
+which states the principal writing mode is propagated to the ICB.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index acc1640ba..7bbe8ef23 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -774,8 +774,9 @@ fn get_containing_block_for_node(
+         }
+     }
+     
++    // +spec:containing-block:2fd7b1 - ICB equals viewport; principal writing mode propagated to ICB
+     // Root element's containing block is the initial containing block (CSS 2.2 §10.1, CSS Display 3 §2.8).
+-    // for replaced elements with aspect ratio but no intrinsic size.
++    // The principal writing mode is propagated to the ICB and viewport (css-writing-modes-4 §8.1).
+     // For ROOT nodes: the containing block is the viewport (initial containing block).
+     // Do NOT subtract margin here - margins are handled in calculate_used_size().
+     // The margin creates space between viewport edge and element's border-box,
+-- 
+2.39.5 (Apple Git-154)
+

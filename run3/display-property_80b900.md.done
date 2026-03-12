@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=17
+elapsed_secs=131
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:80b900`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The per-glyph iteration in `get_item_vertical_metrics` already correctly allows fallback font metrics to affect line box size, matching the spec's note that fallback glyphs can affect line box size when `line-height: normal`.

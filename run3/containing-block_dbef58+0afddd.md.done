@@ -1,0 +1,23 @@
+action=COMPLETED
+patches=0
+slot=6
+elapsed_secs=24
+
+--- AGENT OUTPUT ---
+Both paragraphs are from `css-inline-3.html` and were matched to "containing-block" only via the keyword "ancestor". Let me verify their actual content:
+
+- **Paragraph 1 (dbef58)**: About `initial-letter` property applicability — styling on ancestors already styled as initial letters is ignored. This is CSS initial-letter behavior, not containing block logic.
+
+- **Paragraph 2 (0afddd)**: About `text-box-trim` — when multiple ancestors specify trimming, the innermost block container's metric is used. This is text-box-trim behavior, not containing block logic.
+
+Both properties exist as CSS types in the codebase but neither paragraph describes containing block establishment or resolution. They describe inline-level text features (`initial-letter` and `text-box-trim`) that were keyword-matched via "ancestor". The layout engine has these as parsed CSS properties but doesn't implement their layout effects — and these paragraphs don't describe containing block behavior.
+
+**containing-block:dbef58** — `NOT_APPLICABLE`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes `initial-letter` property applicability rules from css-inline-3, not containing block establishment — matched only via keyword "ancestor".
+
+**containing-block:0afddd** — `NOT_APPLICABLE`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes `text-box-trim` cascading behavior from css-inline-3, not containing block logic — matched only via keyword "ancestor".

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=18
+elapsed_secs=106
+
+--- AGENT OUTPUT ---
+- **writing-modes:2eb1b2** — `ANNOTATED` — `layout/src/solver3/fc.rs` — text-orientation property (mixed/upright/sideways) is already read and passed to the text layout engine's `apply_text_orientation`.
+- **writing-modes:f9af71** — `ANNOTATED` — `layout/src/solver3/geometry.rs` — Flow-relative directions (block-start/end, inline-start/end) are correctly mapped to physical edges via `EdgeSizes::main_start/end/cross_start/end` methods, with direction handled separately at call sites.
+- **writing-modes:a58616** — `ANNOTATED` — `layout/src/solver3/geometry.rs` — Abstract dimensions (inline/block size) correctly mapped to physical width/height per writing-mode via `LogicalSize::main()/cross()` and `ResolvedBoxProps::inner_size`.

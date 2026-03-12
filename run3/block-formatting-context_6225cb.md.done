@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=8
+elapsed_secs=168
+
+--- AGENT OUTPUT ---
+- **TAG**: `block-formatting-context:6225cb`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: The line-relative direction mapping (line-over=right, line-under=left in vertical modes) is already correctly handled by the `WritingModeContext` and `is_horizontal()` function; added spec marker comment.

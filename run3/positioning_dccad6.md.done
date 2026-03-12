@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=17
+elapsed_secs=278
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:dccad6`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The BFC loop already skips absolutely/fixed-positioned elements (line 966) before float handling, correctly implementing the spec rule that floats only apply to non-absolutely-positioned boxes.

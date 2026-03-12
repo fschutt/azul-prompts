@@ -1,0 +1,26 @@
+From 73d460d3d7c1733ad50548bc90d55b342d71a1f8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:14:54 +0100
+Subject: [PATCH] spec(overflow): annotate fixed table layout algorithm with
+ spec tag
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..e67718d7f 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -4299,6 +4299,7 @@ fn analyze_table_row<T: ParsedFontTrait>(
+ }
+ 
+ /// Calculate column widths using the fixed table layout algorithm
++/// // +spec:overflow:de613c - Fixed table layout algorithm (CSS 2.2 Section 17.5.2.1)
+ ///
+ /// CSS 2.2 Section 17.5.2.1: In fixed table layout, the horizontal layout
+ /// does not depend on cell contents. Column widths are determined by:
+-- 
+2.39.5 (Apple Git-154)
+

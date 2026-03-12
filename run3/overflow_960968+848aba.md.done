@@ -1,0 +1,15 @@
+action=IMPLEMENTED
+patches=1
+slot=28
+elapsed_secs=290
+
+--- AGENT OUTPUT ---
+**TAG**: `overflow:960968`
+**ACTION**: `IMPLEMENTED`
+**FILES**: `layout/src/solver3/display_list.rs`
+**DESCRIPTION**: Added visibility:hidden check to skip scroll hit-test area registration, preventing interactive scrolling on hidden scroll containers even when visible descendants are targeted.
+
+**TAG**: `overflow:848aba`
+**ACTION**: `IMPLEMENTED`
+**FILES**: `layout/src/solver3/display_list.rs`
+**DESCRIPTION**: Added visibility:hidden check in `paint_scrollbars()` to suppress scrollbar painting while preserving layout space (already handled by the layout phase).

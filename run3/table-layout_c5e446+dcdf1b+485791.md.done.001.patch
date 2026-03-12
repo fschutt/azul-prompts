@@ -1,0 +1,51 @@
+From ea52094d2af02e3cf463314c5f937c1dba89a7b0 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:20:22 +0100
+Subject: [PATCH] spec(table-layout): annotate table layout algorithm, border
+ model, and layer implementations
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..5654e01b1 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3270,6 +3270,8 @@ impl TableLayoutContext {
+     }
+ }
+ 
++// +spec:table-layout:485791 - Six superimposed table layers: table, column-group, column, row-group, row, cell (bottom to top)
++// +spec:table-layout:dcdf1b - Collapsing border model: border conflict resolution uses layer priority (cell > row > row-group > column > column-group > table)
+ /// Source of a border in the border conflict resolution algorithm
+ #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+ pub enum BorderSource {
+@@ -3599,6 +3601,7 @@ fn get_border_info<T: ParsedFontTrait>(
+     (top, right, bottom, left)
+ }
+ 
++// +spec:table-layout:c5e446 - table-layout property (auto|fixed) controls layout algorithm selection
+ /// Get the table-layout property for a table node
+ fn get_table_layout_property<T: ParsedFontTrait>(
+     ctx: &LayoutContext<'_, T>,
+@@ -3763,6 +3766,7 @@ fn is_visibility_collapsed<T: ParsedFontTrait>(
+     false
+ }
+ 
++// +spec:table-layout:dcdf1b - empty-cells property controls rendering of borders/backgrounds around empty cells in separated borders model
+ /// CSS 2.2 Section 17.6.1.1 - Borders and Backgrounds around empty cells
+ ///
+ /// In the separated borders model, the 'empty-cells' property controls the rendering of
+@@ -4308,6 +4312,7 @@ fn analyze_table_row<T: ParsedFontTrait>(
+ ///
+ /// CSS 2.2 Section 17.6: Columns with visibility:collapse are excluded
+ /// from width calculations
++// +spec:table-layout:c5e446 - Fixed table layout algorithm: column widths from col elements or first-row cells, remaining columns divide equally
+ fn calculate_column_widths_fixed<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     tree: &LayoutTree,
+-- 
+2.39.5 (Apple Git-154)
+

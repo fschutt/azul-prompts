@@ -1,0 +1,8 @@
+action=ANNOTATED
+patches=1
+slot=9
+elapsed_secs=96
+
+--- AGENT OUTPUT ---
+- **height-calculation:44939a**: `ANNOTATED` | `positioning.rs` | Auto margin-top/bottom set to 0 for abs non-replaced elements already implemented at line 272-273.
+- **height-calculation:2f6e10**: `ANNOTATED` | `positioning.rs` | Auto margin-top/bottom replaced with 0 when bottom is auto for abs replaced elements, same code path.

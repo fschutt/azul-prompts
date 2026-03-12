@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=43
+elapsed_secs=206
+
+--- AGENT OUTPUT ---
+**font-metrics:df51b1** — `ANNOTATED` — `layout/src/text3/cache.rs` — `LayoutFontMetrics` already provides ascent/descent/line_gap used for inline layout alignment and box sizing.
+
+**font-metrics:f29b61** — `ANNOTATED` — `layout/src/text3/cache.rs` — Baseline alignment code at the vertical-align positioning loop already matches baselines (alphabetic only, which is the default case).
+
+**font-metrics:d3b654** — `ANNOTATED` — `css/src/props/basic/font.rs` — `FontMetrics` already stores `sx_height` and `s_cap_height` from the OS/2 table; the paragraph describes motivation for leading-trim which uses these values.

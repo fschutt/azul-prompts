@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=35
+elapsed_secs=100
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:08b60d`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/cache.rs`
+- **DESCRIPTION**: The spec says UAs "may" show scroll indicators in non-interactive media — the codebase already conformantly skips scrollbars for paged media in `compute_scrollbar_info_core`, so I added a marker comment.

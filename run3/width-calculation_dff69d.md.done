@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=10
+elapsed_secs=280
+
+--- AGENT OUTPUT ---
+- **TAG**: `width-calculation:dff69d`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The §10.3.7 abs-pos non-replaced margin resolution logic (equal auto margins with negative guard, single auto margin solving, and over-constrained handling respecting direction) is already correctly implemented at `positioning.rs:384-421`.

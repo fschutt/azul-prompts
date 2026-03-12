@@ -1,0 +1,26 @@
+From a57bae3f3dd0cd5354d691393d684da05c6cf48e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:29:18 +0100
+Subject: [PATCH] spec(display-property): annotate outer/inner display role
+ mapping
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..b147cad1f 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2284,6 +2284,7 @@ fn establishes_new_block_formatting_context(styled_dom: &StyledDom, node_id: Nod
+ 
+ /// Like `determine_formatting_context`, but uses an explicit (possibly blockified) display type
+ /// instead of reading it from the DOM. Used when blockification changes the display.
++// +spec:display-property:46e71c - Maps outer display (block/inline) and inner display (flow/flow-root/table/flex/grid) to FormattingContext
+ fn determine_formatting_context_for_display(
+     styled_dom: &StyledDom,
+     node_id: NodeId,
+-- 
+2.39.5 (Apple Git-154)
+

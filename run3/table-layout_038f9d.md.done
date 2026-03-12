@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=249
+
+--- AGENT OUTPUT ---
+- **TAG**: `table-layout:038f9d`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Padding exclusion for table-row-group, table-header-group, table-footer-group, table-row, table-column-group, and table-column was already correctly implemented at line 1858; added spec marker comment.

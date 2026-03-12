@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=12
+elapsed_secs=139
+
+--- AGENT OUTPUT ---
+**TAG**: `positioning:16d82c`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/positioning.rs`
+**DESCRIPTION**: The vertical dimension constraint equation for absolutely positioned non-replaced elements (CSS 2.1 § 10.6.4) is already correctly implemented at lines 246-331 of positioning.rs, covering all six resolution rules plus the over-constrained case with auto margin handling.

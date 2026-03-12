@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=31
+elapsed_secs=114
+
+--- AGENT OUTPUT ---
+**TAG**: `margin-collapsing:840eb6`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/sizing.rs`
+**DESCRIPTION**: The aspect ratio constraint transfer (size constraints in one dimension affecting the other via preferred aspect ratio) is already implemented in the constraint violation table logic at `sizing.rs:1473`.

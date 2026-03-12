@@ -1,0 +1,33 @@
+From b64c705c495b2bcaf227cdbcc5aa622468df2a2a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:21:16 +0100
+Subject: [PATCH] spec(inline-formatting-context): annotate vertical-align
+ baseline alignment
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark the primary implementation site for CSS Writing Modes §4 inline
+alignment, where vertical-align and baselines control transverse
+alignment of inline-level content on line boxes.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..23d4a8675 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2858,6 +2858,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+ 
+     let overflow_behaviour = get_overflow_x(styled_dom, id, node_state).unwrap_or_default();
+ 
++    // +spec:inline-formatting-context:e475d2 - baseline and vertical-align control transverse alignment of inline content on line boxes
+     // Get vertical-align from CSS property cache (defaults to Baseline per CSS spec)
+     let vertical_align = match get_vertical_align_property(styled_dom, id, node_state) {
+         MultiValue::Exact(v) => v,
+-- 
+2.39.5 (Apple Git-154)
+

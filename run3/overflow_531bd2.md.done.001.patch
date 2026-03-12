@@ -1,0 +1,31 @@
+From ee98601a22ab48368c361c7fa8b8b6863c479b8c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:12:31 +0100
+Subject: [PATCH] spec(overflow): annotate cumulative ancestor clipping
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The push_clip/pop_clip stack in display_list.rs already correctly
+implements CSS 2.2 §11.1.2 cumulative clipping intersection.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..b7d7f7d98 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -2341,6 +2341,7 @@ where
+         }
+     }
+ 
++    // +spec:overflow:531bd2 - ancestor clips accumulate via push_clip/pop_clip stack (cumulative intersection)
+     /// Checks if a node requires clipping or scrolling and pushes the appropriate commands.
+     /// Returns true if any command was pushed.
+     ///
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,26 @@
+From 12db055bebb8b99886cfbb9d13e48b12e4e163f0 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:56:52 +0100
+Subject: [PATCH] spec(width-calculation): annotate word-spacing zero-width
+ exclusion
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..868785aae 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7463,6 +7463,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+                         Spacing::Em(em) => em * c.style.font_size_px,
+                     };
+                     main_axis_pen += letter_spacing_px;
++                    // +spec:width-calculation:9447d1 - word-spacing only applied to word separators; zero-width chars like U+200B are excluded
+                     if is_word_separator(&item) {
+                         let word_spacing_px = match c.style.word_spacing {
+                             Spacing::Px(px) => px as f32,
+-- 
+2.39.5 (Apple Git-154)
+

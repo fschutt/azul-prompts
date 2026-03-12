@@ -1,0 +1,30 @@
+From cf3d054c6bbd5980ea0900819c8373581e1f65f7 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:52:50 +0100
+Subject: [PATCH] spec(white-space-processing): annotate text-transform
+ ordering after Phase I
+
+---
+ layout/src/solver3/fc.rs | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..2566375c5 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -7471,9 +7471,9 @@ pub fn split_text_for_whitespace(
+         }
+     }
+ 
+-    // but before Phase II (trimming/positioning). This means full-width only transforms
+-    // spaces (U+0020) to U+3000 IDEOGRAPHIC SPACE within preserved white space, because
+-    // non-preserved spaces were already collapsed in Phase I above.
++    // +spec:white-space-processing:5e3f70 - text-transform applied after Phase I collapsing, before Phase II trimming
++    // This means full-width only transforms spaces (U+0020) to U+3000 IDEOGRAPHIC SPACE
++    // within preserved white space, because non-preserved spaces were already collapsed in Phase I above.
+     let text_transform = style.text_transform;
+     if text_transform != crate::text3::cache::TextTransform::None {
+         for item in result.iter_mut() {
+-- 
+2.39.5 (Apple Git-154)
+

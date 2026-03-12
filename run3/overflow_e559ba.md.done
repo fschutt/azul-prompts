@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=34
+elapsed_secs=53
+
+--- AGENT OUTPUT ---
+The spec paragraph is a **note** about potential future extensions to `scrollbar-gutter` for overlay scrollbars — it contains no normative requirements. The `StyleScrollbarGutter` type and getter already exist in the codebase.
+
+Since this is purely a non-normative note ("There are known use cases... but no satisfactory design has been agreed to so far"), there is nothing to implement or annotate.
+
+**TAG**: `overflow:e559ba`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is a non-normative note about potential future extensions to `scrollbar-gutter` for overlay scrollbars; it contains no requirements to implement.

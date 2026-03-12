@@ -1,0 +1,11 @@
+action=IMPLEMENTED
+patches=1
+slot=13
+elapsed_secs=172
+
+--- AGENT OUTPUT ---
+Results:
+
+- **display-contents:2f80e6**: `NOT_APPLICABLE` — SVG non-rendered container elements cannot be un-boxed; Azul does not implement SVG rendering contexts.
+- **display-contents:18e3f2**: `NOT_APPLICABLE` — SVG text element context rules; Azul does not implement SVG text layout.
+- **display-contents:852a59**: `IMPLEMENTED` — **FILES**: `layout/src/solver3/layout_tree.rs` — Added replaced-element check so `display:contents` computes to `display:none` for `img`, `br`, `wbr`, `meter`, `progress`, `canvas`, `embed`, `object`, `audio`, `video`, `input`, `textarea`, `select`, and `VirtualView`.

@@ -1,0 +1,93 @@
+# Spec Paragraph Review: Display Property — group 27/229
+
+You are reviewing a CSS layout engine against 3 W3C spec paragraphs.
+Read the source files listed below, then check whether the code correctly
+implements what these paragraphs require.
+
+## Feature Context
+
+**Display Property** (id: `display-property`): Box generation and display types
+
+## Source Files to Read
+
+- `layout/src/solver3/layout_tree.rs` (2352 lines)
+- `css/src/props/layout/display.rs` (363 lines)
+- `core/src/dom.rs` (4615 lines)
+
+## Relevant Types
+
+- `css/src/props/layout/display.rs:11` — enum LayoutDisplay
+- `css/src/props/layout/display.rs:117` — enum LayoutFloat
+- `core/src/dom.rs:63` — enum InputType
+- `core/src/dom.rs:145` — struct TagId
+- `core/src/dom.rs:186` — struct ScrollTagId
+- `core/src/dom.rs:217` — enum ScrollbarOrientation
+- `core/src/dom.rs:226` — struct DomNodeHash
+- `core/src/dom.rs:240` — enum NodeType
+- `core/src/dom.rs:791` — enum FormattingContext
+- `core/src/dom.rs:867` — enum On
+- `core/src/dom.rs:952` — struct VirtualViewNode
+- `core/src/dom.rs:962` — enum IdOrClass
+- `core/src/dom.rs:1001` — struct AttributeNameValue
+- `core/src/dom.rs:1013` — enum AttributeType
+- `core/src/dom.rs:1262` — struct NodeData
+- `core/src/dom.rs:1342` — struct ComponentOrigin
+- `core/src/dom.rs:1394` — struct NodeDataExt
+- `core/src/dom.rs:1445` — struct DatasetMergeCallback
+- `core/src/dom.rs:1538` — enum TabIndex
+- `core/src/dom.rs:1593` — struct NodeFlags
+- `core/src/dom.rs:2619` — struct DomId
+- `core/src/dom.rs:2654` — struct DomNodeId
+- `core/src/dom.rs:2678` — struct Dom
+
+## Spec Paragraph 1 (tag: `display-property:2a8d62`)
+
+**Source**: 2. Inline Layout Model (from `css-inline-3.html`)
+**Section ID**: `model`
+**Matched keywords**: display, inline-level, inline box
+
+> Any block container (https://www.w3.org/TR/css-display-3/#block-container) that directly contains inline-level (https://www.w3.org/TR/css-display-3/#inline-level) content—​such as inline boxes (https://www.w3.org/TR/css-display-3/#inline-box) , atomic inlines (https://www.w3.org/TR/css-display-3/#atomic-inline) , and text sequences (https://www.w3.org/TR/css-display-3/#css-text-sequence) —​establishes an inline formatting context to lay out its contents using inline layout . The block container ’s content edges (https://www.w3.org/TR/css-box-3/#content-edge) form the containing block (https://www.w3.org/TR/css-display-3/#containing-block) for each of the inline-level boxes (https://www.w3.org/TR/css-display-3/#inline-level-box) participating in its inline formatting context .
+
+## Spec Paragraph 2 (tag: `display-property:447f4e`)
+
+**Source**: 4.2.2. Alignment Baseline Type: the alignment-baseline longhand (from `css-inline-3.html`)
+**Section ID**: `alignment-baseline-property`
+**Matched keywords**: display, inline-level, inline box
+
+> When performing baseline alignment (https://www.w3.org/TR/css-align-3/#baseline-alignment) , these values specify which baseline of the box is aligned to the corresponding baseline of its alignment context (https://www.w3.org/TR/css-align-3/#shared-alignment-context) . (In an inline formatting context , inline-level (https://www.w3.org/TR/css-display-3/#inline-level) box fragments (https://www.w3.org/TR/css-break-4/#box-fragment) and glyphs share an alignment context established by their parent inline box (https://www.w3.org/TR/css-display-3/#inline-box) fragment along its inline axis (https://www.w3.org/TR/css-writing-modes-4/#inline-axis) . For other formatting contexts (https://www.w3.org/TR/css-display-3/#formatting-context) , see CSS Box Alignment 3 § 9.2 Baseline Alignment Grouping (https://www.w3.org/TR/css-align-3/#baseline-terms) .) In SVG text layout, these values instead specify the baseline that is aligned to the SVG current text position .
+
+## Spec Paragraph 3 (tag: `display-property:a469a6`)
+
+**Source**: 2.1. Layout of Line Boxes (from `css-inline-3.html`)
+**Section ID**: `line-boxes`
+**Matched keywords**: display, inline-level, inline box
+
+> Line boxes are created as needed to hold inline-level (https://www.w3.org/TR/css-display-3/#inline-level) content within an inline formatting context . When an inline box (https://www.w3.org/TR/css-display-3/#inline-box) exceeds the logical width (https://www.w3.org/TR/css-writing-modes-4/#logical-width) of a line box , or contains a forced line break (https://www.w3.org/TR/css-text-3/#forced-line-break) , it is split (see CSS Text 3 § 5 Line Breaking and Word Boundaries (https://www.w3.org/TR/css-text-3/#line-breaking) ) into several fragments (https://www.w3.org/TR/css-break-3/#fragment) [CSS-BREAK-3] , which are partitioned across multiple line boxes . Like column boxes (https://www.w3.org/TR/css-multicol-1/#column-box) in multi-column layout (https://www.w3.org/TR/css-multicol-1/#multi-column-layout) [CSS-MULTICOL-1] , line boxes are fragmentation containers (https://www.w3.org/TR/css-break-4/#fragmentation-container) generated by their formatting context (https://www.w3.org/TR/css-display-3/#formatting-context) , and are not part of the CSS box tree (https://www.w3.org/TR/css-display-3/#box-tree) .
+
+**Full spec**: https://www.w3.org/TR/CSS22/visuren.html#display-prop, https://www.w3.org/TR/css-display-3/
+
+## Instructions
+
+1. Read the source files above
+2. For EACH spec paragraph, find the code that implements (or should implement) what it describes
+3. Check:
+   - Is the requirement from each paragraph implemented at all?
+   - If yes, does the implementation match the spec exactly?
+   - Are edge cases from the paragraphs handled?
+   - Are there TODO/FIXME/HACK comments near the relevant code?
+
+## Response Format
+
+For EACH paragraph, respond with:
+
+**PARAGRAPH N** (tag: `<tag>`):
+
+**IMPLEMENTED**: yes | partially | no
+
+**LOCATION**: file:line where this is (or should be) implemented
+
+**VERDICT**: `PASS` | `MINOR_ISSUES` | `NEEDS_CHANGES` | `NOT_IMPLEMENTED`
+
+**DETAILS**: Explain what the code does vs what the paragraph requires.
+Quote specific lines. If there are issues, describe the fix.
+

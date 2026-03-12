@@ -1,0 +1,42 @@
+From 8326355a0f112125a9ba5f8ef4b8bc81eb4809a7 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:37:44 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate writing mode support
+ for vertical/orthogonal flows
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index ceccaa37a..63263384c 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -420,6 +420,7 @@ impl IntrinsicSizes {
+ /// should proceed in horizontal or vertical mode. In horizontal mode, the
+ /// inline axis is horizontal (left-to-right or right-to-left) and the block
+ /// axis is vertical (top-to-bottom). In vertical modes, these are swapped.
++// +spec:block-formatting-context:9a4269 - vertical vs horizontal script classification
+ pub fn is_horizontal(writing_mode: LayoutWritingMode) -> bool {
+     matches!(writing_mode, LayoutWritingMode::HorizontalTb)
+ }
+@@ -439,6 +440,7 @@ pub fn is_horizontal(writing_mode: LayoutWritingMode) -> bool {
+ pub struct WritingModeContext {
+     pub writing_mode: LayoutWritingMode,
+     pub direction: StyleDirection,
++    // +spec:block-formatting-context:925cfe - text-orientation mixed/upright for horizontal scripts in vertical mode
+     pub text_orientation: StyleTextOrientation,
+ }
+ 
+@@ -464,6 +466,7 @@ impl WritingModeContext {
+     ///
+     /// In horizontal writing modes, inline size = width.
+     /// In vertical writing modes, inline size = height.
++    // +spec:block-formatting-context:bb9845 - orthogonal flows: inline/block axis mapping
+     pub fn inline_size_is_width(&self) -> bool {
+         self.is_horizontal()
+     }
+-- 
+2.39.5 (Apple Git-154)
+

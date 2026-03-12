@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=19
+elapsed_secs=159
+
+--- AGENT OUTPUT ---
+**bae97f** — `ANNOTATED` — `layout/src/text3/cache.rs` — `InlineBorderInfo::left_inset()`/`right_inset()` already assign start/end margins/borders/padding in visual order using `is_first_fragment`/`is_last_fragment`/`is_rtl` flags per CSS 2.2 §8.6.
+
+**ca8ceb** — `ANNOTATED` — `layout/src/solver3/fc.rs` — `has_margin_collapse_blocker()` already uses `main_start()`/`main_end()` which maps to block-start/block-end per writing mode, ensuring only block-axis margins collapse.

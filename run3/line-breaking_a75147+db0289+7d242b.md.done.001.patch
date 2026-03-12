@@ -1,0 +1,49 @@
+From 17995ee5adb7e4fcfc9a2cabe9a950e4b7b05126 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:23:40 +0100
+Subject: [PATCH] spec(line-breaking): annotate word-break and line-break
+ implementations
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark existing implementations of CSS Text 3 §5.2 word-break property
+(normal/break-all/keep-all) and §5.3 line-break property
+(loose/normal/strict/anywhere) with spec tags.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 10 +++-------
+ 1 file changed, 3 insertions(+), 7 deletions(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..407e1a583 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -8269,7 +8269,7 @@ fn is_cjk_cluster(cluster: &ShapedCluster) -> bool {
+     cluster.text.chars().any(is_cjk_character)
+ }
+ 
+-// §5.2 word-break property: break opportunity logic
++// +spec:line-breaking:a75147 - word-break property: normal (CJK breaks), break-all (every cluster), keep-all (suppress CJK breaks)
+ fn is_break_opportunity_with_word_break(item: &ShapedItem, word_break: WordBreak, hyphens: Hyphens) -> bool {
+     // Break after spaces or explicit break items (always, regardless of word-break).
+     if is_word_separator(item) {
+@@ -8312,12 +8312,8 @@ fn is_break_opportunity_with_word_break(item: &ShapedItem, word_break: WordBreak
+     }
+ }
+ 
+-// CSS Text Level 3 §5.3: Determines whether a break opportunity before a character is
+-// allowed based on the line-break strictness level. The spec defines:
+-// - strict: forbids breaks before small kana (class CJ), CJK hyphens, and certain punctuation
+-// - normal: allows breaks before small kana (CJ); allows CJK hyphen breaks for CJK writing systems
+-// - loose: additionally allows breaks before hyphens U+2010/U+2013 after ID-class chars
+-// - anywhere: allows soft wrap around every typographic character unit
++// +spec:line-breaking:db0289 - line-break strictness: anywhere allows soft wrap around every typographic character unit
++// +spec:line-breaking:7d242b - line-break strictness levels: loose/normal/strict/anywhere with CJK punctuation rules
+ fn is_cjk_break_allowed_by_strictness(
+     ch: char,
+     _prev_ch: Option<char>,
+-- 
+2.39.5 (Apple Git-154)
+

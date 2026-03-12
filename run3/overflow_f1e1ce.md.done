@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=223
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:f1e1ce`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The codebase already handles overflow:auto/scroll with scrollbars and applies relative positioning offsets; annotated the primary site where relative positioning shifts may cause overflow in scroll containers.

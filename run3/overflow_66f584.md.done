@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=21
+elapsed_secs=136
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:66f584`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The paragraph describes fixed/auto table layout algorithms; the overflow-relevant sentence (cells use overflow to clip) is already handled by the general overflow mechanism, so added a marker comment at the fixed table layout function.

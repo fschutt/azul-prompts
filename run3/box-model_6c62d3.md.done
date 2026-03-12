@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=25
+elapsed_secs=113
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:6c62d3`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/glyphs.rs`
+- **DESCRIPTION**: The inline box split behavior (suppressing margins/borders/padding at split points) is already fully implemented via `InlineBorderInfo.is_first_fragment`/`is_last_fragment` flags and post-processing in `glyphs.rs`; added spec marker comment.

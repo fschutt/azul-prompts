@@ -1,0 +1,26 @@
+From 4489b88b765cff23263bd8cbe9afe547673dbb85 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:05:33 +0100
+Subject: [PATCH] spec(display-property): annotate BFC dispatch for normal
+ flow/floats/relative comparison
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..1ad2c761d 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -957,6 +957,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+     // Track if we have any actual content (non-empty blocks)
+     let mut has_content = false;
+ 
++    // +spec:display-property:9f6e18 - BFC dispatches normal flow, floats, and relative positioning (CSS 2.2 §9.8)
+     let pos_children = tree.children(node_index).to_vec();
+     for &child_index in &pos_children {
+         let child_node = tree.get(child_index).ok_or(LayoutError::InvalidTree)?;
+-- 
+2.39.5 (Apple Git-154)
+

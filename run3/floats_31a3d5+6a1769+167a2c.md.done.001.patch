@@ -1,0 +1,35 @@
+From b9b06436589e16c90fc98db4beab0545bc81eb1b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:08:20 +0100
+Subject: [PATCH] spec(floats): annotate clearance computation and float
+ positioning rules
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..33ef0aab7 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -285,6 +285,7 @@ impl FloatingContext {
+         (available_cross_start, available_cross_end)
+     }
+ 
++    // +spec:floats:31a3d5 - Clearance computation: places border edge even with bottom outer edge of lowest float to be cleared
+     /// Returns the main-axis offset needed to be clear of floats of the given type.
+     // (clearance = amount to place border edge even with bottom outer edge of lowest
+     // float to be cleared); clearance can be negative per spec example 2
+@@ -646,6 +647,8 @@ fn resolve_explicit_dimension_height<T: ParsedFontTrait>(
+         .unwrap_or((None, false))
+ }
+ 
++// +spec:floats:167a2c - Float positioning rules (CSS 2.2 § 9.5.1): left/right/none, precise placement constraints
++// +spec:floats:6a1769 - Float shortens line boxes, margins never collapse, stacking order
+ /// Position a float within a BFC, considering existing floats.
+ /// Returns the LogicalRect (margin box) for the float.
+ fn position_float(
+-- 
+2.39.5 (Apple Git-154)
+

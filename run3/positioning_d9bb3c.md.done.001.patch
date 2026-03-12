@@ -1,0 +1,25 @@
+From c52e972213a723c066abc02a5941e6e2d41ee9b4 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:43:21 +0100
+Subject: [PATCH] spec(positioning): annotate hypothetical position guess for
+ abspos elements
+
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..95f65bde4 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -273,6 +273,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             let mut used_margin_bottom = if margin_auto.bottom { 0.0 } else { margin_bottom_val };
+ 
+             if top_is_auto && height_is_auto && bottom_is_auto {
++                // +spec:positioning:d9bb3c - hypothetical position: UA may guess static position rather than fully computing hypothetical box
+                 // All three auto: set top to static position, height from content, solve for bottom
+                 final_pos.y = static_pos.y;
+             } else if !top_is_auto && !height_is_auto && !bottom_is_auto {
+-- 
+2.39.5 (Apple Git-154)
+

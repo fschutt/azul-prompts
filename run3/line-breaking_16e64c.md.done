@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=27
+elapsed_secs=127
+
+--- AGENT OUTPUT ---
+- **TAG**: `line-breaking:16e64c`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: The spec paragraph is an introductory statement about CSS providing controls for soft wrap opportunities; the codebase already handles this via `convert_items_to_nodes` which inserts Penalty nodes at break opportunities, with CSS properties (`word-break`, `overflow-wrap`, `line-break`) defined and threaded through `UnifiedConstraints`.

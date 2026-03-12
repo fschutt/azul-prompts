@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=19
+elapsed_secs=297
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:09a1bb`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The text-orientation property (mixed/upright/sideways) for vertical writing modes is already read and passed to the text engine at `fc.rs:2887`; added spec marker comment.

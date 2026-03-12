@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=117
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:10af51`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The `find_absolute_containing_block_rect` function already correctly walks up the parent chain to find the nearest positioned ancestor (non-static) as the containing block for absolutely positioned elements, falling back to the viewport if none exists.

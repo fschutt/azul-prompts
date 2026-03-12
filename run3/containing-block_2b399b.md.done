@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=37
+elapsed_secs=133
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:2b399b`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Marked existing `text-combine-upright: digits` implementation which combines ASCII digit sequences in vertical text, with box boundaries implicitly handled by text run segmentation.

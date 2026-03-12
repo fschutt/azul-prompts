@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=20
+elapsed_secs=246
+
+--- AGENT OUTPUT ---
+- **TAG**: `width-calculation:d87ca4`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: The `is_replaced` branch at line 1260 already correctly returns `intrinsic.max_content_width` for replaced elements with `width: auto`, which fires before the absolute-positioning branch, matching the spec requirement that absolutely positioned replaced elements with auto width/height use their intrinsic width.

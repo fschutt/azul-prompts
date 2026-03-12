@@ -1,0 +1,26 @@
+From 6c73c4194cf68bbef31fe62349c34e227fd2731c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:37:08 +0100
+Subject: [PATCH] spec(containing-block): annotate initial-letter block-axis
+ positioning
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index fe045ada7..251b679fa 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -7651,6 +7651,7 @@ pub fn layout_initial_letter(
+     const LETTER_GAP: f32 = 4.0;
+     let letter_width = (letter_width_raw + LETTER_GAP).min(content_box_width);
+ 
++    // +spec:containing-block:67fd99 - block-axis positioning: size >= sink shifts by (sink-1)*line_height toward block-end
+     // The actual exclusion height accounts for the sink value.
+     // sink == size means the letter is fully dropped (classic drop cap).
+     // sink < size means part of the letter rises above the first line (raised cap).
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,26 @@
+From 8e807ed7ffe7e0215823e5c8b2e1a6dc0746d73f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:47:34 +0100
+Subject: [PATCH] spec(table-layout): annotate layout-internal display type
+ mapping
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..f02569cb7 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2307,6 +2307,7 @@ fn determine_formatting_context_for_display(
+             }
+         }
+         LayoutDisplay::InlineBlock => FormattingContext::InlineBlock,
++        // +spec:table-layout:3ee121 - layout-internal display types map to table formatting context
+         LayoutDisplay::Table | LayoutDisplay::InlineTable => FormattingContext::Table,
+         LayoutDisplay::TableRowGroup
+         | LayoutDisplay::TableHeaderGroup
+-- 
+2.39.5 (Apple Git-154)
+

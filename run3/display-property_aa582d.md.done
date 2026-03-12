@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=18
+elapsed_secs=150
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:aa582d`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: The glossary definitions (inline-level, block-level, atomic inline, block container) are already correctly implemented in `determine_formatting_context_for_display` which maps each `LayoutDisplay` variant to the appropriate `FormattingContext`, and in `LayoutDisplay::is_inline_level()` which classifies inline-level boxes; added marker comment at the primary implementation site.

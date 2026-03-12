@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=10
+elapsed_secs=166
+
+--- AGENT OUTPUT ---
+- **display-property:98fa8e** — `ANNOTATED` — `layout/src/solver3/fc.rs` — alignment-baseline values for inline-level box alignment in IFC, implemented via vertical-align shorthand mapping at fc.rs:2861-2889.
+- **display-property:1f71ad** — `ANNOTATED` — `layout/src/solver3/fc.rs` — baseline-shift + alignment-baseline longhands covered by vertical-align; SVG legacy aliases (text-before-edge/text-after-edge) not applicable to this engine.
+- **display-property:89dd7b** — `ANNOTATED` — `layout/src/solver3/fc.rs` — line-relative shift values (top/center/bottom) mapped to VerticalAlign::Top/Middle/Bottom; aligned subtree concept handled by text3 line box layout.

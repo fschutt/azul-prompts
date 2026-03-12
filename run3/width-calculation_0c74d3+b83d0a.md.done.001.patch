@@ -1,0 +1,29 @@
+From 20cf27dac38755dfb80ff92ff47bfbf36ae574db Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:54:56 +0100
+Subject: [PATCH] spec(width-calculation): annotate min/max-content width
+ fields with spec tags
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index df3fb6ed8..0727a71ed 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -387,8 +387,10 @@ pub use azul_css::props::layout::{LayoutClear, LayoutFloat};
+ /// without knowledge of the final containing block size.
+ #[derive(Debug, Clone, Copy, Default)]
+ pub struct IntrinsicSizes {
++    // +spec:width-calculation:b83d0a - min-content width ("preferred minimum width" in CSS2.1§10.3.5)
+     /// §2.1 min-content inline size: inline size fitting contents if all soft wraps taken.
+     pub min_content_width: f32,
++    // +spec:width-calculation:0c74d3 - max-content width ("preferred width" in CSS2.1§10.3.5)
+     /// §2.1 max-content inline size: narrowest inline size if no soft wraps taken.
+     pub max_content_width: f32,
+     /// The width specified by CSS properties, if any.
+-- 
+2.39.5 (Apple Git-154)
+

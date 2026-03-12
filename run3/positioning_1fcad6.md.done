@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=18
+elapsed_secs=193
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:1fcad6`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The bidi-aware inline box fragment margin/border/padding assignment (visual order, direction-dependent edge suppression, box-decoration-break override) is already correctly implemented in `InlineBorderInfo` with `is_first_fragment`/`is_last_fragment`/`is_rtl` fields and corresponding `left_inset()`/`right_inset()` methods.

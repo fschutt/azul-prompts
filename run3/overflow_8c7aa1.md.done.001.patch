@@ -1,0 +1,27 @@
+From ac9879a8725d793041cc90b97b4b877e59172cde Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:14:04 +0100
+Subject: [PATCH] spec(overflow): annotate initial scroll position
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/managers/scroll_state.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/managers/scroll_state.rs b/layout/src/managers/scroll_state.rs
+index aa6a5a81a..6410cf151 100644
+--- a/layout/src/managers/scroll_state.rs
++++ b/layout/src/managers/scroll_state.rs
+@@ -792,7 +792,7 @@ impl ScrollManager {
+             // Re-clamp current offset to new bounds
+             existing.current_offset = existing.clamp(existing.current_offset);
+         } else {
+-            // New scrollable node
++            // +spec:overflow:8c7aa1 - initial scroll position is zero (scroll origin for LTR/TTB)
+             self.states.insert(
+                 key,
+                 AnimatedScrollState {
+-- 
+2.39.5 (Apple Git-154)
+

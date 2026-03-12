@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=41
+elapsed_secs=97
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:631a4c`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Scroll containers (overflow: scroll/auto/hidden) already correctly establish BFC at `fc.rs:2571-2587`; added marker comment.

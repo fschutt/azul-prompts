@@ -1,0 +1,26 @@
+From d24fa543a364ce72a9fc6428125af4aa39c5fb0b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:40:45 +0100
+Subject: [PATCH] spec(floats): annotate initial-letter float clearing
+ requirement
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index fe045ada7..e44137d90 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3037,6 +3037,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+ 
+     // If initial-letter is set, compute the drop cap exclusion area and add it
+     // to the shape exclusions so that text wraps around the enlarged letter.
++    // +spec:floats:c5e23f - floats in subsequent lines adjacent to a sunk initial letter must clear it
+     if let Some(ref il) = initial_letter {
+         let computed_line_height = line_height_value.inner.normalized() * font_size;
+         let (letter_w, letter_h) = layout_initial_letter(
+-- 
+2.39.5 (Apple Git-154)
+

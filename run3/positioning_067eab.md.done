@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=10
+elapsed_secs=104
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:067eab`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Containing block determination for static/relative (formatting context), fixed (viewport), and absolute (nearest positioned ancestor's padding-box) is already correctly implemented; added spec marker at the primary branch point.

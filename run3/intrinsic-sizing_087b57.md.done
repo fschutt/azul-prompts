@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=47
+elapsed_secs=159
+
+--- AGENT OUTPUT ---
+- **TAG**: `intrinsic-sizing:087b57`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`, `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Both abspos automatic size (fit-content/shrink-to-fit at sizing.rs:1281) and auto margin resolution (margins→0 when inset is auto at positioning.rs:423) are already correctly implemented; added marker comments.

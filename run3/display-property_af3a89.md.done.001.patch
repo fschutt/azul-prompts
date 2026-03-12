@@ -1,0 +1,26 @@
+From 9e1ea2caa6a1a59e6c08193f28f700d747770d02 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:32:33 +0100
+Subject: [PATCH] spec(display-property): annotate baseline field for
+ inline-level box alignment
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..36cc51385 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -418,6 +418,7 @@ pub struct LayoutNode {
+     /// Cached intrinsic sizes (min-content, max-content, etc.)
+     /// (16 accesses — sizing pass only)
+     pub intrinsic_sizes: Option<IntrinsicSizes>,
++    // +spec:display-property:af3a89 - alignment baseline for inline-level boxes
+     /// The baseline of this box, if applicable, measured from its content-box top edge.
+     /// (14 accesses — IFC/table alignment)
+     pub baseline: Option<f32>,
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,16 @@
+action=COMPLETED
+patches=0
+slot=4
+elapsed_secs=63
+
+--- AGENT OUTPUT ---
+The spec paragraph is:
+
+> See also earlier list of changes covering the 2020 and 2019 Working Drafts prior to that Candidate Recommendation and the Disposition of Comments covering all comments between 2013 and 2020.
+
+This is from the "Older Changes" section of `css-text-3.html`, section ID `old-changes`. It's a meta-reference to a changelog — it contains no normative requirements, no positioning behavior, no CSS property definitions. It was matched to "positioning" only because the keyword appeared somewhere in the surrounding text.
+
+**TAG**: `positioning:1e5c69`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is spec metadata (a changelog cross-reference from css-text-3's "Older Changes" section) with no normative requirements to implement.

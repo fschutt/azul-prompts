@@ -1,0 +1,16 @@
+action=COMPLETED
+patches=0
+slot=11
+elapsed_secs=135
+
+--- AGENT OUTPUT ---
+This spec paragraph describes **overflow propagation from the root/body element to the viewport**. This is a UA-level concern about how the browser's viewport scrollbar behavior is determined from CSS overflow properties on the root (`<html>`) and `<body>` elements.
+
+In the azul codebase, the layout engine doesn't parse HTML documents with `<html>` and `<body>` element semantics — it works on a `StyledDom` with generic nodes. There's no concept of "root element is an HTML html element whose child is a body element" in this layout engine. The viewport scrolling behavior is handled at the application/window level, not derived from CSS overflow propagation rules for HTML document structure.
+
+This spec paragraph is about **UA viewport behavior for HTML documents**, which doesn't apply to azul's layout model (azul is a desktop UI toolkit, not a browser rendering HTML documents with html/body elements).
+
+**TAG**: `overflow:3f7197`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes overflow propagation from HTML `<html>`/`<body>` elements to the browser viewport, which doesn't apply to azul's desktop UI toolkit model (no html/body element semantics, no UA viewport scrollbar propagation).

@@ -1,0 +1,43 @@
+From 3b4afc77961925982546ef84703431ea6bb95ca8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:16:48 +0100
+Subject: [PATCH] spec(floats): annotate clearance and clear-on-floats
+ implementation
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark existing implementations of CSS 2.2 § 9.5.2 clearance computation,
+negative clearance handling, and constraint #10 (clear on floating elements).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..b27eee6df 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -286,8 +286,8 @@ impl FloatingContext {
+     }
+ 
+     /// Returns the main-axis offset needed to be clear of floats of the given type.
+-    // (clearance = amount to place border edge even with bottom outer edge of lowest
+-    // float to be cleared); clearance can be negative per spec example 2
++    // +spec:floats:054a1e - Clearance computation: positions border edge below bottom outer edge of cleared floats
++    // +spec:floats:cb984c - Clearance can be negative per spec example 2; inhibits margin collapsing
+     pub fn clearance_offset(
+         &self,
+         clear: LayoutClear,
+@@ -995,6 +995,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+                 let child_node = tree.get(child_index).ok_or(LayoutError::InvalidTree)?;
+                 let float_margin = &child_node.box_props.margin;
+ 
++                // +spec:floats:7adb9d - Clear on floats: constraint #10, top outer edge must be below earlier cleared floats
+                 let float_clear = get_clear_property(ctx.styled_dom, Some(node_id));
+                 let float_y = if float_clear != LayoutClear::None {
+                     float_context.clearance_offset(float_clear, main_pen + last_margin_bottom, writing_mode)
+-- 
+2.39.5 (Apple Git-154)
+

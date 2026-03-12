@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=34
+elapsed_secs=123
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:7665cb`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Bidi visual run splitting of inline boxes is already implemented via `unicode_bidi` crate in the Stage 2 Bidi Reordering pipeline; added marker comment.

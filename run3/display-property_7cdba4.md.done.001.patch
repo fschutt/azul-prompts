@@ -1,0 +1,26 @@
+From 52f8c46610cebbde115fb7e044829e66f041f8f5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:05:23 +0100
+Subject: [PATCH] spec(display-property): annotate static-position rectangle
+ for abspos elements
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/cache.rs b/layout/src/solver3/cache.rs
+index 686173aa9..5b2da8429 100644
+--- a/layout/src/solver3/cache.rs
++++ b/layout/src/solver3/cache.rs
+@@ -1535,6 +1535,7 @@ fn process_out_of_flow_children<T: ParsedFontTrait>(
+             continue;
+         }
+ 
++        // +spec:display-property:7cdba4 - static-position rectangle defaults to parent content-box origin
+         // Set static position to parent's content-box origin
+         super::pos_set(calculated_positions, child_index, self_content_box_pos);
+ 
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,26 @@
+From dcf4944e2509bb2198fb3f86545b9d6879261a98 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:06:15 +0100
+Subject: [PATCH] spec(display-property): annotate baseline-source default
+ behavior
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..0a0064b15 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2415,6 +2415,7 @@ fn layout_ifc<T: ParsedFontTrait>(
+         }
+ 
+         // Extract the overall size and baseline for the IFC root.
++        // +spec:display-property:a63b8f - baseline-source defaults to auto (last baseline for inline-block/IFC)
+         output.overflow_size = LogicalSize::new(frag_bounds.width, frag_bounds.height);
+         output.baseline = main_frag.last_baseline();
+         node.baseline = output.baseline;
+-- 
+2.39.5 (Apple Git-154)
+

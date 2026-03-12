@@ -1,0 +1,26 @@
+From cc606bcfadd3d4dc503efc107f8f4edd9dd11da9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:26:10 +0100
+Subject: [PATCH] spec(containing-block): annotate text-align line box
+ alignment
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..a10dee6b8 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7057,6 +7057,7 @@ fn try_hyphenate_word_cluster<T: ParsedFontTrait>(
+ /// - \u274c MISSING: `<length>`, `<percentage>` values for custom offset
+ ///
+ /// ### \u00a7 2.2.1 Text Alignment (text-align)
++/// +spec:containing-block:8d5146 - text-align aligns within line box, not viewport/containing block
+ /// \u2705 IMPLEMENTED:
+ /// - `left`, `right`, `center`: Physical alignment
+ /// - `start`, `end`: Logical alignment (respects direction: ltr/rtl)
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=24
+elapsed_secs=115
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:355ee4`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The containing block for abspos/fixed elements is already correctly implemented — `find_absolute_containing_block_rect` returns the padding-box of the nearest positioned ancestor, falling back to the viewport (initial containing block).

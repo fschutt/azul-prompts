@@ -1,0 +1,19 @@
+action=COMPLETED
+patches=0
+slot=29
+elapsed_secs=85
+
+--- AGENT OUTPUT ---
+All three paragraphs describe features not implemented in this codebase:
+
+- **349ca3**: An editorial/spec-process note about where to draft `baseline-shift` line-relative values. Not a normative requirement to implement.
+- **790ce4**: Describes drop initials (`initial-letter` CSS property) — a CSS Inline 3 feature not present in this engine.
+- **e530fe**: A note about UA responsibility for choosing font baseline tables — this is font-engine-level behavior (handled by the font backend, not the layout solver).
+
+All three are either spec metadata/editorial notes or describe features that belong to font rendering internals (not the layout solver). The baseline-shift and drop-cap features are CSS Inline Level 3 features that don't exist in this codebase and are beyond the scope of adding a simple marker.
+
+**font-metrics:349ca3** — `NOT_APPLICABLE` — Editorial note about spec organization of baseline-shift values; no normative requirement to implement.
+
+**font-metrics:790ce4** — `NOT_APPLICABLE` — Defines drop initials (initial-letter property), a CSS Inline 3 feature not present in this engine.
+
+**font-metrics:e530fe** — `NOT_APPLICABLE` — Note about UA font baseline table selection; this is font-backend responsibility, not layout solver logic.

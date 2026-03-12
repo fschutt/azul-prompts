@@ -1,0 +1,43 @@
+From e268455004cec979f06fab14d3deafe677c50571 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:14:36 +0100
+Subject: [PATCH] spec(overflow): annotate overflow spec paragraphs
+
+- Mark text-overflow ellipsis RTL/LTR direction behavior (7807b1) at
+  display_list.rs where text overflow handling is TODO
+- Mark CSS Overflow 3 module scope (647a7b) at LayoutOverflow enum
+  definition where all overflow variants are implemented
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/layout/overflow.rs   | 1 +
+ layout/src/solver3/display_list.rs | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/css/src/props/layout/overflow.rs b/css/src/props/layout/overflow.rs
+index 7c5941ded..f24e6783c 100644
+--- a/css/src/props/layout/overflow.rs
++++ b/css/src/props/layout/overflow.rs
+@@ -5,6 +5,7 @@ use crate::corety::AzString;
+ 
+ use crate::props::formatter::PrintAsCssValue;
+ 
++// +spec:overflow:647a7b - overflow property (visible/hidden/clip/scroll/auto), overflow-clip-margin, text-overflow defined in CSS Overflow 3
+ /// Represents an `overflow-x` or `overflow-y` property.
+ ///
+ /// Determines what to do when content overflows an element's box.
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..dfec4ee5a 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -3334,6 +3334,7 @@ where
+         // TODO: Handle z-index within inline content (e.g. background images)
+         // NOTE: Text decorations (underline, strikethrough, overline) are handled in push_text_layout_to_display_list
+         // TODO: Text shadows not yet implemented
++        // +spec:overflow:7807b1 - text-overflow ellipsis side depends on direction (RTL clips left, LTR clips right); not yet implemented
+         // TODO: Handle text overflowing (based on container_rect and overflow behavior)
+ 
+         // Calculate actual content bounds from the layout
+-- 
+2.39.5 (Apple Git-154)
+

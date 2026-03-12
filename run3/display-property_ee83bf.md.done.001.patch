@@ -1,0 +1,25 @@
+From 489aeb88c67bdb6f260f127874d049620a29e964 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:34:57 +0100
+Subject: [PATCH] spec(display-property): annotate anonymous box generation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..6d37eca65 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1343,6 +1343,7 @@ impl LayoutTreeBuilder {
+     /// "In this process, inline-level boxes are wrapped in anonymous boxes as needed
+     /// to satisfy the constraints of the table model."
+     ///
++    // +spec:display-property:ee83bf - Anonymous box generation: boxes not associated with elements, inheriting through box tree parentage
+     /// Helper to create an anonymous node in the tree.
+     /// Anonymous boxes don't have a corresponding DOM node and are used to enforce
+     /// the CSS box model structure (e.g., wrapping inline content in blocks,
+-- 
+2.39.5 (Apple Git-154)
+

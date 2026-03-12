@@ -1,0 +1,12 @@
+action=COMPLETED
+patches=0
+slot=46
+elapsed_secs=65
+
+--- AGENT OUTPUT ---
+The spec paragraph `overflow:ba7484` is from the "Informative References" section of `css-display-3.html`. It contains only a property index table and bibliographic references to other specs — no normative requirements to implement.
+
+- **TAG**: `overflow:ba7484`
+- **ACTION**: `NOT_APPLICABLE`
+- **FILES**: none
+- **DESCRIPTION**: This paragraph is spec metadata (informative references and property index), not a normative requirement.

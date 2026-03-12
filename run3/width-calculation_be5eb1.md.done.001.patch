@@ -1,0 +1,26 @@
+From 8d5ae507f791be0f3c2c2c510cddc53c81735d5d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:21:15 +0100
+Subject: [PATCH] spec(width-calculation): annotate auto height as infinite
+ available block space
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 8eae7dcbf..d181e1b27 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1397,6 +1397,7 @@ pub fn calculate_used_size_for_node(
+     // Percentage values for `height` are resolved against the containing block's height.
+     let resolved_height = match css_height.unwrap_or_default() {
+         LayoutHeight::Auto => {
++            // +spec:width-calculation:be5eb1 - auto height means available block space is infinite (unconstrained)
+             // For 'auto' height, we initially use the intrinsic content height.
+             // For block containers, this will be updated later in the layout process
+             // after the children's heights are known.
+-- 
+2.39.5 (Apple Git-154)
+

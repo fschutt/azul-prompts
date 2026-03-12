@@ -1,0 +1,26 @@
+From 5d04555645babea1458608258db49a5c6286c68f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 20:03:33 +0100
+Subject: [PATCH] spec(writing-modes): annotate abspos auto margin handling in
+ inline axis
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..384ea9fed 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -387,6 +387,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                     let right = right_val.unwrap();
+                     let remaining = cb_width - left - border_box_width - right;
+ 
++                    // +spec:writing-modes:9c3b40 - abspos auto margins: if negative remaining in inline axis, start margin=0, end margin gets remainder
+                     if margin_left_auto && margin_right_auto {
+                         // Both margins auto: equal values unless negative
+                         let each_margin = remaining / 2.0;
+-- 
+2.39.5 (Apple Git-154)
+

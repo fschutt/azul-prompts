@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=35
+elapsed_secs=75
+
+--- AGENT OUTPUT ---
+The spec paragraph is a **Note** (advisory, non-normative) saying that `text-indent` inherits and affects descendant `inline-block` elements, so authors should set `text-indent: 0` on `inline-block` elements. This is advice to CSS authors, not a requirement for the layout engine to implement — CSS inheritance is a general mechanism that already works as described.
+
+This paragraph doesn't require any layout engine behavior change. It's a non-normative note about how inheritance interacts with `display: inline-block`. The `text-indent` property is already implemented in the codebase (as seen in `fc.rs` and `knuth_plass.rs`), and CSS inheritance is handled by the styled DOM layer.
+
+**TAG**: `display-property:f23538`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is a non-normative spec note advising CSS authors to reset `text-indent` on `inline-block` elements; it describes no implementable layout engine behavior beyond standard CSS inheritance which already works.

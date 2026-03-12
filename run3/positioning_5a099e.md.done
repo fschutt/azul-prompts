@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=26
+elapsed_secs=105
+
+--- AGENT OUTPUT ---
+**TAG**: `positioning:5a099e`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/positioning.rs`
+**DESCRIPTION**: The spec note about negative offsets causing overlapping is inherently supported by the existing relative positioning implementation which applies delta offsets without clamping.

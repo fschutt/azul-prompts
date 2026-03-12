@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=29
+elapsed_secs=224
+
+--- AGENT OUTPUT ---
+**TAG**: `writing-modes:8a888b`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/fc.rs`
+**DESCRIPTION**: The line box's inline base direction is already derived from the containing block's `direction` property at fc.rs:2896; the `unicode-bidi: plaintext` exception requires full BiDi algorithm support not yet in scope.

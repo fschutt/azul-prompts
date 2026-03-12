@@ -1,0 +1,26 @@
+From 0e4cd2a17c1751c4005f3a2610f20702b1bb2534 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:45:49 +0100
+Subject: [PATCH] spec(table-layout): annotate padding exclusion for table
+ internal elements
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..0e6527fd4 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1854,6 +1854,7 @@ fn collect_box_props(
+         left: to_pixel_value(padding_left_mv),
+     };
+ 
++    // +spec:table-layout:038f9d - padding does not apply to table-row-group, table-header-group, table-footer-group, table-row, table-column-group, table-column
+     // Non-cell internal table elements (rows, row groups, columns, column groups) do not have padding.
+     let unresolved_padding = match get_display_type(styled_dom, dom_id) {
+         LayoutDisplay::TableRow
+-- 
+2.39.5 (Apple Git-154)
+

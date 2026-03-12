@@ -1,0 +1,10 @@
+action=FIXED
+patches=1
+slot=39
+elapsed_secs=218
+
+--- AGENT OUTPUT ---
+**TAG**: `replaced-elements:7d8ba8`
+**ACTION**: `FIXED`
+**FILES**: `layout/src/solver3/positioning.rs`
+**DESCRIPTION**: Fixed absolutely positioned replaced elements (images, virtual views) to have their width/height determined first as intrinsic values per §10.6.5/§10.3.8, preventing the constraint equation from overriding intrinsic dimensions when `height: auto` or `width: auto` with both offsets specified.

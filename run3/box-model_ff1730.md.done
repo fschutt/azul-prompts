@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=47
+elapsed_secs=94
+
+--- AGENT OUTPUT ---
+**TAG**: `box-model:ff1730`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/geometry.rs`
+**DESCRIPTION**: The spec paragraph is an introductory statement that margin properties apply to both continuous and paged media; the codebase already supports both via `UnresolvedMargin` used in continuous layout and `paged_layout.rs` for paged media, so a marker comment was added at the core margin type.

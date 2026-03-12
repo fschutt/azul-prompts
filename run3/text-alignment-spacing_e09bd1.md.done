@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=153
+
+--- AGENT OUTPUT ---
+**TAG**: `text-alignment-spacing:e09bd1`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: Justification extra space is already correctly applied in addition to letter-spacing/word-spacing at lines 7456-7473, with word justification space distributed at word separators (same rules as word-spacing) and character justification space distributed between characters (same rules as letter-spacing).

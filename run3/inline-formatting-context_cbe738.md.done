@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=45
+elapsed_secs=171
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-formatting-context:cbe738`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Text-orientation property with Mixed/Upright/Sideways variants is already implemented and wired into text layout; added marker at the conversion site in `fc.rs:2904`.

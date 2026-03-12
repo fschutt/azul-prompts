@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=19
+elapsed_secs=102
+
+--- AGENT OUTPUT ---
+**floats:7e4ad6** — `ANNOTATED` — `layout/src/solver3/fc.rs` — `clearance_offset()` correctly checks only floats in the same BFC, matching spec requirement that clear ignores floats in other BFCs.
+
+**floats:148ee6** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Clearance application at line ~1191 pushes `main_pen` below floats and inhibits margin collapsing, matching spec's "pushed down" with clearance behavior.
+
+**floats:32e45d** — `ANNOTATED` — `layout/src/solver3/fc.rs` — `clearance_offset()` handles `LayoutClear::Right` at line 300, causing sibling content to flow below right floats as spec requires.

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=14
+elapsed_secs=146
+
+--- AGENT OUTPUT ---
+**TAG**: `box-model:2da091`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/positioning.rs`
+**DESCRIPTION**: The code already correctly resolves auto margins to zero when any inset property is auto in abspos layout — annotated the horizontal axis branch (line 423) where this is most explicit; the vertical axis (lines 272-273) uses the same pattern by defaulting auto margins to 0 before the constraint-solving branches.

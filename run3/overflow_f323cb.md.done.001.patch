@@ -1,0 +1,25 @@
+From c7b1cf4973316c753daab01e5fd8da2f77d1b559 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 11 Mar 2026 13:36:23 +0100
+Subject: [PATCH] spec(overflow): annotate abspos auto-inset alignment
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..2a8800890 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -420,6 +420,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                         }
+                     }
+                 } else {
++                    // +spec:overflow:f323cb - auto inset: align margin box to stronger inset edge (may overflow CB)
+                     // Set auto margins to 0, apply six rules
+                     let m_left = if margin_left_auto { 0.0 } else { margin_left };
+                     let m_right = if margin_right_auto { 0.0 } else { margin_right };
+-- 
+2.39.5 (Apple Git-154)
+

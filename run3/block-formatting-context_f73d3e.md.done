@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=40
+elapsed_secs=137
+
+--- AGENT OUTPUT ---
+- **TAG**: `block-formatting-context:f73d3e`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: BFC root growing to contain floats is implemented at line 2086 (`is_bfc_root` check expanding `content_box_height`), and float isolation (no protrusion from outside) is handled by the `avoids_floats` logic at line 1471 which prevents new-BFC boxes from overlapping floats.

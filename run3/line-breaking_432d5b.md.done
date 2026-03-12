@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=127
+
+--- AGENT OUTPUT ---
+- **TAG**: `line-breaking:432d5b`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The `hyphens` property is fully implemented — `None` suppresses soft hyphen breaks, `Manual` allows them, `Auto` adds automatic hyphenation — so I added a spec marker at the primary break-opportunity check site.

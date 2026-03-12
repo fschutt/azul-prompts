@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=8
+elapsed_secs=106
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:1f38b2`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: The spec requirement that `display: none` creates no box at all is already correctly implemented — children with `display: none` are filtered out of the layout tree entirely at line 957.

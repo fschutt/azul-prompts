@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=46
+elapsed_secs=107
+
+--- AGENT OUTPUT ---
+**TAG**: `containing-block:d0f92d` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/solver3/positioning.rs` | **DESCRIPTION**: `find_absolute_containing_block_rect` correctly walks ancestors for nearest positioned one, falling back to initial containing block (viewport).
+
+**TAG**: `containing-block:df8387` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/solver3/positioning.rs` | **DESCRIPTION**: `position_out_of_flow_elements` correctly uses viewport as containing block for fixed-position elements.

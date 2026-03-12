@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=24
+elapsed_secs=135
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-block:6e7dd9`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The spec requirement (non-tailorable Unicode line breaking controls take precedence over atomic inline break rules) was already correctly implemented with `is_break_suppressing_control()` and `is_break_forcing_control()` at line 8222; added the spec tag marker.

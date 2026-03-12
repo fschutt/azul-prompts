@@ -1,0 +1,15 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=191
+
+--- AGENT OUTPUT ---
+**TAG**: `text-alignment-spacing:71314a`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: Script category justification dispatch (inter-word, inter-character, kashida for cursive) already correctly implemented in `calculate_justification_spacing`.
+
+**TAG**: `text-alignment-spacing:c8a926`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: Text processing order (shaping → letter/word-spacing → justification → alignment) already correctly implemented in `position_one_line`.

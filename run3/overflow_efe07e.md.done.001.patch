@@ -1,0 +1,81 @@
+From 163bd2ee2cec379acb4458739eb9b53d8fded0ec Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:19:58 +0100
+Subject: [PATCH] spec(overflow): implement visibility:hidden skip-painting in
+ display list
+
+visibility:hidden elements are invisible but still affect layout. The layout
+solver already handles this correctly (never skips hidden elements). This adds
+the rendering side: paint_node_background_and_border and paint_node_content
+now early-return for non-visible nodes, while the tree traversal continues
+so descendants with visibility:visible still paint.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 29 ++++++++++++++++++++++++++++-
+ 1 file changed, 28 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..a8cbef446 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -33,6 +33,7 @@ use azul_css::{
+             LayoutBorderTopWidth, StyleBorderBottomColor, StyleBorderBottomStyle,
+             StyleBorderLeftColor, StyleBorderLeftStyle, StyleBorderRightColor,
+             StyleBorderRightStyle, StyleBorderTopColor, StyleBorderTopStyle,
++            StyleVisibility,
+         },
+     },
+     LayoutDebugMessage,
+@@ -53,7 +54,8 @@ use crate::{
+             get_background_color, get_background_contents, get_border_info, get_border_radius,
+             get_break_after, get_break_before, get_caret_style, get_overflow_x, get_overflow_y,
+             get_scrollbar_info_from_layout, get_scrollbar_style, get_selection_style,
+-            get_style_border_radius, get_z_index, is_forced_page_break, BorderInfo, CaretStyle,
++            get_style_border_radius, get_visibility, get_z_index, is_forced_page_break,
++            BorderInfo, CaretStyle,
+             ComputedScrollbarStyle, SelectionStyle,
+         },
+         layout_tree::{LayoutNode, LayoutTree},
+@@ -2539,6 +2541,19 @@ where
+         // Set current node for node mapping (for pagination break properties)
+         builder.set_current_node(node.dom_node_id);
+ 
++        // +spec:overflow:efe07e - visibility:hidden makes box invisible but still affects layout;
++        // skip painting background/border but continue traversal so visible descendants paint
++        if let Some(dom_id) = node.dom_node_id {
++            let styled_node_state = self.get_styled_node_state(dom_id);
++            if let crate::solver3::getters::MultiValue::Exact(vis) =
++                get_visibility(self.ctx.styled_dom, dom_id, &styled_node_state)
++            {
++                if !matches!(vis, StyleVisibility::Visible) {
++                    return Ok(());
++                }
++            }
++        }
++
+         // Check for CSS break-before/break-after properties and register forced page breaks
+         // This is used by the pagination slicer to insert page breaks at correct positions
+         if let Some(dom_id) = node.dom_node_id {
+@@ -2893,6 +2908,18 @@ where
+         // Set current node for node mapping (for pagination break properties)
+         builder.set_current_node(node.dom_node_id);
+ 
++        // +spec:overflow:efe07e - visibility:hidden skips content painting
++        if let Some(dom_id) = node.dom_node_id {
++            let styled_node_state = self.get_styled_node_state(dom_id);
++            if let crate::solver3::getters::MultiValue::Exact(vis) =
++                get_visibility(self.ctx.styled_dom, dom_id, &styled_node_state)
++            {
++                if !matches!(vis, StyleVisibility::Visible) {
++                    return Ok(());
++                }
++            }
++        }
++
+         let Some(mut paint_rect) = self.get_paint_rect(node_index) else {
+             return Ok(());
+         };
+-- 
+2.39.5 (Apple Git-154)
+

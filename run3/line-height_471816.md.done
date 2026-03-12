@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=10
+elapsed_secs=205
+
+--- AGENT OUTPUT ---
+- **TAG**: `line-height:471816`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The line gap metric is already extracted from font tables in `LayoutFontMetrics::from_font_metrics`; the spec says it "may" (not "must") be incorporated when `line-height: normal`, so the current `1.2×font-size` default is compliant.

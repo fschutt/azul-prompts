@@ -1,0 +1,26 @@
+From 74b545c8a73109196d9fec7fda2a1477165c3af6 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:22:10 +0100
+Subject: [PATCH] spec(intrinsic-sizing): annotate abspos auto size =
+ fit-content
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..577e81f26 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1278,6 +1278,7 @@ pub fn calculate_used_size_for_node(
+                 preferred_minimum.max(available_width).min(preferred).max(0.0)
+             }
+             else if matches!(position, LayoutPosition::Absolute | LayoutPosition::Fixed) {
++                // +spec:intrinsic-sizing:12a531 - abspos auto size = fit-content (shrink-to-fit)
+                 // §10.3.7: abs-pos elements with auto width use shrink-to-fit
+                 // shrink-to-fit = min(max(preferred_minimum, available), preferred)
+                 let available_width = (containing_block_size.width
+-- 
+2.39.5 (Apple Git-154)
+

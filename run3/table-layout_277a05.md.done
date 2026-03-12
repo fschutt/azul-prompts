@@ -1,0 +1,16 @@
+action=COMPLETED
+patches=0
+slot=16
+elapsed_secs=12
+
+--- AGENT OUTPUT ---
+
+
+Looking at this spec paragraph, it's about W3C best practices for implementing unstable/proprietary CSS features - it's metadata about how CSS implementations should handle experimental features, not an actual layout requirement.
+
+This is spec conformance boilerplate from the CSS Text 3 spec that happened to match "table" as a keyword. It doesn't describe any table layout algorithm behavior or any implementable requirement.
+
+**TAG**: `table-layout:277a05`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is W3C conformance metadata about implementing unstable/proprietary CSS features, not a table layout requirement — no code changes needed.

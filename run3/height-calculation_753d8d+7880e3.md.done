@@ -1,0 +1,15 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=238
+
+--- AGENT OUTPUT ---
+**TAG**: `height-calculation:753d8d`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/sizing.rs`
+**DESCRIPTION**: Height calculation for various box types (inline non-replaced, replaced, block-level, floating, inline-block) is already implemented in `calculate_used_size_for_node` with correct auto-height resolution, replaced element handling, and min/max constraints.
+
+**TAG**: `height-calculation:7880e3`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/sizing.rs`
+**DESCRIPTION**: The distinction between box types for height/margin calculation is handled by the display-type and replaced-element checks in the same function, dispatching different logic per box type as the spec requires.

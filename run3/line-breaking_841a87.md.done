@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=46
+elapsed_secs=196
+
+--- AGENT OUTPUT ---
+- **TAG**: `line-breaking:841a87`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added spec marker at the `Hyphens` enum (cache.rs:1161), which is the primary implementation site for the CSS `hyphens` property covering manual soft-hyphen (U+00AD/U+2010) break opportunities and language-aware automatic hyphenation — both fully implemented.

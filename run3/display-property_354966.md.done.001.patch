@@ -1,0 +1,32 @@
+From 91bcedeec88db6cfecce7c57b45233f24f5e769b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:05:04 +0100
+Subject: [PATCH] spec(display-property): annotate unicode-bidi control code
+ injection site
+
+The unicode-bidi CSS property and its getter already exist, and the
+unicode_bidi crate handles the bidirectional algorithm. The gap is
+threading unicode-bidi/direction values into LogicalItem construction
+so bidi control codes (LRE/RLE/LRI/RLI/LRO/RLO/PDF/PDI) can be
+injected around inline box boundaries per the spec.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..9f62bc499 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5213,6 +5213,7 @@ pub fn reorder_logical_items(
+     let mut bidi_str = String::new();
+     let mut item_map = Vec::new();
+     for (idx, item) in logical_items.iter().enumerate() {
++        // +spec:display-property:354966 - unicode-bidi control code injection for inline boxes
+         // are treated as neutral characters in the bidi algorithm. Replaced elements with
+         // display:inline are also neutral unless unicode-bidi != normal (not yet implemented).
+         // U+FFFC (OBJECT REPLACEMENT CHARACTER) is a neutral bidi character.
+-- 
+2.39.5 (Apple Git-154)
+

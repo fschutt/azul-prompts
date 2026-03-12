@@ -1,0 +1,74 @@
+From 293c919523215c190d799ba16482c9592df880ed Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:51:48 +0100
+Subject: [PATCH] spec(text-alignment-spacing): annotate word/letter-spacing
+ and add missing Unicode word separators
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add spec markers for CSS Text §7.1 word-spacing and §7.2 letter-spacing.
+Fix is_word_separator_char to include all Unicode word separators explicitly
+listed in the spec: Ethiopic (U+1361), Aegean (U+10100, U+10101),
+Ugaritic (U+1039F), and Phoenician (U+1091F).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..4bd03f792 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -2690,6 +2690,7 @@ pub struct StyleProperties {
+     pub background_content: Vec<StyleBackgroundContent>,
+     /// Border information for inline elements
+     pub border: Option<InlineBorderInfo>,
++    // +spec:text-alignment-spacing:b39a04 - word-spacing and letter-spacing control text spacing
+     pub letter_spacing: Spacing,
+     pub word_spacing: Spacing,
+ 
+@@ -7458,6 +7459,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             }
+             if let ShapedItem::Cluster(c) = &item {
+                 if !is_outside_marker {
++                    // +spec:text-alignment-spacing:3e0655 - letter-spacing applied between adjacent characters
+                     let letter_spacing_px = match c.style.letter_spacing {
+                         Spacing::Px(px) => px as f32,
+                         Spacing::Em(em) => em * c.style.font_size_px,
+@@ -7846,6 +7848,7 @@ pub fn is_word_separator(item: &ShapedItem) -> bool {
+ /// Returns true if the character is a word-separator character per CSS Text §7.1.
+ /// Punctuation and fixed-width spaces (U+3000, U+2000 through U+200A) are NOT
+ /// word-separator characters even though they may visually separate words.
++// +spec:text-alignment-spacing:3e0655 - word-separator characters for word-spacing
+ fn is_word_separator_char(c: char) -> bool {
+     match c {
+         // Standard ASCII space
+@@ -7854,6 +7857,8 @@ fn is_word_separator_char(c: char) -> bool {
+         '\u{00A0}' => true,
+         // OGHAM SPACE MARK
+         '\u{1680}' => true,
++        // ETHIOPIC WORDSPACE (spec §7.1)
++        '\u{1361}' => true,
+         // Fixed-width spaces: NOT word separators per spec
+         '\u{2000}'..='\u{200A}' => false,
+         // NARROW NO-BREAK SPACE
+@@ -7862,6 +7867,14 @@ fn is_word_separator_char(c: char) -> bool {
+         '\u{205F}' => true,
+         // IDEOGRAPHIC SPACE: NOT a word separator per spec
+         '\u{3000}' => false,
++        // AEGEAN WORD SEPARATOR LINE (spec §7.1)
++        '\u{10100}' => true,
++        // AEGEAN WORD SEPARATOR DOT (spec §7.1)
++        '\u{10101}' => true,
++        // UGARITIC WORD DIVIDER (spec §7.1)
++        '\u{1039F}' => true,
++        // PHOENICIAN WORD SEPARATOR (spec §7.1)
++        '\u{1091F}' => true,
+         // Other Unicode whitespace not listed above
+         _ => false,
+     }
+-- 
+2.39.5 (Apple Git-154)
+

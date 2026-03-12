@@ -1,0 +1,210 @@
+From 730644268ed1dda1cf393d389c0fafd0fb3e9842 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:01:23 +0100
+Subject: [PATCH] spec(box-model): implement sticky positioning pass
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add adjust_sticky_positions() that shifts sticky elements to stay within
+the sticky view rectangle (scrollport), constrained so the margin box
+remains within the containing block per CSS Position 3 §3.4.
+
++spec:box-model:af9af8
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs         |  12 +++
+ layout/src/solver3/positioning.rs | 153 ++++++++++++++++++++++++++++++
+ 2 files changed, 165 insertions(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index acc1640ba..2b1bb3dc9 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -703,6 +703,18 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+         viewport,
+     )?;
+ 
++    // --- Step 3.6: Adjust Sticky Positions ---
++    // Sticky positioning is applied after relative and absolute positioning.
++    // It shifts elements to stay within the sticky view rectangle while
++    // constraining the margin box within the containing block.
++    positioning::adjust_sticky_positions(
++        &mut ctx,
++        &new_tree,
++        &mut calculated_positions,
++        viewport,
++        scroll_offsets,
++    )?;
++
+     // --- Step 3.75: Compute Stable Scroll IDs ---
+     // This must be done AFTER layout but BEFORE display list generation
+     use crate::window::LayoutWindow;
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..1de2672fd 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -598,6 +598,159 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+     Ok(())
+ }
+ 
++/// Adjusts positions for sticky-positioned elements based on scroll offsets.
++///
++/// For each side of the box, if the corresponding inset property is not auto,
++/// and the border edge would be outside the sticky view rectangle, the box
++/// is visually shifted inward, constrained so the margin box stays within
++/// the containing block.
++// +spec:box-model:af9af8 - sticky positioning: shift element to stay within sticky view rectangle, margin box constrained to containing block
++pub fn adjust_sticky_positions<T: ParsedFontTrait>(
++    ctx: &mut LayoutContext<'_, T>,
++    tree: &LayoutTree,
++    calculated_positions: &mut super::PositionVec,
++    viewport: LogicalRect,
++    scroll_offsets: &BTreeMap<NodeId, ScrollPosition>,
++) -> Result<()> {
++    for node_index in 0..tree.nodes.len() {
++        let node = &tree.nodes[node_index];
++        let position_type = get_position_type(ctx.styled_dom, node.dom_node_id);
++
++        if position_type != LayoutPosition::Sticky {
++            continue;
++        }
++
++        let dom_id = match node.dom_node_id {
++            Some(id) => id,
++            None => continue,
++        };
++
++        let node_state = &ctx.styled_dom.styled_nodes.as_container()[dom_id].styled_node_state;
++
++        // The containing block for a sticky element is its normal-flow parent's content box
++        let containing_block = node.parent
++            .and_then(|parent_idx| {
++                let parent_node = tree.get(parent_idx)?;
++                let parent_pos = calculated_positions.get(parent_idx).copied().unwrap_or_default();
++                let parent_size = parent_node.used_size.unwrap_or_default();
++                let parent_wm = parent_node.dom_node_id
++                    .map(|pid| {
++                        let ps = &ctx.styled_dom.styled_nodes.as_container()[pid].styled_node_state;
++                        get_writing_mode(ctx.styled_dom, pid, ps).unwrap_or_default()
++                    })
++                    .unwrap_or_default();
++                let content_size = parent_node.box_props.inner_size(parent_size, parent_wm);
++                let content_origin = LogicalPosition::new(
++                    parent_pos.x + parent_node.box_props.border.left + parent_node.box_props.padding.left,
++                    parent_pos.y + parent_node.box_props.border.top + parent_node.box_props.padding.top,
++                );
++                Some(LogicalRect::new(content_origin, content_size))
++            })
++            .unwrap_or(viewport);
++
++        // The sticky view rectangle is the scrollport (viewport or nearest scroll container)
++        // adjusted by the scroll offset. For simplicity, use the viewport as the scrollport.
++        let scroll_offset = node.parent
++            .and_then(|parent_idx| tree.get(parent_idx))
++            .and_then(|parent_node| parent_node.dom_node_id)
++            .and_then(|parent_dom_id| scroll_offsets.get(&parent_dom_id))
++            .copied()
++            .unwrap_or(ScrollPosition { x: 0.0, y: 0.0 });
++
++        let sticky_view_rect = LogicalRect::new(
++            LogicalPosition::new(
++                viewport.origin.x + scroll_offset.x,
++                viewport.origin.y + scroll_offset.y,
++            ),
++            viewport.size,
++        );
++
++        // Resolve inset properties (top, right, bottom, left)
++        let offsets = resolve_position_offsets(ctx.styled_dom, Some(dom_id), containing_block.size);
++
++        let Some(current_pos) = calculated_positions.get_mut(node_index) else {
++            continue;
++        };
++
++        let element_size = node.used_size.unwrap_or_default();
++        let margin = &node.box_props.margin;
++
++        // The position box is the margin box
++        let margin_box_top = current_pos.y - margin.top;
++        let margin_box_left = current_pos.x - margin.left;
++        let margin_box_bottom = current_pos.y + element_size.height + margin.bottom;
++        let margin_box_right = current_pos.x + element_size.width + margin.right;
++
++        let mut shift_x = 0.0f32;
++        let mut shift_y = 0.0f32;
++
++        // For each side: if inset is not auto and border edge would be outside
++        // the sticky view rectangle, shift inward
++        if let Some(top_inset) = offsets.top {
++            let sticky_edge = sticky_view_rect.origin.y + top_inset;
++            let border_top = current_pos.y;
++            if border_top < sticky_edge {
++                shift_y = shift_y.max(sticky_edge - border_top);
++            }
++        }
++
++        if let Some(bottom_inset) = offsets.bottom {
++            let sticky_edge = sticky_view_rect.origin.y + sticky_view_rect.size.height - bottom_inset;
++            let border_bottom = current_pos.y + element_size.height;
++            if border_bottom > sticky_edge {
++                shift_y = shift_y.min(sticky_edge - border_bottom);
++            }
++        }
++
++        if let Some(left_inset) = offsets.left {
++            let sticky_edge = sticky_view_rect.origin.x + left_inset;
++            let border_left = current_pos.x;
++            if border_left < sticky_edge {
++                shift_x = shift_x.max(sticky_edge - border_left);
++            }
++        }
++
++        if let Some(right_inset) = offsets.right {
++            let sticky_edge = sticky_view_rect.origin.x + sticky_view_rect.size.width - right_inset;
++            let border_right = current_pos.x + element_size.width;
++            if border_right > sticky_edge {
++                shift_x = shift_x.min(sticky_edge - border_right);
++            }
++        }
++
++        // Constrain: the position box (margin box) must remain within the containing block
++        if shift_y != 0.0 {
++            let shifted_margin_top = margin_box_top + shift_y;
++            let shifted_margin_bottom = margin_box_bottom + shift_y;
++            if shifted_margin_top < containing_block.origin.y {
++                shift_y += containing_block.origin.y - shifted_margin_top;
++            }
++            let cb_bottom = containing_block.origin.y + containing_block.size.height;
++            if shifted_margin_bottom > cb_bottom {
++                shift_y -= shifted_margin_bottom - cb_bottom;
++            }
++        }
++
++        if shift_x != 0.0 {
++            let shifted_margin_left = margin_box_left + shift_x;
++            let shifted_margin_right = margin_box_right + shift_x;
++            if shifted_margin_left < containing_block.origin.x {
++                shift_x += containing_block.origin.x - shifted_margin_left;
++            }
++            let cb_right = containing_block.origin.x + containing_block.size.width;
++            if shifted_margin_right > cb_right {
++                shift_x -= shifted_margin_right - cb_right;
++            }
++        }
++
++        if shift_x != 0.0 || shift_y != 0.0 {
++            current_pos.x += shift_x;
++            current_pos.y += shift_y;
++        }
++    }
++    Ok(())
++}
++
+ /// Helper to find the containing block for an absolutely positioned element.
+ /// CSS 2.1 Section 10.1: The containing block for absolutely positioned elements
+ /// is the padding box of the nearest positioned ancestor.
+-- 
+2.39.5 (Apple Git-154)
+

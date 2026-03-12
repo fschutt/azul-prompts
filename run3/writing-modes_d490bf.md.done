@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=127
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:d490bf`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The block-level direction property correctly sets paragraph base direction; the inline-level unicode-bidi gating (embed/override required for direction to affect reordering) is noted but not yet enforced — annotated at the BiDi reordering site.

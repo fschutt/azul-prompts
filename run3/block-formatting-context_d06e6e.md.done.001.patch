@@ -1,0 +1,26 @@
+From 48ec80c4f9a60e404696ad32fa1a56197d96eed5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:18:05 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate clearance
+ computation for clear property
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..816ca728e 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -285,6 +285,7 @@ impl FloatingContext {
+         (available_cross_start, available_cross_end)
+     }
+ 
++    // +spec:block-formatting-context:d06e6e - clearance computation for clear property on blocks and floats (CSS 2.2 § 9.5.2)
+     /// Returns the main-axis offset needed to be clear of floats of the given type.
+     // (clearance = amount to place border edge even with bottom outer edge of lowest
+     // float to be cleared); clearance can be negative per spec example 2
+-- 
+2.39.5 (Apple Git-154)
+

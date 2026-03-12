@@ -1,0 +1,25 @@
+From 020c42ef5e62f774735757defb6f278c787af835 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:13:09 +0100
+Subject: [PATCH] spec(overflow): annotate hyphens property implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..3f5bf8e34 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3125,6 +3125,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             LayoutWritingMode::VerticalLr => text3::cache::WritingMode::VerticalLr,
+         }),
+         direction, // Use the CSS direction property (currently defaulting to LTR)
++        // +spec:overflow:7ff7d1 - hyphens property: none/manual/auto hyphenation control
+         hyphenation: match hyphenation {
+             StyleHyphens::None => text3::cache::Hyphens::None,
+             StyleHyphens::Manual => text3::cache::Hyphens::Manual,
+-- 
+2.39.5 (Apple Git-154)
+

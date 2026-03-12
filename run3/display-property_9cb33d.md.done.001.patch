@@ -1,0 +1,41 @@
+From 2dceaec2f325975aaf1fd0fa0c86e8dc58041c3a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:32:48 +0100
+Subject: [PATCH] spec(display-property): height does not apply to inline
+ non-replaced boxes
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Override css_height to Auto for inline non-replaced elements, matching
+the existing css_width override. Per CSS Inline 3 §6.4: "The height
+property does not apply to inline boxes."
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..21bb09634 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1250,6 +1250,15 @@ pub fn calculate_used_size_for_node(
+         css_width
+     };
+ 
++    // +spec:display-property:9cb33d - height does not apply to inline boxes
++    let css_height = if display.unwrap_or_default() == LayoutDisplay::Inline
++        && !is_replaced
++    {
++        MultiValue::Exact(LayoutHeight::Auto)
++    } else {
++        css_height
++    };
++
+     // Step 1: Resolve the CSS `width` property into a concrete pixel value.
+     // Percentage values for `width` are resolved against the containing block's width.
+     let resolved_width = match css_width.unwrap_or_default() {
+-- 
+2.39.5 (Apple Git-154)
+

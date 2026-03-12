@@ -1,0 +1,26 @@
+From 5b2bdc308b04bbdc387d2e0683529ece4b395a2b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:37:41 +0100
+Subject: [PATCH] spec(display-property): annotate text-combine-upright
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index fe045ada7..7475956b2 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3080,6 +3080,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         .ptr
+         .get_text_combine_upright(node_data, &id, node_state)
+         .and_then(|s| s.get_property())
++        // +spec:display-property:6f174d - text-combine-upright horizontal-in-vertical composition
+         .map(|tcu| match tcu {
+             StyleTextCombineUpright::None => text3::cache::TextCombineUpright::None,
+             StyleTextCombineUpright::All => text3::cache::TextCombineUpright::All,
+-- 
+2.39.5 (Apple Git-154)
+

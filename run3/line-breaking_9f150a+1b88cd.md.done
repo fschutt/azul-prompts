@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=35
+elapsed_secs=171
+
+--- AGENT OUTPUT ---
+- **`line-breaking:9f150a`**: **ANNOTATED** — Files: `layout/src/solver3/fc.rs` — The text-combine-upright enum mapping exists at the CSS→layout bridge; `All` variant is defined but full behavior (ignoring letter-spacing/forced line breaks) is not yet implemented in text shaping.
+
+- **`line-breaking:1b88cd`**: **ANNOTATED** — Files: `layout/src/solver3/fc.rs` — Same paragraph (duplicate from changes section vs actual spec section); describes 1em square inline-block treatment for combined text; infrastructure exists but full `All` handling is incomplete.

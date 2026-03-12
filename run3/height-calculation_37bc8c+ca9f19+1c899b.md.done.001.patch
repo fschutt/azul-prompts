@@ -1,0 +1,43 @@
+From d6ec73c6f0cd22c19724cea9a35fe8a37e5520f9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:19:13 +0100
+Subject: [PATCH] spec(height-calculation): annotate height calculation spec
+ paragraphs
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..536dae3f3 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -993,7 +993,7 @@ fn process_layout_children<T: ParsedFontTrait>(
+                         SizeMetric::Cm => px.number.get() * 96.0 / 2.54,
+                         SizeMetric::Mm => px.number.get() * 96.0 / 25.4,
+                         SizeMetric::Em | SizeMetric::Rem => px.number.get() * DEFAULT_FONT_SIZE,
+-                        // For percentages and viewport units, fall back to intrinsic
++                        // +spec:height-calculation:ca9f19 - percentage-sized boxes use intrinsic size as contribution during intrinsic sizing
+                         _ => intrinsic_sizes.max_content_width,
+                     }
+                 }
+@@ -1194,6 +1194,7 @@ fn calculate_node_intrinsic_sizes_stub<T: ParsedFontTrait>(
+     }
+ }
+ 
++// +spec:height-calculation:1c899b - width and height properties specify the preferred size of the box
+ /// Calculates the used size of a single node based on its CSS properties and
+ /// the available space provided by its containing block.
+ ///
+@@ -1424,6 +1425,7 @@ pub fn calculate_used_size_for_node(
+ 
+             match pixels_opt {
+                 Some(pixels) => pixels,
++                // +spec:height-calculation:37bc8c - percentage heights resolve against definite containing block height
+                 None => match px.to_percent() {
+                     Some(p) => resolve_percentage_with_box_model(
+                         containing_block_size.height,
+-- 
+2.39.5 (Apple Git-154)
+

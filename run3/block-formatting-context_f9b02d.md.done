@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=20
+elapsed_secs=69
+
+--- AGENT OUTPUT ---
+This spec paragraph describes how Mongolian text is laid out — it's informational/descriptive about line-relative directions in vertical writing modes. The codebase already has `VerticalLr` support in the writing mode infrastructure. The paragraph itself doesn't prescribe a specific algorithmic requirement — it describes the visual behavior of Mongolian text layout as context for the writing modes specification.
+
+This paragraph is about text orientation and glyph facing direction in Mongolian script, which is handled at the text shaping/rendering level (font engine), not the block formatting context level. The BFC's role is just to support `VerticalLr` line stacking, which is already implemented.
+
+**TAG**: `block-formatting-context:f9b02d`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is descriptive context about Mongolian text layout and glyph orientation in vertical-lr mode — it doesn't prescribe BFC algorithmic requirements; glyph orientation is handled by the text shaping engine, and the codebase already supports VerticalLr writing mode.

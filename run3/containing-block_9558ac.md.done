@@ -1,0 +1,12 @@
+action=COMPLETED
+patches=0
+slot=44
+elapsed_secs=51
+
+--- AGENT OUTPUT ---
+
+
+**TAG**: `containing-block:9558ac`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes CSS Anchor Positioning (`position-area` and `position-try` properties), which is a CSS Anchor Positioning Level 1 feature not implemented in this codebase and outside the scope of the current layout engine.

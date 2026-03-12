@@ -1,0 +1,20 @@
+action=COMPLETED
+patches=0
+slot=14
+elapsed_secs=53
+
+--- AGENT OUTPUT ---
+The CSS types exist but the actual initial-letter layout is marked as TODO/not implemented. However, the spec paragraph is specifically about `initial-letter-align` — how alignment points are determined from content (ideographic vs alphabetic vs hanging baselines, and border-box for atomic inlines). This is deep typography/initial-letter layout that the codebase explicitly marks as not yet implemented.
+
+The paragraph describes:
+1. UA default stylesheet rules for `initial-letter-align` (different defaults per script/language)
+2. How alignment points are determined for initial letters
+
+The UA default stylesheet portion is NOT_APPLICABLE per our rules. The alignment algorithm for initial letters is extremely specialized typography that isn't implemented yet and goes far beyond what a simple annotation could cover — it requires OpenType metric support, baseline detection, and script identification.
+
+This paragraph is fundamentally about **initial-letter layout**, not about the `box-sizing` property. It was only matched because it mentions "border-box" and "content-box" in the context of initial letter alignment points.
+
+**TAG**: `box-sizing:8a61b3`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes `initial-letter-align` alignment point determination and UA default stylesheets for initial letters (drop caps), matched to box-sizing only via keyword overlap — it concerns initial-letter layout (unimplemented, TODO in text3/cache.rs) and UA defaults, neither of which are in scope.

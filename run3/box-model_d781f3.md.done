@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=16
+elapsed_secs=170
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:d781f3`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Empty line boxes are already handled as zero-height at `position_one_line` (line 7139) where empty `line_items` return height 0.0, and upstream at line 6579 where the layout loop breaks when no items are produced.

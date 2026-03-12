@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=13
+elapsed_secs=114
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:9b617d`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The viewport is already correctly used as the containing block for fixed-position elements at line 181; added spec marker comment. (Note: the spec also mentions ancestors with `transform`/`will-change`/`contain` creating fixed positioning CBs, but those properties are not implemented in this engine.)

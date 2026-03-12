@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=24
+elapsed_secs=127
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:de657b`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The unicode-bidi/display:inline bidi control code injection is handled by the `unicode_bidi` crate; annotated the primary bidi processing site where inline items are mapped to bidi characters.

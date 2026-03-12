@@ -1,0 +1,13 @@
+action=FIXED
+patches=1
+slot=38
+elapsed_secs=372
+
+--- AGENT OUTPUT ---
+Done. Here's the summary:
+
+**`box-sizing:cdfe09`** — ACTION: `ANNOTATED` — FILES: `layout/src/solver3/sizing.rs` — The box-sizing property controlling whether fixed sizes apply to content-box or border-box is already implemented at the `BorderBox` match arm.
+
+**`box-sizing:fead70`** — ACTION: `ANNOTATED` — FILES: `layout/src/solver3/sizing.rs` — The content-box branch correctly adds border+padding outside the specified width/height, enabling the 50%-split example to work.
+
+**`box-sizing:3ba6d3`** — ACTION: `FIXED` — FILES: `layout/src/solver3/sizing.rs` — Added content-box floor-at-zero: when `box-sizing: border-box` and padding+border exceeds the specified size, the border-box now floors at padding+border instead of using the too-small constrained value directly.

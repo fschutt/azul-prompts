@@ -1,0 +1,33 @@
+From 26a5046ab9a79a746ef5638f10b167faec446473 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:16:59 +0100
+Subject: [PATCH] spec(overflow): annotate hanging glyph ink overflow
+ requirement
+
+The spec states hanging glyphs should be treated as ink overflow (not
+scrollable overflow) to avoid unnecessary scrollbars. The codebase
+currently stores total content_size as overflow_content_size without
+subtracting hanging glyph advances. Annotated the primary site where
+this distinction would need to be implemented once hanging-punctuation
+support is fully wired up.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/cache.rs b/layout/src/solver3/cache.rs
+index 686173aa9..4029b0c55 100644
+--- a/layout/src/solver3/cache.rs
++++ b/layout/src/solver3/cache.rs
+@@ -1813,6 +1813,7 @@ pub fn calculate_layout_for_subtree<T: ParsedFontTrait>(
+         }
+         current_node.scrollbar_info = Some(merged_scrollbar_info.clone());
+         // Store overflow content size for scroll frame calculation
++        // +spec:overflow:f28d6a - hanging glyphs should be ink overflow, not scrollable overflow (not yet subtracted from content_size)
+         current_node.overflow_content_size = Some(content_size);
+ 
+         // self_content_box_pos is [CoordinateSpace::Window] - the absolute position of this node's content-box
+-- 
+2.39.5 (Apple Git-154)
+

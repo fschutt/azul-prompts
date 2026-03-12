@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=45
+elapsed_secs=98
+
+--- AGENT OUTPUT ---
+**TAG**: `overflow:4000a6`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/managers/scroll_state.rs`
+**DESCRIPTION**: Scroll position tracking (offset from origin within scrollport) is already implemented in `ScrollManager::set_scroll_position` using `LogicalPosition` as the scroll offset.

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=26
+elapsed_secs=142
+
+--- AGENT OUTPUT ---
+- **TAG**: `font-metrics:f7affa`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/getters.rs`
+- **DESCRIPTION**: The `vertical-align` property (described in the spec as a shorthand for `alignment-baseline`, `baseline-source`, and `baseline-shift`) is already fully implemented via `get_vertical_align_for_node` which maps all CSS 2.2 vertical-align values plus percentage/length to the internal `VerticalAlign` enum used during inline layout.

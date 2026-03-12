@@ -1,0 +1,26 @@
+From 2671d687a987fb88632ced33bc81c42b72ce077e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:40:33 +0100
+Subject: [PATCH] spec(positioning): annotate absolute positioning box offset
+ handling
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..940c2a5d2 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -137,6 +137,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+ 
+         let position_type = get_position_type(ctx.styled_dom, Some(dom_id));
+ 
++        // +spec:positioning:c11be9 - absolute positioning: effect of box offsets depends on which properties are auto (non-replaced) or intrinsic dimensions (replaced)
+         if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+             // is a grid container have their CB determined by grid-placement properties;
+             // Taffy already handles this during grid layout, so skip re-positioning here.
+-- 
+2.39.5 (Apple Git-154)
+

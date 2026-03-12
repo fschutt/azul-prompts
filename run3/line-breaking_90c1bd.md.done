@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=45
+elapsed_secs=173
+
+--- AGENT OUTPUT ---
+- **TAG**: `line-breaking:90c1bd`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The code already correctly gates automatic hyphenation on both language availability (`hyphenation_language`) and hyphenation resource availability (`get_hyphenator(lang).ok()`), matching the spec requirement that the UA must only auto-hyphenate when content language is known and an appropriate resource exists.

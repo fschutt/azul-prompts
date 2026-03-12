@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=47
+elapsed_secs=92
+
+--- AGENT OUTPUT ---
+- **TAG**: `floats:52aea6`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/getters.rs`
+- **DESCRIPTION**: The `get_computed_display` function already correctly blockifies the computed display value for floated, absolutely positioned, and root elements, matching the spec requirement.

@@ -1,0 +1,26 @@
+From c9f88fa0dd8165b3ed39715c0be69b1a65919b65 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:35:21 +0100
+Subject: [PATCH] spec(floats): annotate FloatingContext as primary impl site
+ for float positioning and content flow
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..2da843554 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -233,6 +233,7 @@ struct FloatBox {
+ }
+ 
+ /// Manages the state of all floated elements within a Block Formatting Context.
++// +spec:floats:2fa329 - Float positioning (left/right shift), content flow along sides, and clear property
+ #[derive(Debug, Default, Clone)]
+ pub struct FloatingContext {
+     /// All currently positioned floats within the BFC.
+-- 
+2.39.5 (Apple Git-154)
+

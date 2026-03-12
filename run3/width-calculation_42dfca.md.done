@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=45
+elapsed_secs=347
+
+--- AGENT OUTPUT ---
+- **TAG**: `width-calculation:42dfca`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The automatic table layout algorithm (CSS 2.2 §17.5.2.2) is already implemented in `calculate_column_widths_auto_with_width` — it calculates MCW and max-content width per cell, determines column min/max from single-span cells, distributes multi-span cell widths approximately equally across spanned columns, and resolves final column widths based on available table width; the spec itself notes this section is non-normative.

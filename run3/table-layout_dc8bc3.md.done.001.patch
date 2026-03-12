@@ -1,0 +1,26 @@
+From 8bc32982e1940a820222031b45a0efc172a1a6a2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:51:05 +0100
+Subject: [PATCH] spec(table-layout): annotate separated borders model
+ implementation
+
+---
+ layout/src/solver3/fc.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..bc3581f19 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -5130,7 +5130,7 @@ fn calculate_row_heights<T: ParsedFontTrait>(
+         }
+     }
+ 
+-    //   visible content, the row has zero height and v-spacing on only one side
++    // +spec:table-layout:dc8bc3 - separated borders model: border-spacing, empty-cells, row zero-height
+     if table_ctx.border_collapse == StyleBorderCollapse::Separate {
+         for row_idx in 0..table_ctx.num_rows {
+             if table_ctx.collapsed_rows.contains(&row_idx) {
+-- 
+2.39.5 (Apple Git-154)
+

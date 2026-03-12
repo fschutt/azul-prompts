@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=31
+elapsed_secs=324
+
+--- AGENT OUTPUT ---
+- **TAG**: `text-alignment-spacing:43ea0a`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/cache.rs`
+- **DESCRIPTION**: The `text-align-all` longhand behavior is already correctly implemented — `style_text_align_to_fc()` converts `StyleTextAlign` for all lines, while `text-align-last` is separately handled in `fc.rs` with `Auto` falling back to the default alignment, matching the spec.

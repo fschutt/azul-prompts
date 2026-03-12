@@ -1,0 +1,26 @@
+From b3b36c9903058baca81591a4127ef5b418c0e808 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:29:59 +0100
+Subject: [PATCH] spec(display-property): annotate containing block logic for
+ abspos elements
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..a098b4319 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -605,6 +605,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+ /// Returns a `LogicalRect` representing the padding-box of the nearest
+ /// positioned ancestor, or the viewport (initial containing block) if none exists.
+ /// This is the unified entry point used by both sizing and positioning phases.
++// +spec:display-property:5a39bc - containing block for abspos is nearest positioned ancestor or initial containing block
+ // Containing block for absolutely positioned elements is established by
+ // nearest positioned ancestor (relative/absolute/fixed), or initial containing block if none.
+ pub fn find_absolute_containing_block_rect(
+-- 
+2.39.5 (Apple Git-154)
+

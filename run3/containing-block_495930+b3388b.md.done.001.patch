@@ -1,0 +1,34 @@
+From c520a6951f7e9fdf75ddc6bc38ddecae98d21e1d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:24:50 +0100
+Subject: [PATCH] spec(containing-block): annotate percentage resolution
+ against containing block
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..b29ae2c47 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -105,6 +105,7 @@ pub fn resolve_percentage_with_box_model(
+     _borders: (f32, f32),
+     _paddings: (f32, f32),
+ ) -> f32 {
++    // +spec:containing-block:b3388b - percentage resolved against containing block size without re-resolution (css-sizing-3 §5.2.1)
+     // CSS 2.1 Section 10.2: percentages resolve against containing block,
+     // not available space after margins/borders/padding
+     (containing_block_dimension * percentage).max(0.0)
+@@ -993,6 +994,7 @@ fn process_layout_children<T: ParsedFontTrait>(
+                         SizeMetric::Cm => px.number.get() * 96.0 / 2.54,
+                         SizeMetric::Mm => px.number.get() * 96.0 / 25.4,
+                         SizeMetric::Em | SizeMetric::Rem => px.number.get() * DEFAULT_FONT_SIZE,
++                        // +spec:containing-block:495930 - percentages in intrinsic sizing fall back to intrinsic contribution (css-sizing-3 §5.2.1)
+                         // For percentages and viewport units, fall back to intrinsic
+                         _ => intrinsic_sizes.max_content_width,
+                     }
+-- 
+2.39.5 (Apple Git-154)
+

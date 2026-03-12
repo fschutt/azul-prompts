@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=34
+elapsed_secs=93
+
+--- AGENT OUTPUT ---
+- **TAG**: `font-metrics:387751`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The code at line 6183 already iterates all glyphs (potentially from different fonts) and takes the maximum ascender/descender, implementing option (2) of the spec's recommendation for multi-font content area height.

@@ -1,0 +1,29 @@
+From e07b7582f3be853f880f3d33c867928888a90213 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 11 Mar 2026 13:38:39 +0100
+Subject: [PATCH] =?UTF-8?q?spec(table-layout):=20annotate=20=C2=A717.4=20t?=
+ =?UTF-8?q?able=20wrapper=20box=20model=20implementation?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..5efcb4578 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -4030,6 +4030,7 @@ pub fn layout_table_fc<T: ParsedFontTrait>(
+         }
+     }
+ 
++    // +spec:table-layout:24dbf9 - §17.4 table wrapper box model: caption positioning, BFC establishment
+     // CSS 2.2 Section 17.4: Layout and position the caption if present
+     //
+     // "The caption box is a block box that retains its own content,
+-- 
+2.39.5 (Apple Git-154)
+

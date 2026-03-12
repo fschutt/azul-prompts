@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=35
+elapsed_secs=149
+
+--- AGENT OUTPUT ---
+- **TAG**: `font-metrics:fa104e`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The VerticalAlign enum already implements the "other values" (baseline, top, middle, etc.) correctly with first-baseline as default, matching `baseline-source: auto`; the `first`/`last` keywords are not yet supported but the default behavior is spec-compliant.

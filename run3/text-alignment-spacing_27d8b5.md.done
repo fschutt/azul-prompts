@@ -1,0 +1,16 @@
+action=COMPLETED
+patches=0
+slot=42
+elapsed_secs=74
+
+--- AGENT OUTPUT ---
+The spec paragraph is:
+
+> "The visual formatting model does not specify all aspects of formatting (e.g., it does not specify a letter-spacing algorithm). Conforming user agents may behave differently for those formatting issues not covered by this specification."
+
+This is purely informational metadata from the CSS 2.2 spec introduction. It states no implementation requirements — it simply notes that UAs may differ on unspecified formatting details. There is nothing to implement, fix, or annotate.
+
+**TAG**: `text-alignment-spacing:27d8b5`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is spec metadata (introduction text) stating that UAs may differ on unspecified formatting; it contains no implementable requirement.

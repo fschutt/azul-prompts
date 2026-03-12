@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=35
+elapsed_secs=150
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:b3f0dd`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The spec's requirement to clamp effective containing block size to zero when insets exceed it is already handled by `.max(0.0)` on the height auto-solve case (line 317); added marker comment at that site.

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=111
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-formatting-context:2227a4`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added spec marker at the BFC baseline calculation site (line 2111) where atomic inline baseline for inline-block/inline-table is determined; the `vertical-align` property is already fully wired into IFC layout, and the baseline propagation structure exists, though the BFC baseline itself is still `None` (a known gap acknowledged by existing comments).

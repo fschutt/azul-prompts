@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=30
+elapsed_secs=329
+
+--- AGENT OUTPUT ---
+- **writing-modes:829cd7**: `ANNOTATED` — **FILES**: `layout/src/solver3/geometry.rs` — Flow-relative direction mapping (block-start/end from writing-mode, inline-start/end from writing-mode+direction) is implemented in `EdgeSizes::main_start/main_end/cross_start/cross_end`.
+
+- **writing-modes:0127e5**: `ANNOTATED` — **FILES**: `layout/src/solver3/fc.rs` — Line-relative directions (line-over/line-under) are implemented via vertical-align top/bottom mapping in the IFC setup; line orientation is determined by writing-mode as the spec requires.

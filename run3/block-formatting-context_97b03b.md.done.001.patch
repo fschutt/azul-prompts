@@ -1,0 +1,26 @@
+From 79b1dd4e3577292d1d69bad7a2a579520f2b2a09 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:18:18 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate
+ flow-root/block/table/flex/grid FC establishment
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..31404b1ef 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2295,6 +2295,7 @@ fn determine_formatting_context_for_display(
+     }
+     match display_type {
+         LayoutDisplay::Inline => FormattingContext::Inline,
++        // +spec:block-formatting-context:97b03b - flow-root always establishes a new BFC; block/list-item may establish one based on other conditions
+         LayoutDisplay::Block | LayoutDisplay::FlowRoot | LayoutDisplay::ListItem => {
+             if has_only_inline_children(styled_dom, node_id) {
+                 FormattingContext::Inline
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=30
+elapsed_secs=127
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:0c55e5`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: The `auto` value for `min-width`/`min-height` already correctly resolves to `0.0` for all CSS2 display types (block, inline, inline-block, table); added spec marker at the primary implementation site.

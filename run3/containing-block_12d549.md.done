@@ -1,0 +1,23 @@
+action=COMPLETED
+patches=0
+slot=11
+elapsed_secs=62
+
+--- AGENT OUTPUT ---
+The `initial-letter` feature exists as a stub in the codebase (type defined, getter exists, used in IFC setup), but the spec paragraph describes very specific block-axis positioning behavior for initial letters — how an initial letter sinks lines and aligns. This is a CSS Inline Level 3 feature (`css-inline-3`) about initial letter positioning within its containing block.
+
+This paragraph describes the conceptual model for how `initial-letter` block-axis positioning works. The codebase has a basic `InitialLetter` struct and wires it into text layout, but the actual block-axis positioning algorithm described here (sinking lines, alignment points) would be part of the text/inline formatting context — not the containing block establishment logic.
+
+The spec paragraph is essentially a **Note** (it starts with "Note:") explaining the mental model for initial-letter positioning. It doesn't introduce a normative requirement — it clarifies existing behavior. The actual initial-letter implementation lives in the IFC/text layout code, not in containing block logic.
+
+Given that:
+1. This is a non-normative Note (explanatory, not a requirement)
+2. The `initial-letter` feature already has basic infrastructure in the codebase
+3. The containing block reference is incidental — the paragraph is about initial-letter positioning, not about containing block establishment
+
+This paragraph doesn't require any code changes for the `containing-block` feature.
+
+**TAG**: `containing-block:12d549`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is a non-normative Note from css-inline-3 explaining the mental model for initial-letter block-axis positioning; it describes initial-letter behavior (drop caps), not containing block establishment or resolution, and the codebase already has basic initial-letter infrastructure in the text layout path.

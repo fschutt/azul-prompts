@@ -1,0 +1,26 @@
+From 713c4944c097966832795f9e2aa9864b60a3143d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:33:30 +0100
+Subject: [PATCH] spec(display-property): annotate collapsible whitespace
+ anonymous block removal
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/cache.rs b/layout/src/solver3/cache.rs
+index 686173aa9..c98257454 100644
+--- a/layout/src/solver3/cache.rs
++++ b/layout/src/solver3/cache.rs
+@@ -913,6 +913,7 @@ pub fn reconcile_recursive(
+                     // whitespace-only text nodes (and white-space doesn't preserve it),
+                     // skip creating the anonymous IFC wrapper. This prevents inter-block
+                     // whitespace from creating empty blocks that take up vertical space.
++                    // +spec:display-property:bef3fc - anonymous blocks of only collapsible whitespace removed from rendering tree
+                     if is_whitespace_only_inline_run(styled_dom, &inline_run, new_dom_id) {
+                         if let Some(msgs) = debug_messages.as_mut() {
+                             msgs.push(LayoutDebugMessage::info(format!(
+-- 
+2.39.5 (Apple Git-154)
+

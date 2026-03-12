@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=135
+
+--- AGENT OUTPUT ---
+**TAG**: `box-model:84b238`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/display_list.rs`
+**DESCRIPTION**: The CSS 2.2 E.2 painting order (background/border, negative z-index, in-flow descendants, z-index 0/auto, positive z-index) is already correctly implemented in `generate_for_stacking_context`; added marker comment.

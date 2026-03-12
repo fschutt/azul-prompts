@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=121
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:63d6f2`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The `check_scrollbar_necessity` function already correctly implements scrollable overflow detection by comparing content size against the container's padding-box area; added spec marker comment.

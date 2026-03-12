@@ -1,0 +1,11 @@
+action=IMPLEMENTED
+patches=1
+slot=19
+elapsed_secs=94
+
+--- AGENT OUTPUT ---
+**TAG**: `writing-modes:f3dd0e` — **ACTION**: `NOT_APPLICABLE` — **FILES**: none — SVG1.1 obsolete writing-mode value mapping; this engine has no SVG support.
+
+**TAG**: `writing-modes:6e3844` — **ACTION**: `NOT_APPLICABLE` — **FILES**: none — SVG1.1 presentational attributes and non-normative baseline introduction; no SVG UA stylesheet in this engine.
+
+**TAG**: `writing-modes:458d31` — **ACTION**: `IMPLEMENTED` — **FILES**: `layout/src/solver3/geometry.rs` — Added `used_direction()` to `WritingModeContext` that forces `direction` to `ltr` when `text-orientation: upright` in vertical writing modes, and rewired `is_inline_reversed()` to use it.

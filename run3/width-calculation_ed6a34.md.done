@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=34
+elapsed_secs=258
+
+--- AGENT OUTPUT ---
+- **TAG**: `width-calculation:ed6a34`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: The code at line 1260 already correctly resolves `auto` width to intrinsic width for replaced elements (including abs-pos replaced), matching the spec; added marker comment.

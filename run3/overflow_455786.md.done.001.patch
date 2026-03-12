@@ -1,0 +1,26 @@
+From adfd1315af9f2c73a8013d63171ec547e2fec5f3 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:12:24 +0100
+Subject: [PATCH] spec(overflow): annotate overflow-clip-margin no-effect on
+ hidden/scroll
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/layout/overflow.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/css/src/props/layout/overflow.rs b/css/src/props/layout/overflow.rs
+index 7c5941ded..61d942567 100644
+--- a/css/src/props/layout/overflow.rs
++++ b/css/src/props/layout/overflow.rs
+@@ -231,6 +231,7 @@ pub fn parse_style_scrollbar_gutter<'a>(
+ ///
+ /// Determines how far outside the element's box the content may paint
+ /// before being clipped when `overflow: clip` is used.
++// +spec:overflow:455786 - overflow-clip-margin has no effect on hidden/scroll, only on clip
+ #[derive(Debug, Default, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+ #[repr(C)]
+ pub struct StyleOverflowClipMargin {
+-- 
+2.39.5 (Apple Git-154)
+

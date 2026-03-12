@@ -1,0 +1,25 @@
+From 7cf3bf6161d70b85150e3ba6128832802d02f01c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:31:51 +0100
+Subject: [PATCH] spec(display-property): annotate table wrapper box generation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..69994109a 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -979,6 +979,7 @@ impl LayoutTreeBuilder {
+                 );
+ 
+                 for child_dom_id in children {
++                    // +spec:display-property:934c84 - table wrapper box generation: display:table/inline-table generates a principal block container (table wrapper box) that establishes BFC and contains the table box + caption boxes
+                     // the table wrapper box becomes the flex item; align-self applies to the
+                     // wrapper, flex longhands apply to the inner table box, caption contents
+                     // contribute to wrapper min/max-content sizes
+-- 
+2.39.5 (Apple Git-154)
+

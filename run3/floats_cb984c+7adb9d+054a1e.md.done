@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=16
+elapsed_secs=164
+
+--- AGENT OUTPUT ---
+**Summary:**
+
+- **floats:054a1e** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Clearance computation in `clearance_offset()` correctly positions border edge below bottom outer edge of cleared floats, matching C = max(C1, C2) logic.
+- **floats:cb984c** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Negative clearance and margin collapsing inhibition already handled; clearance_offset returns target position and BFC layout code inhibits margin collapse when clearance is applied.
+- **floats:7adb9d** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Constraint #10 (clear on floating elements) already implemented at float positioning: float's top outer edge placed below earlier cleared floats via `clearance_offset`.

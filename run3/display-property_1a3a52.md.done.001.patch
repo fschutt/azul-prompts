@@ -1,0 +1,26 @@
+From 124c2e09b3c75dad391414d3e7b4cde56385ac00 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:28:03 +0100
+Subject: [PATCH] spec(display-property): annotate anonymous wrapper box
+ generation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..8a9e1a15b 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2136,6 +2136,7 @@ pub fn find_consecutive_non_matching_children(
+ ///
+ /// This function checks if a node needs a parent wrapper and returns the appropriate
+ /// anonymous box type, or None if no wrapper is needed.
++// +spec:display-property:1a3a52 - anonymous wrapper boxes for layout-internal display types in incompatible parents
+ fn needs_table_parent_wrapper(
+     styled_dom: &StyledDom,
+     node_id: NodeId,
+-- 
+2.39.5 (Apple Git-154)
+

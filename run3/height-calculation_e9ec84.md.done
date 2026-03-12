@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=44
+elapsed_secs=108
+
+--- AGENT OUTPUT ---
+- **TAG**: `height-calculation:e9ec84`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: The glossary paragraph defining natural dimensions for replaced elements is already represented by the `IntrinsicSizes` struct; added marker comment.

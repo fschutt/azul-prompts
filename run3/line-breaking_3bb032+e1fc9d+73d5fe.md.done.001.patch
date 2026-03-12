@@ -1,0 +1,35 @@
+From b48b23e260f57c766938d684d8be14c4f3031481 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:23:16 +0100
+Subject: [PATCH] spec(line-breaking): annotate overflow-wrap and word-break
+ implementations
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..98c23375c 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6560,6 +6560,7 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+             // Reset counter when we find valid segments
+             empty_segment_count = 0;
+ 
++            // +spec:line-breaking:3bb032 - break-word not considered for min-content intrinsic sizes
+             // `anywhere` introduces soft wrap opportunities (min-content = widest cluster),
+             // but `break-word` does NOT (min-content = widest unbreakable word).
+             let effective_overflow_wrap = if is_min_content && fragment_constraints.overflow_wrap == OverflowWrap::Anywhere {
+@@ -8269,6 +8270,8 @@ fn is_cjk_cluster(cluster: &ShapedCluster) -> bool {
+     cluster.text.chars().any(is_cjk_character)
+ }
+ 
++// +spec:line-breaking:e1fc9d - word-break normal/break-all/keep-all break opportunity rules
++// +spec:line-breaking:73d5fe - word-break break-point determination for CJK and Latin text
+ // §5.2 word-break property: break opportunity logic
+ fn is_break_opportunity_with_word_break(item: &ShapedItem, word_break: WordBreak, hyphens: Hyphens) -> bool {
+     // Break after spaces or explicit break items (always, regardless of word-break).
+-- 
+2.39.5 (Apple Git-154)
+

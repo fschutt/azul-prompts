@@ -1,0 +1,33 @@
+From 4fc1c2a2e7d4a12dedbfdb99a5ac8a08333e6fc2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:14:48 +0100
+Subject: [PATCH] spec(overflow): annotate ink overflow handling for box
+ shadows
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Box shadows, text decorations, outlines, and other ink overflow effects
+are correctly handled as paint-only in display_list.rs without affecting
+layout calculations in the solver, matching CSS Overflow 3 §2.1.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..d0dcfb8c2 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -2670,6 +2670,7 @@ where
+             let node_data = &self.ctx.styled_dom.node_data.as_container()[dom_id];
+             let node_state = &self.ctx.styled_dom.styled_nodes.as_container()[dom_id].styled_node_state;
+ 
++            // +spec:overflow:bb4308 - box shadows are ink overflow: painted outside border box, not affecting layout
+             // Check all four sides for box-shadow (azul stores them per-side)
+             for get_shadow_fn in [
+                 azul_core::prop_cache::CssPropertyCache::get_box_shadow_left,
+-- 
+2.39.5 (Apple Git-154)
+

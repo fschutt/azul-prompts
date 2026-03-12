@@ -1,0 +1,29 @@
+From 507dcbb148c6d32355e5136a3ad3cb61c8bf9298 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:16:43 +0100
+Subject: [PATCH] =?UTF-8?q?spec(positioning):=20annotate=20float=20paint?=
+ =?UTF-8?q?=20order=20per=20CSS=202.2=20=C2=A79.5?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..912c6138e 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -2154,6 +2154,7 @@ where
+             }
+         }
+ 
++        // +spec:positioning:1bcbb5 - floats rendered in front of non-positioned in-flow blocks, but behind in-flow inlines
+         // Paint float children AFTER non-floats (so they appear on top)
+         for child_index in float_children {
+             let child_node = self
+-- 
+2.39.5 (Apple Git-154)
+

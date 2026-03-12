@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=8
+elapsed_secs=138
+
+--- AGENT OUTPUT ---
+- **c4a20d**: `ANNOTATED` — **FILES**: `layout/src/solver3/fc.rs` — Cell baseline computation (first in-flow line box or bottom of content edge) already implemented in `compute_cell_baseline`.
+- **e216be**: `ANNOTATED` — **FILES**: `layout/src/solver3/fc.rs` — Table cell vertical-align (baseline/top/middle/bottom with fallback) already implemented in `position_table_cells`.
+- **17a9c1**: `ANNOTATED` — **FILES**: `layout/src/solver3/fc.rs` — Same baseline/vertical-align logic from §17.5.3; tagged at `compute_cell_baseline` alongside c4a20d since it covers the same code path.

@@ -1,0 +1,10 @@
+action=FIXED
+patches=1
+slot=30
+elapsed_secs=396
+
+--- AGENT OUTPUT ---
+- **TAG**: `table-layout:ec2600`
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Fixed relative positioning to only skip `table-column-group` and `table-column` (per spec, position doesn't apply to those), while allowing `table-row-group`/`table-header-group`/`table-footer-group`/`table-row` to be relatively positioned with the shift propagated to all descendant cells.

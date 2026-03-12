@@ -1,0 +1,77 @@
+From 04d4784e9a3ac759700b6769c9964c5ac59d367e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 13:13:32 +0100
+Subject: [PATCH] spec(positioning): blockify absolute/fixed elements and
+ annotate stacking context behavior
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Fix: absolute/fixed positioned elements now have their display blockified
+  per CSS Position 3 §2 (e.g. inline → block), and float computes to none.
+  Previously only root elements and flex/grid children were blockified.
+- Annotate stacking context logic: relative/absolute with z-index:auto do
+  not establish stacking contexts but are painted as if they did (d06368).
+
++spec:positioning:69468c, +spec:positioning:d06368
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs |  1 +
+ layout/src/solver3/layout_tree.rs  | 19 +++++++++++++++++--
+ 2 files changed, 18 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..c091d3b75 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -3705,6 +3705,7 @@ where
+     }
+ 
+     /// Determines if a node establishes a new stacking context based on CSS rules.
++    // +spec:positioning:d06368 - relative/absolute with z-index:auto do not form stacking context but are painted as if they did
+     fn establishes_stacking_context(&self, node_index: usize) -> bool {
+         let Some(node) = self.positioned_tree.tree.get(node_index) else {
+             return false;
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..93f911134 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -863,10 +863,18 @@ impl LayoutTreeBuilder {
+         let node_idx = self.create_node_from_dom(styled_dom, dom_id, parent_idx, debug_messages)?;
+         let raw_display = get_display_type(styled_dom, dom_id);
+ 
+-        // type is always blockified (CSS Display 3 §2.8)
+-        // (CSS Display 3 §2.7)
++        // Blockification per CSS Display 3 §2.7 / §2.8:
++        // Root elements, flex/grid children, and absolute/fixed positioned elements
++        // have their display blockified.
++        let node_position = self.nodes.get(node_idx)
++            .map(|n| n.computed_style.position)
++            .unwrap_or(LayoutPosition::Static);
++        // +spec:positioning:69468c - absolute/fixed blockifies the box, float computes to none, establishes independent FC
++        let is_abs_or_fixed = node_position == LayoutPosition::Absolute || node_position == LayoutPosition::Fixed;
+         let display_type = if parent_idx.is_none() {
+             blockify_display(raw_display)
++        } else if is_abs_or_fixed {
++            blockify_display(raw_display)
+         } else if let Some(parent_fc) = parent_idx.and_then(|p| self.nodes.get(p).map(|n| &n.formatting_context)) {
+             match parent_fc {
+                 FormattingContext::Flex | FormattingContext::Grid => blockify_display(raw_display),
+@@ -886,6 +894,13 @@ impl LayoutTreeBuilder {
+             }
+         }
+ 
++        // CSS Position 3 §2: absolute/fixed causes float to compute to none
++        if is_abs_or_fixed {
++            if let Some(node) = self.nodes.get_mut(node_idx) {
++                node.computed_style.float = LayoutFloat::None;
++            }
++        }
++
+         if parent_idx.is_none() {
+             if let Some(node) = self.nodes.get_mut(node_idx) {
+                 if let FormattingContext::Block { ref mut establishes_new_context } = node.formatting_context {
+-- 
+2.39.5 (Apple Git-154)
+

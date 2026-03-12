@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=77
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:6e22a7`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Annotated the existing `WritingMode::VerticalRl` variant, which already implements the vertical right-to-left writing mode described by this diagram-only spec paragraph.

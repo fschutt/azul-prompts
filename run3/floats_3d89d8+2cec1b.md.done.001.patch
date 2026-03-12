@@ -1,0 +1,33 @@
+From e1f8a1e0ad6cabf4069ff47dbb5ffcf864f224dd Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:35:49 +0100
+Subject: [PATCH] spec(floats): annotate float positioning and scheme selection
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..903a76a20 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -664,6 +664,7 @@ fn position_float(
+     let total_main = size.main(wm) + margin.main_start(wm) + margin.main_end(wm);
+     let total_cross = size.cross(wm) + margin.cross_start(wm) + margin.cross_end(wm);
+ 
++    // +spec:floats:3d89d8 - shift float downward when not enough horizontal room
+     // Find a position where the float fits
+     let cross_start = loop {
+         let (avail_start, avail_end) = float_ctx.available_line_box_space(
+@@ -967,6 +968,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+             continue;
+         }
+ 
++        // +spec:floats:2cec1b - float property determines positioning algorithm (float path)
+         // Check if this child is a float - if so, position it at current main_pen
+         let is_float = if let Some(node_id) = child_dom_id {
+             let float_type = get_float_property(ctx.styled_dom, Some(node_id));
+-- 
+2.39.5 (Apple Git-154)
+

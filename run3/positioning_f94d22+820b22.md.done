@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=27
+elapsed_secs=340
+
+--- AGENT OUTPUT ---
+**positioning:f94d22** — `ANNOTATED` — FILES: `fc.rs`, `cache.rs` — 10.6.3 block-level auto-height calculation and 10.6.4 static position for abspos elements are already correctly implemented.
+
+**positioning:820b22** — `ANNOTATED` — FILES: `positioning.rs` — 10.6.4 vertical constraint equation with all 6 rules for absolutely positioned non-replaced elements is already correctly implemented in `position_out_of_flow_elements`.

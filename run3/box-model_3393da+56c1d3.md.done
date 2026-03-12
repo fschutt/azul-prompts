@@ -1,0 +1,9 @@
+action=FIXED
+patches=1
+slot=25
+elapsed_secs=300
+
+--- AGENT OUTPUT ---
+- **box-model:3393da** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Marked `layout_initial_letter` where shape-margin clipping by margin edges would apply; the wrapping behavior itself is not yet fully implemented but the exclusion geometry exists.
+
+- **box-model:56c1d3** — `FIXED` — `layout/src/solver3/fc.rs` — Changed synthesized baseline for atomic inlines without natural baselines from bottom margin edge (0.0) to halfway between line-under and line-over margin edges, per CSS Inline Level 3 A.3.

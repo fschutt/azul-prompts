@@ -1,0 +1,33 @@
+From b1f4283e01f84168283f28f53199a63a1a87710a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:31:30 +0100
+Subject: [PATCH] spec(display-property): annotate anonymous block box property
+ inheritance
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark create_anonymous_node as implementing CSS 2.2 §9.2.1.1: properties
+set on elements that generate anonymous block boxes still apply to the
+element's content, since anonymous boxes use default (empty) BoxProps.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..de48cd8f9 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1347,6 +1347,7 @@ impl LayoutTreeBuilder {
+     /// Anonymous boxes don't have a corresponding DOM node and are used to enforce
+     /// the CSS box model structure (e.g., wrapping inline content in blocks,
+     /// or creating missing table structural elements).
++    // +spec:display-property:6ff51a - anonymous block boxes have no styles (box_props default), so parent element properties still apply to its content
+     pub fn create_anonymous_node(
+         &mut self,
+         parent: usize,
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,37 @@
+From 53a33d99fafe27aa917ebf8e4653d9c8dab18595 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:01:46 +0100
+Subject: [PATCH] spec(containing-block): annotate overflow clipping spec
+ requirement
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
++spec:containing-block:62aa5c - overflow clipping in push_node_clips
+clips all content except descendants whose containing block is the
+viewport or an ancestor of the element (CSS 2.2 §11.1.1).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..4b296fa54 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -2344,6 +2344,11 @@ where
+     /// Checks if a node requires clipping or scrolling and pushes the appropriate commands.
+     /// Returns true if any command was pushed.
+     ///
++    /// // +spec:containing-block:62aa5c - overflow clipping applies to all content except
++    /// // descendants whose containing block is the viewport or an ancestor of this element
++    /// // (i.e. absolutely positioned elements that escape the overflow container).
++    /// // TODO: exempt abs-pos descendants whose containing block is an ancestor of this node.
++    ///
+     /// For VirtualView nodes with `overflow: scroll/auto`, we intentionally skip
+     /// `PushScrollFrame` / `PopScrollFrame`. VirtualView scroll state is managed by
+     /// `ScrollManager`, not WebRender's APZ. Instead we emit only a `PushClip`
+-- 
+2.39.5 (Apple Git-154)
+

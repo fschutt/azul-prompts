@@ -1,0 +1,35 @@
+From 131a093c2b738838b6ddceddeb09069a183ad07a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:22:51 +0100
+Subject: [PATCH] spec(box-model): annotate internal table elements margin
+ zeroing
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark the existing implementation that zeroes margins for internal
+table elements (CSS 2.2 § 17.5) with spec tags.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..67d8ff5c9 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -1884,8 +1884,8 @@ fn collect_box_props(
+         left: to_pixel_value(border_left_mv),
+     };
+ 
+-    // "These boxes have content and borders and cells have padding as well.
+-    //  Internal table elements do not have margins."
++    // +spec:box-model:b4923a - Internal table elements do not have margins (CSS 2.2 § 17.5)
++    // +spec:box-model:0a9f8e - Internal table elements do not have margins (CSS 2.2 § 17.5)
+     let display_type = get_display_type(styled_dom, dom_id);
+     let unresolved_margin = match display_type {
+         LayoutDisplay::TableRow
+-- 
+2.39.5 (Apple Git-154)
+

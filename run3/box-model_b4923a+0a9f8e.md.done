@@ -1,0 +1,15 @@
+action=ANNOTATED
+patches=1
+slot=36
+elapsed_secs=213
+
+--- AGENT OUTPUT ---
+**TAG**: `box-model:b4923a`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/layout_tree.rs`
+**DESCRIPTION**: Internal table elements already have margins zeroed at line 1890; added spec marker.
+
+**TAG**: `box-model:0a9f8e`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/layout_tree.rs`
+**DESCRIPTION**: Same paragraph (duplicate content about table internals having no margins); co-located marker with b4923a.

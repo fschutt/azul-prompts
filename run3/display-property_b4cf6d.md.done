@@ -1,0 +1,10 @@
+action=FIXED
+patches=1
+slot=2
+elapsed_secs=206
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:b4cf6d`
+- **ACTION**: `FIXED`
+- **FILES**: `css/src/props/property.rs`
+- **DESCRIPTION**: Fixed bug where `unicode-bidi` was incorrectly listed as an inheritable property in `is_inheritable()` — per spec, it does not inherit, so setting `bidi-override`/`plaintext` on a block box must not affect descendant blocks.

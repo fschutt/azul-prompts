@@ -1,0 +1,66 @@
+From 1c52be8e1ecb30423a4d5ccbb9e946f6a56652e5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 13:13:00 +0100
+Subject: [PATCH] spec(overflow): implement overflow-clip-margin expansion for
+ overflow:clip
+
+Add overflow-clip-margin support to the clip rect computation in
+display_list.rs. When overflow:clip is used, the clip edge is now
+expanded outward by the specified margin value, per the CSS Overflow 3
+spec. Negative values are clamped to zero.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 22 ++++++++++++++++++++--
+ 1 file changed, 20 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..b9c309e4d 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -51,7 +51,7 @@ use crate::{
+     solver3::{
+         getters::{
+             get_background_color, get_background_contents, get_border_info, get_border_radius,
+-            get_break_after, get_break_before, get_caret_style, get_overflow_x, get_overflow_y,
++            get_break_after, get_break_before, get_caret_style, get_overflow_clip_margin, get_overflow_x, get_overflow_y,
+             get_scrollbar_info_from_layout, get_scrollbar_style, get_selection_style,
+             get_style_border_radius, get_z_index, is_forced_page_break, BorderInfo, CaretStyle,
+             ComputedScrollbarStyle, SelectionStyle,
+@@ -2391,7 +2391,7 @@ where
+ 
+         // The clip rect for content should exclude the scrollbar area
+         // Scrollbars are drawn inside the border-box, on the right/bottom edges
+-        let clip_rect = LogicalRect {
++        let mut clip_rect = LogicalRect {
+             origin: LogicalPosition {
+                 x: paint_rect.origin.x + border.left,
+                 y: paint_rect.origin.y + border.top,
+@@ -2411,6 +2411,24 @@ where
+             },
+         };
+ 
++        // +spec:overflow:8f5473 - overflow-clip-margin expands clip edge outward (only for overflow:clip)
++        let is_clip_x = matches!(overflow_x, LayoutOverflow::Clip);
++        let is_clip_y = matches!(overflow_y, LayoutOverflow::Clip);
++        if is_clip_x || is_clip_y {
++            let clip_margin = get_overflow_clip_margin(self.ctx.styled_dom, dom_id, &styled_node_state);
++            let clip_margin_px = clip_margin.inner.to_pixels_internal(0.0, 0.0).max(0.0);
++            if clip_margin_px > 0.0 {
++                if is_clip_x {
++                    clip_rect.origin.x -= clip_margin_px;
++                    clip_rect.size.width += clip_margin_px * 2.0;
++                }
++                if is_clip_y {
++                    clip_rect.origin.y -= clip_margin_px;
++                    clip_rect.size.height += clip_margin_px * 2.0;
++                }
++            }
++        }
++
+         let is_virtual_view = self.is_virtual_view_node(dom_id);
+ 
+         if overflow_x.is_scroll() || overflow_y.is_scroll() {
+-- 
+2.39.5 (Apple Git-154)
+

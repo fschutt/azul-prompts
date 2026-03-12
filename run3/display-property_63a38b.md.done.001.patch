@@ -1,0 +1,26 @@
+From 84c7875038fd024ec2468c74e2ef993bfe38c877 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:30:49 +0100
+Subject: [PATCH] spec(display-property): annotate inline box boundary
+ transparency for text processing
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..8349bbf2f 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -5477,6 +5477,7 @@ fn position_table_cells<T: ParsedFontTrait>(
+ ///
+ /// This mapping enables efficient cursor hit-testing: when a text node is clicked,
+ /// we can find its parent IFC's `inline_layout_result` via `ifc_membership.ifc_root_layout_index`.
++// +spec:display-property:63a38b - inline box boundaries and out-of-flow elements are ignored for text adjacency (white space, line-breaking, text-transform)
+ fn collect_and_measure_inline_content<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     text_cache: &mut TextLayoutCache,
+-- 
+2.39.5 (Apple Git-154)
+

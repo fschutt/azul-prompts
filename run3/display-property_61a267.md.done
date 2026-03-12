@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=31
+elapsed_secs=161
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:61a267`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/glyphs.rs`
+- **DESCRIPTION**: The `inline-sizing` property's default behavior (`normal` = content area height from font metrics) is already implemented in `LineBoxMetrics`; added marker comment.

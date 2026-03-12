@@ -1,0 +1,26 @@
+From 01fccb70ea87ce6db7cf084a7f76790e3a794b37 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:52:19 +0100
+Subject: [PATCH] spec(text-alignment-spacing): annotate justification
+ opportunity handling
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..c5ecd18c6 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7530,6 +7530,7 @@ fn calculate_alignment_offset(
+ /// # Returns
+ /// A tuple `(extra_per_word, extra_per_char)` containing the extra space in pixels
+ /// to add at each word or character justification opportunity.
++// +spec:text-alignment-spacing:f17bbc - justification opportunities controlled by text-justify value (inter-word = word separators, inter-character = character juxtaposition)
+ fn calculate_justification_spacing(
+     items: &[ShapedItem],
+     line_constraints: &LineConstraints,
+-- 
+2.39.5 (Apple Git-154)
+

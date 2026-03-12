@@ -1,0 +1,26 @@
+From 85271a3d46a9859c4d38b817c5621b187eb10d04 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:44:33 +0100
+Subject: [PATCH] spec(positioning): annotate intrinsic size contribution
+ outer-size rule
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..2ca982174 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -365,6 +365,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+                     // InlineBlock with inline children - measure as IFC root
+                     let mut intrinsic = self.calculate_ifc_root_intrinsic_sizes(tree, node_index)?;
+ 
++                    // +spec:positioning:f4f01d - intrinsic size contributions based on outer size; auto margins treated as zero
+                     // are based on the outer size of the box. Add margin, padding, and border
+                     // to the content intrinsic size. Auto margins are treated as zero.
+                     let h_extras = node.box_props.margin.left + node.box_props.margin.right
+-- 
+2.39.5 (Apple Git-154)
+

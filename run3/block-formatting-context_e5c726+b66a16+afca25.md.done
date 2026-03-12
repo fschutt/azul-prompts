@@ -1,0 +1,25 @@
+action=COMPLETED
+patches=0
+slot=29
+elapsed_secs=127
+
+--- AGENT OUTPUT ---
+The codebase has `LayoutWritingMode` (HorizontalTb, VerticalRl, VerticalLr) and `TextOrientation` types already defined. These three spec paragraphs are definitional/informational paragraphs from the CSS Writing Modes spec:
+
+1. **e5c726**: "text-orientation has no effect in horizontal typographic modes" — this is a behavioral note about text-orientation
+2. **b66a16**: Abstract paragraph defining what CSS Writing Modes Level 4 covers — purely informational
+3. **afca25**: Defines what "horizontal writing mode" and "vertical writing mode" mean — definitional
+
+All three are about the Writing Modes spec, not BFC. They were keyword-matched via "vertical". The codebase already has `LayoutWritingMode` and `TextOrientation` types. These paragraphs are informational/definitional — paragraph b66a16 is spec metadata (abstract), and the other two define concepts that are already represented by the existing enum types.
+
+**block-formatting-context:e5c726** — `NOT_APPLICABLE` — Spec metadata about text-orientation in vertical modes; the property exists but this is a writing-modes feature, not BFC. The behavioral constraint (no effect in horizontal modes) is inherently handled since the layout engine only uses writing-mode when relevant.
+
+**block-formatting-context:b66a16** — `NOT_APPLICABLE` — This is the abstract of CSS Writing Modes Level 4, pure spec metadata with no implementable requirement.
+
+**block-formatting-context:afca25** — `NOT_APPLICABLE` — Definitional paragraph explaining what horizontal/vertical writing modes are. The `LayoutWritingMode` enum already captures these concepts (HorizontalTb = horizontal, VerticalRl/VerticalLr = vertical).
+
+**Summary:**
+
+- **TAG**: `block-formatting-context:e5c726` | **ACTION**: `NOT_APPLICABLE` | **FILES**: none | **DESCRIPTION**: Text-orientation behavioral note from CSS Writing Modes spec; not a BFC requirement, already represented by existing types.
+- **TAG**: `block-formatting-context:b66a16` | **ACTION**: `NOT_APPLICABLE` | **FILES**: none | **DESCRIPTION**: Abstract/metadata paragraph from CSS Writing Modes Level 4 with no implementable requirement.
+- **TAG**: `block-formatting-context:afca25` | **ACTION**: `NOT_APPLICABLE` | **FILES**: none | **DESCRIPTION**: Definitional paragraph about horizontal vs vertical writing modes; already captured by `LayoutWritingMode` enum.

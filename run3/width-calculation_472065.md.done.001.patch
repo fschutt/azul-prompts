@@ -1,0 +1,37 @@
+From 1bb505674b28e050526f76427bbba47b853a4914 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:41:39 +0100
+Subject: [PATCH] spec(width-calculation): annotate orthogonal flow auto-sizing
+ gap
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add spec marker for CSS Writing Modes 4 §7.3.2 (auto-sizing block
+containers in orthogonal flows). The current code does not compare
+parent vs child writing modes when resolving auto inline size.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 86739fe0c..afb1d5e95 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1314,6 +1314,11 @@ pub fn calculate_used_size_for_node(
+                 let preferred = intrinsic.max_content_width;
+                 preferred_minimum.max(available_width).min(preferred).max(0.0)
+             } else {
++            // +spec:width-calculation:472065 - orthogonal flow auto inline size: if this block
++            // container establishes an orthogonal flow (child writing mode axis differs from
++            // parent), its auto inline size should use the parent's block-axis size as available
++            // space, falling back to the initial containing block size. Currently not implemented;
++            // auto width always resolves against the containing block's width.
+             // 'auto' width resolution depends on the display type.
+             match display.unwrap_or_default() {
+                 LayoutDisplay::Block
+-- 
+2.39.5 (Apple Git-154)
+

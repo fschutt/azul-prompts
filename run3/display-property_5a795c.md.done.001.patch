@@ -1,0 +1,26 @@
+From 242115f439bd3d88c198d0dc4d2042186dda3c08 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:30:36 +0100
+Subject: [PATCH] spec(display-property): annotate root inline box
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..ac209755e 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2179,6 +2179,7 @@ fn layout_ifc<T: ParsedFontTrait>(
+     );
+     debug_ifc_layout!(ctx, "CALLED for node_index={}", node_index);
+ 
++    // +spec:display-property:5a795c - root inline box: block container generates anonymous inline box holding all inline-level contents, inheriting from parent
+     // For anonymous boxes, we need to find the DOM ID from a parent or child
+     // CSS 2.2 § 9.2.1.1: Anonymous boxes inherit properties from their enclosing box
+     let node = tree.get(node_index).ok_or(LayoutError::InvalidTree)?;
+-- 
+2.39.5 (Apple Git-154)
+

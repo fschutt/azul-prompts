@@ -1,0 +1,26 @@
+From a4725b65d505d72484a1590fbf643ce117fb07e4 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:05:04 +0100
+Subject: [PATCH] spec(display-property): annotate painting order
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..cd05ad381 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -1775,6 +1775,7 @@ where
+         })
+     }
+ 
++    // +spec:display-property:7b0a87 - CSS 2.2 E.2 painting order: negative z-index, in-flow, z-index 0/auto, positive z-index
+     /// Recursively traverses the stacking context tree, emitting drawing commands to the builder
+     /// according to the CSS Painting Algorithm specification.
+     fn generate_for_stacking_context(
+-- 
+2.39.5 (Apple Git-154)
+

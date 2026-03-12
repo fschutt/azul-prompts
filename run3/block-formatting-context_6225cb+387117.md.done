@@ -1,0 +1,15 @@
+action=ANNOTATED
+patches=1
+slot=11
+elapsed_secs=121
+
+--- AGENT OUTPUT ---
+**TAG**: `block-formatting-context:387117`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/geometry.rs`
+**DESCRIPTION**: The `writing-mode` property (horizontal-tb, vertical-rl, vertical-lr) is already implemented via `LayoutWritingMode` enum and the `EdgeSizes::main_start/main_end` methods that map block flow direction to physical axes.
+
+**TAG**: `block-formatting-context:6225cb`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/geometry.rs`
+**DESCRIPTION**: Line-relative directions in vertical writing modes (line-over/line-under mapping to top/bottom) are already handled by `EdgeSizes::cross_start/cross_end` which correctly swap axes for vertical modes.

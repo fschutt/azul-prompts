@@ -1,0 +1,26 @@
+From df62e685f3fb3ae7abdb4e6b19220bcc34bd1b5f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:18:37 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate table BFC
+ participation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..54dcc0446 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2587,6 +2587,7 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+     }
+ 
+     // 6. Table, Flex, and Grid containers establish BFC (via FormattingContext)
++    // +spec:block-formatting-context:f15b87 - display:table participates in a BFC
+     if matches!(
+         node.formatting_context,
+         FormattingContext::Table | FormattingContext::Flex | FormattingContext::Grid
+-- 
+2.39.5 (Apple Git-154)
+

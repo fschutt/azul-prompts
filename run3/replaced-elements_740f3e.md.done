@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=269
+
+--- AGENT OUTPUT ---
+- **TAG**: `replaced-elements:740f3e`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: The `apply_constraint_violation_table` function already correctly implements all 10 cases from CSS 2.2 §10.4 for replaced elements with intrinsic ratio and both width/height auto; added spec marker comment.

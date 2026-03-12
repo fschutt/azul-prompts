@@ -1,0 +1,26 @@
+From 9540359ca9ef85faf7858c9068f1c0e10f73bbec Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:19:53 +0100
+Subject: [PATCH] spec(inline-formatting-context): annotate IFC layout entry
+ point
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..eb2119e55 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2155,6 +2155,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+ ///     - Update the `positions` map for all `inline-block` children based on the positions
+ ///       calculated by `text3`.
+ ///     - Extract the final overflow size and baseline for the IFC root itself
++// +spec:inline-formatting-context:275f64 - IFC: boxes laid out horizontally into line boxes, respecting margins/borders/padding
+ fn layout_ifc<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     text_cache: &mut crate::font_traits::TextLayoutCache,
+-- 
+2.39.5 (Apple Git-154)
+

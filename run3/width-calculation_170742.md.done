@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=42
+elapsed_secs=146
+
+--- AGENT OUTPUT ---
+- **TAG**: `width-calculation:170742`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The `layout_initial_letter` function already computes block size as `size * line_height` for all initial letters, which satisfies the spec requirement that atomic initial letters with auto block size use inline initial letter sizing rules.

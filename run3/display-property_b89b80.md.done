@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=41
+elapsed_secs=117
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:b89b80`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Run-in box merging is not implemented (nor is it in most browsers); the existing fallback to block formatting context is the correct behavior, annotated at `layout_tree.rs:2325`.

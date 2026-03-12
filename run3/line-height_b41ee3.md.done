@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=9
+elapsed_secs=159
+
+--- AGENT OUTPUT ---
+- **TAG**: `line-height:b41ee3`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/getters.rs`
+- **DESCRIPTION**: The percentage vertical-align is already correctly implemented — `p.normalized() * line_height` computes the offset, applied as `baseline_y - offset` which raises for positive / lowers for negative, and 0% naturally equals baseline.

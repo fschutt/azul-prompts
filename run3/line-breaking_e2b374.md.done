@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=127
+
+--- AGENT OUTPUT ---
+- **TAG**: `line-breaking:e2b374`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The `is_break_opportunity_with_word_break` function already correctly implements `word-break: normal` (breaks only at separators) vs `word-break: break-all` (breaks between all letter clusters, including Ethiopic), matching the spec paragraph.

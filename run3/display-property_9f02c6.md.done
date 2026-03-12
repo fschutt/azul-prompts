@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=46
+elapsed_secs=146
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:9f02c6`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: The spec paragraph's requirements (display:none generates no boxes, precomposed inline-level values, blockification) are all already correctly implemented; added marker comment at the primary display:none filtering site.

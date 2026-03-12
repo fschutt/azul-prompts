@@ -1,0 +1,108 @@
+From 1a1b3a39ca41159ffcc4ae901ca0f5079fe81c43 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:13:34 +0100
+Subject: [PATCH] spec(overflow): wire scrollbar-gutter property into layout
+ reservation
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Integrate the existing StyleScrollbarGutter CSS property (which had a
+getter but was unused) into the BFC scrollbar space reservation logic:
+
+- scrollbar-gutter: stable → always reserve gutter for overflow:auto/scroll
+- scrollbar-gutter: stable both-edges → reserve on both inline edges
+- Classic scrollbar gutter width equals scrollbar width; overlay = 0
+
++spec:overflow:3c44cc - scrollbar side depends on OS/bidi
++spec:overflow:3a6966 - gutter width == scrollbar width (classic), 0 (overlay)
++spec:overflow:e8a828 - scrollbar-gutter affects inline-start/end edges
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 54 +++++++++++++++++++++++++++-------------
+ 1 file changed, 37 insertions(+), 17 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..5dbc67463 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -823,7 +823,11 @@ fn layout_bfc<T: ParsedFontTrait>(
+     //   `reflow_needed_for_scrollbars = true`, triggering a second pass where
+     //   `node.scrollbar_info.needs_vertical == true` and space IS reserved.
+     //   The merge uses `||` (keep once detected), preventing cross-frame jitter.
+-    let scrollbar_reservation = node
++    //
++    // +spec:overflow:e8a828 - scrollbar-gutter affects inline-start/inline-end gutter reservation
++    // +spec:overflow:3a6966 - classic scrollbar gutter width == scrollbar width; overlay scrollbars have no gutter
++    // +spec:overflow:3c44cc - scrollbar side depends on OS conventions / bidi (we default to inline-end)
++    let (scrollbar_reservation, scrollbar_gutter_both_edges) = node
+         .dom_node_id
+         .map(|dom_id| {
+             let styled_node_state = ctx
+@@ -835,30 +839,46 @@ fn layout_bfc<T: ParsedFontTrait>(
+                 .unwrap_or_default();
+             let overflow_y =
+                 crate::solver3::getters::get_overflow_y(ctx.styled_dom, dom_id, &styled_node_state);
++            let scrollbar_gutter =
++                crate::solver3::getters::get_scrollbar_gutter(ctx.styled_dom, dom_id, &styled_node_state);
++            let sb_width =
++                crate::solver3::getters::get_layout_scrollbar_width_px(ctx, dom_id, &styled_node_state);
+             use azul_css::props::layout::LayoutOverflow;
+-            match overflow_y.unwrap_or_default() {
+-                LayoutOverflow::Scroll => {
+-                    crate::solver3::getters::get_layout_scrollbar_width_px(ctx, dom_id, &styled_node_state)
+-                }
++            use azul_css::props::layout::overflow::StyleScrollbarGutter;
++            let gutter = scrollbar_gutter.unwrap_or_default();
++            let reservation = match overflow_y.unwrap_or_default() {
++                LayoutOverflow::Scroll => sb_width,
+                 LayoutOverflow::Auto => {
+-                    let already_needs = node.scrollbar_info
+-                        .as_ref()
+-                        .map(|s| s.needs_vertical)
+-                        .unwrap_or(false);
+-                    if already_needs {
+-                        crate::solver3::getters::get_layout_scrollbar_width_px(ctx, dom_id, &styled_node_state)
+-                    } else {
+-                        0.0
++                    // scrollbar-gutter: stable reserves space even when no scrollbar is shown
++                    match gutter {
++                        StyleScrollbarGutter::Stable | StyleScrollbarGutter::StableBothEdges => sb_width,
++                        StyleScrollbarGutter::Auto => {
++                            let already_needs = node.scrollbar_info
++                                .as_ref()
++                                .map(|s| s.needs_vertical)
++                                .unwrap_or(false);
++                            if already_needs { sb_width } else { 0.0 }
++                        }
+                     }
+                 }
+                 _ => 0.0,
+-            }
++            };
++            let both = matches!(gutter, StyleScrollbarGutter::StableBothEdges)
++                && matches!(overflow_y.unwrap_or_default(), LayoutOverflow::Scroll | LayoutOverflow::Auto);
++            (reservation, both)
+         })
+-        .unwrap_or(0.0);
++        .unwrap_or((0.0, false));
++
++    // scrollbar-gutter: stable both-edges reserves on BOTH inline edges
++    let total_gutter = if scrollbar_gutter_both_edges {
++        scrollbar_reservation * 2.0
++    } else {
++        scrollbar_reservation
++    };
+ 
+-    if scrollbar_reservation > 0.0 {
++    if total_gutter > 0.0 {
+         children_containing_block_size.width =
+-            (children_containing_block_size.width - scrollbar_reservation).max(0.0);
++            (children_containing_block_size.width - total_gutter).max(0.0);
+     }
+ 
+     // === Pass 1: Pre-compute child sizes (restored two-pass BFC) ===
+-- 
+2.39.5 (Apple Git-154)
+

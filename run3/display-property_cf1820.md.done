@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=44
+elapsed_secs=99
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:cf1820`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/layout/display.rs`
+- **DESCRIPTION**: The `LayoutDisplay` enum already fully implements the display property's box generation types; added spec marker comment.

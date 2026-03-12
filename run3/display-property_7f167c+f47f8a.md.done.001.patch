@@ -1,0 +1,41 @@
+From 1bd797630687a56849a92112f23f6220c071e8d8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:31:45 +0100
+Subject: [PATCH] spec(display-property): annotate table grid layout and
+ structure analysis
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark existing table layout implementation with spec tags for CSS 2.2 §17.5
+(visual layout of table contents) covering grid cell placement, row/column
+spanning, caption positioning, and table structure traversal.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..8ec397b10 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -4138,6 +4138,7 @@ pub fn layout_table_fc<T: ParsedFontTrait>(
+     Ok(output)
+ }
+ 
++// +spec:display-property:f47f8a - Table structure analysis: caption positioning, row/column/row-group traversal per CSS 2.2 §17.4-17.5
+ /// Analyze the table structure to identify rows, cells, and columns
+ fn analyze_table_structure<T: ParsedFontTrait>(
+     tree: &LayoutTree,
+@@ -4244,6 +4245,7 @@ fn analyze_table_colgroup<T: ParsedFontTrait>(
+     Ok(())
+ }
+ 
++// +spec:display-property:7f167c - Table grid cell placement: rows fill table top-to-bottom, cells placed left-to-right with colspan/rowspan
+ /// Analyze a table row to identify cells and update column count
+ fn analyze_table_row<T: ParsedFontTrait>(
+     tree: &LayoutTree,
+-- 
+2.39.5 (Apple Git-154)
+

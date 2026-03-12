@@ -1,0 +1,10 @@
+action=COMPLETED
+patches=0
+slot=39
+elapsed_secs=53
+
+--- AGENT OUTPUT ---
+**TAG**: `positioning:460084`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is W3C conformance class metadata (partial implementations, CR exit criteria, etc.) — it describes spec process requirements, not any CSS positioning behavior.

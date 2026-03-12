@@ -1,0 +1,37 @@
+From 7b959993992714c374c2c1b41726a61334026448 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:09:30 +0100
+Subject: [PATCH] spec(font-metrics): annotate baseline alignment and
+ em-over/em-under non-use
+
+- f2cd75: em-over/em-under baselines not used by CSS (annotated at LayoutFontMetrics)
+- 95152b: baseline alignment between items with different font sizes (annotated at calculate_line_metrics)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..d9a0d65c7 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1083,6 +1083,7 @@ pub struct VerticalMetrics {
+ 
+ /// Layout-specific font metrics extracted from FontMetrics
+ /// Contains only the metrics needed for text layout and rendering
++// +spec:font-metrics:f2cd75 - em-over/em-under baselines intentionally not included (not used by CSS per spec)
+ #[derive(Debug, Clone)]
+ pub struct LayoutFontMetrics {
+     pub ascent: f32,
+@@ -6242,6 +6243,7 @@ fn calculate_line_metrics(
+     default_vertical_align: VerticalAlign,
+     constraints: &UnifiedConstraints,
+ ) -> (f32, f32) {
++    // +spec:font-metrics:95152b - baseline alignment: items with different font sizes aligned by matching alphabetic baselines
+     // Pass 1: Compute ascent/descent from baseline-aligned items only
+     // (i.e., items that are NOT vertical-align: top or bottom).
+     let (mut max_asc, mut max_desc) = items
+-- 
+2.39.5 (Apple Git-154)
+

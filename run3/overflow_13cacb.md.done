@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=17
+elapsed_secs=134
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:13cacb`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/display_list.rs`
+- **DESCRIPTION**: Existing clip rect computation with `.max(0.0)` clamping already ensures zero-size clips hide all pixels and auto clips don't hide border-box content; added marker comment.

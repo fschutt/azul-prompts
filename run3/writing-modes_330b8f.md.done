@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=36
+elapsed_secs=251
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:330b8f`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Annotated `reorder_logical_items` which implements Unicode bidi algorithm ordering after white-space Phase I processing, exactly as described in the spec paragraph.

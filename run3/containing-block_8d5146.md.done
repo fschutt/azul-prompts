@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=42
+elapsed_secs=201
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:8d5146`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Text-align already correctly aligns inline boxes within line boxes (using remaining space in the line/segment), not relative to the viewport or containing block — added marker comment at `position_one_line` doc block.

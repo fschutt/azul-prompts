@@ -1,0 +1,25 @@
+From aca40c9296d2d93c8ac7f84bdb4a3b6ff95752af Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:27:45 +0100
+Subject: [PATCH] spec(overflow): annotate scroll scrollbar behavior
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/layout/overflow.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/css/src/props/layout/overflow.rs b/css/src/props/layout/overflow.rs
+index 0f5fb6a40..37952ead9 100644
+--- a/css/src/props/layout/overflow.rs
++++ b/css/src/props/layout/overflow.rs
+@@ -30,6 +30,7 @@ impl LayoutOverflow {
+     /// - `overflow: scroll` always shows the scrollbar.
+     /// - `overflow: auto` only shows the scrollbar if the content is currently overflowing.
+     /// - `overflow: hidden`, `overflow: visible`, and `overflow: clip` do not show any scrollbars.
++    // +spec:overflow:84cd40 - scroll value always displays scrollbar for accessing clipped content
+     pub fn needs_scrollbar(&self, currently_overflowing: bool) -> bool {
+         match self {
+             LayoutOverflow::Scroll => true,
+-- 
+2.39.5 (Apple Git-154)
+

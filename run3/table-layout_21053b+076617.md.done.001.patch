@@ -1,0 +1,27 @@
+From 3cac0b4fbea0dd5b0a31aced1f10e08f9bf88a76 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:45:51 +0100
+Subject: [PATCH] spec(table-layout): annotate border conflict resolution with
+ spec tags
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..185f22c1f 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3319,6 +3319,8 @@ impl BorderInfo {
+ 
+     /// Compare two borders for conflict resolution per CSS 2.2 Section 17.6.2.1
+     /// Returns the winning border
++    // +spec:table-layout:21053b - border conflict resolution: hidden suppresses all, style priorities
++    // +spec:table-layout:076617 - border conflict resolution algorithm and border style semantics in collapsing model
+     pub fn resolve_conflict(a: &BorderInfo, b: &BorderInfo) -> Option<BorderInfo> {
+         // 1. 'hidden' wins and suppresses all borders
+         if a.style == BorderStyle::Hidden || b.style == BorderStyle::Hidden {
+-- 
+2.39.5 (Apple Git-154)
+

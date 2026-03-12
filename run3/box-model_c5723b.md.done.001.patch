@@ -1,0 +1,26 @@
+From b020b7d082b6ef3074194b45e2520cac79890927 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:21:55 +0100
+Subject: [PATCH] spec(box-model): annotate inline box split
+ margin/border/padding suppression
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..452ce9134 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1681,6 +1681,7 @@ pub struct InlineBorderInfo {
+     pub padding_right: f32,
+     pub padding_bottom: f32,
+     pub padding_left: f32,
++    // +spec:box-model:c5723b - inline box split: suppress margin/border/padding at split points
+     /// CSS 2.2 §9.4.2 / §8.6: when an inline box is split across line boxes,
+     /// margins, borders, and padding have no visible effect at the split points.
+     /// True if this is the first fragment of the inline box.
+-- 
+2.39.5 (Apple Git-154)
+

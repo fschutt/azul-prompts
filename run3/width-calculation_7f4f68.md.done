@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=11
+elapsed_secs=119
+
+--- AGENT OUTPUT ---
+- **TAG**: `width-calculation:7f4f68`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added spec marker at `layout_initial_letter` — current implementation correctly handles the `none` behavior of `initial-letter-wrap` (rectangular exclusion); the `first`/`grid` values would require glyph outline measurement not yet available.

@@ -1,0 +1,25 @@
+From 661a7b58c9e8b0d7c02fe64112b10a510732afb7 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:09:54 +0100
+Subject: [PATCH] spec(inline-formatting-context): annotate
+ text-combine-upright text run rules
+
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..d10561436 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5001,6 +5001,7 @@ pub fn create_logical_items(
+ 
+                     let current_char = text[scan_cursor..].chars().next().unwrap();
+ 
++                    // +spec:inline-formatting-context:f65029 - text-combine-upright text run rules: combine consecutive digits not interrupted by box boundary
+                     // Rule 1: Multi-character features take precedence.
+                     if let Some(TextCombineUpright::Digits(max_digits)) =
+                         style_at_cursor.text_combine_upright
+-- 
+2.39.5 (Apple Git-154)
+

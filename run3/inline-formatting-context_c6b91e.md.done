@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=36
+elapsed_secs=151
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-formatting-context:c6b91e`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: The line-relative "over"/"under" to physical "top"/"bottom" mapping is already correctly implemented via `EdgeSizes::main_start`/`main_end` which dispatch on `LayoutWritingMode`.

@@ -1,0 +1,34 @@
+From 376fe3c78c02c31b5abe04678eb0a85247f95569 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:19:31 +0100
+Subject: [PATCH] spec(height-calculation): annotate cyclic percentage
+ contribution gap
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark calculate_block_intrinsic_sizes with the spec tag for CSS Sizing 3
+§5.2.1 cyclic percentage contributions. The codebase does not yet treat
+percentage min-height/max-height as auto when computing intrinsic
+contributions to break circular dependencies.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..381a4d95b 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -515,6 +515,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+         // NOTE: Text content detection is now handled in calculate_node_intrinsic_sizes
+         // which calls calculate_ifc_root_intrinsic_sizes for blocks with inline content.
+         // This function now only handles pure block containers (BFC roots).
++        // +spec:height-calculation:d9ca8d - cyclic percentage contributions: percentage min-height/max-height on children should behave as auto when computing intrinsic contributions (not yet implemented)
+ 
+         let mut max_child_min_cross = 0.0f32;
+         let mut max_child_max_cross = 0.0f32;
+-- 
+2.39.5 (Apple Git-154)
+

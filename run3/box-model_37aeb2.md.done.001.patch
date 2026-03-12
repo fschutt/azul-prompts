@@ -1,0 +1,26 @@
+From 0a24e01a86fc2ed2bfbd53bcc889fb2bf2a4387b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:20:43 +0100
+Subject: [PATCH] spec(box-model): annotate line box height excludes inline box
+ margins/borders/padding
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..c90015adf 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6168,6 +6168,7 @@ pub fn get_item_vertical_metrics_approx(item: &ShapedItem) -> (f32, f32) {
+ 
+ /// Gets the ascent (distance from baseline to top) and descent (distance from baseline to bottom)
+ /// for a single item, incorporating half-leading from line-height.
++// +spec:box-model:37aeb2 - inline box margins/borders/padding do not affect line box height (leading model)
+ pub fn get_item_vertical_metrics(item: &ShapedItem, constraints: &UnifiedConstraints) -> (f32, f32) {
+     // (ascent, descent)
+     match item {
+-- 
+2.39.5 (Apple Git-154)
+

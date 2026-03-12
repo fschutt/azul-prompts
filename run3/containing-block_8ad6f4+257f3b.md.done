@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=137
+
+--- AGENT OUTPUT ---
+**`containing-block:8ad6f4`** — **ANNOTATED** — `layout/src/solver3/sizing.rs` — Editorial note about resolving transferred percentages; the actual percentage resolution is handled by `resolve_percentage_with_box_model()`.
+
+**`containing-block:257f3b`** — **ANNOTATED** — `layout/src/solver3/sizing.rs` — Introductory sentence for examples about block-axis percentages resolving against containing blocks; already implemented in the same function.

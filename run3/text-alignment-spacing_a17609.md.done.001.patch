@@ -1,0 +1,26 @@
+From 3f8687135f96637eadbfa098a8322997ea2cb97f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:20:28 +0100
+Subject: [PATCH] spec(text-alignment-spacing): annotate initial-letter
+ letter-spacing suppression
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..1e97efd69 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3000,6 +3000,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+     };
+ 
+     // Get initial-letter for drop caps
++    // +spec:text-alignment-spacing:a17609 - sunken initial letters suppress letter-spacing and justification (not word-spacing) with adjacent content
+     let initial_letter = styled_dom
+         .css_property_cache
+         .ptr
+-- 
+2.39.5 (Apple Git-154)
+

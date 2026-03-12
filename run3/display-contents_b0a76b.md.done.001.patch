@@ -1,0 +1,27 @@
+From 6b5b300089f83cfdbd9ba6cdd7c0f9cfd79d787b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:26:29 +0100
+Subject: [PATCH] spec(display-contents): annotate display:contents
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..18c5747b7 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -900,7 +900,7 @@ impl LayoutTreeBuilder {
+             self.create_marker_pseudo_element(styled_dom, dom_id, node_idx);
+         }
+ 
+-        // display:contents - element generates no box; promote children to parent
++        // +spec:display-contents:b0a76b - display:contents generates no box; children promoted to parent
+         if display_type == LayoutDisplay::Contents {
+             // Remove the node we just created — it shouldn't generate a box
+             if let Some(parent) = parent_idx {
+-- 
+2.39.5 (Apple Git-154)
+

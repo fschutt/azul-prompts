@@ -1,0 +1,26 @@
+From ba50ed02404c0402d2b1243d39269105fc83050a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:37:45 +0100
+Subject: [PATCH] spec(positioning): annotate table-column/table-column-group
+ relative positioning exclusion
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..bcb19c055 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -489,6 +489,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+             use azul_css::props::layout::LayoutDisplay;
+             let display = get_display_property(ctx.styled_dom, node.dom_node_id);
+             if let MultiValue::Exact(d) = display {
++                // +spec:positioning:4614dd - position does not apply to table-column-group or table-column boxes
+                 if matches!(
+                     d,
+                     LayoutDisplay::TableRowGroup
+-- 
+2.39.5 (Apple Git-154)
+

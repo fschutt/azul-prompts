@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=44
+elapsed_secs=136
+
+--- AGENT OUTPUT ---
+**TAG**: `box-model:8c49fe`
+**ACTION**: `ANNOTATED`
+**FILES**: `css/src/props/style/border.rs`
+**DESCRIPTION**: Border style enum (none/solid/double/dashed/etc.) and border color defaulting are already fully implemented; added spec marker at the border style property definitions.

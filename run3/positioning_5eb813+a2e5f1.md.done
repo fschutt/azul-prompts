@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=38
+elapsed_secs=97
+
+--- AGENT OUTPUT ---
+**positioning:5eb813** — `ANNOTATED` — `layout/src/solver3/positioning.rs` — Relative positioning offset from normal flow is implemented in `adjust_relative_positions` which applies top/left/bottom/right deltas to the static position.
+
+**positioning:a2e5f1** — `ANNOTATED` — `layout/src/solver3/positioning.rs` — The comparison between normal flow, relative, float, and absolute positioning is handled by the same function, which shifts relatively positioned elements from their static flow position.

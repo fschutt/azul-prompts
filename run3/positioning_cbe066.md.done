@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=36
+elapsed_secs=120
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:cbe066`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The spec paragraph is a cross-reference to examples with no normative requirements; relative positioning is already fully implemented in `adjust_relative_positions`, so added marker comment.

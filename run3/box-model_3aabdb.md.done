@@ -1,0 +1,12 @@
+action=COMPLETED
+patches=0
+slot=23
+elapsed_secs=85
+
+--- AGENT OUTPUT ---
+This paragraph is a **security note** from the "Changes" section of the CSS Positioning spec. It warns about CSS injection attacks using negative margins, transforms, etc. It contains no normative layout requirements — it's guidance for web page authors, not for layout engine implementors.
+
+**TAG**: `box-model:3aabdb`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is a security advisory for web authors about CSS injection risks, not a normative layout requirement for engines to implement.

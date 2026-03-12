@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=37
+elapsed_secs=105
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:b5e149`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Initial letters are already handled as in-flow inline-level content (via IFC text layout path), not as floats — added marker comment at the initial-letter processing site.

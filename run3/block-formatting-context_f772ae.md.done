@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=33
+elapsed_secs=203
+
+--- AGENT OUTPUT ---
+- **TAG**: `block-formatting-context:f772ae`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Border style definitions and table border conflict resolution are already correctly implemented; added marker at the style priority function used for table border conflict resolution.

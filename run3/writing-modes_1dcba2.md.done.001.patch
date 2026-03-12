@@ -1,0 +1,26 @@
+From 22c2dffb0694c23a9b9a669df84a311ad3608ce5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 20:00:15 +0100
+Subject: [PATCH] spec(writing-modes): annotate available width as inline-axis
+ auto size
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..429f64083 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -204,6 +204,7 @@ pub struct CachedInlineLayout {
+     pub layout: Arc<UnifiedLayout>,
+     /// The available width constraint used to compute this layout.
+     /// This is the key for cache validity checking.
++    /// +spec:writing-modes:1dcba2 - "available width" (CSS2.1) = auto size in inline axis
+     pub available_width: AvailableSpace,
+     /// Whether this layout was computed with float exclusions.
+     /// Float-aware layouts should not be overwritten by non-float layouts.
+-- 
+2.39.5 (Apple Git-154)
+

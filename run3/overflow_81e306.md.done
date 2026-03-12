@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=15
+elapsed_secs=96
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:81e306`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/layout/overflow.rs`
+- **DESCRIPTION**: The `is_clipped()` method already correctly identifies which overflow values establish a clipping region; the actual clipping behavior is handled in the display list (rendering), so only a marker comment was added.

@@ -1,0 +1,25 @@
+From 611ea0cb716329a599a60b344811c0f1559f851f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:33:13 +0100
+Subject: [PATCH] spec(display-property): annotate run-in layout fallback
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..b568bc89e 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2322,6 +2322,7 @@ fn determine_formatting_context_for_display(
+         LayoutDisplay::TableColumn => FormattingContext::None,
+         // display:contents - element generates no box, children are promoted to parent
+         LayoutDisplay::Contents => FormattingContext::Contents,
++        // +spec:display-property:b89b80 - run-in box falls back to block (merging into next block not implemented)
+         // These less common display types default to block behavior
+         LayoutDisplay::RunIn | LayoutDisplay::Marker => {
+             FormattingContext::Block {
+-- 
+2.39.5 (Apple Git-154)
+

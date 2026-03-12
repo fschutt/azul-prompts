@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=41
+elapsed_secs=155
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-formatting-context:76cd57`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The `LayoutFontMetrics` struct already correctly implements ascent/descent font metrics with OS/2-preferred fallback to HHEA, used throughout IFC line box calculations.

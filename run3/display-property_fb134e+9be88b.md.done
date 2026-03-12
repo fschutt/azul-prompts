@@ -1,0 +1,17 @@
+action=COMPLETED
+patches=0
+slot=49
+elapsed_secs=44
+
+--- AGENT OUTPUT ---
+Both spec paragraphs are changelog headers from the CSS Display 3 spec ("Changes since the [date] Working Draft include:"). They contain no normative requirements — they're spec metadata.
+
+- **TAG**: `display-property:fb134e`
+- **ACTION**: `NOT_APPLICABLE`
+- **FILES**: none
+- **DESCRIPTION**: Changelog header listing changes between working drafts; no implementable requirement.
+
+- **TAG**: `display-property:9be88b`
+- **ACTION**: `NOT_APPLICABLE`
+- **FILES**: none
+- **DESCRIPTION**: Changelog header listing changes between working drafts; no implementable requirement.

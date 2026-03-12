@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=28
+elapsed_secs=98
+
+--- AGENT OUTPUT ---
+- **TAG**: `font-metrics:17a71c`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The `from_font_metrics` function already correctly prefers OS/2 `sTypoAscender`/`sTypoDescender` and falls back to HHEA `Ascent`/`Descent`, matching the spec exactly; added marker comment.

@@ -1,0 +1,27 @@
+From 56122d5fab629e96937789272c21eb96ae0171cf Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:34:06 +0100
+Subject: [PATCH] spec(display-property): annotate direction property for
+ inline base direction
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..68f2986b5 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2893,7 +2893,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         _ => text3::cache::TextOrientation::default(),
+     };
+ 
+-    // Get the direction property from the CSS cache (defaults to LTR if not set)
++    // +spec:display-property:da3b59 - direction property specifies inline base direction for ordering inline-level content
+     let direction = match get_direction_property(styled_dom, id, node_state) {
+         MultiValue::Exact(d) => Some(match d {
+             StyleDirection::Ltr => text3::cache::BidiDirection::Ltr,
+-- 
+2.39.5 (Apple Git-154)
+

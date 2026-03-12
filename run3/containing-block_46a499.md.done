@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=42
+elapsed_secs=113
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:46a499`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Annotated the `InitialLetter` struct with the spec requirement for clearing behavior between adjacent blocks; the initial-letter layout feature is partially implemented (struct + property reading exist, but full layout algorithm is TODO).

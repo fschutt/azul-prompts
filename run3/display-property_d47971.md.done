@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=12
+elapsed_secs=125
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:d47971`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Annotated the bidi string construction loop where unicode-bidi control codes should be injected at inline box boundaries per the spec; the infrastructure exists (StyleUnicodeBidi enum, unicode_bidi crate) but actual injection is acknowledged as not yet implemented in an existing comment.

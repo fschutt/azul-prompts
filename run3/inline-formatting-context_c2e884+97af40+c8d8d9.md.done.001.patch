@@ -1,0 +1,36 @@
+From 6b4b756405ee5131eb86d586607c614e97eaa3c2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:10:32 +0100
+Subject: [PATCH] spec(inline-formatting-context): annotate direction and
+ text-combine-upright handling
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..9a8629153 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2893,7 +2893,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         _ => text3::cache::TextOrientation::default(),
+     };
+ 
+-    // Get the direction property from the CSS cache (defaults to LTR if not set)
++    // +spec:inline-formatting-context:97af40 - direction property sets inline base direction for bidi, text alignment, overflow
+     let direction = match get_direction_property(styled_dom, id, node_state) {
+         MultiValue::Exact(d) => Some(match d {
+             StyleDirection::Ltr => text3::cache::BidiDirection::Ltr,
+@@ -3035,7 +3035,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         .map(|hp| hp.enabled)
+         .unwrap_or(false);
+ 
+-    // Get text-combine-upright for vertical text combination
++    // +spec:inline-formatting-context:c8d8d9 - text-combine-upright compression passed to text shaping engine
+     let text_combine_upright = styled_dom
+         .css_property_cache
+         .ptr
+-- 
+2.39.5 (Apple Git-154)
+

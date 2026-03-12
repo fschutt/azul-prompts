@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=42
+elapsed_secs=143
+
+--- AGENT OUTPUT ---
+- **TAG**: `min-max-sizing:2e2414`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: The max-width/max-height properties are fully implemented via `apply_width_constraints()`, `apply_height_constraints()`, and `apply_constraint_violation_table()` — added marker comment at the primary call site (line 1459).

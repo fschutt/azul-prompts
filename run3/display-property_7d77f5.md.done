@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=28
+elapsed_secs=99
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:7d77f5`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Run-in layout fixup (merging into next sibling block before anonymous box fixup) is not implemented; `RunIn` correctly falls back to block behavior, annotated at the dispatch site.

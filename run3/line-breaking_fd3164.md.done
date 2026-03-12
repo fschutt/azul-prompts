@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=29
+elapsed_secs=118
+
+--- AGENT OUTPUT ---
+- **TAG**: `line-breaking:fd3164`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Soft wrap opportunities at word boundaries and U+200B zero-width space handling (for Thai/Lao/Khmer scripts) are already correctly implemented in `is_zero_width_space()` and `is_word_separator()`; added spec marker comment.

@@ -1,0 +1,88 @@
+From e133535f8a707c99be1d76c45c7a2981421e56a3 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:28:06 +0100
+Subject: [PATCH] spec(min-max-sizing): clamp intrinsic sizes to CSS
+ min-width/min-height <length> values
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Per CSS Sizing 3 §5.1, if a box has a <length> as its computed min-width or
+min-height, that value serves as a floor for the min-content and max-content
+intrinsic sizes. Previously, min/max constraints were only applied during
+used-size calculation, not during intrinsic size computation.
+
+Also annotates the constraint violation table which handles the aspect-ratio
+interaction case (min-width/min-height with intrinsic ratios).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 45 +++++++++++++++++++++++++++++++++++-
+ 1 file changed, 44 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..df368aaf3 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -172,7 +172,49 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+         }
+ 
+         // Then calculate this node's intrinsic size based on its children
+-        let intrinsic = self.calculate_node_intrinsic_sizes(tree, node_index, &child_intrinsics)?;
++        let mut intrinsic = self.calculate_node_intrinsic_sizes(tree, node_index, &child_intrinsics)?;
++
++        // +spec:min-max-sizing:970fef - if min-width/min-height is a <length>, use as floor for intrinsic sizes
++        if let Some(dom_id) = tree.get(node_index).and_then(|n| n.dom_node_id) {
++            use azul_css::props::basic::{pixel::{DEFAULT_FONT_SIZE, PT_TO_PX}, SizeMetric};
++            use crate::solver3::getters::{get_css_min_width, get_css_min_height, MultiValue};
++
++            let node_state = &self.ctx.styled_dom.styled_nodes.as_container()[dom_id].styled_node_state;
++
++            if let MultiValue::Exact(mw) = get_css_min_width(self.ctx.styled_dom, dom_id, node_state) {
++                let px = &mw.inner;
++                let resolved = match px.metric {
++                    SizeMetric::Px => Some(px.number.get()),
++                    SizeMetric::Pt => Some(px.number.get() * PT_TO_PX),
++                    SizeMetric::In => Some(px.number.get() * 96.0),
++                    SizeMetric::Cm => Some(px.number.get() * 96.0 / 2.54),
++                    SizeMetric::Mm => Some(px.number.get() * 96.0 / 25.4),
++                    SizeMetric::Em | SizeMetric::Rem => Some(px.number.get() * DEFAULT_FONT_SIZE),
++                    _ => None, // percentages are not <length>
++                };
++                if let Some(min_w) = resolved {
++                    intrinsic.min_content_width = intrinsic.min_content_width.max(min_w);
++                    intrinsic.max_content_width = intrinsic.max_content_width.max(min_w);
++                }
++            }
++
++            if let MultiValue::Exact(mh) = get_css_min_height(self.ctx.styled_dom, dom_id, node_state) {
++                let px = &mh.inner;
++                let resolved = match px.metric {
++                    SizeMetric::Px => Some(px.number.get()),
++                    SizeMetric::Pt => Some(px.number.get() * PT_TO_PX),
++                    SizeMetric::In => Some(px.number.get() * 96.0),
++                    SizeMetric::Cm => Some(px.number.get() * 96.0 / 2.54),
++                    SizeMetric::Mm => Some(px.number.get() * 96.0 / 25.4),
++                    SizeMetric::Em | SizeMetric::Rem => Some(px.number.get() * DEFAULT_FONT_SIZE),
++                    _ => None,
++                };
++                if let Some(min_h) = resolved {
++                    intrinsic.min_content_height = intrinsic.min_content_height.max(min_h);
++                    intrinsic.max_content_height = intrinsic.max_content_height.max(min_h);
++                }
++            }
++        }
+ 
+         if let Some(n) = tree.get_mut(node_index) {
+             n.intrinsic_sizes = Some(intrinsic);
+@@ -1554,6 +1596,7 @@ pub fn calculate_used_size_for_node(
+     Ok(result)
+ }
+ 
++// +spec:min-max-sizing:939f2c - use min-width/min-height <length> with aspect ratio for replaced elements
+ // with intrinsic ratios. Implements all 10 cases from the spec table, coordinating
+ // width and height together to preserve the aspect ratio while respecting min/max constraints.
+ fn apply_constraint_violation_table(
+-- 
+2.39.5 (Apple Git-154)
+

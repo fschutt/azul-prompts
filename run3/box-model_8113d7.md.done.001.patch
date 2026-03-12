@@ -1,0 +1,26 @@
+From b261b0667c8e1aadc2d13ccf64a08958ae88fde3 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 06:58:53 +0100
+Subject: [PATCH] spec(box-model): annotate text-indent as start-edge line box
+ margin
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..9e74e3e68 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2911,6 +2911,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         constraints.available_size.width
+     );
+ 
++    // +spec:box-model:8113d7 - text-indent treated as margin on start edge of line box
+     let text_indent_prop = styled_dom
+         .css_property_cache
+         .ptr
+-- 
+2.39.5 (Apple Git-154)
+

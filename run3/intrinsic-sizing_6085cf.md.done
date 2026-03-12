@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=39
+elapsed_secs=288
+
+--- AGENT OUTPUT ---
+- **TAG**: `intrinsic-sizing:6085cf`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Hanging punctuation is declared but not yet active in the line breaker, so no hanging glyphs are produced and the exclusion from intrinsic sizes is vacuously correct; added annotation at the relevant TODO location.

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=113
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:934c84`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Table wrapper box generation (BFC establishment, anonymous wrapper for table/inline-table) is already correctly implemented; added marker comment at the primary implementation site.

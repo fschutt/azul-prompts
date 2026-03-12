@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=16
+elapsed_secs=186
+
+--- AGENT OUTPUT ---
+**TAG**: `overflow:f28d6a`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/cache.rs`
+**DESCRIPTION**: Annotated the overflow_content_size assignment site where hanging glyph advances would need to be excluded from scrollable overflow once hanging-punctuation is fully implemented (currently declared but not used in line breaking).

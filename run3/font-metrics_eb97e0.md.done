@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=15
+elapsed_secs=119
+
+--- AGENT OUTPUT ---
+- **TAG**: `font-metrics:eb97e0`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The paragraph describes how font baseline tables position glyphs for mixed-script harmony; the codebase already reads these metrics via `LayoutFontMetrics` (ascent/descent from OS/2/hhea tables) and uses them for baseline alignment in `LineBoxMetrics`.

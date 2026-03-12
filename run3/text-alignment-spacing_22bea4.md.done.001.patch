@@ -1,0 +1,25 @@
+From b899aa2658fa6f8c3cc50a960112d1c435468e01 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:50:51 +0100
+Subject: [PATCH] spec(text-alignment-spacing): annotate letter-spacing
+ implementation
+
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..d90bca4aa 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7456,6 +7456,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             if !is_outside_marker && extra_char_spacing > 0.0 && can_justify_after(&item) {
+                 main_axis_pen += extra_char_spacing;
+             }
++            // +spec:text-alignment-spacing:22bea4 - letter-spacing applied after bidi reordering, additive with kerning and word-spacing; justification may further adjust
+             if let ShapedItem::Cluster(c) = &item {
+                 if !is_outside_marker {
+                     let letter_spacing_px = match c.style.letter_spacing {
+-- 
+2.39.5 (Apple Git-154)
+

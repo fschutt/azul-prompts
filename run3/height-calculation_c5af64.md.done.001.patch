@@ -1,0 +1,26 @@
+From 4c71945e2c76fd6e2f65a592cc8c6936a3729640 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:18:52 +0100
+Subject: [PATCH] spec(height-calculation): annotate scrollbar sizing
+ assumption
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..4882a52bd 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -6649,6 +6649,7 @@ pub fn check_scrollbar_necessity(
+     // may show scrollbars due to sub-pixel differences (e.g., 299.9999 vs 300.0).
+     const EPSILON: f32 = 1.0;
+ 
++    // +spec:height-calculation:c5af64 - assume no scrollbars initially; only add if content overflows
+     // Determine if scrolling is needed based on overflow properties.
+     // Note: scrollbar_width_px can be 0 for overlay scrollbars (e.g. macOS),
+     // but we still need to register scroll nodes so that scrolling works —
+-- 
+2.39.5 (Apple Git-154)
+

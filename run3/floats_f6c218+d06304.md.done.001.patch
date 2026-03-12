@@ -1,0 +1,34 @@
+From a3f01a0e87c6997d37eb3e9c0904c990d668395a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:16:16 +0100
+Subject: [PATCH] spec(floats): annotate float positioning and clear property
+ implementations
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..6df7aabc0 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -286,6 +286,7 @@ impl FloatingContext {
+     }
+ 
+     /// Returns the main-axis offset needed to be clear of floats of the given type.
++    // +spec:floats:d06304 - clear property moves element below floats, leaving blank space
+     // (clearance = amount to place border edge even with bottom outer edge of lowest
+     // float to be cleared); clearance can be negative per spec example 2
+     pub fn clearance_offset(
+@@ -648,6 +649,7 @@ fn resolve_explicit_dimension_height<T: ParsedFontTrait>(
+ 
+ /// Position a float within a BFC, considering existing floats.
+ /// Returns the LogicalRect (margin box) for the float.
++// +spec:floats:f6c218 - float pulled out of flow, line boxes shorten around it
+ fn position_float(
+     float_ctx: &FloatingContext,
+     float_type: LayoutFloat,
+-- 
+2.39.5 (Apple Git-154)
+

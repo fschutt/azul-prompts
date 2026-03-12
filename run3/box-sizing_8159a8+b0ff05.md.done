@@ -1,0 +1,8 @@
+action=ANNOTATED
+patches=1
+slot=29
+elapsed_secs=85
+
+--- AGENT OUTPUT ---
+- **box-sizing:8159a8**: `ANNOTATED` — Files: `layout/src/solver3/sizing.rs` — box-sizing property correctly switches between content-box and border-box measurement at line 1507.
+- **box-sizing:b0ff05**: `ANNOTATED` — Files: `layout/src/solver3/sizing.rs` — border-box keeps specified size as border-box; content-box adds padding+border, matching the spec example.

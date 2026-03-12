@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=19
+elapsed_secs=137
+
+--- AGENT OUTPUT ---
+- **TAG**: `block-formatting-context:50d915`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The codebase already correctly separates `overflow-x` (horizontal) and `overflow-y` (vertical) handling throughout the layout solver, including BFC establishment checks and scrollbar computation; added marker at `check_scrollbar_necessity`.

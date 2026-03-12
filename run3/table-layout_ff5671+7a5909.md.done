@@ -1,0 +1,15 @@
+action=ANNOTATED
+patches=1
+slot=25
+elapsed_secs=204
+
+--- AGENT OUTPUT ---
+**TAG**: `table-layout:ff5671`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/fc.rs`
+**DESCRIPTION**: Table-layout property (fixed vs auto) dispatch and fixed/auto column width algorithms are correctly implemented at line 3908.
+
+**TAG**: `table-layout:7a5909`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/display_list.rs`
+**DESCRIPTION**: The 6-layer table background painting order (table → column groups → columns → row groups → rows → cells) is correctly implemented in `paint_table_items`.

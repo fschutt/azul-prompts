@@ -1,0 +1,35 @@
+From c408810f32213028a2e33dd1bf1cc8467f3002b7 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:24:21 +0100
+Subject: [PATCH] spec(containing-block): annotate containing block
+ establishment logic
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..ae001802c 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -628,6 +628,7 @@ pub fn find_absolute_containing_block_rect(
+             // used_size is the border-box size
+             let border_box_size = parent_node.used_size.unwrap_or_default();
+ 
++            // +spec:containing-block:6bcb0c - containing block formed by padding edge of nearest positioned ancestor
+             // Calculate padding-box origin (margin-box + border)
+             // CSS 2.1 § 10.1: containing block is the padding box
+             let padding_box_pos = LogicalPosition::new(
+@@ -650,6 +651,7 @@ pub fn find_absolute_containing_block_rect(
+         current_parent_idx = parent_node.parent;
+     }
+ 
+-    // No positioned ancestor found: fall back to initial containing block (viewport)
++    // +spec:containing-block:657f2f - containing block becomes initial containing block when no positioned ancestors
++    // +spec:containing-block:7f5090 - if no ancestor establishes one, absolute positioning CB is initial containing block
+     Ok(viewport)
+ }
+-- 
+2.39.5 (Apple Git-154)
+

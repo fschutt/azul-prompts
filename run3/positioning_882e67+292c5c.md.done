@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=114
+
+--- AGENT OUTPUT ---
+**positioning:882e67**: `ANNOTATED` — `layout/src/solver3/positioning.rs` — `find_absolute_containing_block_rect` correctly walks ancestors for nearest positioned parent, falls back to viewport (initial containing block).
+
+**positioning:292c5c**: `ANNOTATED` — `layout/src/solver3/positioning.rs` — Same function: a `position: relative` parent is non-static, so it's found by the ancestor walk and its padding-box becomes the containing block for absolute descendants.

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=36
+elapsed_secs=260
+
+--- AGENT OUTPUT ---
+**replaced-elements:f07118** — **ACTION**: `ANNOTATED` — **FILES**: `layout/src/solver3/layout_tree.rs` — Glossary definition of non-replaced elements; the codebase already distinguishes replaced (Image) from non-replaced inline elements for vertical margin handling.
+
+**replaced-elements:31a782** — **ACTION**: `ANNOTATED` — **FILES**: `layout/src/solver3/fc.rs` — Replaced elements (img) with intrinsic dimensions are already handled specially in IFC layout, using intrinsic sizes rather than pure CSS box model.

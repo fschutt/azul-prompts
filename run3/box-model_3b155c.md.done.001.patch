@@ -1,0 +1,26 @@
+From ba3e2dc9c35f752b606524d6f4abe42afdd866e5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 06:58:39 +0100
+Subject: [PATCH] spec(box-model): annotate EdgeSizes as implementing 4-sides
+ shorthand pattern
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index df3fb6ed8..72c69db5d 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -30,6 +30,7 @@ pub struct PositionedRectangle {
+ }
+ 
+ /// Represents the four edges of a box for properties like margin, padding, border.
++// +spec:box-model:3b155c - "4 values assigned to sides" pattern (top, right, bottom, left) matching margin/inset shorthands
+ #[derive(Debug, Clone, Copy, Default)]
+ pub struct EdgeSizes {
+     pub top: f32,
+-- 
+2.39.5 (Apple Git-154)
+

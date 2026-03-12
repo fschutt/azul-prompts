@@ -1,0 +1,34 @@
+From 0d10c7c1f2223a233e52365d4f8c99dd7894c973 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:17:09 +0100
+Subject: [PATCH] spec(overflow): annotate visibility:collapse for non-table
+ elements
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
++spec:overflow:ebb1f9 — CSS 2.2 §11.2: visibility:collapse on non-table
+elements has the same meaning as hidden. The codebase only calls
+is_visibility_collapsed() in table row/column code paths, so non-table
+elements already treat Collapse identically to Hidden.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..e14194da4 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3748,6 +3748,7 @@ fn get_caption_side_property<T: ParsedFontTrait>(
+ /// Check if a node has visibility:collapse set.
+ ///
+ /// This is used for table rows and columns to optimize dynamic hiding.
++/// // +spec:overflow:ebb1f9 - For non-table elements, collapse == hidden (no special handling needed)
+ fn is_visibility_collapsed<T: ParsedFontTrait>(
+     ctx: &LayoutContext<'_, T>,
+     node: &LayoutNode,
+-- 
+2.39.5 (Apple Git-154)
+

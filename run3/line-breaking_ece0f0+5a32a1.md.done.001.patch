@@ -1,0 +1,39 @@
+From 37512fe80068386f770141f29d59eb651a977ee0 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:24:54 +0100
+Subject: [PATCH] spec(line-breaking): annotate hyphenation shaping and soft
+ hyphen handling
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs       | 1 +
+ layout/src/text3/knuth_plass.rs | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..ff4f710a8 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -8278,6 +8278,7 @@ fn is_break_opportunity_with_word_break(item: &ShapedItem, word_break: WordBreak
+     if let ShapedItem::Break { .. } = item {
+         return true;
+     }
++    // +spec:line-breaking:5a32a1 - soft hyphen (U+00AD) creates break opportunity; glyph styled per surrounding text properties
+     // only when hyphens != none. With hyphens:none, soft hyphens do not create break points.
+     if hyphens != Hyphens::None {
+         if let ShapedItem::Cluster(c) = item {
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index c3263d417..827484184 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -572,6 +572,7 @@ fn position_lines_from_breaks(
+ }
+ 
+ /// A helper to split a ShapedCluster at a specific glyph index for hyphenation.
++// +spec:line-breaking:ece0f0 - splits already-shaped glyphs, preserving shaping across intra-word breaks
+ fn split_cluster_for_hyphenation(
+     cluster: &ShapedCluster,
+     glyph_break_index: usize,
+-- 
+2.39.5 (Apple Git-154)
+

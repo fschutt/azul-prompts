@@ -1,0 +1,8 @@
+action=ANNOTATED
+patches=1
+slot=49
+elapsed_secs=117
+
+--- AGENT OUTPUT ---
+- **display-property:18e77e** — `ANNOTATED` — `css/src/props/layout/display.rs` — Inner-only display keywords default to block outer display via exclusion from `is_inline_level()`.
+- **display-property:cabaec** — `ANNOTATED` — `css/src/props/layout/display.rs` — `print_as_css_value()` already serializes using short single-keyword forms per CSSOM rules.

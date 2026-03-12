@@ -1,0 +1,26 @@
+From c069232d0b3bc7feb45676237288377fb8365993 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:38:07 +0100
+Subject: [PATCH] spec(display-property): annotate bidi reordering for
+ display/direction interaction
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..b69ff8fab 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5191,6 +5191,7 @@ pub fn get_base_direction_from_logical(logical_items: &[LogicalItem]) -> BidiDir
+     }
+ }
+ 
++// +spec:display-property:0d62a2 - bidi reordering of inline content respects block direction and unicode-bidi embedding
+ pub fn reorder_logical_items(
+     logical_items: &[LogicalItem],
+     base_direction: BidiDirection,
+-- 
+2.39.5 (Apple Git-154)
+

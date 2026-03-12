@@ -1,0 +1,13 @@
+action=FIXED
+patches=1
+slot=10
+elapsed_secs=195
+
+--- AGENT OUTPUT ---
+**Summary:**
+
+- **`display-property:ee2d65`** — **FIXED** — `layout/src/solver3/layout_tree.rs`, `layout/src/solver3/getters.rs` — Fixed `blockify_display()` in layout_tree.rs: `InlineBlock` was incorrectly blockified to `FlowRoot` instead of `Block` per the legacy rule in CSS Display 3 §2.7; also added missing `InlineGrid → Grid` in getters.rs.
+
+- **`display-property:29e38c`** — **ANNOTATED** — `layout/src/solver3/layout_tree.rs` — Block container BFC establishment logic in `establishes_new_block_formatting_context()` already correctly implements the spec glossary definition.
+
+- **`display-property:3e77ac`** — **ANNOTATED** — `layout/src/solver3/layout_tree.rs` — `determine_formatting_context_for_display()` correctly implements block container behavior: only-inline-children → IFC, otherwise → BFC, matching the spec glossary.

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=22
+elapsed_secs=120
+
+--- AGENT OUTPUT ---
+**positioning:3d88c9** — `ANNOTATED` — `layout/src/solver3/positioning.rs` — `find_absolute_containing_block_rect` always returns a definite LogicalRect (viewport or positioned ancestor's padding box), so abspos available space is always definite.
+
+**positioning:aa361e** — `ANNOTATED` — `layout/src/solver3/positioning.rs` — The `!= LayoutPosition::Static` check in the containing block walk correctly establishes any positioned ancestor as the abspos containing block.

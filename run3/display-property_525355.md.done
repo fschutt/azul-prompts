@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=39
+elapsed_secs=56
+
+--- AGENT OUTPUT ---
+
+
+Looking at the spec paragraph, it's just a "Status of this document" boilerplate asking people to file issues — it contains no normative requirements.
+
+**TAG**: `display-property:525355`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is spec metadata (filing instructions for feedback) with no normative CSS requirements to implement.

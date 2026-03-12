@@ -1,0 +1,15 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=119
+
+--- AGENT OUTPUT ---
+**TAG**: `containing-block:1eed60`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/mod.rs`
+**DESCRIPTION**: The initial containing block establishing a BFC is correctly implemented — root nodes use the viewport as their containing block via `get_containing_block_for_node`, and BFC layout is dispatched through the formatting context system.
+
+**TAG**: `containing-block:99866f`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/mod.rs`
+**DESCRIPTION**: The containing block as a content-box rectangle derived from parent dimensions is correctly implemented in `get_containing_block_for_node` (lines 745-775 compute content-box from parent's margin-box pos + border + padding), with the initial containing block falling through to viewport size.

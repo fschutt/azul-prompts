@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=32
+elapsed_secs=138
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:813192`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The containing block fallback to initial containing block (viewport) for abspos elements without a positioned ancestor is already correctly implemented in `find_absolute_containing_block_rect`.

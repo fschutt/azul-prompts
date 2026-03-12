@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=34
+elapsed_secs=164
+
+--- AGENT OUTPUT ---
+- **TAG**: `block-formatting-context:97b03b`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: The spec paragraph's requirements (flow-root establishes BFC, table establishes BFC, flex/grid establish their respective formatting contexts) are all correctly implemented in `determine_formatting_context_for_display` and `establishes_new_block_formatting_context`; added marker comment.

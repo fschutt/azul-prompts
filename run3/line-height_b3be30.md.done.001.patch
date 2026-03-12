@@ -1,0 +1,26 @@
+From f613bca3fe24116a29899c58cad9763d834d114c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:24:38 +0100
+Subject: [PATCH] spec(line-height): annotate half-leading line box growth
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/glyphs.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/glyphs.rs b/layout/src/text3/glyphs.rs
+index 9bc66c76f..a0542fe2a 100644
+--- a/layout/src/text3/glyphs.rs
++++ b/layout/src/text3/glyphs.rs
+@@ -647,6 +647,7 @@ impl LineBoxMetrics {
+     /// - `line_height`: the computed CSS `line-height` for this item
+     ///
+     /// Half-leading = (line_height - (ascent + descent)) / 2, added above and below.
++    /// // +spec:line-height:b3be30 - half-leading distributed above/below; line box grows to accommodate overflow
+     pub fn add_item(&mut self, ascent: f32, descent: f32, line_height: f32) {
+         let content_height = ascent + descent;
+         let half_leading = (line_height - content_height) / 2.0;
+-- 
+2.39.5 (Apple Git-154)
+

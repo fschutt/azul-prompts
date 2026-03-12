@@ -1,0 +1,39 @@
+From 591592478d5eb3f6816a8b0c60bac4c6b8fc30f4 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:18:26 +0100
+Subject: [PATCH] spec(height-calculation): annotate line-height and min/max
+ height implementations
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 1 +
+ layout/src/text3/cache.rs    | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..4760a6777 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1897,6 +1897,7 @@ fn apply_height_constraints(
+         _ => None,
+     };
+ 
++    // +spec:height-calculation:297001 - min/max height constraint algorithm per CSS 2.2 §10.7
+     // Apply constraints: max(min_height, min(tentative, max_height))
+     // If min > max, min wins per CSS spec
+     let mut result = tentative_height;
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..e5a3022cc 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7150,6 +7150,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+     // inline box with the block container's font and line-height. The strut has A (ascent) and
+     // D (descent) from the block container's first available font. Half-leading L/2 is applied:
+     // L = line-height - (A + D), strut_above = A + L/2, strut_below = D + L/2.
++    // +spec:height-calculation:8e91b2 - specified line-height used in line box height calculation
+     let strut_ad = constraints.strut_ascent + constraints.strut_descent;
+     let strut_leading_half = (constraints.line_height - strut_ad) / 2.0;
+     let strut_above = constraints.strut_ascent + strut_leading_half;
+-- 
+2.39.5 (Apple Git-154)
+

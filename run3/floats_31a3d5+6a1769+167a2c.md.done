@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=41
+elapsed_secs=174
+
+--- AGENT OUTPUT ---
+- **floats:31a3d5**: `ANNOTATED` — `layout/src/solver3/fc.rs` — `clearance_offset()` computes clearance by placing border edge even with bottom outer edge of lowest float, matching spec § 9.5.2.
+- **floats:6a1769**: `ANNOTATED` — `layout/src/solver3/fc.rs` — Float positioning, non-collapsing margins, and line box shortening are implemented in `position_float()` and BFC layout loop.
+- **floats:167a2c**: `ANNOTATED` — `layout/src/solver3/fc.rs` — Float property (left/right/none) and precise positioning rules implemented in `position_float()` with `available_line_box_space()`.

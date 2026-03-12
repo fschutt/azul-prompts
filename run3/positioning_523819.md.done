@@ -1,0 +1,10 @@
+action=COMPLETED
+patches=0
+slot=21
+elapsed_secs=45
+
+--- AGENT OUTPUT ---
+**TAG**: `positioning:523819`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is introductory/informational prose about CSS positioning schemes being "powerful but easy to misuse" — it contains no normative requirements to implement or verify.

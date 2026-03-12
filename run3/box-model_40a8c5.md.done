@@ -1,0 +1,12 @@
+action=COMPLETED
+patches=0
+slot=26
+elapsed_secs=78
+
+--- AGENT OUTPUT ---
+No existing tag and no Quirks Mode support in the codebase. This spec paragraph describes Quirks Mode behavior specifically — it only applies "In Quirks Mode" and azul doesn't implement Quirks Mode (it's a standards-mode layout engine).
+
+**TAG**: `box-model:40a8c5`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes Quirks Mode behavior for inline box sizing; azul operates in standards mode only and has no Quirks Mode support, so this does not apply.

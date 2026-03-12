@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=13
+elapsed_secs=83
+
+--- AGENT OUTPUT ---
+- **TAG**: `text-alignment-spacing:30d322`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Justification of lines with `text-align: justify` is already correctly implemented in `position_one_line` — the code checks for justification opportunities (`text_justify != None`) and applies spacing distribution when alignment is justify/justify-all.

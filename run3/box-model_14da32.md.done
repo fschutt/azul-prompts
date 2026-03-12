@@ -1,0 +1,10 @@
+action=FIXED
+patches=1
+slot=20
+elapsed_secs=141
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:14da32`
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added missing overflow != visible check for inline-block baseline — the spec requires falling back to the bottom margin edge when overflow is not 'visible', but the code only handled the "no in-flow line boxes" case.

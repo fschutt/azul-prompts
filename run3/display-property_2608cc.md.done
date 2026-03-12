@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=31
+elapsed_secs=138
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:2608cc`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The inline box splitting, overflow for unsplittable boxes, and `white-space: nowrap/pre` handling are already implemented in the `break_one_line` function; added spec marker comment.

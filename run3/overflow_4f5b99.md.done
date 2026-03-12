@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=36
+elapsed_secs=103
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:4f5b99`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The scrollable overflow rectangle definition is already implemented via content_size comparison in `check_scrollbar_necessity`; added spec marker comment.

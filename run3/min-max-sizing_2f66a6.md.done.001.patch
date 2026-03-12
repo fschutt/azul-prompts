@@ -1,0 +1,26 @@
+From ec36d30fde38a60e98a9fe8af1680f240a537da4 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:11:16 +0100
+Subject: [PATCH] spec(min-max-sizing): annotate logical direction abstraction
+ in sizing
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 8eae7dcbf..f6f52dc20 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1552,6 +1552,7 @@ pub fn calculate_used_size_for_node(
+     let main_size = border_box_height;
+ 
+     // Step 6: Construct the final LogicalSize from the logical dimensions.
++    // +spec:min-max-sizing:2f66a6 - direction-dependent layout rules abstracted to logical start/end via writing mode
+     let result =
+         LogicalSize::from_main_cross(main_size, cross_size, writing_mode.unwrap_or_default());
+ 
+-- 
+2.39.5 (Apple Git-154)
+

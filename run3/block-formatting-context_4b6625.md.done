@@ -1,0 +1,24 @@
+action=COMPLETED
+patches=0
+slot=6
+elapsed_secs=120
+
+--- AGENT OUTPUT ---
+The property is parsed and has a getter, but it's never actually **used** in layout logic. The spec paragraph describes nuanced baseline behavior for mixed vertical orientations — this is deep inline-level baseline alignment that would need significant IFC/text layout work to implement properly.
+
+Given that:
+1. The `dominant-baseline` property is defined but unused in layout
+2. The spec paragraph describes a narrow edge case (mixed vertical orientations + non-central baseline)
+3. This is fundamentally an inline/text layout concern, not a BFC concern
+4. Implementing this properly would require substantial IFC baseline alignment infrastructure that doesn't exist yet
+
+This paragraph is about inline baseline alignment, not block formatting context establishment or block layout. The property exists but the specific mixed-vertical-orientation behavior described isn't something the BFC code handles — it belongs in IFC/text layout.
+
+**NOT_APPLICABLE** — this is an inline baseline alignment concern (css-inline-3 spec), not a block formatting context feature. It was matched to BFC via the keyword "vertical" but describes `dominant-baseline` behavior in mixed writing orientations, which is an IFC/text-level concern outside the scope of BFC establishment and block layout.
+
+---
+
+**TAG**: `block-formatting-context:4b6625`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes `dominant-baseline` behavior for mixed vertical orientations in inline formatting contexts (from css-inline-3), not block formatting context logic — it was keyword-matched via "vertical" but belongs to IFC/text baseline alignment.

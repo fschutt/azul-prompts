@@ -1,0 +1,56 @@
+From 5b261e0699897352c6e71d699e6a33585c10d96d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:21:27 +0100
+Subject: [PATCH] spec(writing-modes): annotate writing-mode and
+ text-orientation implementations
+
+Mark existing implementations of writing-mode block flow direction
+(horizontal-tb, vertical-rl, vertical-lr), block/inline axis edge
+mapping, and text-orientation getter for vertical typesetting.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/layout/wrapping.rs | 1 +
+ layout/src/solver3/geometry.rs   | 1 +
+ layout/src/solver3/getters.rs    | 1 +
+ 3 files changed, 3 insertions(+)
+
+diff --git a/css/src/props/layout/wrapping.rs b/css/src/props/layout/wrapping.rs
+index 73b815717..944763563 100644
+--- a/css/src/props/layout/wrapping.rs
++++ b/css/src/props/layout/wrapping.rs
+@@ -99,6 +99,7 @@ pub fn parse_layout_wrap<'a>(input: &'a str) -> Result<LayoutWrap, LayoutWrapPar
+ 
+ // --- writing-mode (LayoutWritingMode) ---
+ 
++// +spec:writing-modes:ec496c - writing-mode property: horizontal-tb, vertical-rl, vertical-lr block flow directions
+ /// Represents a `writing-mode` attribute
+ #[derive(Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+ #[repr(C)]
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index df3fb6ed8..f832e6bb5 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -53,6 +53,7 @@ impl EdgeSizes {
+         self.top + self.bottom
+     }
+ 
++    // +spec:writing-modes:70daf1 - block/inline axis mapping per writing-mode for edge sizes
+     /// Returns the size of the edge at the start of the main/block axis.
+     pub fn main_start(&self, wm: LayoutWritingMode) -> f32 {
+         match wm {
+diff --git a/layout/src/solver3/getters.rs b/layout/src/solver3/getters.rs
+index 88252756e..b7914a48c 100644
+--- a/layout/src/solver3/getters.rs
++++ b/layout/src/solver3/getters.rs
+@@ -1162,6 +1162,7 @@ get_css_property!(
+     azul_css::props::property::CssPropertyType::ObjectFit
+ );
+ 
++// +spec:writing-modes:257296 - text-orientation getter for vertical typesetting (upright/sideways)
+ get_css_property!(
+     get_text_orientation_property,
+     get_text_orientation,
+-- 
+2.39.5 (Apple Git-154)
+

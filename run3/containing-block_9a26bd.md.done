@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=47
+elapsed_secs=119
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:9a26bd`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Digit sequence combining is already correctly scoped by style run boundaries (which reflect DOM ancestor structure), so added marker comment at the primary implementation site.

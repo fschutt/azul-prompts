@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=29
+elapsed_secs=130
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:bd442c`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The over-constrained absolute positioning constraint solver (lines 275–331 vertical, 384–458 horizontal) already correctly resolves the weaker inset to align the margin box edge with the inset-modified containing block edge; added spec marker at the primary implementation site.

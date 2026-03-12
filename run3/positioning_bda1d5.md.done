@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=16
+elapsed_secs=150
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:bda1d5`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The `resolve_position_offsets` function already correctly resolves all four inset properties (top/right/bottom/left) with proper unit and percentage handling relative to the containing block, matching CSS Position 3 §3.1.

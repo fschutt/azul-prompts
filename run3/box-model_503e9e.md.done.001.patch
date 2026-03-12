@@ -1,0 +1,26 @@
+From d8b90883d20bf30a90388a0dba420eecf22a8474 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 06:59:16 +0100
+Subject: [PATCH] spec(box-model): annotate border conflict resolution for
+ collapsed tables
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..8368aff24 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3317,6 +3317,7 @@ impl BorderInfo {
+         }
+     }
+ 
++    // +spec:box-model:503e9e - border conflict resolution: hidden wins, then wider, then style priority, then source priority
+     /// Compare two borders for conflict resolution per CSS 2.2 Section 17.6.2.1
+     /// Returns the winning border
+     pub fn resolve_conflict(a: &BorderInfo, b: &BorderInfo) -> Option<BorderInfo> {
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,31 @@
+From 9ca3f3c6b4113afdf7c21426ce71cf58d43f5039 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:00:39 +0100
+Subject: [PATCH] spec(containing-block): annotate InitialLetter with clearing
+ requirement
+
++spec:containing-block:46a499 - tracks the requirement that subsequent
+blocks must clear a previous block's initial letter when they start with
+their own initial letter, establish an independent formatting context,
+or specify clear in the initial letter's containing block's start direction.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..19a75902e 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1214,6 +1214,7 @@ pub enum WordBreak {
+ }
+ 
+ // initial-letter
++// +spec:containing-block:46a499 - subsequent block must clear previous block's initial letter if it starts with its own initial letter, establishes independent FC, or specifies clear in initial letter's CB start direction
+ #[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
+ pub struct InitialLetter {
+     /// How many lines tall the initial letter should be.
+-- 
+2.39.5 (Apple Git-154)
+

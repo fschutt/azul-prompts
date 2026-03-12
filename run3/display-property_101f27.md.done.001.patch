@@ -1,0 +1,26 @@
+From da9c9968740db5b8d6010bd16896718ab23fe4be Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:27:42 +0100
+Subject: [PATCH] spec(display-property): annotate inline-level vs inline box
+ distinction
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/layout/display.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/css/src/props/layout/display.rs b/css/src/props/layout/display.rs
+index 9600b8bad..522101c1e 100644
+--- a/css/src/props/layout/display.rs
++++ b/css/src/props/layout/display.rs
+@@ -69,6 +69,7 @@ impl LayoutDisplay {
+         matches!(self, LayoutDisplay::Table | LayoutDisplay::InlineTable)
+     }
+ 
++    // +spec:display-property:101f27 - inline-level boxes (InlineBlock, InlineFlex, etc.) vs inline boxes (Inline)
+     pub fn is_inline_level(&self) -> bool {
+         matches!(
+             self,
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=12
+elapsed_secs=69
+
+--- AGENT OUTPUT ---
+The spec paragraph states: "a block-level element that is split over several pages may have a different width on each page and that there may be device-specific limits." This is a **note** (not a normative requirement) about paged media behavior. The codebase already has paged layout support (`layout/src/paged.rs`, `layout_document_paged`).
+
+This paragraph is a non-normative note about an edge case in paged media. It doesn't mandate any specific behavior — it just observes that widths *may* differ across pages. There's nothing actionable to implement or fix.
+
+**TAG**: `display-property:98e0fb`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is a non-normative note about block-level elements potentially having different widths on different pages; it states no implementable requirement beyond what the existing paged layout infrastructure already accommodates.

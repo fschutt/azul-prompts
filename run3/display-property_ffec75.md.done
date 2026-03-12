@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=7
+elapsed_secs=100
+
+--- AGENT OUTPUT ---
+The `StyleTextAlign` enum doesn't have a `MatchParent` variant. The `match-parent` value only appears in the UA stylesheet (`core/src/html.css`). The spec paragraph is about how `match-parent` computes on the root element — it should resolve to `start`.
+
+This is actually a CSS Text spec change note about `text-align: match-parent`, not a display-property requirement. The `match-parent` value isn't even parsed by the CSS engine (only appears in the UA stylesheet comment). Since this codebase doesn't implement `match-parent` as a `text-align` value and this paragraph is a changelog entry from `css-text-3` (not `css-display-3`), and it was only matched to `display-property` via keyword overlap on "display":
+
+**TAG**: `display-property:ffec75`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is a CSS Text Level 3 changelog entry about `text-align: match-parent` on root elements — it's not a display-property requirement, and `match-parent` is not a supported `text-align` value in this engine.

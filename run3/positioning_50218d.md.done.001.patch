@@ -1,0 +1,35 @@
+From 22d67461a897e92cbc1e188e78f5aac657aad65b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:37:43 +0100
+Subject: [PATCH] spec(positioning): annotate top offset for absolute and
+ relative positioning
+
+---
+ layout/src/solver3/positioning.rs | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..9e1cfb23b 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -243,6 +243,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+ 
+             let mut final_pos = LogicalPosition::zero();
+ 
++            // +spec:positioning:50218d - absolute: top margin edge offset below containing block top edge
+             // top + margin-top + border-top + padding-top + height + padding-bottom +
+             // border-bottom + margin-bottom + bottom = containing block height
+             let node_state = &ctx.styled_dom.styled_nodes.as_container()[dom_id].styled_node_state;
+@@ -544,8 +545,8 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+         //   - In LTR: if both specified, `left` wins and `right` is ignored
+         //   - In RTL: if both specified, `right` wins and `left` is ignored
+ 
++        // +spec:positioning:50218d - relative: offset from static position (top edges of box itself)
+         // both auto → 0; one auto → negative of other; neither auto → bottom ignored (top wins)
+-        // Vertical positioning: `top` takes precedence over `bottom`
+         if let Some(top) = offsets.top {
+             delta_y = top;
+         } else if let Some(bottom) = offsets.bottom {
+-- 
+2.39.5 (Apple Git-154)
+

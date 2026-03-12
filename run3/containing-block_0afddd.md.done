@@ -1,0 +1,16 @@
+action=COMPLETED
+patches=0
+slot=33
+elapsed_secs=64
+
+--- AGENT OUTPUT ---
+The getter is defined but never called anywhere in the layout engine. The `text-box-trim` property exists as a CSS property with a getter, but no layout logic uses it yet. The spec paragraph describes a specific resolution rule for nested trimming ancestors.
+
+This paragraph is about `text-box-trim` behavior — a CSS Inline Level 3 feature for trimming leading/trailing text metrics. The containing-block keyword match was incidental. The property exists but has no layout implementation. Implementing the full `text-box-trim` feature is well beyond the scope of this single paragraph about ancestor resolution. The paragraph describes a nuance of a feature that isn't implemented at all.
+
+Since the property type and getter exist but no layout logic uses it, and implementing the full `text-box-trim` feature would be a large undertaking unrelated to containing-block establishment, this is effectively NOT_APPLICABLE to the containing-block feature — the paragraph was mismatched via keyword overlap, and the underlying feature (`text-box-trim`) has no implementation to annotate or fix.
+
+**TAG**: `containing-block:0afddd`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes `text-box-trim` ancestor resolution (CSS Inline 3), not containing block establishment; the property type/getter exist but no layout logic implements text-box-trim, and implementing the full feature is out of scope for this containing-block task.

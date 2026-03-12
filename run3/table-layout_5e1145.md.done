@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=46
+elapsed_secs=177
+
+--- AGENT OUTPUT ---
+- **TAG**: `table-layout:5e1145`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added spec marker at `calculate_column_widths_auto_with_width` — the automatic table layout algorithm (17.5.2.2, non-normative) is already implemented with MCW/max-content measurement, single/multi-column cell handling, and proportional width distribution; the fixed layout algorithm (17.5.2.1) is also implemented in `calculate_column_widths_fixed`.

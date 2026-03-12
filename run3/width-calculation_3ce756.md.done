@@ -1,0 +1,22 @@
+action=COMPLETED
+patches=0
+slot=17
+elapsed_secs=14
+
+--- AGENT OUTPUT ---
+
+
+Looking at this spec paragraph, it's about `text-transform` (case transforms like `capitalize`, `full-size-kana`, full-width/half-width mappings) from the CSS Text Level 3 spec. It was matched to "width-calculation" only because the word "width" appears in the context of East Asian character width categories, not because it relates to CSS box width calculation.
+
+This paragraph covers:
+- `text-transform: capitalize` word boundary rules
+- Unicode full case mappings with language-specific rules (e.g., Turkish i/İ)
+- `text-transform: full-size-kana` behavior
+- Full-width/half-width form mappings
+
+These are text transformation features that happen at the text rendering/shaping level, not at the layout box width calculation level. The azul layout engine doesn't implement `text-transform` — it's a text rendering concern handled before layout sees the text content.
+
+**TAG**: `width-calculation:3ce756`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes `text-transform` case mapping rules (capitalize, full-size-kana, Unicode casing), which is a text rendering feature unrelated to CSS box width calculation; it matched only due to incidental use of the word "width" in East Asian width context.

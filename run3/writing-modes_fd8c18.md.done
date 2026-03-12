@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=26
+elapsed_secs=183
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:fd8c18`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: The abstract dimension mapping (block=vertical in horizontal-tb, block=horizontal in vertical-rl/lr) is already correctly implemented via `LayoutWritingMode` enum and `EdgeSizes::main_start/cross_start` methods; added marker comment.

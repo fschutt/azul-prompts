@@ -1,0 +1,40 @@
+From 552e46ed3a5892317e6bb1ef65d6fcbe61282b76 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 11 Mar 2026 13:38:10 +0100
+Subject: [PATCH] spec(overflow): annotate overflow spec compliance markers
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add spec markers for CSS 2.2 §11.1.1 overflow property implementation:
+- ffe6f7: scrollbar space reservation subtracted from containing block
+- 717de1: BFC establishment for overflow != visible/clip
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..544e75600 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -813,6 +813,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         constraints.available_size
+     };
+ 
++    // +spec:overflow:ffe6f7 - scrollbar space subtracted from containing block per spec §11.1.1
+     // Reserve space for vertical scrollbar when appropriate.
+     //
+     // - overflow: scroll  → ALWAYS reserve (CSS spec: scrollbar always shown)
+@@ -2568,6 +2569,7 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+         return true;
+     }
+ 
++    // +spec:overflow:717de1 - overflow != visible/clip establishes BFC per CSS 2.2 §9.4.1
+     // 5. Block boxes with overflow other than 'visible' or 'clip' establish BFC
+     // Note: 'clip' does NOT establish BFC per CSS Overflow Module Level 3
+     let overflow_x = get_overflow_x(ctx.styled_dom, dom_id, node_state);
+-- 
+2.39.5 (Apple Git-154)
+

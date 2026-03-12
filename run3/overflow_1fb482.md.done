@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=48
+elapsed_secs=159
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:1fb482`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Border conflict resolution for the collapsing border model is already correctly implemented in `BorderInfo::resolve_conflict()` — added spec marker at the primary implementation site.

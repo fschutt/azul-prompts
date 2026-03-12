@@ -1,0 +1,26 @@
+From 3fd33d3317aec660cc2e61d9d34f78b4d900ca58 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:10:39 +0100
+Subject: [PATCH] spec(margin-collapsing): annotate aspect ratio constraint
+ transfer
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 8eae7dcbf..f9b96aff5 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1470,6 +1470,7 @@ pub fn calculate_used_size_for_node(
+         && intrinsic.preferred_width.unwrap_or(0.0) > 0.0
+         && intrinsic.preferred_height.unwrap_or(0.0) > 0.0;
+ 
++    // +spec:margin-collapsing:840eb6 - aspect ratio transfers size constraints across dimensions
+     let (constrained_width, constrained_height) = if has_intrinsic_ratio {
+         // Replaced element with intrinsic ratio: use §10.4 constraint violation table
+         apply_constraint_violation_table(
+-- 
+2.39.5 (Apple Git-154)
+

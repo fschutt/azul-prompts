@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=41
+elapsed_secs=114
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:ce02a1`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/getters.rs`
+- **DESCRIPTION**: Out-of-flow definition (floated or absolutely positioned → blockified display) is already correctly implemented in `get_computed_display()`, which blockifies display for `is_absolute_or_fixed || is_floated || is_root` elements.

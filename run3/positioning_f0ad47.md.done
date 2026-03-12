@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=30
+elapsed_secs=122
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:f0ad47`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Fixed-position elements already use the viewport as their containing block (line 180), which inherently means content outside the viewport cannot be scrolled to — this is a non-normative note confirming existing behavior.

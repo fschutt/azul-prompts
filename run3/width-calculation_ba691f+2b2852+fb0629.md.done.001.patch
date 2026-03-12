@@ -1,0 +1,60 @@
+From 7689c35aafdd593f9d223e68263aa72f58a6fa94 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 20:00:19 +0100
+Subject: [PATCH] spec(width-calculation): annotate width calculation spec
+ compliance
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark existing implementations of CSS 2.2 width calculation rules:
+- §10.3.3 auto margins treated as zero when overconstrained (fc.rs)
+- §10.3.7 absolute positioning all-three-auto rule (positioning.rs)
+- §10.3 general width/margin resolution by box type (sizing.rs)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/positioning.rs | 1 +
+ layout/src/solver3/sizing.rs      | 1 +
+ 3 files changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..2af8a4a32 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1603,6 +1603,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+                 child_margin_auto.right
+             );
+             
++            // +spec:width-calculation:ba691f - auto margins treated as zero when element overflows containing block (via .max(0.0) on remaining_space)
+             // CSS 2.2 § 10.3.3: If both margin-left and margin-right are auto,
+             // center the element within the available space
+             let cross_pos = if child_margin_auto.left && child_margin_auto.right {
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..1ef3314ea 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -424,6 +424,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                     let m_left = if margin_left_auto { 0.0 } else { margin_left };
+                     let m_right = if margin_right_auto { 0.0 } else { margin_right };
+ 
++                    // +spec:width-calculation:2b2852 - all three auto: set auto margins to 0, use static position for left (LTR)
+                     if left_is_auto && width_is_auto && right_is_auto {
+                         // All three auto: use static position
+                         final_pos.x = static_pos.x;
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..f3ebeaa58 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1205,6 +1205,7 @@ fn calculate_node_intrinsic_sizes_stub<T: ParsedFontTrait>(
+ /// 2. The resolved physical `width` is then mapped to the node's logical CROSS size.
+ /// 3. The resolved physical `height` is then mapped to the node's logical MAIN size.
+ /// 4. A final `LogicalSize` is constructed from these logical dimensions.
++// +spec:width-calculation:fb0629 - width/margin used values depend on box type, auto replaced by suitable value
+ pub fn calculate_used_size_for_node(
+     styled_dom: &StyledDom,
+     dom_id: Option<NodeId>,
+-- 
+2.39.5 (Apple Git-154)
+

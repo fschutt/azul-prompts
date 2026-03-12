@@ -1,0 +1,26 @@
+From ae867b607ec3660c43ba8f207e087fba9ee23ac7 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:24:45 +0100
+Subject: [PATCH] spec(containing-block): annotate percentage sizing against
+ containing block
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..f8148a8c3 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -98,6 +98,7 @@ use crate::{
+ /// Margins, borders, and padding are NOT subtracted from the base for percentage
+ /// resolution in content-box sizing. They may cause overflow if the total exceeds
+ /// the containing block width.
++// +spec:containing-block:723eee - Percentages specify sizing with respect to the containing block
+ pub fn resolve_percentage_with_box_model(
+     containing_block_dimension: f32,
+     percentage: f32,
+-- 
+2.39.5 (Apple Git-154)
+

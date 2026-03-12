@@ -1,0 +1,26 @@
+From 482527364741423978993524c580f04a2b5219f3 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:41:18 +0100
+Subject: [PATCH] spec(width-calculation): annotate initial letter box sizing
+ rule
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index fe045ada7..b161caadc 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -7637,6 +7637,7 @@ pub fn layout_initial_letter(
+         return (0.0, 0.0);
+     }
+ 
++    // +spec:width-calculation:170742 - atomic initial letters with auto block size use inline initial letter sizing
+     // CSS Inline Level 3 section 3.3: The initial letter box height spans `size` lines.
+     let letter_height = initial_letter_size * line_height;
+ 
+-- 
+2.39.5 (Apple Git-154)
+

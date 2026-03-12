@@ -1,0 +1,12 @@
+action=COMPLETED
+patches=0
+slot=32
+elapsed_secs=47
+
+--- AGENT OUTPUT ---
+The spec paragraph is a **Note** (non-normative editorial advice to CSS authors) about spacing behavior near bidi embedding boundaries. It says "This is best avoided by putting spaces outside the element…" — this is guidance for document authors, not an implementable requirement for a layout engine.
+
+- **TAG**: `writing-modes:f2609d`
+- **ACTION**: `NOT_APPLICABLE`
+- **FILES**: none
+- **DESCRIPTION**: This is a non-normative note advising CSS authors on whitespace placement near bidi boundaries, not a layout engine requirement.

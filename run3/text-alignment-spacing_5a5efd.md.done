@@ -1,0 +1,10 @@
+action=FIXED
+patches=1
+slot=38
+elapsed_secs=367
+
+--- AGENT OUTPUT ---
+- **TAG**: `text-alignment-spacing:5a5efd`
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Fixed tab-size calculation to include letter-spacing and word-spacing in the space advance width per CSS Text 3 §4.2, which specifies the tab size is a multiple of the space character width including its associated spacing properties.

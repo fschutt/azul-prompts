@@ -1,0 +1,10 @@
+action=FIXED
+patches=1
+slot=11
+elapsed_secs=245
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-formatting-context:abe650`
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Fixed inline-block baseline calculation to check the `overflow` property — per CSS 2.2 § 10.8.1, when overflow is not `visible`, the baseline should be the bottom margin edge, not the last line box baseline; the aligned subtree / vertical-align top/bottom behavior was already correctly implemented in text3.

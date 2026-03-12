@@ -1,0 +1,41 @@
+From 7033c4f714b4aa8bd34ce74203ab0f06a72f2cd6 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:22:14 +0100
+Subject: [PATCH] spec(intrinsic-sizing): annotate abspos auto size and auto
+ margin resolution
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 2 +-
+ layout/src/solver3/sizing.rs      | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..85d394248 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -420,7 +420,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                         }
+                     }
+                 } else {
+-                    // Set auto margins to 0, apply six rules
++                    // +spec:intrinsic-sizing:087b57 - abspos auto margins resolve to 0 when any inset is auto
+                     let m_left = if margin_left_auto { 0.0 } else { margin_left };
+                     let m_right = if margin_right_auto { 0.0 } else { margin_right };
+ 
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..bd930c077 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1278,7 +1278,7 @@ pub fn calculate_used_size_for_node(
+                 preferred_minimum.max(available_width).min(preferred).max(0.0)
+             }
+             else if matches!(position, LayoutPosition::Absolute | LayoutPosition::Fixed) {
+-                // §10.3.7: abs-pos elements with auto width use shrink-to-fit
++                // +spec:intrinsic-sizing:087b57 - abspos automatic size is fit-content (shrink-to-fit)
+                 // shrink-to-fit = min(max(preferred_minimum, available), preferred)
+                 let available_width = (containing_block_size.width
+                     - _box_props.margin.left
+-- 
+2.39.5 (Apple Git-154)
+

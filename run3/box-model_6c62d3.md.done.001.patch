@@ -1,0 +1,25 @@
+From efe58f2cf1c7c6cb48f8aa70335d0c2b15666451 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:20:40 +0100
+Subject: [PATCH] spec(box-model): annotate inline box split handling
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/glyphs.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/glyphs.rs b/layout/src/text3/glyphs.rs
+index 9bc66c76f..b95d5492e 100644
+--- a/layout/src/text3/glyphs.rs
++++ b/layout/src/text3/glyphs.rs
+@@ -173,6 +173,7 @@ pub fn get_glyph_runs_simple(layout: &UnifiedLayout) -> Vec<SimpleGlyphRun> {
+         runs.push(run);
+     }
+ 
++    // +spec:box-model:6c62d3 - suppress margins/borders/padding at inline box split points
+     // CSS 2.2 §9.4.2: When an inline box is split across lines, margins, borders,
+     // and padding have no visible effect at the split points.
+     // Post-process: for runs from the same source_node_id that have borders,
+-- 
+2.39.5 (Apple Git-154)
+

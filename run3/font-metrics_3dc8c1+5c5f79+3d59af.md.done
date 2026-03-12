@@ -1,0 +1,13 @@
+action=ANNOTATED
+patches=1
+slot=32
+elapsed_secs=142
+
+--- AGENT OUTPUT ---
+**Summary:**
+
+- **font-metrics:3dc8c1** — `ANNOTATED` — `layout/src/text3/cache.rs` — Text-over/text-under baseline edges derived from font ascent/descent in `LayoutFontMetrics::from_font_metrics`.
+
+- **font-metrics:5c5f79** — `ANNOTATED` — `layout/src/text3/glyphs.rs` — The `leading` value behavior (ascent/descent + positive half-leading) is implemented in `LineBoxMetrics::add_item`.
+
+- **font-metrics:3d59af** — `ANNOTATED` — `layout/src/text3/glyphs.rs` — When `line-fit-edge` is `leading`, margin/padding/border is ignored for line box sizing; half-leading model correctly implemented in `LineBoxMetrics::add_item`.

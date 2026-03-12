@@ -1,0 +1,31 @@
+From e98418fcc979b985ef306d917a5fa6e44b6aaf40 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:13:07 +0100
+Subject: [PATCH] spec(overflow): annotate scroll origin initialization
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The scroll origin defaults to block-start inline-start corner (0,0),
+matching CSS Overflow 3 §2.3. Content beyond the origin is unreachable.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/managers/scroll_state.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/managers/scroll_state.rs b/layout/src/managers/scroll_state.rs
+index aa6a5a81a..094db4cdc 100644
+--- a/layout/src/managers/scroll_state.rs
++++ b/layout/src/managers/scroll_state.rs
+@@ -1088,6 +1088,7 @@ impl ScrollManager {
+ // AnimatedScrollState Implementation
+ 
+ impl AnimatedScrollState {
++    // +spec:overflow:60f6a1 - scroll origin defaults to block-start inline-start corner (0,0)
+     /// Create a new scroll state initialized at offset (0, 0).
+     pub fn new(now: Instant) -> Self {
+         Self {
+-- 
+2.39.5 (Apple Git-154)
+

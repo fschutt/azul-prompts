@@ -1,0 +1,10 @@
+action=IMPLEMENTED
+patches=1
+slot=38
+elapsed_secs=184
+
+--- AGENT OUTPUT ---
+**TAG**: `display-property:042f56`
+**ACTION**: `IMPLEMENTED`
+**FILES**: `css/src/props/layout/display.rs`, `layout/src/solver3/layout_tree.rs`
+**DESCRIPTION**: Added `is_layout_internal()` method to `LayoutDisplay` and a check in `process_node` that overrides layout-internal display values to `inline` for replaced elements (images, video, embed, object, virtual views), per CSS Display 3 §2.4.

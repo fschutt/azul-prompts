@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=17
+elapsed_secs=150
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:c3ce58`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added spec marker at the initial-letter data preparation site in the IFC builder, where the block-axis positioning constraint (margin edge below containing block content edge) applies.

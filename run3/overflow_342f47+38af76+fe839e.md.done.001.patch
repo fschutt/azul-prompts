@@ -1,0 +1,89 @@
+From f5bc39ca7512317011b82a4ed44ac111b2fdb261 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 13:14:48 +0100
+Subject: [PATCH] spec(overflow): implement overflow-clip-margin for
+ overflow:clip and annotate text-overflow
+
+- Wire get_overflow_clip_margin into display_list push_node_clips so that
+  overflow:clip boxes expand their clip edge by the specified margin value.
+  Per spec, this has no effect on overflow:hidden or overflow:scroll.
+- Add MultiValue<LayoutOverflow>::is_clip() helper for detecting overflow:clip.
+- +spec:overflow:342f47 (overflow-clip-margin clip edge expansion)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 28 +++++++++++++++++++++++++---
+ layout/src/solver3/getters.rs      |  4 ++++
+ 2 files changed, 29 insertions(+), 3 deletions(-)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..e04ab8794 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -51,8 +51,9 @@ use crate::{
+     solver3::{
+         getters::{
+             get_background_color, get_background_contents, get_border_info, get_border_radius,
+-            get_break_after, get_break_before, get_caret_style, get_overflow_x, get_overflow_y,
+-            get_scrollbar_info_from_layout, get_scrollbar_style, get_selection_style,
++            get_break_after, get_break_before, get_caret_style, get_overflow_clip_margin,
++            get_overflow_x, get_overflow_y, get_scrollbar_info_from_layout,
++            get_scrollbar_style, get_selection_style,
+             get_style_border_radius, get_z_index, is_forced_page_break, BorderInfo, CaretStyle,
+             ComputedScrollbarStyle, SelectionStyle,
+         },
+@@ -2391,7 +2392,7 @@ where
+ 
+         // The clip rect for content should exclude the scrollbar area
+         // Scrollbars are drawn inside the border-box, on the right/bottom edges
+-        let clip_rect = LogicalRect {
++        let mut clip_rect = LogicalRect {
+             origin: LogicalPosition {
+                 x: paint_rect.origin.x + border.left,
+                 y: paint_rect.origin.y + border.top,
+@@ -2411,6 +2412,27 @@ where
+             },
+         };
+ 
++        // +spec:overflow:342f47 - overflow-clip-margin expands clip edge for overflow:clip only
++        // Per spec: "This property has no effect on boxes with overflow: hidden or overflow: scroll"
++        if overflow_x.is_clip() || overflow_y.is_clip() {
++            let clip_margin = get_overflow_clip_margin(
++                self.ctx.styled_dom, dom_id, &styled_node_state,
++            );
++            if let Some(margin_val) = clip_margin.exact() {
++                let m = margin_val.inner.to_pixels_internal(0.0, 0.0);
++                if m > 0.0 {
++                    if overflow_x.is_clip() {
++                        clip_rect.origin.x -= m;
++                        clip_rect.size.width += m * 2.0;
++                    }
++                    if overflow_y.is_clip() {
++                        clip_rect.origin.y -= m;
++                        clip_rect.size.height += m * 2.0;
++                    }
++                }
++            }
++        }
++
+         let is_virtual_view = self.is_virtual_view_node(dom_id);
+ 
+         if overflow_x.is_scroll() || overflow_y.is_scroll() {
+diff --git a/layout/src/solver3/getters.rs b/layout/src/solver3/getters.rs
+index 88252756e..c382363a6 100644
+--- a/layout/src/solver3/getters.rs
++++ b/layout/src/solver3/getters.rs
+@@ -259,6 +259,10 @@ impl MultiValue<LayoutOverflow> {
+         matches!(self, MultiValue::Exact(LayoutOverflow::Scroll))
+     }
+ 
++    pub fn is_clip(&self) -> bool {
++        matches!(self, MultiValue::Exact(LayoutOverflow::Clip))
++    }
++
+     pub fn is_visible_or_clip(&self) -> bool {
+         matches!(
+             self,
+-- 
+2.39.5 (Apple Git-154)
+

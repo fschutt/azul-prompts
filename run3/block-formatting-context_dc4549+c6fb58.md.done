@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=16
+elapsed_secs=281
+
+--- AGENT OUTPUT ---
+**dc4549** — `ANNOTATED` — `layout/src/text3/cache.rs` — CombinedText shaping already produces bounds for tate-chu-yoko; the compression rule (scaling to 水's advance height) is optional per spec ("the UA may") and the annotation marks the site where scaling would apply.
+
+**c6fb58** — `ANNOTATED` — `layout/src/solver3/sizing.rs` — The dimension swap for vertical writing modes is already implemented in Step 5 of `compute_used_size()` where `is_vertical` swaps main/cross dimensions via `LogicalSize::from_main_cross`.

@@ -1,0 +1,10 @@
+action=FIXED
+patches=1
+slot=16
+elapsed_secs=386
+
+--- AGENT OUTPUT ---
+**TAG**: `text-alignment-spacing:1d988c`
+**ACTION**: `FIXED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: Fixed `is_hanging_punctuation` to use the correct 13 stop/comma characters from CSS Text 3 spec section 8.2.1 instead of the incorrect 4-character list (which included `:` and `;` not in spec, and missed all CJK/Arabic punctuation).

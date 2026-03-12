@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=27
+elapsed_secs=159
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:8c7aa1`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/managers/scroll_state.rs`
+- **DESCRIPTION**: Initial scroll position is already correctly set to zero (the scroll origin for default LTR/TTB writing modes) when registering new scroll nodes.

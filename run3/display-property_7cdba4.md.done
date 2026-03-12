@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=19
+elapsed_secs=158
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:7cdba4`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/cache.rs`
+- **DESCRIPTION**: Static-position rectangle logic (setting abspos elements' static position to parent content-box origin, used when offsets are auto) is already implemented; the flex/grid-specific parts of this paragraph are handled by Taffy.

@@ -1,0 +1,60 @@
+From 9af2ca732a56b26925735358e6a4f42928eee596 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:04:00 +0100
+Subject: [PATCH] spec(display-contents): annotate text node promotion and fix
+ replaced element handling
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Add +spec:display-contents:c03741 marker for text node/text run promotion
+  through display:contents parents (already implemented correctly)
+- Add +spec:display-contents:4a524e implementation: display:contents on
+  replaced elements (Image, VirtualView) now computes to display:none
+  per CSS Display 3 §2.5
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 18 ++++++++++++++++++
+ 1 file changed, 18 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..e46c1ab3a 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -900,14 +900,32 @@ impl LayoutTreeBuilder {
+             self.create_marker_pseudo_element(styled_dom, dom_id, node_idx);
+         }
+ 
++        // +spec:display-contents:4a524e - display:contents computes to display:none on replaced elements
+         // display:contents - element generates no box; promote children to parent
+         if display_type == LayoutDisplay::Contents {
++            // Per CSS Display 3 §2.5: on replaced elements (images, etc.),
++            // display:contents computes to display:none instead
++            let is_replaced = matches!(
++                node_data.get_node_type(),
++                NodeType::Image(_) | NodeType::VirtualView
++            );
++            if is_replaced {
++                // Treat as display:none — remove the node from the parent
++                if let Some(parent) = parent_idx {
++                    if let Some(p) = self.nodes.get_mut(parent) {
++                        p.children.retain(|&c| c != node_idx);
++                    }
++                }
++                return Ok(node_idx);
++            }
++
+             // Remove the node we just created — it shouldn't generate a box
+             if let Some(parent) = parent_idx {
+                 if let Some(p) = self.nodes.get_mut(parent) {
+                     p.children.retain(|&c| c != node_idx);
+                 }
+             }
++            // +spec:display-contents:c03741 - text nodes promoted through display:contents parent
+             // Process children as if they belong to the parent (or root if no parent)
+             let effective_parent = parent_idx.unwrap_or(node_idx);
+             for child_dom_id in dom_id.az_children(&styled_dom.node_hierarchy.as_container()) {
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,26 @@
+From f88b516cbe077a8aa0d47ec120d131afcb3b6ff5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:06:29 +0100
+Subject: [PATCH] spec(display-property): annotate text-justify justification
+ method selection
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/knuth_plass.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index c3263d417..cea8aeef2 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -449,6 +449,7 @@ fn position_lines_from_breaks(
+             is_last_line || ends_with_forced_break,
+         );
+ 
++        // +spec:display-property:ce8d54 - text-justify selects justification method, inherited from block containers to root inline box
+         let should_justify = constraints.text_justify != JustifyContent::None
+             && (!is_last_line || constraints.text_align == TextAlign::JustifyAll
+                 || effective_align == TextAlign::Justify || effective_align == TextAlign::JustifyAll);
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,27 @@
+From 8ff208a3a55555fe12a96d0d2a04c465ec2bb557 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:21:00 +0100
+Subject: [PATCH] spec(inline-formatting-context): annotate table cell
+ vertical-align mapping
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..0ca386e74 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -5347,7 +5347,7 @@ fn position_table_cells<T: ParsedFontTrait>(
+             table_ctx.row_heights
+         );
+ 
+-        // receive extra top or bottom padding; vertical-align determines alignment
++        // +spec:inline-formatting-context:4545e8 - vertical-align on table cells maps to align-content: top→start, bottom→end, middle→center
+         // Apply vertical-align to cell content if it has inline layout
+         if let Some(ref cached_layout) = cell_node.inline_layout_result {
+             let inline_result = &cached_layout.layout;
+-- 
+2.39.5 (Apple Git-154)
+

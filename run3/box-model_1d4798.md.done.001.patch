@@ -1,0 +1,28 @@
+From b25b8a2d2277c7c8a404fa3bd59181850ae71c3a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:18:46 +0100
+Subject: [PATCH] spec(box-model): annotate auto height float extension
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..6a61cc60c 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2081,8 +2081,8 @@ fn layout_bfc<T: ParsedFontTrait>(
+ 
+     let mut content_box_height = main_pen - total_escaped_top_margin;
+ 
+-    // whose bottom margin edge exceeds bottom content edge; only floats participating
+-    // in this BFC are counted (not floats inside abspos descendants or nested BFCs)
++    // +spec:box-model:1d4798 - auto height includes floats whose bottom margin edge exceeds content edge
++    // only floats participating in this BFC are counted (not floats inside abspos descendants or nested BFCs)
+     if is_bfc_root {
+         for float_box in &float_context.floats {
+             let float_bottom_margin_edge = float_box.rect.origin.main(writing_mode)
+-- 
+2.39.5 (Apple Git-154)
+

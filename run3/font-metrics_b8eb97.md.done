@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=47
+elapsed_secs=186
+
+--- AGENT OUTPUT ---
+- **TAG**: `font-metrics:b8eb97`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Annotated the existing `classify_character` function which implements script group classification (CJK/ideograph, combining marks, Mongolian) used for justification and letter-spacing behavior as defined in CSS Text 3 Appendix D/E.

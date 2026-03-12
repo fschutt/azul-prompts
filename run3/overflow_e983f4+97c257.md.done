@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=207
+
+--- AGENT OUTPUT ---
+**overflow:e983f4** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Scrollbar creation for overflow:auto/scroll boxes already correctly implemented in `check_scrollbar_necessity`.
+
+**overflow:97c257** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Relative positioning causing overflow in auto/scroll boxes triggers scrollbar creation via the same function; relative positioning itself is correctly implemented in `adjust_relative_positions`.

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=15
+elapsed_secs=183
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:52fcfe`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Annotated the table `overflow_size` calculation site where collapsing border spill into margins should be accounted for when checking ancestor overflow (CSS 2.2 §17.6.2).

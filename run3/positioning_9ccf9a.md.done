@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=21
+elapsed_secs=132
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:9ccf9a`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Annotated the fixed-position containing block logic at line 180, which currently always uses the viewport — the spec note about transform/will-change/contain overriding this is acknowledged but not yet implemented since those property specs haven't been reviewed.

@@ -1,0 +1,33 @@
+From 323eac5a0d2ca98ddc4bd4dcbbb2cdb83256307a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:19:45 +0100
+Subject: [PATCH] spec(positioning): annotate initial-letter block-axis
+ positioning requirement
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
++spec:positioning:fb233a - when initial letter size < sink, position
+using over alignment (css-inline-3 §7.6.1). Feature is currently
+stubbed; marker added at the TODO site in UnifiedConstraints.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..1780c5fe9 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -692,6 +692,7 @@ pub struct CursorBoundsError {
+ /// 1. [ISSUE] available_width defaults to Definite(0.0) instead of containing block width
+ /// 2. [ISSUE] vertical_align only supports baseline
+ /// 3. [TODO] initial-letter (drop caps) not implemented
++/// +spec:positioning:fb233a - initial letter block-axis: if size < sink, use over alignment
+ #[derive(Debug, Clone)]
+ pub struct UnifiedConstraints {
+     // Shape definition
+-- 
+2.39.5 (Apple Git-154)
+

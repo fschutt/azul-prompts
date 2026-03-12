@@ -1,0 +1,16 @@
+action=COMPLETED
+patches=0
+slot=42
+elapsed_secs=72
+
+--- AGENT OUTPUT ---
+The spec paragraph is:
+
+> Note: In this respect, they are similar to fixed background images (background-attachment: fixed).
+
+This is a **non-normative note** — it simply draws an analogy between fixed positioning and `background-attachment: fixed`. It does not define any behavior, requirement, or algorithm. It's purely explanatory commentary in the spec.
+
+**TAG**: `positioning:d39822`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is a non-normative "Note:" drawing an analogy between fixed positioning and fixed background images — it defines no implementable behavior.

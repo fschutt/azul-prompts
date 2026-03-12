@@ -1,0 +1,25 @@
+From 5b2884e4e7270cfbfa37adcc471e55c6ecd90fc4 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:27:32 +0100
+Subject: [PATCH] spec(display-property): annotate flow-root BFC establishment
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..bd2de4270 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2564,6 +2564,7 @@ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &La
+     }
+ 
+     // 4. display: flow-root establishes BFC
++    // +spec:display-property:14bae6 - flow-root establishes a formatting context that contains/excludes floats
+     if matches!(display, MultiValue::Exact(LayoutDisplay::FlowRoot)) {
+         return true;
+     }
+-- 
+2.39.5 (Apple Git-154)
+

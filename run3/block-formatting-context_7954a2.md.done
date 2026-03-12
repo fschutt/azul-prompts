@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=24
+elapsed_secs=235
+
+--- AGENT OUTPUT ---
+- **TAG**: `block-formatting-context:7954a2`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The spec paragraph covers 10.6.2 (inline replaced element height — handled in sizing), 10.6.3 (block-level auto height = distance to last in-flow child's bottom margin edge, with auto margin-top/bottom = 0), and 10.6.4 (absolutely positioned vertical constraint — handled in positioning.rs); the primary BFC auto-height calculation at line 2082 (`content_box_height = main_pen - total_escaped_top_margin`) correctly implements 10.6.3, and auto margins resolving to 0 is handled in `geometry.rs:132`.

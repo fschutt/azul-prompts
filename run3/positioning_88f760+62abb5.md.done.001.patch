@@ -1,0 +1,42 @@
+From d11708c12ba80b2ad82446d75d4502ed3cd33f55 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:39:50 +0100
+Subject: [PATCH] spec(positioning): annotate auto margins and automatic size
+ for abspos boxes
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..143470d05 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -276,6 +276,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 // All three auto: set top to static position, height from content, solve for bottom
+                 final_pos.y = static_pos.y;
+             } else if !top_is_auto && !height_is_auto && !bottom_is_auto {
++                // +spec:positioning:88f760 - auto margins of absolutely-positioned boxes (vertical)
+                 // None are auto: over-constrained case
+                 let top_val = offsets.top.unwrap();
+                 let bottom_val = offsets.bottom.unwrap();
+@@ -309,6 +310,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 let top_val = cb_height - used_margin_top - used_height - used_margin_bottom - bottom_val;
+                 final_pos.y = containing_block_rect.origin.y + top_val + used_margin_top;
+             } else if height_is_auto && !top_is_auto && !bottom_is_auto {
++                // +spec:positioning:62abb5 - automatic size resolved against inset-modified containing block
+                 // solve for height from constraint equation:
+                 // height = cb_height - top - margin_top - margin_bottom - bottom
+                 let top_val = offsets.top.unwrap();
+@@ -382,6 +384,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 let width_is_auto = get_css_width(ctx.styled_dom, dom_id, node_state).is_auto();
+ 
+                 if !left_is_auto && !width_is_auto && !right_is_auto {
++                    // +spec:positioning:88f760 - auto margins of absolutely-positioned boxes (horizontal)
+                     // None of left/width/right are auto — solve for margins or handle over-constrained
+                     let left = left_val.unwrap();
+                     let right = right_val.unwrap();
+-- 
+2.39.5 (Apple Git-154)
+

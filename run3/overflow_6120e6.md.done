@@ -1,0 +1,10 @@
+action=IMPLEMENTED
+patches=1
+slot=14
+elapsed_secs=99
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:6120e6`
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `css/src/props/layout/overflow.rs`
+- **DESCRIPTION**: Added `"overlay"` as a parsed alias for `LayoutOverflow::Auto` in the CSS parser, per the spec requirement that `overlay` is a legacy value alias of `auto`.

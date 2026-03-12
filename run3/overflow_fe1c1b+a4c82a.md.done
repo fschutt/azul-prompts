@@ -1,0 +1,17 @@
+action=COMPLETED
+patches=0
+slot=24
+elapsed_secs=87
+
+--- AGENT OUTPUT ---
+Both paragraphs are mismatched to the overflow feature via keyword overlap ("auto"). Here's my assessment:
+
+**overflow:fe1c1b**
+- **ACTION**: `NOT_APPLICABLE`
+- **FILES**: none
+- **DESCRIPTION**: This is a CSS Sizing 3 changelog preamble listing new features since CSS2 — it's spec metadata with no behavioral requirement to implement.
+
+**overflow:a4c82a**
+- **ACTION**: `NOT_APPLICABLE`
+- **FILES**: none
+- **DESCRIPTION**: This paragraph describes intrinsic contribution rules for percentage-sized boxes from CSS Sizing 3, matched to overflow only via the keyword "auto" — it belongs to the sizing feature, not overflow.

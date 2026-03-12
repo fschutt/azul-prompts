@@ -1,0 +1,10 @@
+action=FIXED
+patches=1
+slot=13
+elapsed_secs=170
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:1197a5`
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: The code already overrode `width` to `Auto` for non-replaced inline elements but was missing the same override for `height`; added the `css_height` → `Auto` override to match CSS 2.2 §10.5.

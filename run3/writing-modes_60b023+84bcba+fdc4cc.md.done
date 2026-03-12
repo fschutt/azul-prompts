@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=47
+elapsed_secs=347
+
+--- AGENT OUTPUT ---
+**writing-modes:60b023** — `ANNOTATED` — `layout/src/solver3/geometry.rs` — Abstract-to-physical axis mapping (block=main, inline=cross) implemented in EdgeSizes::main_start/end/cross_start/end and LogicalSize::main/cross.
+
+**writing-modes:84bcba** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Line-relative directions (line-left/line-right) used in float positioning to place left floats at line-left and right floats at line-right.
+
+**writing-modes:fdc4cc** — `ANNOTATED` — `css/src/props/layout/wrapping.rs` — Property index: writing-mode (horizontal-tb | vertical-rl | vertical-lr) and direction (ltr | rtl) properties are defined and parsed. Note: sideways-rl/sideways-lr variants from the spec are not yet implemented.

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=17
+elapsed_secs=123
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:3ac06c`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Absolute positioning already operates on the continuous layout tree (ignoring fragmentation), with pagination applied separately in `paged_layout.rs`, matching the spec requirement.

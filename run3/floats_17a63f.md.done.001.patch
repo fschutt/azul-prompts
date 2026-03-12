@@ -1,0 +1,26 @@
+From 653ca2362913cc065492ddb9c35202947684cc6c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:36:14 +0100
+Subject: [PATCH] spec(floats): annotate line-left/line-right float mapping for
+ writing modes
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..5479badaa 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -273,6 +273,7 @@ impl FloatingContext {
+                 let float_cross_end = float_cross_start + float.rect.size.cross(wm)
+                     + float.margin.cross_start(wm) + float.margin.cross_end(wm);
+ 
++                // +spec:floats:17a63f - float left/right map to line-left/line-right via logical coords
+                 if float.kind == LayoutFloat::Left {
+                     // "line-left", i.e., cross-start
+                     available_cross_start = available_cross_start.max(float_cross_end);
+-- 
+2.39.5 (Apple Git-154)
+

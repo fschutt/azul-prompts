@@ -1,0 +1,86 @@
+From 1df99aad1b8a1e31201dfbbb08b178259ce4f257 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:04:15 +0100
+Subject: [PATCH] spec(box-model): wire overflow-clip-margin into clip
+ calculation with corner shaping
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Apply overflow-clip-margin to expand the clip rect outward from the padding
+edge and increase border-radius by the same amount for corner shaping, per
+CSS Overflow 3 §3.2 which specifies that the clip edge corners are shaped
+like outer box-shadow with spread = clip-margin.
+
++spec:box-model:6180a2
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 34 ++++++++++++++++++++++++++----
+ 1 file changed, 30 insertions(+), 4 deletions(-)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..ab6390bcf 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -2386,27 +2386,53 @@ where
+ 
+         let border = &node.box_props.border;
+ 
++        // Get overflow-clip-margin: expands the clip rect outward from the border edge.
++        // +spec:box-model:6180a2 - overflow clip edge shaped like outer box-shadow with spread = clip-margin
++        let clip_margin = {
++            use crate::solver3::getters::get_overflow_clip_margin;
++            get_overflow_clip_margin(self.ctx.styled_dom, dom_id, &styled_node_state)
++                .map(|m| m.inner.to_pixels_internal(paint_rect.size.width, 16.0))
++                .unwrap_or(0.0)
++        };
++
++        // Per spec, when clip_margin > 0 the clip corner radii grow by the
++        // same amount (shaped like outer box-shadow with spread = clip_margin).
++        let border_radius = if clip_margin > 0.0 {
++            BorderRadius {
++                top_left: (border_radius.top_left + clip_margin).max(0.0),
++                top_right: (border_radius.top_right + clip_margin).max(0.0),
++                bottom_left: (border_radius.bottom_left + clip_margin).max(0.0),
++                bottom_right: (border_radius.bottom_right + clip_margin).max(0.0),
++            }
++        } else {
++            border_radius
++        };
++
+         // Get scrollbar info to adjust clip rect for content area
+         let scrollbar_info = get_scrollbar_info_from_layout(node);
+ 
+         // The clip rect for content should exclude the scrollbar area
+         // Scrollbars are drawn inside the border-box, on the right/bottom edges
++        // When overflow-clip-margin is set, the clip expands outward from the
++        // padding edge by that amount (clamped so we don't go negative).
+         let clip_rect = LogicalRect {
+             origin: LogicalPosition {
+-                x: paint_rect.origin.x + border.left,
+-                y: paint_rect.origin.y + border.top,
++                x: paint_rect.origin.x + border.left - clip_margin,
++                y: paint_rect.origin.y + border.top - clip_margin,
+             },
+             size: LogicalSize {
+                 // Reduce width/height by scrollbar dimensions so content doesn't overlap scrollbar
+                 width: (paint_rect.size.width
+                     - border.left
+                     - border.right
+-                    - scrollbar_info.scrollbar_width)
++                    - scrollbar_info.scrollbar_width
++                    + clip_margin * 2.0)
+                     .max(0.0),
+                 height: (paint_rect.size.height
+                     - border.top
+                     - border.bottom
+-                    - scrollbar_info.scrollbar_height)
++                    - scrollbar_info.scrollbar_height
++                    + clip_margin * 2.0)
+                     .max(0.0),
+             },
+         };
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,26 @@
+From b7d929e572c3fa611c17cbfdb25754a4c3e6ee1f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:30:37 +0100
+Subject: [PATCH] spec(display-property): annotate anonymous block box
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/cache.rs b/layout/src/solver3/cache.rs
+index 686173aa9..3e78c0739 100644
+--- a/layout/src/solver3/cache.rs
++++ b/layout/src/solver3/cache.rs
+@@ -851,6 +851,7 @@ pub fn reconcile_recursive(
+     let mut children_are_different = new_children_dom_ids.len() != old_children_indices.len();
+     let mut new_child_hashes = Vec::new();
+ 
++    // +spec:display-property:757898 - Anonymous block boxes around inline content in mixed block/inline containers
+     // CSS 2.2 Section 9.2.1.1: Anonymous Block Boxes
+     // "When an inline box contains an in-flow block-level box, the inline box
+     // (and its inline ancestors within the same line box) are broken around
+-- 
+2.39.5 (Apple Git-154)
+

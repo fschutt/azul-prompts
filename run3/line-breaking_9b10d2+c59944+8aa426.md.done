@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=30
+elapsed_secs=186
+
+--- AGENT OUTPUT ---
+**line-breaking:9b10d2** — `ANNOTATED` — `layout/src/text3/cache.rs` — `resolve_effective_alignment` already handles text-align-last for last lines and lines before forced breaks.
+
+**line-breaking:c59944** — `ANNOTATED` — `layout/src/text3/cache.rs` — Forced line breaks are detected and bidi-aware alignment is resolved via `base_direction` in the greedy layout path.
+
+**line-breaking:8aa426** — `ANNOTATED` — `layout/src/text3/cache.rs` — Pre-wrap whitespace hanging logic already conditionally hangs trailing space before forced breaks only when it would overflow, matching the spec example.

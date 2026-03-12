@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=38
+elapsed_secs=168
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-block:381c0c`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The `split_text_for_whitespace` function already correctly implements all six white-space modes (normal, pre, nowrap, pre-wrap, pre-line, break-spaces) with proper collapsing, forced break preservation, and wrapping behavior as specified.

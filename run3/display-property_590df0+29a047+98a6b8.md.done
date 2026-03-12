@@ -1,0 +1,15 @@
+action=COMPLETED
+patches=0
+slot=15
+elapsed_secs=49
+
+--- AGENT OUTPUT ---
+All three spec paragraphs are changelog headers from the CSS Display Level 3 specification ("Changes Since 20XX Candidate Recommendation"). They describe editorial/spec process changes between spec versions, not implementable CSS behavior requirements.
+
+**`display-property:590df0`** — ACTION: `NOT_APPLICABLE` — FILES: none — Spec metadata: changelog header for changes since May 2020 CR, not an implementable requirement.
+
+**`display-property:29a047`** — ACTION: `NOT_APPLICABLE` — FILES: none — Spec metadata: changelog header for changes since July 2019 CR, not an implementable requirement.
+
+**`display-property:98a6b8`** — ACTION: `NOT_APPLICABLE` — FILES: none — Spec metadata: changelog header for changes since August 2018 CR, not an implementable requirement.
+
+Zero commits — all paragraphs are spec version history metadata with no implementable requirements.

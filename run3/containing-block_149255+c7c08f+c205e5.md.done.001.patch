@@ -1,0 +1,41 @@
+From 2f6fa0507626d01143f75c6cc5e0aba1e148e440 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:37:34 +0100
+Subject: [PATCH] spec(containing-block): annotate bidi fragmentation and
+ orthogonal flow definitions
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 2 ++
+ layout/src/text3/cache.rs      | 2 ++
+ 2 files changed, 4 insertions(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index ceccaa37a..48a732d0d 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -453,6 +453,8 @@ impl Default for WritingModeContext {
+ }
+ 
+ impl WritingModeContext {
++    // +spec:containing-block:c205e5 - orthogonal flow: child writing mode perpendicular to containing block's
++
+     /// Returns true if the writing mode is horizontal (HorizontalTb).
+     ///
+     /// When true, the inline axis is horizontal and the block axis is vertical.
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..8a524d1f2 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5191,6 +5191,8 @@ pub fn get_base_direction_from_logical(logical_items: &[LogicalItem]) -> BidiDir
+     }
+ }
+ 
++// +spec:containing-block:149255 - bidi reordering produces inline box fragments that may separate in wide containing blocks
++// +spec:containing-block:c7c08f - bidi reordering produces inline box fragments that may be adjacent in narrow containing blocks
+ pub fn reorder_logical_items(
+     logical_items: &[LogicalItem],
+     base_direction: BidiDirection,
+-- 
+2.39.5 (Apple Git-154)
+

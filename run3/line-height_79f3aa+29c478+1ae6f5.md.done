@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=185
+
+--- AGENT OUTPUT ---
+**line-height:79f3aa** — `ANNOTATED` — `layout/src/solver3/fc.rs` — line-height resolved as `normalized() * font_size` with default 1.2 (normal); vertical-align with all spec values including percentage referencing line-height.
+
+**line-height:29c478** — `ANNOTATED` — `layout/src/text3/cache.rs` — Strut implemented as zero-width inline box with block container's font metrics and half-leading applied to set minimum line box height.
+
+**line-height:1ae6f5** — `ANNOTATED` — `layout/src/text3/cache.rs` — Half-leading model in `get_item_vertical_metrics`: L = line-height − (A + D), each side gets L/2.

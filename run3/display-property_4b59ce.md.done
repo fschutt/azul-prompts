@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=41
+elapsed_secs=182
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:4b59ce`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Annotated the existing initial-letter retrieval in the IFC layout path, which handles the spec's requirement that initial-letter applies to inline-level boxes placed at the start of the first line.

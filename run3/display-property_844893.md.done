@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=17
+elapsed_secs=107
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:844893`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `core/src/dom.rs`
+- **DESCRIPTION**: The glossary definition of "block-level box establishing a new formatting context" is already modeled by `FormattingContext::Block { establishes_new_context }` and the other FC variants; added marker comment at the enum definition.

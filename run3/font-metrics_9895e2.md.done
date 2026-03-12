@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=49
+elapsed_secs=112
+
+--- AGENT OUTPUT ---
+- **TAG**: `font-metrics:9895e2`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The codebase already treats font metrics (ascender, descender, etc.) as font-level properties applied uniformly to all glyphs via `from_font_metrics`; added marker comment at the primary implementation site.

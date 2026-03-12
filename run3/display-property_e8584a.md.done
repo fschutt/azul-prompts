@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=123
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:e8584a`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The Unicode bidi algorithm is already applied to inline-level box sequences via the Stage 2 bidi reordering pipeline using the `unicode_bidi` crate, with paragraph embedding level set from the CSS `direction` property per §2.4.1; added marker comment.

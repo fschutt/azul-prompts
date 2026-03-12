@@ -1,0 +1,12 @@
+action=COMPLETED
+patches=0
+slot=15
+elapsed_secs=56
+
+--- AGENT OUTPUT ---
+This spec paragraph is a changelog entry ("Changes since the 11 September 2014 Working Draft") — it describes editorial history of the CSS Display spec, not any normative requirement to implement.
+
+- **TAG**: `display-property:8540ce`
+- **ACTION**: `NOT_APPLICABLE`
+- **FILES**: none
+- **DESCRIPTION**: This paragraph is spec changelog metadata listing changes between working drafts, not a normative requirement — nothing to implement or annotate.

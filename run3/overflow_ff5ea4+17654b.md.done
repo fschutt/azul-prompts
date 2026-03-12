@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=14
+elapsed_secs=603
+
+--- AGENT OUTPUT ---
+**overflow:ff5ea4** — `IMPLEMENTED` — `css/src/props/property.rs` — Fixed overflow shorthand to support two-value syntax (`overflow: hidden scroll` → overflow-x: hidden, overflow-y: scroll), with single-value copying per spec.
+
+**overflow:17654b** — `IMPLEMENTED` — `css/src/props/property.rs`, `css/src/props/macros.rs`, `core/src/prop_cache.rs`, `layout/src/solver3/getters.rs` — Added `overflow-block` and `overflow-inline` logical CSS properties with full parsing, getter, and prop-cache support.

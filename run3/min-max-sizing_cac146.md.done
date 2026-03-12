@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=37
+elapsed_secs=159
+
+--- AGENT OUTPUT ---
+- **TAG**: `min-max-sizing:cac146`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: min-width/min-height are fully implemented via `apply_width_constraints` (line 1711) and `apply_height_constraints` (line 1812), including the CSS 2.2 rule that min overrides max; added marker at the primary site.

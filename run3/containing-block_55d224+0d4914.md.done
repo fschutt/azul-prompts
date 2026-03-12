@@ -1,0 +1,15 @@
+action=IMPLEMENTED
+patches=1
+slot=40
+elapsed_secs=567
+
+--- AGENT OUTPUT ---
+**TAG**: `containing-block:55d224`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/mod.rs`
+**DESCRIPTION**: Line-relative mappings already correctly use the containing block's writing mode via `get_containing_block_for_node` which resolves the parent's writing mode for content size calculation.
+
+**TAG**: `containing-block:0d4914`
+**ACTION**: `IMPLEMENTED`
+**FILES**: `layout/src/solver3/fc.rs`, `layout/src/text3/cache.rs`, `layout/src/window.rs`
+**DESCRIPTION**: When the containing block has `unicode-bidi: plaintext`, `BidiInfo::new` now receives `None` instead of an explicit level, allowing the Unicode bidi algorithm to use P2/P3 heuristic direction detection instead of the HL1 override.

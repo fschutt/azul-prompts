@@ -1,0 +1,56 @@
+From 889c454c0a0d04e97d614e3030993a816dc94b7b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:16:57 +0100
+Subject: [PATCH] spec(font-metrics): annotate ascent/descent metrics, floor
+ line_gap at zero
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Add spec markers for font metric baseline calculations (207e6b)
+- Add spec markers for OS/2 sTypoAscender/sTypoDescender preference (5346d2)
+- Floor line_gap at zero per css-inline-3 §3.2.2 (e16941)
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..5312c957d 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1083,6 +1083,7 @@ pub struct VerticalMetrics {
+ 
+ /// Layout-specific font metrics extracted from FontMetrics
+ /// Contains only the metrics needed for text layout and rendering
++// +spec:font-metrics:207e6b - ascent/descent metrics used for baseline calculations
+ #[derive(Debug, Clone)]
+ pub struct LayoutFontMetrics {
+     pub ascent: f32,
+@@ -1101,6 +1102,8 @@ impl LayoutFontMetrics {
+     ///
+     /// Per CSS 2.2 §10.8.1: prefer OS/2 sTypoAscender/sTypoDescender,
+     /// fall back to HHEA Ascent/Descent if OS/2 metrics are absent.
++    // +spec:font-metrics:5346d2 - prefer OS/2 sTypoAscender/sTypoDescender, fall back to HHEA
++    // +spec:font-metrics:e16941 - line gap metric floored at zero per spec
+     pub fn from_font_metrics(metrics: &azul_css::props::basic::FontMetrics) -> Self {
+         let ascent = metrics.s_typo_ascender
+             .as_option()
+@@ -1110,10 +1113,12 @@ impl LayoutFontMetrics {
+             .as_option()
+             .map(|v| *v as f32)
+             .unwrap_or(metrics.descender as f32);
++        // UAs must floor the line gap metric at zero (css-inline-3 §3.2.2)
+         let line_gap = metrics.s_typo_line_gap
+             .as_option()
+             .map(|v| *v as f32)
+-            .unwrap_or(metrics.line_gap as f32);
++            .unwrap_or(metrics.line_gap as f32)
++            .max(0.0);
+         Self {
+             ascent,
+             descent,
+-- 
+2.39.5 (Apple Git-154)
+

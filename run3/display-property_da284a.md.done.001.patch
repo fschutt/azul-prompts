@@ -1,0 +1,26 @@
+From cca683d58dfdb1a6210fcfc70bb9cb5d21b74d7d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:34:28 +0100
+Subject: [PATCH] spec(display-property): annotate IFC layout for inline-level
+ box line layout
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..43fe7b8c9 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2155,6 +2155,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+ ///     - Update the `positions` map for all `inline-block` children based on the positions
+ ///       calculated by `text3`.
+ ///     - Extract the final overflow size and baseline for the IFC root itself
++// +spec:display-property:da284a - IFC: flow inline-level boxes into line boxes, size/position each fragment
+ fn layout_ifc<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     text_cache: &mut crate::font_traits::TextLayoutCache,
+-- 
+2.39.5 (Apple Git-154)
+

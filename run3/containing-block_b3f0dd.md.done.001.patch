@@ -1,0 +1,26 @@
+From 42b993731ff4e08ccd050ce3d293ce318abfbaaa Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:25:45 +0100
+Subject: [PATCH] spec(containing-block): annotate effective CB size clamping
+ for negative insets
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..e7ffbd5cb 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -313,6 +313,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 // height = cb_height - top - margin_top - margin_bottom - bottom
+                 let top_val = offsets.top.unwrap();
+                 let bottom_val = offsets.bottom.unwrap();
++                // +spec:containing-block:b3f0dd - clamp effective CB size to zero when insets exceed it (weaker inset reduced)
+                 used_height = (cb_height - top_val - used_margin_top - used_margin_bottom - bottom_val).max(0.0);
+                 final_pos.y = containing_block_rect.origin.y + top_val + used_margin_top;
+                 // Update the element size with the resolved height
+-- 
+2.39.5 (Apple Git-154)
+

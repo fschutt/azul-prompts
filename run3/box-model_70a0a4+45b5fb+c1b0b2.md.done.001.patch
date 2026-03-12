@@ -1,0 +1,27 @@
+From 7eed46ceb425d056e300c6bdab9ccc1819e02bc3 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:21:33 +0100
+Subject: [PATCH] spec(box-model): annotate scrollbar sizing spec compliance
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..cfb7f583b 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -6637,6 +6637,9 @@ fn get_clear_property(styled_dom: &StyledDom, dom_id: Option<NodeId>) -> LayoutC
+ ///
+ /// # CSS Spec Reference
+ /// CSS Overflow Module Level 3 § 3: Scrollable overflow
++// +spec:box-model:45b5fb - scrollbar space subtracted from content area, inserted between inner border edge and outer padding edge
++// +spec:box-model:70a0a4 - UAs must start assuming no scrollbars needed, recalculate if they are
++// +spec:box-model:c1b0b2 - scrollbar gutter is space between inner border edge and outer padding edge
+ pub fn check_scrollbar_necessity(
+     content_size: LogicalSize,
+     container_size: LogicalSize,
+-- 
+2.39.5 (Apple Git-154)
+

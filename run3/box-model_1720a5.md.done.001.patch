@@ -1,0 +1,29 @@
+From 8cc98a3952aa3690e7cd16583125bc3ef8c17144 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 06:57:30 +0100
+Subject: [PATCH] =?UTF-8?q?spec(box-model):=20annotate=20content=5Fbox=20a?=
+ =?UTF-8?q?s=20content-edge=20confinement=20per=20=C2=A711.1?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index df3fb6ed8..453213d29 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -297,6 +297,7 @@ impl ResolvedBoxProps {
+ 
+     /// Returns the content-box rect from a border-box rect.
+     /// Shrinks inward by border + padding on each side.
++    // +spec:box-model:1720a5 - content of a block box is confined to its content edges
+     pub fn content_box(&self, border_box: LogicalRect) -> LogicalRect {
+         let x = border_box.origin.x + self.border.left + self.padding.left;
+         let y = border_box.origin.y + self.border.top + self.padding.top;
+-- 
+2.39.5 (Apple Git-154)
+

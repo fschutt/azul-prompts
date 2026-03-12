@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=27
+elapsed_secs=207
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:f35728`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/layout/wrapping.rs`
+- **DESCRIPTION**: The `vertical-lr` writing mode (left-to-right block flow for Manchu/Mongolian) is already fully implemented via `LayoutWritingMode::VerticalLr` with correct axis mappings throughout geometry and layout code; added spec marker comment.

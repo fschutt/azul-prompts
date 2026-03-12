@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=149
+
+--- AGENT OUTPUT ---
+- **TAG**: `text-alignment-spacing:a17609`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added marker comment where initial-letter is resolved; the suppression of letter-spacing/justification adjacent to sunken initials will need implementation when initial-letter layout (currently TODO) is completed.

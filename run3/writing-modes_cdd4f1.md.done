@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=42
+elapsed_secs=173
+
+--- AGENT OUTPUT ---
+**TAG**: `writing-modes:cdd4f1`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/fc.rs`
+**DESCRIPTION**: White-space processing already runs before bidi reordering in `split_text_for_whitespace`, matching the spec note about UAX9 rule L1 preserving end-of-line collapsible spaces through reordering.

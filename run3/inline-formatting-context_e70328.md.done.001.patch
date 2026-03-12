@@ -1,0 +1,26 @@
+From dbaa7c3c7dc02b11afff7be0b525323f4b336187 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:21:48 +0100
+Subject: [PATCH] spec(inline-formatting-context): annotate line box width
+ reduction by floats
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..2482de3eb 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -249,6 +249,7 @@ impl FloatingContext {
+     ///
+     /// Returns a tuple of (`cross_start_offset`, `cross_end_offset`) relative to the
+     /// BFC content box, defining the available space for an in-flow element.
++    // +spec:inline-formatting-context:e70328 - line box width reduced by floats between containing block edges
+     pub fn available_line_box_space(
+         &self,
+         main_start: f32,
+-- 
+2.39.5 (Apple Git-154)
+

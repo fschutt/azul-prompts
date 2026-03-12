@@ -1,0 +1,26 @@
+action=COMPLETED
+patches=0
+slot=20
+elapsed_secs=115
+
+--- AGENT OUTPUT ---
+The `initial-letter-wrap` property type exists with its enum variants (`None`, `First`, `All`, `Grid`) and has a getter, but there's no actual layout implementation — it's just parsed and stored. The spec paragraph describes the detailed behavior of the `initial-letter-wrap` values (how `first`, `all`, `grid` affect line boxes adjacent to initial letters).
+
+This is an advanced CSS Inline Layout Level 3 feature (`initial-letter` + `initial-letter-wrap`). The layout engine doesn't implement initial letters at all — there's no code that creates raised/sunken initial letter boxes or adjusts adjacent line boxes. The `initial-letter-wrap` property only has meaning in the context of a working `initial-letter` implementation, which doesn't exist here.
+
+The paragraph specifically describes how line boxes should wrap around the glyph outline of an initial letter (contour fitting), referencing `shape-outside`, `shape-margin`, and character grid alignment. None of this infrastructure exists.
+
+However, the types and getters ARE defined, so the CSS property is parsed. The layout behavior (contour-fitting lines around initial letters) is a substantial feature that goes well beyond what this single paragraph annotation task should cover — it would require implementing the entire `initial-letter` feature first.
+
+Given that:
+1. The CSS types already exist (`StyleInitialLetterWrap` with `None`, `First`, `All`, `Grid`)
+2. The getter exists
+3. But there's zero layout implementation of `initial-letter` itself
+4. This paragraph describes wrapping behavior that only applies when `initial-letter` is active
+
+This is effectively `NOT_APPLICABLE` in the current state — the paragraph describes behavior of an unimplemented feature (`initial-letter`), and implementing `initial-letter-wrap` layout without `initial-letter` is meaningless.
+
+**TAG**: `text-alignment-spacing:3ac3e8`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: The paragraph describes `initial-letter-wrap` contour-fitting behavior which only applies when `initial-letter` creates a raised/sunken cap; since the layout engine has no `initial-letter` implementation, the wrapping behavior cannot be meaningfully implemented in isolation.

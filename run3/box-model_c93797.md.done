@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=30
+elapsed_secs=129
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:c93797`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added marker comment at `layout_initial_letter` since alignment points are already determined from content metrics (glyph heuristic) rather than border-box, matching the spec's default behavior.

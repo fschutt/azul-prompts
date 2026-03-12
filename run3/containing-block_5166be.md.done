@@ -1,0 +1,10 @@
+action=FIXED
+patches=1
+slot=38
+elapsed_secs=193
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:5166be`
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Updated `is_hanging_punctuation()` to include the full set of Unicode stops and commas specified in CSS Text 3 §8.2.1 (Arabic, ideographic, fullwidth, small, halfwidth variants), which were missing — only ASCII `.` and `,` were previously matched.

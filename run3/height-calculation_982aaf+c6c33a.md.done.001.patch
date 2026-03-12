@@ -1,0 +1,27 @@
+From 8bb576e9215057933c92c921e8d87d4802613b12 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:17:54 +0100
+Subject: [PATCH] spec(height-calculation): annotate min/max height constraint
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..514059b83 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1811,6 +1811,8 @@ fn apply_width_constraints(
+ 
+ /// Apply min-height and max-height constraints to tentative height
+ /// Per CSS 2.2 § 10.7: min-height overrides max-height if min > max
++// +spec:height-calculation:982aaf - min-height/max-height constrain box heights to a range
++// +spec:height-calculation:c6c33a - min-height and max-height property resolution and application
+ fn apply_height_constraints(
+     styled_dom: &StyledDom,
+     id: NodeId,
+-- 
+2.39.5 (Apple Git-154)
+

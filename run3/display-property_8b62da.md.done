@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=14
+elapsed_secs=83
+
+--- AGENT OUTPUT ---
+This spec paragraph is about UA default styling of form controls — specifically how input types like button, reset, submit, and color should be treated as "button-like" (containing actual content that determines layout, thus not shrinkable for min-content sizing). This is a user-agent stylesheet/rendering concern, not something handled by the CSS layout algorithm itself.
+
+The azul codebase does have `InputType` variants for these types, but the paragraph describes UA default behavior for how these form controls display. The layout engine doesn't control UA defaults for form controls.
+
+**TAG**: `display-property:8b62da`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph defines UA-level "button-like" behavior for form input types (button, reset, submit, color), which is a user-agent default stylesheet concern, not a layout algorithm implementation.

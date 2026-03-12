@@ -1,0 +1,73 @@
+From 0abd5c8e94910e6019ea1c8f0aba5ce29a2aacfc Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:42:25 +0100
+Subject: [PATCH] spec(width-calculation): implement full-width char conversion
+ for text-combine-upright compression
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+When combined text has more than one typographic character unit, full-width
+characters (U+FF01..U+FF5E) are converted to their non-full-width ASCII
+equivalents before compression, as required by CSS Writing Modes 4 §9.1.3.1.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 27 +++++++++++++++++++++++++--
+ 1 file changed, 25 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..b30cf8241 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5697,6 +5697,29 @@ pub fn shape_visual_items<T: ParsedFontTrait>(
+             } => {
+                 let language = script_to_language(item.script, &item.text);
+ 
++                // +spec:width-calculation:657f75 - convert full-width chars to non-full-width before compression
++                // +spec:width-calculation:d0a295 - full-width digit conversion example (e.g. "23" stays narrow)
++                // When combined text has more than one typographic character unit,
++                // full-width characters (U+FF01..U+FF5E) are converted to their
++                // ASCII equivalents (U+0021..U+007E) before compression.
++                let text = if text.chars().count() > 1 {
++                    let converted: String = text.chars().map(|c| {
++                        let cp = c as u32;
++                        if cp >= 0xFF01 && cp <= 0xFF5E {
++                            // Reverse of text-transform: full-width
++                            char::from_u32(cp - 0xFF01 + 0x0021).unwrap_or(c)
++                        } else {
++                            c
++                        }
++                    }).collect();
++                    converted
++                } else {
++                    text.clone()
++                };
++
++                // +spec:width-calculation:1ed84d - OpenType compression (half-width/third-width substitution)
++                // is delegated to the font shaping layer via shape_text()
++
+                 // Shape CombinedText using either FontRef directly or fontconfig-resolved font
+                 let glyphs: Vec<Glyph> = match &style.font_stack {
+                     FontStack::Ref(font_ref) => {
+@@ -5708,7 +5731,7 @@ pub fn shape_visual_items<T: ParsedFontTrait>(
+                             )));
+                         }
+                         font_ref.shape_text(
+-                            text,
++                            &text,
+                             item.script,
+                             language,
+                             BidiDirection::Ltr,
+@@ -5751,7 +5774,7 @@ pub fn shape_visual_items<T: ParsedFontTrait>(
+                         match loaded_fonts.get(&font_id) {
+                             Some(font) => {
+                                 font.shape_text(
+-                                    text,
++                                    &text,
+                                     item.script,
+                                     language,
+                                     BidiDirection::Ltr,
+-- 
+2.39.5 (Apple Git-154)
+

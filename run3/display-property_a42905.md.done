@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=40
+elapsed_secs=137
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:a42905`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: The spec paragraph covers grid (handled by Taffy, N/A), ruby (not implemented, N/A), and list-item generating a `::marker` pseudo-element with a principal box defaulting to outer=block inner=flow — which is already correctly implemented at the marker injection site.

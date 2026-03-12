@@ -1,0 +1,12 @@
+action=COMPLETED
+patches=0
+slot=4
+elapsed_secs=26
+
+--- AGENT OUTPUT ---
+The spec paragraph is a **note** stating that certain HTML elements like `<button>` default to `border-box` behavior via UA stylesheets. This is about user-agent default styles, not layout engine logic. The `box-sizing` property itself is already fully implemented in the codebase (getter exists, sizing.rs handles both `border-box` and `content-box`).
+
+**TAG**: `box-model:b8fd5b`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is a note about HTML UA default stylesheets (certain elements defaulting to `border-box`), which is not controlled by the layout engine.

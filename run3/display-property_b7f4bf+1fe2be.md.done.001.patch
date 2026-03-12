@@ -1,0 +1,34 @@
+From 18f933acb048aae1e642e593fa2e86a3b3e9866b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:33:31 +0100
+Subject: [PATCH] spec(display-property): annotate anonymous box types and
+ inline box construction
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..bf7e9be62 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -619,6 +619,7 @@ pub enum PseudoElement {
+     After,
+ }
+ 
++// +spec:display-property:b7f4bf - anonymous inline/block boxes are both called "anonymous boxes"
+ /// Types of anonymous boxes that can be generated
+ #[derive(Debug, Clone, Copy, PartialEq)]
+ pub enum AnonymousBoxType {
+@@ -1005,6 +1006,7 @@ impl LayoutTreeBuilder {
+         Ok(node_idx)
+     }
+ 
++    // +spec:display-property:1fe2be - inline box construction with anonymous text interspersed with inline elements
+     /// Handles children of a block-level element, creating anonymous block
+     /// wrappers for consecutive runs of inline-level children if necessary.
+     fn process_block_children(
+-- 
+2.39.5 (Apple Git-154)
+

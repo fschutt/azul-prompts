@@ -1,0 +1,26 @@
+From e85fa46d3e3448ab03773b26e9f4a5c451aa46da Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:28:09 +0100
+Subject: [PATCH] spec(display-property): annotate relative/absolute
+ positioning for spec paragraph 17239f
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..dee59a4fe 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -465,6 +465,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+ }
+ 
+ /// Final pass to shift relatively positioned elements from their static flow position.
++/// +spec:display-property:17239f - relative positioning offsets element after normal flow; abspos elements taken out of flow
+ ///
+ /// This function now correctly resolves percentage-based offsets for `top`, `left`, etc.
+ /// According to the CSS spec, for relatively positioned elements, these percentages are
+-- 
+2.39.5 (Apple Git-154)
+

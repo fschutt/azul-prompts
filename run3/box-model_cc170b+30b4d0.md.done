@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=168
+
+--- AGENT OUTPUT ---
+**box-model:cc170b** — `ANNOTATED` — `layout/src/solver3/sizing.rs` — box-sizing property correctly handled at line 1507: border-box keeps specified size, content-box adds border+padding; `inner_size`/`content_box` in geometry.rs floor at zero.
+
+**box-model:30b4d0** — `ANNOTATED` — `layout/src/solver3/sizing.rs` — Stretch-fit (auto width for block-level elements) correctly subtracts margins, border, padding from containing block width, floored at zero, at line 1306.

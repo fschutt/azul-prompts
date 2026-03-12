@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=36
+elapsed_secs=211
+
+--- AGENT OUTPUT ---
+**TAG**: `positioning:88f760` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/solver3/positioning.rs` | **DESCRIPTION**: Auto margins for absolutely-positioned boxes are correctly implemented in both vertical (lines 279-291) and horizontal (lines 385-421) constraint resolution.
+
+**TAG**: `positioning:62abb5` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/solver3/positioning.rs` | **DESCRIPTION**: Automatic height of abspos boxes is correctly resolved against the inset-modified containing block via the constraint equation at line 312.

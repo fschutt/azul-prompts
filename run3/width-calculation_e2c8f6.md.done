@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=32
+elapsed_secs=295
+
+--- AGENT OUTPUT ---
+**TAG**: `width-calculation:e2c8f6`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/sizing.rs`
+**DESCRIPTION**: The auto width formula for non-replaced blocks in normal flow (CSS2.1 §10.3.3: `width = CB_width - margins - borders - padding`) is already correctly implemented at sizing.rs:1302-1315; added spec marker comment.

@@ -1,0 +1,24 @@
+From 11f7a47c0deffea8ac857632d6d2aaef407c1c43 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:07:34 +0100
+Subject: [PATCH] spec(floats): annotate float inhibition in non-BFC contexts
+
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..bac43ce50 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -967,6 +967,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+             continue;
+         }
+ 
++        // +spec:floats:f6c0b2 - floats only processed in BFC; other formatting contexts (flex/grid) inhibit floating
+         // Check if this child is a float - if so, position it at current main_pen
+         let is_float = if let Some(node_id) = child_dom_id {
+             let float_type = get_float_property(ctx.styled_dom, Some(node_id));
+-- 
+2.39.5 (Apple Git-154)
+

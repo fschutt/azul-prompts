@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=37
+elapsed_secs=426
+
+--- AGENT OUTPUT ---
+- **TAG**: `table-layout:6bbd10`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The spec's recommendation to use OS/2 sTypoAscender/sTypoDescender for font ascent/descent metrics is already correctly implemented in `from_font_metrics()` with fallback to HHEA values; added marker comment.

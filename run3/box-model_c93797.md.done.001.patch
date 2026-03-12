@@ -1,0 +1,33 @@
+From de6f17a56cc3114f465dee1c8a9302350debd913 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:37:02 +0100
+Subject: [PATCH] spec(box-model): annotate initial-letter alignment point
+ determination
+
+The spec paragraph c93797 describes that initial-letter alignment points
+are automatically determined from contents unless border-box is specified.
+The existing layout_initial_letter() function handles this by computing
+dimensions from content metrics (glyph aspect ratio heuristic), which
+aligns with the spec's content-based alignment default.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index fe045ada7..e68563f5a 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -7602,6 +7602,8 @@ fn apply_text_transform(text: &str, transform: crate::text3::cache::TextTransfor
+ /// initial letters. When set, the first glyph(s) of the first line are enlarged to
+ /// span multiple lines, with the remaining text wrapping around them.
+ ///
++// +spec:box-model:c93797 - initial-letter alignment points determined from contents (not border-box)
++///
+ /// # Algorithm
+ ///
+ /// 1. The letter box height spans `size` lines: `height = size * line_height`.
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,8 @@
+action=ANNOTATED
+patches=1
+slot=15
+elapsed_secs=157
+
+--- AGENT OUTPUT ---
+- **box-model:fac66f**: `ANNOTATED` — **FILES**: `layout/src/text3/cache.rs` — Already implemented in `InlineBorderInfo::left_inset()`/`right_inset()` which assign border+padding edges in visual order based on `is_rtl`, `is_first_fragment`, `is_last_fragment`.
+- **box-model:720688**: `ANNOTATED` — **FILES**: `layout/src/text3/cache.rs` — Same implementation site; LTR gives left edge to first fragment and right to last, RTL reverses, matching the spec exactly.

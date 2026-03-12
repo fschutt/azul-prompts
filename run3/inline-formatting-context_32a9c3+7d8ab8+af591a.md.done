@@ -1,0 +1,20 @@
+action=IMPLEMENTED
+patches=0
+slot=1
+elapsed_secs=61
+
+--- AGENT OUTPUT ---
+All three spec paragraphs relate to advanced CSS Inline Level 3 features (`text-box-trim` and `initial-letter`) that are explicitly marked as NOT IMPLEMENTED in the codebase. These are niche features (print-specific line box trimming, drop cap glyph outline exclusion, initial letter wrapping) that go well beyond basic IFC establishment.
+
+These paragraphs describe:
+1. **32a9c3**: Print-specific UA behavior for `text-box-trim` — "the UA *may* ignore" (permissive, not mandatory)
+2. **7d8ab8**: `initial-letter-wrap` text following the shape of a drop cap letter
+3. **af591a**: Initial letter box sizing — line boxes excluded by glyph outlines
+
+All three are CSS Inline Level 3 advanced features (drop caps / text-box-trim) that are not implemented and are beyond the scope of basic IFC. The codebase has stub types (`InitialLetter`) but no actual layout logic for these. These are essentially NOT_APPLICABLE for current scope — they describe optional UA behavior and advanced features not yet part of the engine's goals.
+
+**inline-formatting-context:32a9c3** — `NOT_APPLICABLE` — Print-specific optional UA behavior for `text-box-trim` (UA "may ignore"); property is explicitly marked unimplemented. Files: none.
+
+**inline-formatting-context:7d8ab8** — `NOT_APPLICABLE` — Describes `initial-letter-wrap` visual behavior (text following drop cap shape); initial-letter layout is not implemented. Files: none.
+
+**inline-formatting-context:af591a** — `NOT_APPLICABLE` — Describes initial letter glyph outline exclusion for line box sizing; initial-letter layout is not implemented. Files: none.

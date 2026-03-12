@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=24
+elapsed_secs=364
+
+--- AGENT OUTPUT ---
+**TAG**: `width-calculation:aef2da`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/sizing.rs`
+**DESCRIPTION**: The spec requirement (auto width makes other auto values 0, width fills remaining space) is already correctly implemented — auto margins resolve to 0.0 in `UnresolvedMargin::resolve()` and width is computed as `containing_block - margins - borders - padding` at sizing.rs:1306.

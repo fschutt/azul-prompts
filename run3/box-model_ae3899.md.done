@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=11
+elapsed_secs=135
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:ae3899`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The static position concept from CSS 2.1 §10.6.4 is already correctly implemented — `calculated_positions` stores the normal-flow margin-edge position, which is used as the static position fallback when `top`/`left`/`bottom`/`right` are auto for absolutely positioned elements.

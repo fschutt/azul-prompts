@@ -1,0 +1,12 @@
+action=COMPLETED
+patches=0
+slot=17
+elapsed_secs=61
+
+--- AGENT OUTPUT ---
+Just a comment reference. This is an SVG1.1 obsolete property that we don't implement - it's not part of CSS layout.
+
+**TAG**: `block-formatting-context:e1d81e`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is about the obsolete SVG1.1 `glyph-orientation-vertical` property, which is not a CSS layout feature and does not apply to this codebase.

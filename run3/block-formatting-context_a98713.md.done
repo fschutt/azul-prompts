@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=32
+elapsed_secs=64
+
+--- AGENT OUTPUT ---
+This paragraph is about Unicode script properties (cursive scripts, East Asian width, vertical orientation) and how they affect typographic character units. This is purely about text shaping and Unicode character classification — it doesn't relate to block formatting context establishment or block layout at all. It was matched via the keyword "vertical" but the content is about Unicode vertical orientation properties, not CSS block layout.
+
+This is a text-level Unicode property concern that would be handled by the text shaping library (HarfBuzz or equivalent), not by our layout solver.
+
+**TAG**: `block-formatting-context:a98713`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph defines Unicode script properties (cursive scripts, East Asian width, vertical orientation) for text shaping — it's spec metadata about character classification, not block formatting context layout logic.

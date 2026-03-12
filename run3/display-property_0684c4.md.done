@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=41
+elapsed_secs=141
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:0684c4`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Annotated the inlinification code path in `collect_inline_span_recursive` where block-level children inside inline spans are treated as atomic inlines per CSS Display 3 §2.7 (block box inlinified → inner display becomes flow-root).

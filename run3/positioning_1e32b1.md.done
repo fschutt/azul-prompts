@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=21
+elapsed_secs=103
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:1e32b1`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Text-indent with hanging/each-line keywords is already fully implemented in fc.rs (resolution) and knuth_plass.rs (application during line breaking); added marker at the primary resolution site.

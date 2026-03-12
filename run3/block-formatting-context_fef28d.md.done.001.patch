@@ -1,0 +1,26 @@
+From e815e93bbf76933d95fb14fa78f50d68032954c1 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 06:57:30 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate initial-letter
+ in-flow BFC handling
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..4bec5d431 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2999,6 +2999,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         StyleWhiteSpace::BreakSpaces => text3::cache::WhiteSpaceMode::BreakSpaces,
+     };
+ 
++    // +spec:block-formatting-context:fef28d - initial letter box is in-flow in its BFC, part of originating line box
+     // Get initial-letter for drop caps
+     let initial_letter = styled_dom
+         .css_property_cache
+-- 
+2.39.5 (Apple Git-154)
+

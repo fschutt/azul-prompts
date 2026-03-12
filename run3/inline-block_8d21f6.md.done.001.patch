@@ -1,0 +1,26 @@
+From 06bab0659acb326272e1f5dd588d15dbd829e969 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:18:57 +0100
+Subject: [PATCH] spec(inline-block): annotate inline-block BFC establishment
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..bb37e6ca0 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -375,7 +375,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         FormattingContext::Inline => layout_ifc(ctx, text_cache, tree, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
+         FormattingContext::InlineBlock => {
+-            // CSS 2.2 § 9.4.1: "inline-blocks... establish new block formatting contexts"
++            // +spec:inline-block:8d21f6 - inline-block generates inline-level block container (BFC inside, atomic inline outside)
+             // InlineBlock ALWAYS establishes a BFC for its contents.
+             // The element itself participates as an atomic inline in its parent's IFC,
+             // but its children are laid out in a BFC, not an IFC.
+-- 
+2.39.5 (Apple Git-154)
+

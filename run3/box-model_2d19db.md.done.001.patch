@@ -1,0 +1,34 @@
+From a0e1a759b09b4eae355158bd2d3c10412d0a60e3 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:19:42 +0100
+Subject: [PATCH] =?UTF-8?q?spec(box-model):=20annotate=20baseline=20alignm?=
+ =?UTF-8?q?ent=20per=20CSS=202.2=20=C2=A710.8.1?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The spec paragraph requires: align box baseline with parent baseline,
+or if no baseline exists, align bottom margin edge with parent baseline.
+This is already correctly implemented in collect_and_measure_inline_content.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..942fd2c76 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -6105,7 +6105,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+             // Update the node in the tree with its now-known used size.
+             tree.get_mut(child_index).unwrap().used_size = Some(final_size);
+ 
+-            // align the bottom margin edge with the parent's baseline"
++            // +spec:box-model:2d19db - baseline alignment: use box baseline or fall back to bottom margin edge
+             // CSS 2.2 § 10.8.1: For inline-block elements, the baseline is the baseline of the
+             // last line box in the normal flow, unless it has no in-flow line boxes, in which
+             // case the baseline is the bottom margin edge.
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=14
+elapsed_secs=193
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:1a05bb`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: BFC auto height (10.6.7) is already correctly implemented — block children use margin edges, abspos skipped in both passes, relative offset applied after layout, and float expansion for BFC roots is handled; added marker comment at the primary computation site.

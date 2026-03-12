@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=10
+elapsed_secs=222
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:ebb1f9`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: For non-table elements, `visibility:collapse` is already implicitly treated as `hidden` since `is_visibility_collapsed()` is only called in table row/column code paths — annotated at the function.

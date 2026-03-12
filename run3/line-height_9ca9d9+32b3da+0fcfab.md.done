@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=23
+elapsed_secs=221
+
+--- AGENT OUTPUT ---
+**line-height:9ca9d9** — `ANNOTATED` — `layout/src/text3/cache.rs` — Line box height calculation (strut inclusion, two-pass top/bottom minimization) at line 7147.
+
+**line-height:32b3da** — `ANNOTATED` — `layout/src/text3/cache.rs` — Half-leading model (L = line-height - AD, A' = A + L/2, D' = D + L/2) in `get_item_vertical_metrics` at line 6185, including strut handling for empty inline boxes at line 6176.
+
+**line-height:0fcfab** — `ANNOTATED` — `layout/src/text3/cache.rs` — All vertical-align values (baseline, top, middle, bottom, sub, super, text-top, text-bottom, percentage/length offset) implemented in the positioning match at line 7356.

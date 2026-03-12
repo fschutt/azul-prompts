@@ -1,0 +1,25 @@
+From dabc8ce3adfa60b4338b75e2c4613ffcb9a43898 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:19:15 +0100
+Subject: [PATCH] spec(box-model): annotate over-constrained end margin drop
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..733ecf734 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1636,6 +1636,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+                 );
+                 child_margin.cross_start(writing_mode)
+             } else {
++                // +spec:box-model:218643 - over-constrained: drop end margin per containing block writing mode
+                 // in LTR, margin-right is ignored (element positioned at margin-left);
+                 // in RTL, margin-left is ignored (element positioned from right edge)
+                 let is_rtl = tree.get(node_index)
+-- 
+2.39.5 (Apple Git-154)
+

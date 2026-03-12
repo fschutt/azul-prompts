@@ -1,0 +1,52 @@
+From 8a38640fb19355ac7834fc9ab609b82a3c7eb9c8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:33:40 +0100
+Subject: [PATCH] spec(display-property): annotate table display type mapping
+ and table formatting context
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark existing implementations of CSS 2.2 §17.2 table display types (b02b7f),
+inline-level table behavior §17.4 (a43e48), and table formatting context
+establishment §17.4 (798b4f).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/layout/display.rs   | 2 ++
+ layout/src/solver3/layout_tree.rs | 2 ++
+ 2 files changed, 4 insertions(+)
+
+diff --git a/css/src/props/layout/display.rs b/css/src/props/layout/display.rs
+index 9600b8bad..cf3aa37ad 100644
+--- a/css/src/props/layout/display.rs
++++ b/css/src/props/layout/display.rs
+@@ -65,10 +65,12 @@ impl LayoutDisplay {
+         matches!(self, LayoutDisplay::Flex | LayoutDisplay::InlineFlex)
+     }
+ 
++    // +spec:display-property:798b4f - table box establishes table formatting context (CSS 2.2 §17.4)
+     pub fn creates_table_context(&self) -> bool {
+         matches!(self, LayoutDisplay::Table | LayoutDisplay::InlineTable)
+     }
+ 
++    // +spec:display-property:a43e48 - inline-table is inline-level per CSS 2.2 §17.4
+     pub fn is_inline_level(&self) -> bool {
+         matches!(
+             self,
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..a2035208a 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2307,6 +2307,8 @@ fn determine_formatting_context_for_display(
+             }
+         }
+         LayoutDisplay::InlineBlock => FormattingContext::InlineBlock,
++        // +spec:display-property:b02b7f - table display types map to table formatting contexts;
++        // table-column/table-column-group not rendered (treated as display:none for box generation)
+         LayoutDisplay::Table | LayoutDisplay::InlineTable => FormattingContext::Table,
+         LayoutDisplay::TableRowGroup
+         | LayoutDisplay::TableHeaderGroup
+-- 
+2.39.5 (Apple Git-154)
+

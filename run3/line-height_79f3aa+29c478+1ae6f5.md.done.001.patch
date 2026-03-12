@@ -1,0 +1,47 @@
+From 5bf00a3f44617f5bc090e7feb9cfd2c69ca79d73 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:24:42 +0100
+Subject: [PATCH] spec(line-height): annotate leading, half-leading, and strut
+ implementations
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 1 +
+ layout/src/text3/cache.rs | 2 ++
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..a10ed322e 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3146,6 +3146,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             LayoutTextJustify::InterCharacter => text3::cache::JustifyContent::InterCharacter,
+             LayoutTextJustify::Distribute => text3::cache::JustifyContent::Distribute,
+         },
++        // +spec:line-height:79f3aa - line-height resolved: normal defaults to 1.2, <number>/<percentage> × font-size
+         line_height: line_height_value.inner.normalized() * font_size,
+         // container's first available font. Approximated as 80%/20% of font_size (typical
+         // for Latin fonts). TODO: resolve actual font and use its OS/2 metrics.
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..c63e4c494 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6180,6 +6180,7 @@ pub fn get_item_vertical_metrics(item: &ShapedItem, constraints: &UnifiedConstra
+                 let half_leading = (c.style.line_height - ad) / 2.0;
+                 return (constraints.strut_ascent + half_leading, constraints.strut_descent + half_leading);
+             }
++            // +spec:line-height:1ae6f5 - line-height on non-replaced inline: half-leading model
+             // §10.8.1: for each glyph determine A, D from font metrics,
+             // then L = line-height - (A + D), and adjust: A' = A + L/2, D' = D + L/2.
+             // Note: L may be negative.
+@@ -7147,6 +7148,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+     // minimize line box height; baseline-aligned items determine the initial height.
+     let (content_ascent, content_descent) = calculate_line_metrics(&line_items, constraints.vertical_align, constraints);
+ 
++    // +spec:line-height:29c478 - strut: zero-width inline box with block container's font/line-height
+     // inline box with the block container's font and line-height. The strut has A (ascent) and
+     // D (descent) from the block container's first available font. Half-leading L/2 is applied:
+     // L = line-height - (A + D), strut_above = A + L/2, strut_below = D + L/2.
+-- 
+2.39.5 (Apple Git-154)
+

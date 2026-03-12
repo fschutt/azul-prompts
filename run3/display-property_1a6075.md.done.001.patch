@@ -1,0 +1,26 @@
+From 335dc1066fb737a7ef0041e7ec9c25f1670fae24 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:03:14 +0100
+Subject: [PATCH] spec(display-property): annotate bidi paragraph embedding
+ level per spec
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..0da22b8dd 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5243,6 +5243,7 @@ pub fn reorder_logical_items(
+         )));
+     }
+ 
++    // +spec:display-property:1a6075 - paragraph embedding level set from direction property per UAX9 HL1
+     let bidi_level = if base_direction == BidiDirection::Rtl {
+         Some(Level::rtl())
+     } else {
+-- 
+2.39.5 (Apple Git-154)
+

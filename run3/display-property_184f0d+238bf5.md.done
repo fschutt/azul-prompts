@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=34
+elapsed_secs=175
+
+--- AGENT OUTPUT ---
+- **display-property:184f0d** — `ANNOTATED` — `layout/src/text3/cache.rs` — Inline box baseline derivation from first available font is implemented in `get_item_vertical_metrics` (empty glyphs fall back to strut; glyphs use per-glyph font metrics with half-leading).
+
+- **display-property:238bf5** — `ANNOTATED` — `layout/src/text3/cache.rs` — Layout bounds are calculated from the inline box's own text metrics (ascent/descent + line-height half-leading), not from child box sizes, matching the spec requirement.

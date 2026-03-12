@@ -1,0 +1,10 @@
+action=IMPLEMENTED
+patches=1
+slot=14
+elapsed_secs=230
+
+--- AGENT OUTPUT ---
+**TAG**: `display-property:4c69bf`
+**ACTION**: `IMPLEMENTED`
+**FILES**: `layout/src/text3/cache.rs`, `layout/src/solver3/fc.rs`
+**DESCRIPTION**: Added `InitialLetterAlign` enum and wired the `initial-letter-align` CSS property into `InitialLetter` construction, so alignment points (auto/alphabetic/hanging/ideographic) are now read and stored for initial letter sizing/positioning.

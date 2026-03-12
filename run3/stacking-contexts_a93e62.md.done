@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=31
+elapsed_secs=187
+
+--- AGENT OUTPUT ---
+- **TAG**: `stacking-contexts:a93e62`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/getters.rs`
+- **DESCRIPTION**: Stack level assignment via z-index and stacking context ordering (including document-tree-order tiebreak) is fully implemented in display_list.rs; added marker at the `get_z_index` getter which provides the stack level value.

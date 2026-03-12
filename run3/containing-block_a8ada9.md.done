@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=18
+elapsed_secs=145
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:a8ada9`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Line box width is already correctly determined from the containing block's content-box width, with float exclusions narrowing available space via `available_line_box_space`; added marker comment at the IFC width setup site.

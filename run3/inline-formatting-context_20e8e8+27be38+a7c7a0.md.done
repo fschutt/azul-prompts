@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=14
+elapsed_secs=144
+
+--- AGENT OUTPUT ---
+**Summary:**
+
+- **`inline-formatting-context:20e8e8`**: `ANNOTATED` | `layout/src/solver3/fc.rs` | Table cell vertical-align alignment order (baseline→top→bottom/middle) already implemented at line ~5350.
+- **`inline-formatting-context:27be38`**: `ANNOTATED` | `layout/src/solver3/fc.rs` | Cell baseline = first in-flow line box or bottom of content edge, row baseline = max distance, already implemented in `compute_cell_baseline()`.
+- **`inline-formatting-context:a7c7a0`**: `ANNOTATED` | `layout/src/solver3/fc.rs` | Row height = max of cell heights + MIN, vertical-align per cell, already implemented in `calculate_row_heights()`.

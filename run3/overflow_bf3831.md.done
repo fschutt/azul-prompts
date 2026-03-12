@@ -1,0 +1,12 @@
+action=COMPLETED
+patches=0
+slot=4
+elapsed_secs=36
+
+--- AGENT OUTPUT ---
+Looking at the spec paragraph content:
+
+**TAG**: `overflow:bf3831`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is a non-normative "Note" advising web authors about accessibility tool limitations with visibility — it contains no implementable requirements for a layout engine.

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=30
+elapsed_secs=101
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:03528c`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/managers/scroll_into_view.rs`
+- **DESCRIPTION**: Annotated `resolve_scroll_behavior()` which is the primary site for the spec rule that `scroll-behavior` on the root element applies to the viewport; the CSS type and scroll integration already exist, though the TODO in the function notes the CSS property lookup is not yet wired up.

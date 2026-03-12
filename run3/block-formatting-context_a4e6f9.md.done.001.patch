@@ -1,0 +1,26 @@
+From 504ff4c6f6c3c65ed8a83671234e47ad944dfd32 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:18:19 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate FloatingContext BFC
+ scoping
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..ee6a66479 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -233,6 +233,7 @@ struct FloatBox {
+ }
+ 
+ /// Manages the state of all floated elements within a Block Formatting Context.
++// +spec:block-formatting-context:a4e6f9 - float rules reference only elements in the same BFC (scoped via BfcState)
+ #[derive(Debug, Default, Clone)]
+ pub struct FloatingContext {
+     /// All currently positioned floats within the BFC.
+-- 
+2.39.5 (Apple Git-154)
+

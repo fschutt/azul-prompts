@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=49
+elapsed_secs=142
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:e2e64f`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/glyphs.rs`
+- **DESCRIPTION**: Line box block-axis sizing from inline-level contents via `line-height` is already correctly implemented in `LineBoxMetrics` using the half-leading model.

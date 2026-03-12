@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=17
+elapsed_secs=129
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:42f9c0`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/cache.rs`
+- **DESCRIPTION**: The anonymous block box wrapping logic at `cache.rs:854` already correctly implements CSS 2.2 §9.2.1.1 — when a block container has mixed block/inline children, consecutive inline runs are wrapped in anonymous block boxes, matching the spec's description of C1/SPAN/C2 resulting in anonymous-block/block-box/anonymous-block.

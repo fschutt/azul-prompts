@@ -1,0 +1,29 @@
+From 191d92eae86ed0a0e6c65f8e384cb79a596d5e47 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:14:45 +0100
+Subject: [PATCH] =?UTF-8?q?spec(overflow):=20annotate=20stacking=20context?=
+ =?UTF-8?q?=20implementation=20for=20=C2=A79.9.1?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..3dcc8d1a0 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -3704,6 +3704,7 @@ where
+         Ok(())
+     }
+ 
++    // +spec:overflow:d1d5f6 - CSS 2.2 §9.9.1 stacking context creation and 7-layer paint order
+     /// Determines if a node establishes a new stacking context based on CSS rules.
+     fn establishes_stacking_context(&self, node_index: usize) -> bool {
+         let Some(node) = self.positioned_tree.tree.get(node_index) else {
+-- 
+2.39.5 (Apple Git-154)
+

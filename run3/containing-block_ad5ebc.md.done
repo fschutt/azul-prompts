@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=107
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:ad5ebc`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The `find_absolute_containing_block_rect` function already correctly falls back to the initial containing block (viewport) when no positioned ancestor exists, matching the spec requirement.

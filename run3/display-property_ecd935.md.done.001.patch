@@ -1,0 +1,26 @@
+From 5fce4e0596dace8bd9d8e68104b4f3c900a9aa4b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:35:17 +0100
+Subject: [PATCH] spec(display-property): annotate bidi reordering of inline
+ boxes
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..a5593162a 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5191,6 +5191,7 @@ pub fn get_base_direction_from_logical(logical_items: &[LogicalItem]) -> BidiDir
+     }
+ }
+ 
++// +spec:display-property:ecd935 - inline boxes split and reordered for uniform bidi flow
+ pub fn reorder_logical_items(
+     logical_items: &[LogicalItem],
+     base_direction: BidiDirection,
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,26 @@
+From cda433bad512815493065586ed570a2deb91ee4a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 11 Mar 2026 13:38:06 +0100
+Subject: [PATCH] spec(text-alignment-spacing): annotate justify + text-justify
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..d2b48480c 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7189,6 +7189,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             continue;
+         }
+ 
++        // +spec:text-alignment-spacing:b9d88e - justify stretches inline boxes via text-justify; non-collapsible WS may skip justification
+         // 2. Calculate justification spacing *for this segment only*.
+         let (extra_word_spacing, extra_char_spacing) = if constraints.text_justify
+             != JustifyContent::None
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=30
+elapsed_secs=252
+
+--- AGENT OUTPUT ---
+- **TAG**: `width-calculation:a6fd29`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: The shrink-to-fit formula `min(max(preferred_minimum, available), preferred)` is already correctly implemented at line 1266-1278 for floating non-replaced elements; added spec marker comment.

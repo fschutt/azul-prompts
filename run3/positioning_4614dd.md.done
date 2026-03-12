@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=25
+elapsed_secs=438
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:4614dd`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The code already correctly skips relative positioning for `TableColumnGroup` and `TableColumn` display types at line 492; added spec marker comment.

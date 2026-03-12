@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=34
+elapsed_secs=223
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:fc0c9e`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Marked the abspos overconstrained auto-margin centering logic as the CSS 2.1 equivalent of Box Alignment 3's overflow safety alignment for absolutely positioned boxes.

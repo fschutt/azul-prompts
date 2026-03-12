@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=27
+elapsed_secs=172
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:7d5e79`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Percentage heights already fall back to intrinsic (auto-equivalent) during intrinsic size computation when the containing block height is auto, matching the spec's cyclic percentage contribution rule.

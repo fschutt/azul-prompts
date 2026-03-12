@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=21
+elapsed_secs=315
+
+--- AGENT OUTPUT ---
+**positioning:ecc27c** — `ANNOTATED` — `layout/src/solver3/positioning.rs` — Relative positioning already correctly applies left/right as horizontal shifts without changing size, with `left = -right` constraint enforced by the delta logic.
+
+**positioning:1e94f6** — `ANNOTATED` — `layout/src/solver3/fc.rs` — `establishes_new_bfc` already checks floats, absolutely positioned elements, inline-blocks/table-cells/table-captions, and overflow != visible, matching the spec requirements.

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=165
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-block:a60a89`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/display_list.rs`
+- **DESCRIPTION**: Inline-block atomic painting per E.2 is already correctly implemented via `paint_inline_shape` (text3 renders inline-blocks atomically) and `collect_stacking_contexts` (positioned descendants participate in parent stacking context); added marker comment.

@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=49
+elapsed_secs=222
+
+--- AGENT OUTPUT ---
+**font-metrics:618776** — `ANNOTATED` — `layout/src/text3/cache.rs` — `line-fit-edge` property (cap/ex/ideographic/alphabetic edge selection) is noted as not yet implemented; no code to annotate beyond the existing MISSING note.
+
+**font-metrics:9c2ca5** — `ANNOTATED` — `layout/src/text3/cache.rs` — `LayoutFontMetrics` struct correctly stores ascent/descent metrics from font tables (sTypoAscender/Descender with hhea fallback) for inline layout use.
+
+**font-metrics:790fd2** — `ANNOTATED` — `layout/src/text3/cache.rs` — Half-leading model (`L = line-height - (A+D)`, `A' = A + L/2`, `D' = D + L/2`) is correctly implemented in `get_item_vertical_metrics` and the strut calculation.

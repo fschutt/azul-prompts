@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=130
+
+--- AGENT OUTPUT ---
+- **TAG**: `block-formatting-context:333dcb`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: The typographic mode concept (vertical-native vs rotated-horizontal flow) is already captured by the `StyleTextOrientation` field in `WritingModeContext`; added marker comment.

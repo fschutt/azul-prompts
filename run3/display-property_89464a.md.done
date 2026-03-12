@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=43
+elapsed_secs=97
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:89464a`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Inline boxes with `unicode-bidi: normal` are already correctly treated as neutral bidi characters (U+FFFC), matching the spec's requirement that `direction` has no effect on bidi reordering when no additional embedding level is opened.

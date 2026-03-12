@@ -1,0 +1,33 @@
+From 52ac986c29621104c7a2eea31f0a403ee0530ab6 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:06:14 +0100
+Subject: [PATCH] spec(display-property): annotate alignment-baseline and
+ baseline-shift implementation
+
+Mark the vertical-align handling in IFC as implementing CSS Inline 3
+alignment-baseline (98fa8e, 1f71ad) and baseline-shift line-relative
+values (89dd7b). The codebase uses vertical-align (the CSS 2 shorthand)
+which combines both longhands.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..1a53bc405 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2858,6 +2858,9 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+ 
+     let overflow_behaviour = get_overflow_x(styled_dom, id, node_state).unwrap_or_default();
+ 
++    // +spec:display-property:98fa8e - alignment-baseline values for inline-level boxes in IFC (implemented via vertical-align shorthand)
++    // +spec:display-property:1f71ad - baseline-shift + alignment-baseline longhands mapped through vertical-align
++    // +spec:display-property:89dd7b - line-relative shift values (top/center/bottom) and aligned subtree alignment
+     // Get vertical-align from CSS property cache (defaults to Baseline per CSS spec)
+     let vertical_align = match get_vertical_align_property(styled_dom, id, node_state) {
+         MultiValue::Exact(v) => v,
+-- 
+2.39.5 (Apple Git-154)
+

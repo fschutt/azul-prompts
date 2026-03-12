@@ -1,0 +1,26 @@
+From 170834faf3db37258d38cba0b5941a36a0dbe146 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:21:45 +0100
+Subject: [PATCH] spec(intrinsic-sizing): annotate percentage text-indent
+ intrinsic sizing rule
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..1fd4a5684 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2920,6 +2920,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         constraints.available_width_type,
+         Text3AvailableSpace::MinContent | Text3AvailableSpace::MaxContent
+     );
++    // +spec:intrinsic-sizing:0e8625 - percentage text-indent treated as 0 for intrinsic size contributions
+     let text_indent = text_indent_prop
+         .map(|ti| {
+             // CSS Text 3 §8.1: "Percentages must be treated as 0 for the purpose
+-- 
+2.39.5 (Apple Git-154)
+

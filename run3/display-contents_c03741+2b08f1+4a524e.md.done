@@ -1,0 +1,11 @@
+action=IMPLEMENTED
+patches=1
+slot=7
+elapsed_secs=205
+
+--- AGENT OUTPUT ---
+**display-contents:c03741** — `ANNOTATED` — `layout/src/solver3/layout_tree.rs` — Text node/text run promotion through display:contents parents was already implemented; added marker comment.
+
+**display-contents:2b08f1** — `NOT_APPLICABLE` — none — SVG/MathML-specific display:contents behavior; azul doesn't handle SVG or MathML elements.
+
+**display-contents:4a524e** — `IMPLEMENTED` — `layout/src/solver3/layout_tree.rs` — Added check so display:contents on replaced elements (Image, VirtualView) computes to display:none per CSS Display 3 §2.5.

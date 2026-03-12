@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=43
+elapsed_secs=297
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:c37c1b`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Abspos layout already correctly deferred until after containing block final sizing (Step 3.5 in `layout_document`); added marker comment at `position_out_of_flow_elements`.

@@ -1,0 +1,26 @@
+From f72920c75590a28c83a2ebcd1b514a5e952923c1 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:03:38 +0100
+Subject: [PATCH] spec(display-property): annotate replaced element
+ classification for form controls
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 8eae7dcbf..caf4eb8b5 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1236,6 +1236,7 @@ pub fn calculate_used_size_for_node(
+     let display = get_display_property(styled_dom, Some(id));
+     let position = get_position_type(styled_dom, dom_id);
+ 
++    // +spec:display-property:06e0b1 - form controls (non-image) treated as non-replaced
+     // Determine if this element is a replaced element (images, virtual views)
+     let node_data = &styled_dom.node_data.as_container()[id];
+     let is_replaced = matches!(node_data.get_node_type(), NodeType::Image(_))
+-- 
+2.39.5 (Apple Git-154)
+

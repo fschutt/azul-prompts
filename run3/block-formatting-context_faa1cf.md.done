@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=42
+elapsed_secs=107
+
+--- AGENT OUTPUT ---
+- **TAG**: `block-formatting-context:faa1cf`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Static boxes are correctly laid out in normal flow with `top/right/bottom/left` not applied — the `adjust_relative_positions` function skips all non-relative nodes at line 484, and absolute positioning only handles `absolute/fixed`.

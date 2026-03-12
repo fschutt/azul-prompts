@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=15
+elapsed_secs=136
+
+--- AGENT OUTPUT ---
+**e579b6** | `ANNOTATED` | `layout/src/solver3/fc.rs` | Vertical-align and baseline alignment already correctly mapped and delegated to text3 engine.
+
+**a01a75** | `ANNOTATED` | `layout/src/solver3/fc.rs` | Atomic inline baseline alignment (dominant baseline matching) handled via same vertical-align bridge to text3.
+
+**f4ef7d** | `ANNOTATED` | `layout/src/solver3/fc.rs` | text-combine-upright property read and passed to text3 which handles the 1em square composition.

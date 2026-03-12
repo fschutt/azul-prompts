@@ -1,0 +1,8 @@
+action=ANNOTATED
+patches=1
+slot=30
+elapsed_secs=140
+
+--- AGENT OUTPUT ---
+- **line-breaking:f23fe8** — `ANNOTATED` — `layout/src/text3/knuth_plass.rs` — UA-optional language heuristics for excluding words from hyphenation; delegated to the `hyphenation` crate.
+- **line-breaking:28a40b** — `ANNOTATED` — `layout/src/text3/knuth_plass.rs` — Hyphenation is rendering-only with no effect on document content; already handled correctly as a layout-time text shaping effect.

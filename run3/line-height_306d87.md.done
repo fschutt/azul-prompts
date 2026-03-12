@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=10
+elapsed_secs=140
+
+--- AGENT OUTPUT ---
+- **TAG**: `line-height:306d87`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Annotated the initial-letter construction site with the spec requirement that initial-letter sizing must use the containing block's line-height rather than the spanned lines' heights; the actual initial-letter layout is not yet implemented (tracked as TODO in cache.rs:694).

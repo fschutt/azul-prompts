@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=11
+elapsed_secs=75
+
+--- AGENT OUTPUT ---
+The spec paragraph `display-property:f95610` is a **note** from the CSS Sizing 3 spec stating that the specification does not define how to determine the size of a float, deferring to CSS2 and existing implementations. It is not an actionable requirement — it's an informational disclaimer about spec coverage gaps for float sizing.
+
+Float sizing is already handled in our layout solver (via BFC logic in `fc.rs` and `sizing.rs`), and this paragraph doesn't prescribe any specific behavior to implement or verify.
+
+**TAG**: `display-property:f95610`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is a spec editorial note disclaiming float sizing definitions, not an implementable requirement.

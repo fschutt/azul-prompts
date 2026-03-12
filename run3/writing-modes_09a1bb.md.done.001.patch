@@ -1,0 +1,26 @@
+From dbbb09be6bbec11bb4389b2fb53c5d64c5eb2f0a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:59:55 +0100
+Subject: [PATCH] spec(writing-modes): annotate vertical typesetting
+ orientation handling
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..8228c1004 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2884,6 +2884,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             text3::cache::VerticalAlign::Offset(offset)
+         }
+     };
++    // +spec:writing-modes:09a1bb - vertical typesetting orientation (upright/sideways) for vertical-rl/vertical-lr
+     let text_orientation = match get_text_orientation_property(styled_dom, id, node_state) {
+         MultiValue::Exact(o) => match o {
+             StyleTextOrientation::Mixed => text3::cache::TextOrientation::Mixed,
+-- 
+2.39.5 (Apple Git-154)
+

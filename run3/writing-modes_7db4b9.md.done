@@ -1,0 +1,12 @@
+action=COMPLETED
+patches=0
+slot=39
+elapsed_secs=36
+
+--- AGENT OUTPUT ---
+
+
+**TAG**: `writing-modes:7db4b9`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is spec metadata ("Status of this document" section with filing instructions and archive links) — it contains no implementable requirements.

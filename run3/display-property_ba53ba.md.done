@@ -1,0 +1,10 @@
+action=FIXED
+patches=1
+slot=4
+elapsed_secs=228
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:ba53ba`
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added missing blockification for floated (`float!=none`) and absolutely/fixed-positioned elements in `process_node()`, which previously only blockified root elements and flex/grid children.

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=25
+elapsed_secs=107
+
+--- AGENT OUTPUT ---
+**TAG**: `display-property:f9cede`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/sizing.rs`
+**DESCRIPTION**: Replaced elements already derive intrinsic sizes from natural dimensions (image width/height) at line 208 of sizing.rs; added spec marker comment.

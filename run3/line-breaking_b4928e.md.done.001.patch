@@ -1,0 +1,25 @@
+From 4e7d3cbd9a7738a538547b17217e35bf6f1c4100 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:23:49 +0100
+Subject: [PATCH] spec(line-breaking): annotate white-space property mapping
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..454a1b65f 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2977,6 +2977,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             get_element_font_size(styled_dom, id, node_state)
+         });
+ 
++    // +spec:line-breaking:b4928e - white-space values mapped to wrap/whitespace processing rules
+     // Map white-space CSS property to TextWrap
+     let resolved_ws = match get_white_space_property(styled_dom, id, node_state) {
+         MultiValue::Exact(ws) => ws,
+-- 
+2.39.5 (Apple Git-154)
+

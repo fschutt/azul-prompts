@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=41
+elapsed_secs=137
+
+--- AGENT OUTPUT ---
+**TAG**: `containing-block:bb5a12`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/sizing.rs`
+**DESCRIPTION**: The replaced element intrinsic size computation already correctly uses the initial containing block (viewport) as fallback when intrinsic dimensions are missing, per css-sizing-3 §5.1 — added marker comment at `sizing.rs:207`.

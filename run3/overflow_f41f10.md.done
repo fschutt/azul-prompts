@@ -1,0 +1,10 @@
+action=COMPLETED
+patches=0
+slot=27
+elapsed_secs=48
+
+--- AGENT OUTPUT ---
+**TAG**: `overflow:f41f10`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is from the spec's "Appendix C. Changes" section — it's a changelog header listing revisions between working drafts, containing no normative requirements to implement.

@@ -1,0 +1,11 @@
+action=IMPLEMENTED
+patches=1
+slot=33
+elapsed_secs=434
+
+--- AGENT OUTPUT ---
+**TAG**: `overflow:c4b9fe` | **ACTION**: `ANNOTATED` | **FILES**: `css/src/props/layout/overflow.rs` | **DESCRIPTION**: Marked `needs_scrollbar()` as the implementation of scrollable vs non-scrollable overflow value classification.
+
+**TAG**: `overflow:b15f6e` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/solver3/display_list.rs` | **DESCRIPTION**: The clip rect in `push_node_clips` already uses the padding edge (origin + border) and passes border-radius to `push_clip`.
+
+**TAG**: `overflow:833078` | **ACTION**: `IMPLEMENTED` | **FILES**: `css/src/props/layout/overflow.rs`, `layout/src/solver3/getters.rs`, `layout/src/solver3/fc.rs`, `layout/src/solver3/display_list.rs` | **DESCRIPTION**: Added `resolve_computed()` that adjusts visible→auto and clip→hidden when the other axis is scrollable, and annotated BFC establishment for non-visible/non-clip overflow.

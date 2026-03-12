@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=14
+elapsed_secs=136
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:f3c875`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The IFC layout already calculates size contributions of all inline-level boxes in Phase 1 via `collect_and_measure_inline_content`; added marker comment.

@@ -1,0 +1,15 @@
+action=COMPLETED
+patches=0
+slot=46
+elapsed_secs=53
+
+--- AGENT OUTPUT ---
+Both spec paragraphs are non-normative notes (CSSWG feedback requests and informational notes about initial-letter typesetting), not implementable requirements.
+
+**font-metrics:1d6ca9** — `NOT_APPLICABLE`
+This is a CSSWG editorial note asking for community feedback on which baseline values are needed. It contains no normative requirement to implement.
+
+**font-metrics:992ff9** — `NOT_APPLICABLE`
+This is an informational note about `initial-letter-align` behavior for Indic typesetting. `initial-letter` is a rarely-supported CSS feature not implemented in this engine, and the paragraph is a non-normative note referencing ILREQ.
+
+**ACTION**: `NOT_APPLICABLE` for both paragraphs. **FILES**: none. Zero commits.

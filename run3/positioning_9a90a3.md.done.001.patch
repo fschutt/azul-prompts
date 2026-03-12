@@ -1,0 +1,25 @@
+From 703873186778d98e8f07c5512c2872667dbc60c6 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:38:58 +0100
+Subject: [PATCH] spec(positioning): annotate static position definition
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..ca1c5d133 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -220,6 +220,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             let offsets =
+                 resolve_position_offsets(ctx.styled_dom, Some(dom_id), containing_block_rect.size);
+ 
++            // +spec:positioning:9a90a3 - static position: the position the element would have had in normal flow
+             let mut static_pos = calculated_positions
+                 .get(node_index)
+                 .copied()
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=38
+elapsed_secs=154
+
+--- AGENT OUTPUT ---
+- **TAG**: `block-formatting-context:987746`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The `text-orientation` property (mixed/upright/sideways) is already fully implemented with CSS type, getter, and wiring into the text layout system.

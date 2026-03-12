@@ -1,0 +1,26 @@
+From ea0bc0f9efd458fd7013fbe50c6a0b4b3b14332b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:44:46 +0100
+Subject: [PATCH] spec(replaced-elements): annotate constraint violation table
+ for intrinsic ratio sizing
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..fdce566df 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1554,6 +1554,7 @@ pub fn calculate_used_size_for_node(
+     Ok(result)
+ }
+ 
++// +spec:replaced-elements:740f3e - constraint violation table for replaced elements with intrinsic ratio and both width/height auto
+ // with intrinsic ratios. Implements all 10 cases from the spec table, coordinating
+ // width and height together to preserve the aspect ratio while respecting min/max constraints.
+ fn apply_constraint_violation_table(
+-- 
+2.39.5 (Apple Git-154)
+

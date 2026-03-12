@@ -1,0 +1,10 @@
+action=COMPLETED
+patches=0
+slot=37
+elapsed_secs=79
+
+--- AGENT OUTPUT ---
+**TAG**: `block-formatting-context:f92733`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is an introductory/metadata sentence from CSS Writing Modes describing the scope of that spec; it contains no normative requirements to implement.

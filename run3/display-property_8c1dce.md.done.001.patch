@@ -1,0 +1,26 @@
+From 02980fe8373412fb392bb5eb3a766387728964d8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:05:22 +0100
+Subject: [PATCH] spec(display-property): annotate initial-letter
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..48b5c6866 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2999,6 +2999,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         StyleWhiteSpace::BreakSpaces => text3::cache::WhiteSpaceMode::BreakSpaces,
+     };
+ 
++    // +spec:display-property:8c1dce - initial-letter property: size/sink for drop caps on inline-level boxes
+     // Get initial-letter for drop caps
+     let initial_letter = styled_dom
+         .css_property_cache
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=131
+
+--- AGENT OUTPUT ---
+- **block-formatting-context:30def2** — `ANNOTATED` — `layout/src/solver3/sizing.rs` — Replaced element intrinsic sizes already use physical dimensions (300x150), correctly not re-orienting for vertical writing modes.
+- **block-formatting-context:f2cd5e** — `NOT_APPLICABLE` — none — Obsolete SVG `glyph-orientation-vertical` property aliasing; SVG-specific, not handled by this layout engine.
+- **block-formatting-context:3093e2** — `NOT_APPLICABLE` — none — Purely introductory/descriptive text about vertical writing; no normative requirements.

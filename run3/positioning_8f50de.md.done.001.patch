@@ -1,0 +1,25 @@
+From d5e8461f0a40bcfdb3ca8dbce93cd8f9ee9e76cf Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:39:19 +0100
+Subject: [PATCH] spec(positioning): annotate abspos containing block lookup
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..bf560bf51 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -607,6 +607,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+ /// This is the unified entry point used by both sizing and positioning phases.
+ // Containing block for absolutely positioned elements is established by
+ // nearest positioned ancestor (relative/absolute/fixed), or initial containing block if none.
++// +spec:positioning:8f50de - relatively positioned parent serves as containing block for abspos descendants
+ pub fn find_absolute_containing_block_rect(
+     tree: &LayoutTree,
+     node_index: usize,
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=16
+elapsed_secs=89
+
+--- AGENT OUTPUT ---
+The `initial-letter-align` property already exists as a CSS type (`StyleInitialLetterAlignValue`) with parsing. However, this spec paragraph is just a **note** about keyword ordering — it's not a behavioral requirement. It's an editorial note explaining why the keyword order is fixed in the grammar, to allow future expansion. There's nothing to implement or verify here.
+
+This paragraph is from `css-inline-3.html` (CSS Inline Layout Level 3), not from the CSS Box Model spec (`CSS22/box.html`). It was matched to `box-model` only because it mentions `border-box` as a keyword. The note describes no behavioral requirement — it's just explaining grammar design decisions for the `initial-letter-align` property.
+
+**TAG**: `box-model:82ba77`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is an editorial note about keyword ordering in `initial-letter-align` from CSS Inline Layout 3, not a box model behavioral requirement — nothing to implement or annotate.

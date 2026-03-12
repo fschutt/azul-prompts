@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=47
+elapsed_secs=97
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:1f5ddf`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The code already correctly dispatches inline-level boxes (InlineBlock, Flex/Grid, Table) to their respective formatting contexts, matching the spec requirement that inline-level boxes with non-flow inner display types establish new formatting contexts.

@@ -1,0 +1,49 @@
+From 122913bca8e86e0fac1aed0b786aa3ba23fc39e0 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:24:33 +0100
+Subject: [PATCH] spec(line-breaking): U+200B always creates break opportunity
+ in keep-all mode
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The word-break: keep-all mode suppresses CJK break opportunities, but
+U+200B ZERO WIDTH SPACE (and <wbr>) should still create soft wrap
+opportunities per CSS Text 3 §5.2. Previously, is_break_opportunity_with_word_break
+did not check for U+200B before the word-break match, so keep-all mode
+would suppress ZWSP breaks. Now U+200B is checked early and always
+returns true regardless of word-break setting.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..3151eafea 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -8270,6 +8270,7 @@ fn is_cjk_cluster(cluster: &ShapedCluster) -> bool {
+ }
+ 
+ // §5.2 word-break property: break opportunity logic
++// +spec:line-breaking:7eca16 - U+200B ZERO WIDTH SPACE is always a break opportunity, even with keep-all
+ fn is_break_opportunity_with_word_break(item: &ShapedItem, word_break: WordBreak, hyphens: Hyphens) -> bool {
+     // Break after spaces or explicit break items (always, regardless of word-break).
+     if is_word_separator(item) {
+@@ -8278,6 +8279,12 @@ fn is_break_opportunity_with_word_break(item: &ShapedItem, word_break: WordBreak
+     if let ShapedItem::Break { .. } = item {
+         return true;
+     }
++    // U+200B ZERO WIDTH SPACE is always a soft wrap opportunity regardless of word-break.
++    // This allows authors to mark explicit wrap points (e.g. with <wbr> or &#x200B;)
++    // even when using word-break: keep-all to suppress other breaks.
++    if is_zero_width_space(item) {
++        return true;
++    }
+     // only when hyphens != none. With hyphens:none, soft hyphens do not create break points.
+     if hyphens != Hyphens::None {
+         if let ShapedItem::Cluster(c) = item {
+-- 
+2.39.5 (Apple Git-154)
+

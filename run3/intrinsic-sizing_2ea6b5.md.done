@@ -1,0 +1,16 @@
+action=COMPLETED
+patches=0
+slot=34
+elapsed_secs=63
+
+--- AGENT OUTPUT ---
+The spec paragraph says:
+
+> "The UA **may** additionally floor the min-content contribution based on UI considerations, such as ensuring certain UI elements remain visible (for example, the dropdown arrow on a select)."
+
+This is a **permissive** statement ("may"), not a requirement. It describes optional UA behavior for form controls like `<select>` dropdown arrows. Azul doesn't implement native HTML form controls with dropdown arrows — it's a custom UI toolkit, not a browser.
+
+**TAG**: `intrinsic-sizing:2ea6b5`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph gives UAs optional permission to floor min-content contributions for native UI elements like `<select>` dropdowns; Azul is not a browser with native form controls, so this does not apply.

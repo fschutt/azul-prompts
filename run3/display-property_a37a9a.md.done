@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=8
+elapsed_secs=143
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:a37a9a`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Bidi character classification of replaced inline elements and atomic inline-level boxes is handled by the text shaping layer; annotated the IFC code path where atomic inline-level boxes are identified and passed to text processing.

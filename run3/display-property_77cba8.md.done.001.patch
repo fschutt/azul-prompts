@@ -1,0 +1,29 @@
+From c30581194f778c1c8e19fbde7fb560261b39095f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:05:21 +0100
+Subject: [PATCH] =?UTF-8?q?spec(display-property):=20annotate=20anonymous?=
+ =?UTF-8?q?=20table=20object=20generation=20(=C2=A717.2.1,=20=C2=A717.4)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..16b2beaf6 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2125,6 +2125,7 @@ pub fn find_consecutive_non_matching_children(
+     runs
+ }
+ 
++// +spec:display-property:77cba8 - Anonymous table object generation (CSS 2.2 §17.2.1) and table wrapper box BFC (§17.4)
+ /// CSS 2.2 Section 17.2.1 - Anonymous box generation, Stage 3:
+ /// "Generate missing parents. For each table-cell box C in a sequence of consecutive
+ /// table-cell boxes (that are not part of a table-row), an anonymous table-row box
+-- 
+2.39.5 (Apple Git-154)
+

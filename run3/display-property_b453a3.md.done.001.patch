@@ -1,0 +1,26 @@
+From 34a3defb7259563032fedfd98293bfb357fcd89a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:38:11 +0100
+Subject: [PATCH] spec(display-property): annotate initial-letter applicability
+ in IFC
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index fe045ada7..5fb6f6d86 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3016,6 +3016,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         StyleWhiteSpace::BreakSpaces => text3::cache::WhiteSpaceMode::BreakSpaces,
+     };
+ 
++    // +spec:display-property:b453a3 - initial-letter applies to inline-level boxes in IFC
+     // Get initial-letter for drop caps
+     let initial_letter = styled_dom
+         .css_property_cache
+-- 
+2.39.5 (Apple Git-154)
+

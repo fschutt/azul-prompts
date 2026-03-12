@@ -1,0 +1,26 @@
+From c9543a57c735ac2a2ecfa77383c680cce6ed77ef Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:10:45 +0100
+Subject: [PATCH] spec(margin-collapsing): annotate word-separator exclusion
+ for fixed-width spaces
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..90642419c 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7843,6 +7843,7 @@ pub fn is_word_separator(item: &ShapedItem) -> bool {
+     }
+ }
+ 
++// +spec:margin-collapsing:6706c1 - fixed-width spaces (U+2000–U+200A, U+3000) excluded from word separators
+ /// Returns true if the character is a word-separator character per CSS Text §7.1.
+ /// Punctuation and fixed-width spaces (U+3000, U+2000 through U+200A) are NOT
+ /// word-separator characters even though they may visually separate words.
+-- 
+2.39.5 (Apple Git-154)
+

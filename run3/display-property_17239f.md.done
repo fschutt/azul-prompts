@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=28
+elapsed_secs=134
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:17239f`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Relative positioning (flow normally then offset) and absolute positioning (out-of-flow, positioned relative to containing block) are already correctly implemented in `adjust_relative_positions` and the absolute positioning pass; added marker comment.

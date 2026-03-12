@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=8
+elapsed_secs=136
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:9464be`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: The glossary note about block-level vs block container distinction is already correctly implemented — `is_block_level()` identifies block-level boxes by outer display type, while formatting context logic separately handles block containers; added marker comment.

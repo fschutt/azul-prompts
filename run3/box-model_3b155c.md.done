@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=19
+elapsed_secs=147
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:3b155c`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: The "4 values assigned to sides" (top/right/bottom/left) pattern for margin/inset shorthands is already implemented by the `EdgeSizes` struct; added marker comment.

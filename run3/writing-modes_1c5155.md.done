@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=40
+elapsed_secs=253
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:1c5155`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: The line-relative direction mapping (over/under/line-left/line-right → top/bottom/left/right for horizontal-tb) is already correctly implemented via `EdgeSizes::main_start/main_end/cross_start/cross_end`; added marker comment.

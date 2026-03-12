@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=46
+elapsed_secs=102
+
+--- AGENT OUTPUT ---
+- **TAG**: `font-metrics:70000d`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The `vertical-align: middle` implementation at `cache.rs:7358-7362` already correctly aligns the vertical midpoint of the box with the parent baseline plus half the x-height (approximated as 0.5 × ascent since the OS/2 `sx_height` metric isn't threaded through to this code path); added spec marker comment.

@@ -1,0 +1,26 @@
+From f07f4a0cbe468f4577d1b344c069a0865b78afff Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:50:56 +0100
+Subject: [PATCH] spec(text-alignment-spacing): annotate text-align-all
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/cache.rs b/layout/src/solver3/cache.rs
+index 686173aa9..b060a0fdb 100644
+--- a/layout/src/solver3/cache.rs
++++ b/layout/src/solver3/cache.rs
+@@ -469,6 +469,7 @@ pub fn to_overflow_behavior(overflow: MultiValue<LayoutOverflow>) -> fc::Overflo
+ }
+ 
+ /// Convert StyleTextAlign to fc::TextAlign
++// +spec:text-alignment-spacing:43ea0a - text-align-all shorthand: aligns all lines except last (overridden by text-align-last)
+ pub const fn style_text_align_to_fc(text_align: StyleTextAlign) -> fc::TextAlign {
+     match text_align {
+         StyleTextAlign::Start | StyleTextAlign::Left => fc::TextAlign::Start,
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,39 @@
+From c9baceb5a68f1f2e131a1adb485bcc0619d5f731 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:22:11 +0100
+Subject: [PATCH] spec(box-model): annotate bidi fragment box model and
+ writing-mode margin collapsing
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 1 +
+ layout/src/text3/cache.rs | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..3a710fb73 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -6767,6 +6767,7 @@ fn advance_pen_with_margin_collapse(
+ /// # Returns
+ ///
+ /// `true` if border or padding exists and prevents collapsing
++// +spec:box-model:ca8ceb - margin collapsing uses block-start/block-end per writing mode
+ fn has_margin_collapse_blocker(
+     box_props: &crate::solver3::geometry::BoxProps,
+     writing_mode: LayoutWritingMode,
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..52c8c2e53 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1733,6 +1733,7 @@ impl InlineBorderInfo {
+ 
+     /// Total left inset (border + padding), suppressed at split points per §8.6.
+     /// In LTR: left edge drawn on first fragment. In RTL: left edge drawn on last fragment.
++    // +spec:box-model:bae97f - visual-order margin/border/padding assignment for bidi inline fragments
+     pub fn left_inset(&self) -> f32 {
+         let show = if self.is_rtl { self.is_last_fragment } else { self.is_first_fragment };
+         if show { self.left + self.padding_left } else { 0.0 }
+-- 
+2.39.5 (Apple Git-154)
+

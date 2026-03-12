@@ -1,0 +1,39 @@
+From 85f94d03bd45176ff9a5c70747b12057288b1043 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:20:23 +0100
+Subject: [PATCH] spec(table-layout): annotate table layers/transparency and
+ empty-cells implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 1 +
+ layout/src/solver3/fc.rs           | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..49bda9a09 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -2711,6 +2711,7 @@ where
+     }
+ 
+     //   backgrounds are invisible, allowing table background to show through
++    // +spec:table-layout:7370dc - Table layers and transparency: 6-layer background painting order
+     /// CSS 2.2 Section 17.5.1: Table background painting in 6 layers
+     ///
+     /// Implements the CSS 2.2 specification for table background painting order.
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..1b0f29c32 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -5131,6 +5131,7 @@ fn calculate_row_heights<T: ParsedFontTrait>(
+     }
+ 
+     //   visible content, the row has zero height and v-spacing on only one side
++    // +spec:table-layout:7370dc - empty-cells:hide in separated borders model
+     if table_ctx.border_collapse == StyleBorderCollapse::Separate {
+         for row_idx in 0..table_ctx.num_rows {
+             if table_ctx.collapsed_rows.contains(&row_idx) {
+-- 
+2.39.5 (Apple Git-154)
+

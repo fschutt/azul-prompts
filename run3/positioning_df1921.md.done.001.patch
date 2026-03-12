@@ -1,0 +1,28 @@
+From 816462123cf3e49ed9705722f37826f859be60fe Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:44:32 +0100
+Subject: [PATCH] spec(positioning): annotate abs-pos percentage width
+ resolution against padding box
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..f2a26323a 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -628,8 +628,8 @@ pub fn find_absolute_containing_block_rect(
+             // used_size is the border-box size
+             let border_box_size = parent_node.used_size.unwrap_or_default();
+ 
++            // +spec:positioning:df1921 - abs-pos percentage widths resolve against padding box of containing block
+             // Calculate padding-box origin (margin-box + border)
+-            // CSS 2.1 § 10.1: containing block is the padding box
+             let padding_box_pos = LogicalPosition::new(
+                 margin_box_pos.x + parent_node.box_props.border.left,
+                 margin_box_pos.y + parent_node.box_props.border.top,
+-- 
+2.39.5 (Apple Git-154)
+

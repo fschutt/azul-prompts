@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=44
+elapsed_secs=177
+
+--- AGENT OUTPUT ---
+**TAG**: `intrinsic-sizing:ea2c2c` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/solver3/sizing.rs` | **DESCRIPTION**: §5.1 intrinsic size determination (min-content via MinContent constraint, max-content via MaxContent) is correctly implemented in `calculate_ifc_root_intrinsic_sizes`.
+
+**TAG**: `intrinsic-sizing:c587fd` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/solver3/sizing.rs` | **DESCRIPTION**: §2.1 min-content block size equals max-content block size for block containers is correctly implemented (`min_content_height: max_content_height`), and fit-content formula is correct.
+
+**TAG**: `intrinsic-sizing:1ce4fa` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/solver3/sizing.rs` | **DESCRIPTION**: §3.2 min-content/max-content/fit-content() sizing keyword resolution is correctly implemented in `calculate_used_size_for_node`, including block-axis equivalence to automatic size.

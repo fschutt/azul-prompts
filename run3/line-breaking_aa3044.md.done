@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=43
+elapsed_secs=164
+
+--- AGENT OUTPUT ---
+- **TAG**: `line-breaking:aa3044`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The `KeepAll` arm of `is_break_opportunity_with_word_break` already correctly suppresses CJK inter-character breaks (including Korean Hangul syllables U+AC00–U+D7AF), while `Normal` allows them via `is_cjk_cluster`, matching the spec's description of Korean line-breaking styles.

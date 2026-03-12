@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=24
+elapsed_secs=95
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:4f423b`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: The border-box sizing logic correctly treats used width/height values as referring to the border box; added marker comment at the implementation site.

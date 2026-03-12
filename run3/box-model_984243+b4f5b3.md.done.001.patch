@@ -1,0 +1,33 @@
+From 63bdfeaa86264ed01ecbfe1ae25d2603ba600171 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:20:44 +0100
+Subject: [PATCH] spec(box-model): annotate abs-pos constraint equations
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..76ef57e5a 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -243,6 +243,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+ 
+             let mut final_pos = LogicalPosition::zero();
+ 
++            // +spec:box-model:b4f5b3 - vertical constraint equation for abs-pos non-replaced elements
+             // top + margin-top + border-top + padding-top + height + padding-bottom +
+             // border-bottom + margin-bottom + bottom = containing block height
+             let node_state = &ctx.styled_dom.styled_nodes.as_container()[dom_id].styled_node_state;
+@@ -330,6 +331,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 final_pos.y = static_pos.y;
+             }
+ 
++            // +spec:box-model:984243 - horizontal constraint equation for abs-pos non-replaced elements
+             // Constraint: left + margin-left + border-left + padding-left + width +
+             //   padding-right + border-right + margin-right + right = CB width
+             // Since element_size.width is border-box (border + padding + content),
+-- 
+2.39.5 (Apple Git-154)
+

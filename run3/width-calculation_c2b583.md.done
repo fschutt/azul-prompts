@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=16
+elapsed_secs=271
+
+--- AGENT OUTPUT ---
+**TAG**: `width-calculation:c2b583`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/sizing.rs`
+**DESCRIPTION**: Min-content size is already correctly implemented — IFC uses `AvailableSpace::MinContent` (zero-width CB, wrap at every opportunity) and BFC takes max of children's min-content widths, matching the spec's "float with auto size in zero-sized containing block" definition.

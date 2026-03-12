@@ -1,0 +1,16 @@
+action=COMPLETED
+patches=0
+slot=48
+elapsed_secs=92
+
+--- AGENT OUTPUT ---
+The spec paragraph is:
+
+> What is a useful containing block to form when the box is fragmented across multiple lines? [Issue #8284]
+
+This is not a normative requirement — it's an **open W3C issue/question** (Issue #8284) about what containing block to use for fragmented inline boxes. It describes an unresolved editorial question in the spec, not an implementable requirement.
+
+**TAG**: `containing-block:d2ba39`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is an open W3C spec issue/question (Issue #8284), not a normative requirement — there is nothing to implement or annotate.

@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=15
+elapsed_secs=10
+
+--- AGENT OUTPUT ---
+
+
+Looking at this spec paragraph, it's about W3C process metadata — specifically about when implementations should release unprefixed versions of CR-level features. This is not a technical CSS specification requirement.
+
+**TAG**: `positioning:fb8117`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is W3C process/testing metadata about when to release unprefixed implementations, not a CSS positioning specification requirement.

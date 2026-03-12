@@ -1,0 +1,26 @@
+From be6fc22b8933a06fbee6967ed8a1a6bf4cbfafa1 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:19:15 +0100
+Subject: [PATCH] spec(stacking-contexts): annotate CSS 2.2 painting order
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..623814217 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -1395,6 +1395,7 @@ pub fn generate_display_list<T: ParsedFontTrait + Sync + 'static>(
+         }
+     }
+ 
++    // +spec:stacking-contexts:33d435 - CSS 2.2 painting order: build stacking context tree then traverse in z-order
+     // 1. Build a tree of stacking contexts, which defines the global paint order.
+     let stacking_context_tree = generator.collect_stacking_contexts(tree.root)?;
+ 
+-- 
+2.39.5 (Apple Git-154)
+

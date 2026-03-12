@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=23
+elapsed_secs=113
+
+--- AGENT OUTPUT ---
+- **TAG**: `block-formatting-context:f15b87`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The spec paragraph describes `display: table` participating in a BFC, which is already correctly implemented via `FormattingContext::Table` in `establishes_new_bfc()` (line 2590) and dispatched to `layout_table_fc` (line 385).

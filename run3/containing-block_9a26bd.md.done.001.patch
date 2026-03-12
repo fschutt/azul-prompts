@@ -1,0 +1,26 @@
+From 2c1a45ec6dc36df6970e8cba505ad5106f05dc24 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:36:51 +0100
+Subject: [PATCH] spec(containing-block): annotate text-combine-upright run
+ scoping
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..45120494e 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5002,6 +5002,7 @@ pub fn create_logical_items(
+                     let current_char = text[scan_cursor..].chars().next().unwrap();
+ 
+                     // Rule 1: Multi-character features take precedence.
++                    // +spec:containing-block:9a26bd - text-combine-upright digit runs scoped by ancestor style boundaries
+                     if let Some(TextCombineUpright::Digits(max_digits)) =
+                         style_at_cursor.text_combine_upright
+                     {
+-- 
+2.39.5 (Apple Git-154)
+

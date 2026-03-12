@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=26
+elapsed_secs=359
+
+--- AGENT OUTPUT ---
+**writing-modes:15bf17** — `ANNOTATED` — `layout/src/text3/cache.rs` — Bidi isolation (directional isolate sequences) is already handled by the `unicode_bidi` crate's UAX #9 implementation in `bidi_reorder_visual_items()`.
+
+**writing-modes:e55820** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Line-relative mappings (line-left/line-right) are already used to interpret CSS left/right values in float positioning via writing-mode-aware cross-axis logic.

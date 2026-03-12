@@ -1,0 +1,29 @@
+From d3cdc6c5344082d0c29cff4ef74adcf0d0be05af Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:59:16 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20annotate=20auto=20wi?=
+ =?UTF-8?q?dth=20constraint=20equality=20(=C2=A710.3.3)?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..1bae685ce 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1303,6 +1303,7 @@ pub fn calculate_used_size_for_node(
+                     // 'auto' width fills the containing block (minus margins, borders, padding).
+                     // CSS 2.2 §10.3.3: width = containing_block_width - margin_left -
+                     // margin_right - border_left - border_right - padding_left - padding_right
++                    // +spec:width-calculation:aef2da - auto width: other auto values become 0, width follows from constraint equality
+                     let available_width = containing_block_size.width
+                         - _box_props.margin.left
+                         - _box_props.margin.right
+-- 
+2.39.5 (Apple Git-154)
+

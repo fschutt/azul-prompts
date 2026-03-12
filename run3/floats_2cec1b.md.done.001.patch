@@ -1,0 +1,28 @@
+From 77956f63d52604c879aa0868791fcc0d019c4663 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:07:41 +0100
+Subject: [PATCH] spec(floats): annotate positioning algorithm selection
+
+The 'position' and 'float' properties are already checked in layout_bfc
+to choose between absolute, float, or normal flow positioning for each child.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..3782b06dd 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -962,6 +962,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         let child_node = tree.get(child_index).ok_or(LayoutError::InvalidTree)?;
+         let child_dom_id = child_node.dom_node_id;
+ 
++        // +spec:floats:2cec1b - 'position' and 'float' determine the positioning algorithm
+         let position_type = get_position_type(ctx.styled_dom, child_dom_id);
+         if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+             continue;
+-- 
+2.39.5 (Apple Git-154)
+

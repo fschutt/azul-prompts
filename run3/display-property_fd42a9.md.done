@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=42
+elapsed_secs=126
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:fd42a9`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The `get_item_vertical_metrics` function correctly uses line-height only for half-leading computation (line box contribution), not for the inline box's own size — added marker comment.

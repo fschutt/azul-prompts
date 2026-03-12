@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=29
+elapsed_secs=128
+
+--- AGENT OUTPUT ---
+**TAG**: `display-property:9a419c`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/display_list.rs`
+**DESCRIPTION**: Root element always forms a stacking context by construction — `collect_stacking_contexts()` starts from `tree.root`, making it the top-level stacking context regardless of CSS properties.

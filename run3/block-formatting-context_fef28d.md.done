@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=43
+elapsed_secs=138
+
+--- AGENT OUTPUT ---
+**TAG**: `block-formatting-context:fef28d`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/fc.rs`
+**DESCRIPTION**: Initial letter box in-flow BFC behavior is already implemented — the code retrieves `initial-letter` and passes it to the IFC text layout engine as an in-flow element of the originating line box.

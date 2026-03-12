@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=15
+elapsed_secs=205
+
+--- AGENT OUTPUT ---
+**font-metrics:a55c05** — `ANNOTATED` — `layout/src/text3/cache.rs` — `from_font_metrics()` already correctly extracts metrics from font (OS/2 preferred, HHEA fallback) and synthesizes for boxes via height/baseline_offset elsewhere.
+
+**font-metrics:1eda6b** — `IMPLEMENTED` — `layout/src/text3/cache.rs` — Added `em_over()`, `em_under()`, and `central_baseline()` methods to `LayoutFontMetrics` implementing CSS Inline 3 Appendix A.1 synthesis: em-over = central + 0.5em, em-under = central - 0.5em, central = midpoint of ascent/descent.

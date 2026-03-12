@@ -1,0 +1,25 @@
+From 490f147165f9648f095da694f540e616d5daa3fe Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:13:48 +0100
+Subject: [PATCH] spec(overflow): annotate clipping region implementation for
+ spec:overflow:77d7ce
+
+---
+ layout/src/solver3/display_list.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..0c9d94403 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -2376,6 +2376,7 @@ where
+             self.ctx.viewport_size,
+         );
+ 
++        // +spec:overflow:77d7ce - clipping region defines visible portion of border box; default is not clipped
+         let needs_clip = overflow_x.is_clipped() || overflow_y.is_clipped();
+ 
+         if !needs_clip {
+-- 
+2.39.5 (Apple Git-154)
+

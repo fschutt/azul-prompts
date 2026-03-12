@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=194
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:fb233a`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Initial letter block-axis positioning (size < sink → over alignment) is not yet implemented but the data structures exist; added spec marker at the TODO site in `UnifiedConstraints`.

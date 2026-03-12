@@ -1,0 +1,30 @@
+From 199188df86d84111c46a58324cfe369a2b6aebaa Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:58:58 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20annotate=20=C2=A710.?=
+ =?UTF-8?q?3.7=20abs-pos=20margin=20resolution?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..7a9595d48 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -382,7 +382,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 let width_is_auto = get_css_width(ctx.styled_dom, dom_id, node_state).is_auto();
+ 
+                 if !left_is_auto && !width_is_auto && !right_is_auto {
+-                    // None of left/width/right are auto — solve for margins or handle over-constrained
++                    // +spec:width-calculation:dff69d - §10.3.7 abs-pos non-replaced: none auto → equal auto margins, solve single auto margin, or over-constrained
+                     let left = left_val.unwrap();
+                     let right = right_val.unwrap();
+                     let remaining = cb_width - left - border_box_width - right;
+-- 
+2.39.5 (Apple Git-154)
+

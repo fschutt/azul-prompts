@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=48
+elapsed_secs=154
+
+--- AGENT OUTPUT ---
+- **TAG**: `margin-collapsing:814a26`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The spec paragraph describes box model edges and notes vertical margin collapsing between sibling LI boxes, which is already correctly implemented by `collapse_margins()` and the BFC layout logic; added marker comment.

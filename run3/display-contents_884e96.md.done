@@ -1,0 +1,18 @@
+action=COMPLETED
+patches=0
+slot=39
+elapsed_secs=99
+
+--- AGENT OUTPUT ---
+The spec paragraph describes **ink overflow** — the concept that a box's ink overflow area is the non-rectangular region occupied by ink (e.g., text decorations, outlines, box shadows) of a box and its contents, and the ink overflow rectangle is the minimal axis-aligned rectangle containing it.
+
+This is a definition/concept from `css-overflow-3` that got matched to `display-contents` via keyword overlap ("contents"). It defines rendering/painting behavior for overflow areas.
+
+This paragraph is a **definitional concept** — it defines what "ink overflow" means. The azul layout engine doesn't compute ink overflow rectangles separately from scrollable overflow. This is primarily a painting/rendering concern about how overflow clipping works, and the codebase handles overflow clipping at the display list level rather than tracking "ink overflow" as a distinct geometric concept.
+
+Since this is a definitional paragraph that doesn't mandate any specific algorithmic behavior (it just defines terminology), and the codebase doesn't need a separate ink overflow tracking system to function correctly, this is:
+
+**TAG**: `display-contents:884e96`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph defines the "ink overflow" concept from css-overflow-3, matched via keyword "contents" — it's a rendering/painting definition that doesn't require layout solver changes and is unrelated to `display: contents`.

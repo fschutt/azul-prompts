@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=9
+elapsed_secs=112
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:9777da`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Fixed positioning already correctly uses the viewport as the containing block (line 180-181), matching the spec requirement that fixed-position boxes are affixed to the viewport.

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=43
+elapsed_secs=138
+
+--- AGENT OUTPUT ---
+- **TAG**: `block-formatting-context:b04653`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The glossary paragraph defines formatting contexts and independent formatting contexts; the codebase already correctly dispatches layout by FC type via `layout_formatting_context` and determines BFC establishment via `establishes_new_bfc` — added marker at the primary dispatch function.

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=45
+elapsed_secs=460
+
+--- AGENT OUTPUT ---
+**TAG**: `table-layout:7fdc60`
+**ACTION**: `ANNOTATED`
+**FILES**: `css/src/props/layout/display.rs`
+**DESCRIPTION**: The `LayoutDisplay` enum already supports all table display values (Table, InlineTable, TableRowGroup, TableRow, TableCell, TableCaption, etc.) with CSS parsing, which is exactly what §17.1 requires for mapping elements to table roles via the `display` property.

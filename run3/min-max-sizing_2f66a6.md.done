@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=42
+elapsed_secs=137
+
+--- AGENT OUTPUT ---
+- **TAG**: `min-max-sizing:2f66a6`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: The codebase already abstracts direction-dependent layout rules to logical start/end sides via `LogicalSize::from_main_cross` with writing mode support; added marker comment at the primary abstraction point.

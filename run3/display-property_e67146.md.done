@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=22
+elapsed_secs=128
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:e67146`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Marked `create_anonymous_node` where anonymous boxes get `BoxProps::default()` (non-inherited = initial) and inherit from the enclosing non-anonymous box via parent DOM ID resolution.

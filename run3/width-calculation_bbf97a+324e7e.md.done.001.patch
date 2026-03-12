@@ -1,0 +1,39 @@
+From 752847897b8750da595d28db6e15db5beda75161 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:57:58 +0100
+Subject: [PATCH] spec(width-calculation): annotate auto margin handling for
+ block and abspos elements
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 1 +
+ layout/src/solver3/positioning.rs | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..5dcb032e3 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1603,6 +1603,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+                 child_margin_auto.right
+             );
+             
++            // +spec:width-calculation:324e7e - both margin-left and margin-right auto => equal used values (centering)
+             // CSS 2.2 § 10.3.3: If both margin-left and margin-right are auto,
+             // center the element within the available space
+             let cross_pos = if child_margin_auto.left && child_margin_auto.right {
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..708135aec 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -420,6 +420,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                         }
+                     }
+                 } else {
++                    // +spec:width-calculation:bbf97a - set auto margins to 0 for abspos when left/width/right has auto
+                     // Set auto margins to 0, apply six rules
+                     let m_left = if margin_left_auto { 0.0 } else { margin_left };
+                     let m_right = if margin_right_auto { 0.0 } else { margin_right };
+-- 
+2.39.5 (Apple Git-154)
+

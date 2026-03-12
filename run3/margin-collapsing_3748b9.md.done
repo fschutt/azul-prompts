@@ -1,0 +1,12 @@
+action=COMPLETED
+patches=0
+slot=29
+elapsed_secs=45
+
+--- AGENT OUTPUT ---
+The spec paragraph is about OpenType `vrt2` font feature and glyph orientation in mixed vertical writing modes. This is a font shaping concern (handled by HarfBuzz/text shaping libraries), not a layout solver concern. It has no relevance to margin collapsing or to our layout engine.
+
+- **TAG**: `margin-collapsing:3748b9`
+- **ACTION**: `NOT_APPLICABLE`
+- **FILES**: none
+- **DESCRIPTION**: This paragraph describes OpenType glyph orientation (vrt2 feature vs UTR50), which is a font shaping concern outside the scope of the CSS layout solver.

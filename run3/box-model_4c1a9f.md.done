@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=30
+elapsed_secs=121
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:4c1a9f`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: Physical-to-logical property mapping for vertical writing modes is already implemented via `EdgeSizes::main_start/main_end/cross_start/cross_end` methods that swap top/bottom with left/right based on `LayoutWritingMode`.

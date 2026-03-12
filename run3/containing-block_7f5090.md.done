@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=111
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:7f5090`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The fallback to the initial containing block (viewport) when no positioned ancestor exists is already correctly implemented at line 653 of `positioning.rs`; added spec marker comment.

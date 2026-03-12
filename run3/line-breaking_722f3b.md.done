@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=37
+elapsed_secs=145
+
+--- AGENT OUTPUT ---
+- **TAG**: `line-breaking:722f3b`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The `break_one_line` function already correctly implements wrapping only at soft wrap opportunities (spaces, hyphens, zero-width spaces, atomic inline boundaries) and minimizes overflow by greedily fitting content within the line width; added marker comment.

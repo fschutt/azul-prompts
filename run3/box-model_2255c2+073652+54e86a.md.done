@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=129
+
+--- AGENT OUTPUT ---
+**box-model:2255c2** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Collapsing border conflict resolution already implemented in `BorderInfo::resolve_conflict` with correct priority ordering (hidden > none > wider > style rank > source rank).
+
+**box-model:073652** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Table height algorithm with baseline alignment, vertical-align positioning, and extra padding for shorter cells already implemented in the table cell height/positioning passes.
+
+**box-model:54e86a** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Separated borders model with per-cell borders, border-spacing between cells, and empty-cells:hide handling already implemented in `position_table_cells`.

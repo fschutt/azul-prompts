@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=47
+elapsed_secs=105
+
+--- AGENT OUTPUT ---
+**table-layout:23a215** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Automatic table layout (MCW, column min/max, colspan distribution, CAPMIN, table width rules) is implemented in `calculate_column_widths_auto_with_width` and the width logic in `layout_table_fc`.
+
+**table-layout:8b72b3** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Fixed table layout (column width from column elements or first-row cells, remaining columns equal division, table width = max of property and sum) is implemented in `calculate_column_widths_fixed`.
+
+**table-layout:a6422d** — `ANNOTATED` — `layout/src/solver3/fc.rs` — CSS table model (row/column/cell structure, border-collapse, caption-side, display property mapping) is implemented in `layout_table_fc` and `analyze_table_structure`.

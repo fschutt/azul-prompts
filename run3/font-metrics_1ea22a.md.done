@@ -1,0 +1,16 @@
+action=COMPLETED
+patches=0
+slot=18
+elapsed_secs=64
+
+--- AGENT OUTPUT ---
+The spec paragraph is:
+
+> A future CSS module will deal with baselines in more detail and allow the choice of other dominant baselines and alignment options.
+
+This is a **forward-looking editorial note** — it describes future CSS work, not any current requirement to implement. There is no actionable behavior specified.
+
+**TAG**: `font-metrics:1ea22a`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is a forward-looking note about future CSS baseline modules, not an implementable requirement.

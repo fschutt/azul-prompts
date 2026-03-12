@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=29
+elapsed_secs=132
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:3526f7`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/layout/overflow.rs`
+- **DESCRIPTION**: The introductory spec paragraph's requirements (overflow handled via scrolling or clipping) are already fully implemented by the `LayoutOverflow` enum with its `Scroll`, `Auto`, `Hidden`, `Visible`, and `Clip` variants; added marker comment.

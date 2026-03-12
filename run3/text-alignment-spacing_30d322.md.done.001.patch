@@ -1,0 +1,26 @@
+From 28192b4ea61cee74a6feedeed7ce6049573225a4 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 11 Mar 2026 13:37:46 +0100
+Subject: [PATCH] spec(text-alignment-spacing): annotate justification
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..baf02a052 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7190,6 +7190,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+         }
+ 
+         // 2. Calculate justification spacing *for this segment only*.
++        // +spec:text-alignment-spacing:30d322 - justify lines with justification opportunities when text-align is justify
+         let (extra_word_spacing, extra_char_spacing) = if constraints.text_justify
+             != JustifyContent::None
+             && (!is_last_line || constraints.text_align == TextAlign::JustifyAll)
+-- 
+2.39.5 (Apple Git-154)
+

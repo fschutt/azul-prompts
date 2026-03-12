@@ -1,0 +1,27 @@
+From 052a8219124d48cba6827160b1370bb97fde2d54 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:16:45 +0100
+Subject: [PATCH] spec(font-metrics): annotate vertical-align sub
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..b51d0effc 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7363,7 +7363,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+                 }
+                 // bottom: align bottom of aligned subtree with bottom of line box
+                 VerticalAlign::Bottom => line_top_y + line_box_height - item_descent,
+-                // sub: lower baseline to proper subscript position (~0.3em)
++                // +spec:font-metrics:aa21f7 - sub: lower baseline to proper subscript position
+                 VerticalAlign::Sub => line_baseline_y + line_ascent * 0.3,
+                 // super: raise baseline to proper superscript position (~0.4em)
+                 VerticalAlign::Super => line_baseline_y - line_ascent * 0.4,
+-- 
+2.39.5 (Apple Git-154)
+

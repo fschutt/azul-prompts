@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=47
+elapsed_secs=350
+
+--- AGENT OUTPUT ---
+- **TAG**: `width-calculation:942c77`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The abs-pos non-replaced width constraint equation (auto margins with equal split / negative guard by direction, single auto margin solve, and over-constrained LTR/RTL resolution) is already correctly implemented at lines 384-421 of positioning.rs.

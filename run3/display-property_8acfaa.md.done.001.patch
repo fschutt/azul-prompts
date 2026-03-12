@@ -1,0 +1,27 @@
+From f09a93b823c5637233be7ecf8a84fb8571b17e9d Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:33:56 +0100
+Subject: [PATCH] spec(display-property): annotate Phase I white-space
+ processing
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..dcca4c744 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -7277,7 +7277,7 @@ pub fn is_css_document_whitespace(c: char) -> bool {
+     matches!(c, ' ' | '\t' | '\n' | '\r' | '\x0C')
+ }
+ 
+-// white space characters are processed prior to line breaking and bidi reordering
++// +spec:display-property:8acfaa - Phase I white-space collapsing for each inline in an IFC, ignoring bidi controls
+ pub fn split_text_for_whitespace(
+     styled_dom: &StyledDom,
+     dom_id: NodeId,
+-- 
+2.39.5 (Apple Git-154)
+

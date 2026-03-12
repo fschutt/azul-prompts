@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=175
+
+--- AGENT OUTPUT ---
+**TAG**: `block-formatting-context:387117` — **ACTION**: `ANNOTATED` — **FILES**: `css/src/props/layout/wrapping.rs` — **DESCRIPTION**: writing-mode property already implemented via `LayoutWritingMode` enum with HorizontalTb/VerticalRl/VerticalLr variants used throughout the layout solver.
+
+**TAG**: `block-formatting-context:3815e7` — **ACTION**: `ANNOTATED` — **FILES**: `css/src/props/layout/wrapping.rs` — **DESCRIPTION**: Example of vertical-rl is supported by the `VerticalRl` variant and logical direction helpers (main/cross).
+
+**TAG**: `block-formatting-context:9d7cd4` — **ACTION**: `ANNOTATED` — **FILES**: `css/src/props/layout/wrapping.rs` — **DESCRIPTION**: Vertical writing mode support is fully implemented with both VerticalRl and VerticalLr variants.

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=24
+elapsed_secs=103
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-formatting-context:21da06`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The codebase already handles vertical-align with writing-mode-aware logical directions (`.main_start()`, `.cross()`, etc.), satisfying the spec's requirement that line-over/line-under sides map to top/bottom in vertical writing modes; added marker comment at the vertical-align resolution site in IFC setup.

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=26
+elapsed_secs=118
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-contents:66d910`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The `calculate_line_metrics` function already correctly fits line box height to its contents using half-leading from `line-height`, matching the spec paragraph's requirements.

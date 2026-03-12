@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=35
+elapsed_secs=152
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:2bb592`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: The list-item `::marker` pseudo-element generation and principal box defaults (flow inner, block outer) are already correctly implemented; added spec marker at the primary implementation site. Ruby display types are not supported (N/A), table-* internal types are all present in the enum.

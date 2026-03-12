@@ -1,0 +1,26 @@
+From 498cdc3f3c23d2e26c56a05468fdc1946e950da7 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:10:55 +0100
+Subject: [PATCH] spec(intrinsic-sizing): annotate hanging glyph exclusion from
+ intrinsic sizes
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 8eae7dcbf..9cfeca46e 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -397,6 +397,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+     
+     /// Calculate intrinsic sizes for an IFC root (a block containing inline content).
+     /// This collects ALL inline descendants' text and measures it ONCE.
++    // +spec:intrinsic-sizing:8f3c0c - hanging glyphs must be excluded from intrinsic size measurement
+     fn calculate_ifc_root_intrinsic_sizes(
+         &mut self,
+         tree: &LayoutTree,
+-- 
+2.39.5 (Apple Git-154)
+

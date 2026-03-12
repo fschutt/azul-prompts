@@ -1,0 +1,26 @@
+From a098e0bee5c23830d246299fec365f2484bc0eb9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:05:24 +0100
+Subject: [PATCH] spec(display-property): annotate bidi algorithm application
+ to inline-level boxes
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..f3c07f077 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -4838,6 +4838,7 @@ impl LayoutCache {
+             .map(|f| &f.constraints)
+             .unwrap_or(&default_constraints);
+ 
++        // +spec:display-property:929d6b - applies Unicode bidi algorithm to inline-level box sequences
+         // Stage 2: Bidi Reordering (LogicalItem -> VisualItem)
+         // Use CSS direction property from constraints instead of auto-detecting from text content.
+         // This fixes issues with mixed-direction text (e.g., "Arabic - Latin") where auto-detection
+-- 
+2.39.5 (Apple Git-154)
+

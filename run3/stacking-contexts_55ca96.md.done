@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=16
+elapsed_secs=146
+
+--- AGENT OUTPUT ---
+- **TAG**: `stacking-contexts:55ca96`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/display_list.rs`
+- **DESCRIPTION**: The CSS 2.2 E.2 painting order is already correctly implemented in `generate_for_stacking_context` — backgrounds first, then negative z-index children, in-flow descendants, z-index 0/auto children, and positive z-index children, with proper stacking context establishment checks for positioned elements, opacity, and transforms.

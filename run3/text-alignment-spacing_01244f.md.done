@@ -1,0 +1,10 @@
+action=FIXED
+patches=1
+slot=21
+elapsed_secs=103
+
+--- AGENT OUTPUT ---
+- **TAG**: `text-alignment-spacing:01244f`
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Fixed `text-justify: auto` mapping from `JustifyContent::None` (no justification) to `JustifyContent::InterWord`, matching the spec's requirement that `auto` should use a reasonable default algorithm (inter-word being the universal compromise the spec recommends).

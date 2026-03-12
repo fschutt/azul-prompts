@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=41
+elapsed_secs=283
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:6e85d3`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: The max-content inline size concept from §2.1 is already correctly modeled by `IntrinsicSizes.max_content_width` with writing-mode axis mapping handled in `sizing.rs`.

@@ -1,0 +1,33 @@
+From 8eae7b1ab4378cefda0843357d8b0876a3212762 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:18:06 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate normal flow and
+ float overlap rules
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..8878b8b88 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1456,12 +1456,14 @@ fn layout_bfc<T: ParsedFontTrait>(
+ 
+         // Position child (non-empty blocks only reach here)
+         //
++        // +spec:block-formatting-context:1dada5 - Normal flow boxes in BFC touch containing block edge
+         // CSS 2.2 § 9.4.1: "In a block formatting context, each box's left outer edge touches
+         // the left edge of the containing block (for right-to-left formatting, right edges touch).
+         // This is true even in the presence of floats (although a box's line boxes may shrink
+         // due to the floats), unless the box establishes a new block formatting context
+         // (in which case the box itself may become narrower due to the floats)."
+         //
++        // +spec:block-formatting-context:3d2811 - Float overlap with normal flow element borders
+         // CSS 2.2 § 9.5: "The border box of a table, a block-level replaced element, or an element
+         // in the normal flow that establishes a new block formatting context (such as an element
+         // with 'overflow' other than 'visible') must not overlap any floats in the same block
+-- 
+2.39.5 (Apple Git-154)
+

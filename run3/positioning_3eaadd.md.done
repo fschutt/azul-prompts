@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=31
+elapsed_secs=223
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:3eaadd`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Table height algorithm (§17.5.3) is already implemented — row heights from cell content, rowspan distribution, vertical-align with baseline fallback for sub/super/etc, and cell baseline from first line box or content edge bottom — annotated at `calculate_row_heights`.

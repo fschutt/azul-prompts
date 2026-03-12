@@ -1,0 +1,26 @@
+From c072e84a278ed6a8ae08e9a02b321aa0ce1038c2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:08:29 +0100
+Subject: [PATCH] spec(font-metrics): annotate initial-letter cap-height sizing
+ formula
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..ea52ce54e 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1214,6 +1214,7 @@ pub enum WordBreak {
+ }
+ 
+ // initial-letter
++// +spec:font-metrics:1e5325 - drop initial cap-height = (N-1)*line_height + surrounding cap-height
+ #[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
+ pub struct InitialLetter {
+     /// How many lines tall the initial letter should be.
+-- 
+2.39.5 (Apple Git-154)
+

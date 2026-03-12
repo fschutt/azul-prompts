@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=8
+elapsed_secs=141
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:5246c0`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: The cyclic percentage resolution (falling back to intrinsic size when a percentage would create a dependency on the box's own intrinsic contribution) is already implemented at `sizing.rs:996`; added spec marker comment.

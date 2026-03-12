@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=156
+
+--- AGENT OUTPUT ---
+- **TAG**: `margin-collapsing:2476d8`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The code at line 943 already correctly prevents margin collapsing across independent formatting context boundaries by checking `establishes_new_bfc()` and using it to block parent-child margin collapse; added spec marker comment.

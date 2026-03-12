@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=18
+elapsed_secs=99
+
+--- AGENT OUTPUT ---
+**floats:a29f70** — `ANNOTATED` — `layout/src/solver3/fc.rs` — BFC roots, tables, and block-level replaced elements already avoid overlapping float margin boxes, with clearing logic when insufficient space.
+
+**floats:7f417a** — `ANNOTATED` — `layout/src/solver3/fc.rs` — The `clearance_offset` function already implements the `clear` property to prevent content flowing next to floats.

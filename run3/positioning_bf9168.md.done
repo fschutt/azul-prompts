@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=25
+elapsed_secs=144
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:bf9168`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The inset properties (`top`/`right`/`bottom`/`left`) already correctly control positioned box placement via `resolve_position_offsets`; added spec marker comment.

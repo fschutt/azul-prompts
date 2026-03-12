@@ -1,0 +1,16 @@
+action=COMPLETED
+patches=0
+slot=28
+elapsed_secs=78
+
+--- AGENT OUTPUT ---
+The spec paragraph states:
+
+> "The UA may additionally include the margin areas of other boxes for which the box establishes a containing block; however, the conditions under which such margin areas are included is **undefined in this level**. This needs further testing and investigation; is therefore **deferred in this draft**."
+
+This paragraph explicitly says the behavior is undefined and deferred. It's a non-normative note about scrollable overflow margin inclusion — there's no requirement to implement anything here.
+
+**TAG**: `box-model:ad407d`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: The spec paragraph explicitly states this behavior is "undefined in this level" and "deferred in this draft," so there is no normative requirement to implement.

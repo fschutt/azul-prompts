@@ -1,0 +1,26 @@
+From 40673916c65d9f0081f0ff3eba66b518f1d2b485 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:41:04 +0100
+Subject: [PATCH] spec(positioning): annotate abspos layout after containing
+ block sizing
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..316b2ce86 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -122,6 +122,7 @@ fn resolve_position_offsets(
+ 
+ /// After the main layout pass, this function iterates through the tree and correctly
+ /// calculates the final positions of out-of-flow elements (`absolute`, `fixed`).
++// +spec:positioning:c37c1b - abspos boxes laid out in containing block after its final size is determined
+ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     tree: &mut LayoutTree,
+-- 
+2.39.5 (Apple Git-154)
+

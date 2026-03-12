@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=41
+elapsed_secs=144
+
+--- AGENT OUTPUT ---
+- **TAG**: `stacking-contexts:887766`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/display_list.rs`
+- **DESCRIPTION**: Stacking context tree construction, z-index sorting, and CSS2 §9.9 painting order are already correctly implemented; added spec marker at the entry point.

@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=44
+elapsed_secs=192
+
+--- AGENT OUTPUT ---
+**box-model:e7d0a3** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Separated borders model (border-spacing, empty-cells, collapsing borders) already implemented in `layout_table_fc` at line 3985.
+
+**box-model:72b495** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Table row height calculation (max of cell heights, baseline alignment, rowspan distribution) already implemented in `calculate_row_heights` at line 4981.
+
+**box-model:b64fa0** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Cell baseline computation (first in-flow line box or bottom of content edge) already implemented in `compute_cell_baseline` at line 4942.

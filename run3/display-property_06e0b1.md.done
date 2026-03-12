@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=27
+elapsed_secs=171
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:06e0b1`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: The `is_replaced` logic already correctly treats only `Image` and virtual views as replaced, matching the spec note that form controls (except `<input type=image>`) are non-replaced.

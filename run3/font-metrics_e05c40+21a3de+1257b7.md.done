@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=29
+elapsed_secs=180
+
+--- AGENT OUTPUT ---
+**font-metrics:e05c40** — `ANNOTATED` — `layout/src/text3/cache.rs` — Editorial question about naming; font metric extraction exists in `LayoutFontMetrics::from_font_metrics`.
+
+**font-metrics:21a3de** — `ANNOTATED` — `layout/src/text3/cache.rs` — Em-over/em-under normalization is for `line-fit-edge` (not yet implemented); the underlying ascent/descent extraction is correctly implemented.
+
+**font-metrics:1257b7** — `ANNOTATED` — `layout/src/text3/cache.rs` — Non-normative note about text-edge values; the font ascent/descent metrics that "make sure the text fits" are correctly extracted.

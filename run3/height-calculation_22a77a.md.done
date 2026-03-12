@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=18
+elapsed_secs=188
+
+--- AGENT OUTPUT ---
+- **TAG**: `height-calculation:22a77a`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Annotated `apply_height_constraints` where percentage min/max-height is resolved against the containing block; the code correctly defaults percentage min-height to `0` and max-height to `none` when resolution fails, but doesn't yet distinguish explicit vs content-dependent containing block height (a known limitation requiring architectural changes to thread that information through).

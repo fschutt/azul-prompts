@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=32
+elapsed_secs=148
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-formatting-context:686f8b`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The vertical-align property is already fully implemented with all CSS 2.2 values (baseline, top, middle, bottom, sub, super, text-top, text-bottom, percentage, length) mapped from `StyleVerticalAlign` to the inline layout engine; added spec marker at the primary conversion site in fc.rs:2861.

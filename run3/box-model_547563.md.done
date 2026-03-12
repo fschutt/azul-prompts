@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=146
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:547563`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The visibility property behavior (collapse for tables, hidden elsewhere) is already implemented in `is_visibility_collapsed()` and used for table row/column handling; added spec marker comment.

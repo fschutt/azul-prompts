@@ -1,0 +1,26 @@
+From d776085177e3e3874f4f32624dfcb5e6801ca562 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:10:07 +0100
+Subject: [PATCH] spec(inline-formatting-context): annotate vertical-align
+ super handling
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..5f4edc557 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2870,6 +2870,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         StyleVerticalAlign::Middle => text3::cache::VerticalAlign::Middle,
+         StyleVerticalAlign::Bottom => text3::cache::VerticalAlign::Bottom,
+         StyleVerticalAlign::Sub => text3::cache::VerticalAlign::Sub,
++        // +spec:inline-formatting-context:fe563c - vertical-align:super shifts child to superscript position
+         StyleVerticalAlign::Superscript => text3::cache::VerticalAlign::Super,
+         StyleVerticalAlign::TextTop => text3::cache::VerticalAlign::TextTop,
+         StyleVerticalAlign::TextBottom => text3::cache::VerticalAlign::TextBottom,
+-- 
+2.39.5 (Apple Git-154)
+

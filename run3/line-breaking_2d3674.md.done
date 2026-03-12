@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=32
+elapsed_secs=121
+
+--- AGENT OUTPUT ---
+- **TAG**: `line-breaking:2d3674`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/knuth_plass.rs`
+- **DESCRIPTION**: The code at lines 137-149 already correctly treats U+002D and U+2010 as soft wrap opportunities (penalty=0, no hyphen glyph inserted), matching the spec's distinction that these are not hyphenation opportunities.

@@ -1,0 +1,31 @@
+From c2723928d35e55751ced803d10a23dc704a0b1fc Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:00:59 +0100
+Subject: [PATCH] spec(box-model): annotate line-fit-edge and text-box-trim
+ spec paragraphs
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..092701cbc 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -661,10 +661,12 @@ pub struct CursorBoundsError {
+ /// ## \u00a7 5 Line Spacing (line-height property)
+ /// - `line_height`: \u2705 Implemented
+ /// - \u274c MISSING: line-fit-edge for controlling which edges contribute to line height
++/// +spec:box-model:51342f - inline box margins/borders/padding do not affect line box height (default leading mode)
+ ///
+ /// ## \u00a7 6 Trimming Leading (text-box-trim)
+ /// - \u274c NOT IMPLEMENTED: text-box-trim property
+ /// - \u274c NOT IMPLEMENTED: text-box-edge property
++/// +spec:box-model:c09331 - text-box-trim trims block container first/last line to font metrics
+ ///
+ /// ## CSS Text Module Level 3
+ /// - `text_indent`: \u2705 First line indentation
+-- 
+2.39.5 (Apple Git-154)
+

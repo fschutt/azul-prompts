@@ -1,0 +1,26 @@
+From 3b348bf2bbe8e7eec801eac252b7f88193272843 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 11 Mar 2026 13:36:12 +0100
+Subject: [PATCH] spec(positioning): annotate relative positioning left/right
+ offset rules
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..fc5e5cf6e 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -552,6 +552,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+             delta_y = -bottom;
+         }
+ 
++        // +spec:positioning:1732e8 - left/right for relatively positioned elements determined by 9.4.3 rules
+         // Spec: "If the 'direction' property of the containing block is 'ltr', the value of 'left' wins"
+         // Get the direction of the containing block (parent), not the element itself
+         use azul_css::props::style::StyleDirection;
+-- 
+2.39.5 (Apple Git-154)
+

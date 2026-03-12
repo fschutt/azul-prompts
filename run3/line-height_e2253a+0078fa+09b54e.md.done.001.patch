@@ -1,0 +1,42 @@
+From 018b12f8036fd2f5f688c6b272eead19df202f39 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:12:08 +0100
+Subject: [PATCH] spec(line-height): annotate half-leading, strut, and
+ vertical-align implementations
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..912034697 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6173,6 +6173,7 @@ pub fn get_item_vertical_metrics(item: &ShapedItem, constraints: &UnifiedConstra
+     match item {
+         ShapedItem::Cluster(c) => {
+             if c.glyphs.is_empty() {
++                // +spec:line-height:0078fa - strut: zero-width inline box with element's font/line-height
+                 // §10.8.1 strut: if inline box contains no glyphs, it is considered to
+                 // contain a strut with A and D of the element's first available font.
+                 // Half-leading: L = line-height - (A + D), A' = A + L/2, D' = D + L/2
+@@ -6180,6 +6181,7 @@ pub fn get_item_vertical_metrics(item: &ShapedItem, constraints: &UnifiedConstra
+                 let half_leading = (c.style.line_height - ad) / 2.0;
+                 return (constraints.strut_ascent + half_leading, constraints.strut_descent + half_leading);
+             }
++            // +spec:line-height:0078fa - half-leading: L = line-height - (A+D), distributed equally above/below
+             // §10.8.1: for each glyph determine A, D from font metrics,
+             // then L = line-height - (A + D), and adjust: A' = A + L/2, D' = D + L/2.
+             // Note: L may be negative.
+@@ -7346,6 +7348,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+         // to the global `constraints.vertical_align` from the containing block.
+         //
+         // Reference: https://www.w3.org/TR/css-inline-3/#baseline-alignment
++        // +spec:line-height:e2253a - vertical-align positioning within line boxes
+         for item in justified_segment_items {
+             let (item_ascent, item_descent) = get_item_vertical_metrics(&item, constraints);
+             // Use per-item alignment if available, otherwise fall back to global
+-- 
+2.39.5 (Apple Git-154)
+

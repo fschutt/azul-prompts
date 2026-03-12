@@ -1,0 +1,25 @@
+From 38185fdb434ba707353f215e0c20357d3b4ac3e7 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:36:00 +0100
+Subject: [PATCH] spec(floats): annotate BFC/replaced element float avoidance
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..481b1c422 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1462,6 +1462,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         // due to the floats), unless the box establishes a new block formatting context
+         // (in which case the box itself may become narrower due to the floats)."
+         //
++        // +spec:floats:5214a6 - BFC/replaced/table border box must not overlap float margin boxes; shrink or clear below
+         // CSS 2.2 § 9.5: "The border box of a table, a block-level replaced element, or an element
+         // in the normal flow that establishes a new block formatting context (such as an element
+         // with 'overflow' other than 'visible') must not overlap any floats in the same block
+-- 
+2.39.5 (Apple Git-154)
+

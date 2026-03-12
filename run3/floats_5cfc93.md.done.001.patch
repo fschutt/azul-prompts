@@ -1,0 +1,25 @@
+From a5f12c104fbe333f510e9e75b1521e45dbeb9e10 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:35:40 +0100
+Subject: [PATCH] spec(floats): annotate float:right positioning
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..0e5a1c523 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -6577,6 +6577,7 @@ fn position_floated_child(
+             // It fits! Determine the final position and add it to the context.
+             let final_cross_pos = match float_type {
+                 LayoutFloat::Left => available_cross_start,
++                // +spec:floats:5cfc93 - float:right positions box at cross-end, content flows on left
+                 LayoutFloat::Right => available_cross_end - child_cross_size,
+                 LayoutFloat::None => unreachable!(),
+             };
+-- 
+2.39.5 (Apple Git-154)
+

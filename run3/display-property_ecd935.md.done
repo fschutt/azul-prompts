@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=46
+elapsed_secs=153
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:ecd935`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The `reorder_logical_items` function already implements the spec requirement that inline boxes (including anonymous ones) are split and reordered for uniform bidi directional flow, using the `unicode_bidi` crate's UAX #9 algorithm.

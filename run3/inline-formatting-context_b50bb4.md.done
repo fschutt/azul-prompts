@@ -1,0 +1,10 @@
+action=FIXED
+patches=1
+slot=22
+elapsed_secs=229
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-formatting-context:b50bb4`
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Fixed missing overflow!=visible check for inline-block baseline (spec says use bottom margin edge when overflow is not visible), and added spec marker comments at the vertical-align positioning logic which was already correctly implementing all alignment values (baseline, middle, sub, super, text-top, text-bottom, top, bottom, percentage, length).

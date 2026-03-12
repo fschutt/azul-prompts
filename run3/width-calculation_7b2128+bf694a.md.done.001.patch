@@ -1,0 +1,27 @@
+From 5514387db3c1bf53d7c98a61c27e4ea5fd4b1c95 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:57:16 +0100
+Subject: [PATCH] spec(width-calculation): annotate sizing values
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..c5c7b9c8f 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1379,6 +1379,8 @@ pub fn calculate_used_size_for_node(
+         }
+         LayoutWidth::MinContent => intrinsic.min_content_width,
+         LayoutWidth::MaxContent => intrinsic.max_content_width,
++        // +spec:width-calculation:7b2128 - fit-content formula and non-negative inner size flooring (css-sizing-3 §3.2)
++        // +spec:width-calculation:bf694a - min-content, max-content, fit-content() sizing values
+         // css-sizing-3 §3.2: fit-content(<length-percentage>) = min(max-content, max(min-content, <length-percentage>))
+         LayoutWidth::FitContent(px) => {
+             use azul_css::props::basic::pixel::DEFAULT_FONT_SIZE;
+-- 
+2.39.5 (Apple Git-154)
+

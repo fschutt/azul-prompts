@@ -1,0 +1,26 @@
+From ddcc0ef5fb44cf3b4eaeef84219649384e074a45 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:34:58 +0100
+Subject: [PATCH] spec(display-property): annotate layout-internal box
+ blockification
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..421759870 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2217,6 +2217,7 @@ pub fn blockify_display(display: LayoutDisplay) -> LayoutDisplay {
+     }
+ }
+ 
++// +spec:display-property:e4a8b7 - layout-internal boxes blockified to flow (block container)
+ /// CSS Flexbox §3: flex items with table-internal display values
+ /// (table-cell, table-row, table-row-group, table-header-group, table-footer-group,
+ /// table-column, table-column-group, table-caption) are blockified to display:block
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,10 @@
+action=COMPLETED
+patches=0
+slot=22
+elapsed_secs=53
+
+--- AGENT OUTPUT ---
+**TAG**: `display-contents:cedb19`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is spec metadata (title, copyright, status, TOC) with no normative requirements to implement.

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=34
+elapsed_secs=159
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-formatting-context:135be2`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The `hanging-punctuation` property is already implemented — `is_hanging_punctuation()` checks for punctuation marks and the `hanging_punctuation` field in `UnifiedConstraints` controls whether they hang outside the line box; added marker comment at the primary implementation site.

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=45
+elapsed_secs=96
+
+--- AGENT OUTPUT ---
+- **TAG**: `height-calculation:33dce8`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The "if top is auto, height and bottom are not auto, solve for top" rule is correctly implemented at line 306 in the absolute positioning height resolution logic.

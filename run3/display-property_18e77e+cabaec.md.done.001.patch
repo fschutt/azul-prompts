@@ -1,0 +1,34 @@
+From d41dd431ec97fee434cc0973fcf3df80a03afe4c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:27:43 +0100
+Subject: [PATCH] spec(display-property): annotate display outer-type defaults
+ and CSSOM serialization
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/layout/display.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/css/src/props/layout/display.rs b/css/src/props/layout/display.rs
+index 9600b8bad..cfdd36ead 100644
+--- a/css/src/props/layout/display.rs
++++ b/css/src/props/layout/display.rs
+@@ -69,6 +69,7 @@ impl LayoutDisplay {
+         matches!(self, LayoutDisplay::Table | LayoutDisplay::InlineTable)
+     }
+ 
++    // +spec:display-property:18e77e - inner-only display keywords (flex, grid, table, flow-root) are not inline-level, defaulting outer display to block
+     pub fn is_inline_level(&self) -> bool {
+         matches!(
+             self,
+@@ -81,6 +82,7 @@ impl LayoutDisplay {
+     }
+ }
+ 
++// +spec:display-property:cabaec - serialization uses short display keywords per CSSOM precedence rules
+ impl PrintAsCssValue for LayoutDisplay {
+     fn print_as_css_value(&self) -> String {
+         String::from(match self {
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,10 @@
+action=IMPLEMENTED
+patches=1
+slot=2
+elapsed_secs=275
+
+--- AGENT OUTPUT ---
+**TAG**: `overflow:8935f0`
+**ACTION**: `IMPLEMENTED`
+**FILES**: `layout/src/solver3/getters.rs`
+**DESCRIPTION**: Added `resolve_overflow_pair()` function that normalizes overflow-x/overflow-y per CSS Overflow 3 § 3.1 — when one axis is neither `visible` nor `clip`, the other axis's `visible` computes to `auto` and `clip` computes to `hidden`. The replaced-element sub-rule (hidden → clip on replaced elements) is not wired in since the codebase doesn't yet distinguish replaced vs non-replaced elements at overflow resolution time.

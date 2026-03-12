@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=17
+elapsed_secs=57
+
+--- AGENT OUTPUT ---
+The spec paragraph describes the CSS `order` property, which is used in flex and grid formatting contexts to rearrange visual order of boxes. The paragraph explicitly states: "In some formatting contexts, the order property can be used to rearrange the order of boxes."
+
+The `order` property only applies to flex and grid contexts, which are handled entirely by Taffy in this codebase.
+
+**TAG**: `display-property:1aa9b5`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: The `order` property only applies to flex/grid formatting contexts, which are handled by the Taffy library — no changes needed in our layout solver.

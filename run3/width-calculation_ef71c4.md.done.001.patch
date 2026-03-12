@@ -1,0 +1,26 @@
+From b1dc9b1de896a1907012b162840ebbfb26d8316b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:59:55 +0100
+Subject: [PATCH] spec(width-calculation): annotate replaced element auto
+ width/height constraint handling
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..7fa46a0ea 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1471,6 +1471,7 @@ pub fn calculate_used_size_for_node(
+         && intrinsic.preferred_height.unwrap_or(0.0) > 0.0;
+ 
+     let (constrained_width, constrained_height) = if has_intrinsic_ratio {
++        // +spec:width-calculation:ef71c4 - replaced elements with both width/height auto use constraint violation table
+         // Replaced element with intrinsic ratio: use §10.4 constraint violation table
+         apply_constraint_violation_table(
+             styled_dom,
+-- 
+2.39.5 (Apple Git-154)
+

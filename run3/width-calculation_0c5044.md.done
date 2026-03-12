@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=36
+elapsed_secs=138
+
+--- AGENT OUTPUT ---
+- **TAG**: `width-calculation:0c5044`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Auto margin centering already uses logical coordinates (`cross(writing_mode)`), correctly handling vertical writing modes where auto `margin-top`/`margin-bottom` center the element vertically as the spec describes.

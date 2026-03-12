@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=25
+elapsed_secs=149
+
+--- AGENT OUTPUT ---
+- **TAG**: `floats:17a63f`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Float left/right already correctly maps to line-left/line-right via the logical coordinate system (main/cross axes with writing mode), so added a spec marker at the primary dispatch site.

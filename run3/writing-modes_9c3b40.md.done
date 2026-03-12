@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=46
+elapsed_secs=200
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:9c3b40`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The abspos auto-margin logic at line 390 already correctly resolves start margin to 0 and gives remaining space to end margin when negative, respecting LTR/RTL direction per the spec.

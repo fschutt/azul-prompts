@@ -1,0 +1,26 @@
+From fc6994ec9fd87718e00ec8c508cbf5edc449b5dc Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:02:38 +0100
+Subject: [PATCH] spec(display-contents): annotate E.2 painting order
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..c8dfa0e64 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -1926,6 +1926,7 @@ where
+         // 2. Push clips and scroll frames AFTER painting background
+         let did_push_clip_or_scroll = self.push_node_clips(builder, context.node_index, node)?;
+ 
++        // +spec:display-contents:434de8 - E.2 painting order: negative z-index, in-flow, z-index 0/auto, positive z-index
+         // 3. Paint child stacking contexts with negative z-indices.
+         let mut negative_z_children: Vec<_> = context
+             .child_contexts
+-- 
+2.39.5 (Apple Git-154)
+

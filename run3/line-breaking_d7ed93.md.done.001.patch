@@ -1,0 +1,26 @@
+From 6bcae70e47be31d19d598ecf8524a638dbb1ee8c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:24:26 +0100
+Subject: [PATCH] spec(line-breaking): annotate language-specific hyphenation
+ rule application
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..87768d442 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6907,6 +6907,7 @@ pub fn find_all_hyphenation_breaks<T: ParsedFontTrait>(
+         word_string.push_str(&cluster.text);
+     }
+ 
++    // +spec:line-breaking:d7ed93 - language-specific hyphenation rules apply to both auto and explicit (soft hyphen) opportunities
+     // --- 2. Get hyphenation opportunities ---
+     let opportunities = hyphenator.hyphenate(&word_string);
+     if opportunities.breaks.is_empty() {
+-- 
+2.39.5 (Apple Git-154)
+

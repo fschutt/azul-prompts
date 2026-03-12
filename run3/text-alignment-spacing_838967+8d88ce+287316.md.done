@@ -1,0 +1,13 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=296
+
+--- AGENT OUTPUT ---
+**Summary:**
+
+- **text-alignment-spacing:838967** — `ANNOTATED` — `layout/src/solver3/fc.rs` — Text-align values (start/end/left/right/center/justify) are correctly mapped from CSS to the text3 layout engine at the IFC constraint setup site.
+
+- **text-alignment-spacing:8d88ce** — `ANNOTATED` — `layout/src/text3/cache.rs` — `resolve_effective_alignment` correctly implements text-align-last: auto+justify falls back to start on last line/forced break, otherwise uses text-align-last value.
+
+- **text-alignment-spacing:287316** — `ANNOTATED` — `layout/src/text3/cache.rs` — Alignment offset calculation handles center/right/left correctly within line segments; when content overflows (remaining_space negative or indefinite width), alignment offset is 0 (start-aligned), matching the spec's overflow behavior.

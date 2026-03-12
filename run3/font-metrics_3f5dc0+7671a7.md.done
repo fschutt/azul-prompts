@@ -1,0 +1,9 @@
+action=IMPLEMENTED
+patches=1
+slot=35
+elapsed_secs=429
+
+--- AGENT OUTPUT ---
+**font-metrics:3f5dc0** — `ANNOTATED` — `layout/src/text3/glyphs.rs` — Default `leading` value behavior (ascent/descent + half-leading) already implemented in `LineBoxMetrics::add_item`.
+
+**font-metrics:7671a7** — `IMPLEMENTED` — `layout/src/text3/cache.rs`, `layout/src/text3/default.rs`, `layout/src/solver3/fc.rs` — Added x_height/cap_height to LayoutFontMetrics with OS/2 font table values and spec fallbacks (0.5em / 0.66em), fixed vertical-align middle to use real x-height via strut_x_height.

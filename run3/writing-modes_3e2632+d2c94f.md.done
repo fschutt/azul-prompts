@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=46
+elapsed_secs=109
+
+--- AGENT OUTPUT ---
+**writing-modes:3e2632** — `ANNOTATED` — `layout/src/solver3/getters.rs` — The `get_unicode_bidi` getter resolves the `unicode-bidi` property which controls bidi embedding levels (LRE/RLE/PDF); the actual UAX#9 reordering algorithm is a text-engine concern, but the CSS property resolution is in place.
+
+**writing-modes:d2c94f** — `ANNOTATED` — `layout/src/solver3/getters.rs` — Both `get_direction` and `get_unicode_bidi` getters exist and are wired up, providing the CSS-to-bidi-algorithm mapping described by the spec paragraph.

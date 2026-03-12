@@ -1,0 +1,16 @@
+action=COMPLETED
+patches=0
+slot=13
+elapsed_secs=55
+
+--- AGENT OUTPUT ---
+The spec paragraph is:
+
+> **Note**: User agents might print invisible content in other ways. See CSS Paged Media 3 § 3.2 Content outside the page box.
+
+This is a non-normative note about how user agents may handle printing of invisible/overflowed content in paged media. It describes optional UA behavior for printing, not a layout requirement.
+
+**TAG**: `overflow:1e301f`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is a non-normative note about optional UA printing behavior for content outside the page box — no layout implementation required.

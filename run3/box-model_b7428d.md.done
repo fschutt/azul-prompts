@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=30
+elapsed_secs=203
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:b7428d`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Empty inline boxes already correctly contribute margins, padding, borders, and line-height via `InlineShape` insertion at `fc.rs:6331`; added spec marker comment.

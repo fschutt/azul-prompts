@@ -1,0 +1,44 @@
+From c5e4cba563fcd87230e54edb6739246ced090547 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:04:01 +0100
+Subject: [PATCH] spec(display-contents): fix overflowing line boxes to be
+ start-aligned
+
+When inline contents overflow a line box, the spec requires them to be
+start-aligned so overflow goes off the end edge. Previously, center and
+right-aligned text with negative remaining_space would shift content
+before the line box start. Now clamps to 0 offset when remaining_space
+is negative.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/knuth_plass.rs | 13 +++++++++----
+ 1 file changed, 9 insertions(+), 4 deletions(-)
+
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index c3263d417..4b0a3dd9e 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -508,10 +508,15 @@ fn position_lines_from_breaks(
+             (other, _) => other,
+         };
+ 
+-        let mut main_axis_pen = match physical_align {
+-            TextAlign::Center => remaining_space / 2.0,
+-            TextAlign::Right => remaining_space,
+-            _ => 0.0,
++        // +spec:display-contents:5a1b30 - overflowing lines are start-aligned (overflow off end edge)
++        let mut main_axis_pen = if remaining_space < 0.0 {
++            0.0
++        } else {
++            match physical_align {
++                TextAlign::Center => remaining_space / 2.0,
++                TextAlign::Right => remaining_space,
++                _ => 0.0,
++            }
+         };
+ 
+         if constraints.text_indent != 0.0 {
+-- 
+2.39.5 (Apple Git-154)
+

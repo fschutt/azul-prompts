@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=28
+elapsed_secs=132
+
+--- AGENT OUTPUT ---
+- **TAG**: `height-calculation:03c071`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The "none auto" case for absolutely positioned non-replaced elements (equal auto margins, single auto margin solve, over-constrained bottom ignore) is already correctly implemented at line 278; added spec marker comment.

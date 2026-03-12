@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=129
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-formatting-context:440ca9`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Table border model properties (border-collapse, border-spacing, visibility:collapse, text-align in cells) are already fully implemented in `TableLayoutContext`; added marker comment.

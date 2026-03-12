@@ -1,0 +1,26 @@
+From d2eb0a5c639bd392570056519bb8cc53d8c0e435 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:01:29 +0100
+Subject: [PATCH] spec(containing-block): annotate collapsing border model
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..5d48f4ab7 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3909,6 +3909,7 @@ pub fn layout_table_fc<T: ParsedFontTrait>(
+     let table_layout = get_table_layout_property(ctx, &table_node);
+     table_ctx.use_fixed_layout = matches!(table_layout, LayoutTableLayout::Fixed);
+ 
++    // +spec:containing-block:cc1453 - collapsing border model: border-collapse property drives table border handling
+     // Read border properties
+     table_ctx.border_collapse = get_border_collapse_property(ctx, &table_node);
+     table_ctx.border_spacing = get_border_spacing_property(ctx, &table_node);
+-- 
+2.39.5 (Apple Git-154)
+

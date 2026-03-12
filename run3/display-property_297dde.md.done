@@ -1,0 +1,10 @@
+action=COMPLETED
+patches=0
+slot=29
+elapsed_secs=56
+
+--- AGENT OUTPUT ---
+**TAG**: `display-property:297dde`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is spec metadata (title, editors, copyright, abstract, status) with no normative requirements to implement.

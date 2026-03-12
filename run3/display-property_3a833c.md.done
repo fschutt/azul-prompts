@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=15
+elapsed_secs=156
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:3a833c`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Letter-spacing is already correctly applied only after text clusters, not between atomic inlines (Object/CombinedBlock items), so consecutive atomic inlines are implicitly treated as a single typographic character unit per the spec.

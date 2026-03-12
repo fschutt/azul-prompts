@@ -1,0 +1,25 @@
+From e1188a1cfebeb9a6187e64d28e3831808c9ebd62 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 11 Mar 2026 13:36:39 +0100
+Subject: [PATCH] spec(positioning): annotate abs replaced width positioning
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..4255fb76e 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -330,6 +330,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                 final_pos.y = static_pos.y;
+             }
+ 
++            // +spec:positioning:3be194 - position abs replaced element after establishing width
+             // Constraint: left + margin-left + border-left + padding-left + width +
+             //   padding-right + border-right + margin-right + right = CB width
+             // Since element_size.width is border-box (border + padding + content),
+-- 
+2.39.5 (Apple Git-154)
+

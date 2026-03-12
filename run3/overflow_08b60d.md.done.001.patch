@@ -1,0 +1,27 @@
+From 774a7b1c55be4c2cee6a9b0f09742f59e2ec704e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:10:45 +0100
+Subject: [PATCH] spec(overflow): annotate non-interactive media scrollbar
+ handling
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/cache.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/cache.rs b/layout/src/solver3/cache.rs
+index 686173aa9..919921f12 100644
+--- a/layout/src/solver3/cache.rs
++++ b/layout/src/solver3/cache.rs
+@@ -1175,7 +1175,7 @@ pub fn compute_scrollbar_info_core<T: ParsedFontTrait>(
+     content_size: LogicalSize,
+     container_size: LogicalSize,
+ ) -> ScrollbarRequirements {
+-    // Skip scrollbar handling for paged media (PDF)
++    // +spec:overflow:08b60d - non-interactive media: UA may show scroll indicators but we skip them for print
+     if ctx.fragmentation_context.is_some() {
+         return ScrollbarRequirements::default();
+     }
+-- 
+2.39.5 (Apple Git-154)
+

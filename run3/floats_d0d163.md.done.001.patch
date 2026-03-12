@@ -1,0 +1,25 @@
+From 231cbe9ed360c47a786017b7ae4e7b185bd028e5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:16:02 +0100
+Subject: [PATCH] spec(floats): annotate clear-on-floats constraint #10
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..6e99d4b6b 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -995,6 +995,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+                 let child_node = tree.get(child_index).ok_or(LayoutError::InvalidTree)?;
+                 let float_margin = &child_node.box_props.margin;
+ 
++                // +spec:floats:d0d163 - clear on floats adds constraint #10: float top below cleared floats' bottom
+                 let float_clear = get_clear_property(ctx.styled_dom, Some(node_id));
+                 let float_y = if float_clear != LayoutClear::None {
+                     float_context.clearance_offset(float_clear, main_pen + last_margin_bottom, writing_mode)
+-- 
+2.39.5 (Apple Git-154)
+

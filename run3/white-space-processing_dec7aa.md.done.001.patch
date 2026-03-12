@@ -1,0 +1,25 @@
+From b0e9ef2acc857c026bb576d55e8fa291d883e401 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:55:32 +0100
+Subject: [PATCH] spec(white-space-processing): annotate preserved white space
+ definition
+
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..5a8931cd4 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1170,6 +1170,7 @@ pub enum Hyphens {
+     Auto,
+ }
+ 
++// +spec:white-space-processing:dec7aa - White space not removed/collapsed is "preserved white space"
+ #[derive(Debug, Clone, Copy, PartialEq, Hash, Eq, PartialOrd, Ord, Default)]
+ pub enum WhiteSpaceMode {
+     #[default]
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=24
+elapsed_secs=67
+
+--- AGENT OUTPUT ---
+This paragraph is a historical compatibility note: it says old CSS1/CSS2 UAs *may* implement an alternative border model for inlines containing blocks, but explicitly states "This does not apply to UAs developed after this specification was released." Since azul is a new UA, this paragraph simply says "don't use the alternative model" — which is the default behavior (we don't implement it).
+
+There's no code to annotate or implement — this is purely a backward-compatibility exemption for legacy UAs.
+
+**TAG**: `box-model:dc65ce`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: Historical compatibility note for legacy CSS1/CSS2 UAs only; explicitly does not apply to new user agents like azul.

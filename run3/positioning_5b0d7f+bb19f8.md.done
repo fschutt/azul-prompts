@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=37
+elapsed_secs=115
+
+--- AGENT OUTPUT ---
+**positioning:5b0d7f** — `ANNOTATED` — `layout/src/solver3/positioning.rs` — Relative positioning correctly offsets elements after normal flow; following boxes unaffected per spec.
+
+**positioning:bb19f8** — `ANNOTATED` — `layout/src/solver3/positioning.rs` — Absolute/fixed positioning correctly removes elements from flow, positions relative to containing block (absolute) or viewport (fixed).

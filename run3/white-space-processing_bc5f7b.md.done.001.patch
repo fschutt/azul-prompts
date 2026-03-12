@@ -1,0 +1,31 @@
+From 476d04705ccf1eb57a09ef0659985d24a7163061 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:55:04 +0100
+Subject: [PATCH] spec(white-space-processing): annotate line-break +
+ break-spaces interaction
+
+Add spec marker for white-space-processing:bc5f7b at the line-break
+property mapping in fc.rs, where the break-spaces behavior (allowing
+breaks before the first space of a sequence) is documented and wired
+through to the text layout engine.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..32b6eda6b 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3172,6 +3172,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             StyleWordBreak::BreakAll => text3::cache::WordBreak::BreakAll,
+             StyleWordBreak::KeepAll => text3::cache::WordBreak::KeepAll,
+         },
++        // +spec:white-space-processing:bc5f7b - line-break with break-spaces allows breaking before first space
+         // CSS Text Level 3 §5.3: The line-break property affects preserved white space behavior:
+         // - normal/pre-line: preserved white space at end/start of line is discarded
+         // - nowrap/pre: wrapping is forbidden altogether
+-- 
+2.39.5 (Apple Git-154)
+

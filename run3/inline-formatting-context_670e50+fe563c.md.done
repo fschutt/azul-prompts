@@ -1,0 +1,15 @@
+action=ANNOTATED
+patches=1
+slot=9
+elapsed_secs=168
+
+--- AGENT OUTPUT ---
+**TAG**: `inline-formatting-context:670e50`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: Editorial advice telling CSS authors to prefer `vertical-align` shorthand over `baseline-shift` longhand — no implementation requirement for user agents.
+
+**TAG**: `inline-formatting-context:fe563c`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/fc.rs`
+**DESCRIPTION**: `vertical-align: super` is already implemented — maps to `VerticalAlign::Super` and shifts upward by 0.4× line ascent in text3 line positioning.

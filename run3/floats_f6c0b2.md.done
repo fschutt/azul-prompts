@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=42
+elapsed_secs=119
+
+--- AGENT OUTPUT ---
+- **TAG**: `floats:f6c0b2`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Float processing is correctly gated to `layout_bfc` only; flex/grid contexts (handled by Taffy) inherently inhibit floating, matching the spec glossary note.

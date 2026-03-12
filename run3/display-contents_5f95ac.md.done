@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=10
+elapsed_secs=138
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-contents:5f95ac`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The text-indent percentage-as-0 for intrinsic sizing, `each-line`, and `hanging` keywords are all already correctly implemented; added spec marker at the primary site.

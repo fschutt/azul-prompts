@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=42
+elapsed_secs=148
+
+--- AGENT OUTPUT ---
+**TAG**: `width-calculation:be5eb1`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/sizing.rs`
+**DESCRIPTION**: The spec paragraph describes that auto height means infinite available block space — already implemented via content-based height resolution in `calculate_used_size_for_node` (line 1399), annotated with spec marker.

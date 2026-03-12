@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=46
+elapsed_secs=76
+
+--- AGENT OUTPUT ---
+The spec paragraph is about the `direction` property's **used value** being influenced (rather than computed value) so that `rtl` inherits properly into descendants like contents of a horizontal inline-block. This is a note about CSS inheritance behavior of `direction` in the context of writing modes — it's not really about `display: contents` at all. It matched on the word "contents" referring to "the contents of a horizontal inline-block."
+
+This paragraph describes CSS inheritance behavior for the `direction` property, which is handled at the CSS cascade/inheritance level (computed style resolution), not in the layout solver. The azul layout engine reads already-resolved CSS values via getters — inheritance is handled upstream in the styled DOM.
+
+**TAG**: `display-contents:1ba669`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is a note about CSS `direction` inheritance semantics in writing modes contexts (mentioning "contents of a horizontal inline-block"), not about `display: contents`; the inheritance behavior it describes is handled by the CSS cascade/styled DOM resolution, not the layout solver.

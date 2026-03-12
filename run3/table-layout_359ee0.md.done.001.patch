@@ -1,0 +1,75 @@
+From 8bce74621367db266fbd7bf6aeb3bcf663dde9ea Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 11 Mar 2026 13:37:30 +0100
+Subject: [PATCH] spec(table-layout): fix inline-block blockification and add
+ missing inline-grid
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Fix: layout_tree::blockify_display mapped InlineBlock → FlowRoot, but
+CSS Display 3 §2.7 says "if an inline block box is blockified, it becomes
+a block box (losing its flow-root nature)". Changed to InlineBlock → Block.
+
+Fix: getters::blockify_display was missing the InlineGrid → Grid mapping.
+
++spec:table-layout:359ee0
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/getters.rs     | 2 ++
+ layout/src/solver3/layout_tree.rs | 8 ++++++--
+ 2 files changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/getters.rs b/layout/src/solver3/getters.rs
+index 4ed93a0bb..43140cdf8 100644
+--- a/layout/src/solver3/getters.rs
++++ b/layout/src/solver3/getters.rs
+@@ -2005,6 +2005,7 @@ pub fn get_display_property(
+     get_display_property_internal(styled_dom, id, node_state)
+ }
+ 
++// +spec:table-layout:359ee0 - blockification of display values (CSS Display 3 §2.7)
+ /// CSS Display Module Level 3: Blockification of display values.
+ ///
+ /// When an element is floated, absolutely positioned, or is the root element,
+@@ -2016,6 +2017,7 @@ pub fn blockify_display(raw_display: LayoutDisplay) -> LayoutDisplay {
+         LayoutDisplay::Inline => LayoutDisplay::Block,
+         LayoutDisplay::InlineBlock => LayoutDisplay::Block,
+         LayoutDisplay::InlineFlex => LayoutDisplay::Flex,
++        LayoutDisplay::InlineGrid => LayoutDisplay::Grid,
+         LayoutDisplay::InlineTable => LayoutDisplay::Table,
+         // Already block-level or internal table types are unchanged
+         other => other,
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..b15da6111 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2198,10 +2198,11 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+     get_display_property(styled_dom, Some(node_id)).unwrap_or(LayoutDisplay::Inline)
+ }
+ 
++// +spec:table-layout:359ee0 - blockification of inline-level display types (CSS Display 3 §2.7)
+ /// Blockify a display type per CSS Display 3 §2.7.
+ /// Inline-level display types become their block-level equivalents:
+ /// - `inline` → `block`
+-/// - `inline-block` → `flow-root`
++/// - `inline-block` → `block` (legacy: loses flow-root nature per §2.7)
+ /// - `inline-table` → `table`
+ /// - `inline-flex` → `flex`
+ /// - `inline-grid` → `grid`
+@@ -2209,7 +2210,10 @@ pub fn get_display_type(styled_dom: &StyledDom, node_id: NodeId) -> LayoutDispla
+ pub fn blockify_display(display: LayoutDisplay) -> LayoutDisplay {
+     match display {
+         LayoutDisplay::Inline => LayoutDisplay::Block,
+-        LayoutDisplay::InlineBlock => LayoutDisplay::FlowRoot,
++        // For legacy reasons, inline-block blockifies to block (not flow-root).
++        // CSS Display 3 §2.7: "if an inline block box (inline flow-root) is
++        // blockified, it becomes a block box (losing its flow-root nature)"
++        LayoutDisplay::InlineBlock => LayoutDisplay::Block,
+         LayoutDisplay::InlineTable => LayoutDisplay::Table,
+         LayoutDisplay::InlineFlex => LayoutDisplay::Flex,
+         LayoutDisplay::InlineGrid => LayoutDisplay::Grid,
+-- 
+2.39.5 (Apple Git-154)
+

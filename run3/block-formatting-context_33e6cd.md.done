@@ -1,0 +1,10 @@
+action=IMPLEMENTED
+patches=1
+slot=6
+elapsed_secs=293
+
+--- AGENT OUTPUT ---
+- **TAG**: `block-formatting-context:33e6cd`
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/fc.rs`, `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Added missing check that a block container with a different `writing-mode` than its parent establishes an independent BFC (CSS Writing Modes 4 § 3.2), to both `establishes_new_bfc()` and `establishes_new_block_formatting_context()`.

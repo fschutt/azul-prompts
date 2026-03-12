@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=315
+
+--- AGENT OUTPUT ---
+**TAG**: `overflow:8098ec`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/display_list.rs`
+**DESCRIPTION**: Overflow clipping/scrolling (§11.1.1) is correctly implemented — abs-pos elements whose containing block is outside the scroller are naturally unaffected via the containing block logic in `positioning.rs`; the legacy `clip` property (§11.1.2) is superseded by `clip-path` which already exists in the codebase.

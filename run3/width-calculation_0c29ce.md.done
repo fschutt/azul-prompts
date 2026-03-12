@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=18
+elapsed_secs=189
+
+--- AGENT OUTPUT ---
+- **TAG**: `width-calculation:0c29ce`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The six-rule dispatch for absolutely positioned non-replaced width (with auto margins set to 0) is already correctly implemented at positioning.rs:422-457; added spec marker.

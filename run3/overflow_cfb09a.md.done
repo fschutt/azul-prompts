@@ -1,0 +1,10 @@
+action=FIXED
+patches=1
+slot=26
+elapsed_secs=162
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:cfb09a`
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Sticky-positioned elements were being skipped in the relative positioning pass; now they receive the same offset treatment as relative elements, with a marker noting that scroll-clamping to the nearest scrollport happens at runtime.

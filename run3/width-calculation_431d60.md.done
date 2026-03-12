@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=13
+elapsed_secs=271
+
+--- AGENT OUTPUT ---
+- **TAG**: `width-calculation:431d60`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Both fixed table layout (column widths from first-row cells, equal distribution of remaining space) and automatic table layout (MCW/max-content measurement, proportional distribution) are already correctly implemented; added spec marker at the algorithm branching point.

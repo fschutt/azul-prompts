@@ -1,0 +1,21 @@
+action=COMPLETED
+patches=0
+slot=30
+elapsed_secs=112
+
+--- AGENT OUTPUT ---
+Both spec paragraphs are from CSS Inline Level 3 §3.2 "Baselines and Metrics" and describe named baseline types (ideographic-over, ideographic-under, central, hanging, math, text-over, text-under, em-over, cap-height, x-height, x-middle, etc.). These are definitional entries specifying what each named baseline corresponds to in font metrics (OpenType tags, TrueType AAT values).
+
+These baseline type definitions are only actionable when implementing the `dominant-baseline` and `alignment-baseline` CSS properties, which control which baseline is used for alignment. The codebase correctly uses alphabetic baseline alignment as the default (CSS2 behavior), which is the standard for Latin/Cyrillic/Greek text. The advanced named baselines (ideographic, hanging, math, etc.) are part of CSS Inline Level 3's extended baseline alignment model, not part of CSS2 height computation.
+
+The full spec link points to CSS2 §10 "Computing heights and margins", but the extracted paragraphs themselves are from CSS Inline 3 baseline definitions — these are reference material for a `dominant-baseline`/`alignment-baseline` feature, not height-calculation behavioral requirements.
+
+**`height-calculation:39155f`** — `NOT_APPLICABLE`
+These are baseline type definitions (ideographic, hanging, math, text-over/under, em-over) that would require implementing `dominant-baseline`/`alignment-baseline` CSS properties. The codebase correctly uses alphabetic baseline as default per CSS2.
+
+**`height-calculation:ab6302`** — `NOT_APPLICABLE`
+Same content (cap-height, x-height, x-middle, ideographic, hanging, math, text-over/under baseline definitions). Overlapping extract from the same spec section. Not actionable without `dominant-baseline`/`alignment-baseline` property support.
+
+**ACTION**: `NOT_APPLICABLE` for both paragraphs
+**FILES**: none
+**DESCRIPTION**: Both paragraphs define named baseline types from CSS Inline 3 §3.2 that only apply when `dominant-baseline`/`alignment-baseline` properties are implemented; the codebase correctly uses alphabetic baseline as the CSS2 default.

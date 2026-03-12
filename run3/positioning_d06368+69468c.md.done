@@ -1,0 +1,15 @@
+action=FIXED
+patches=1
+slot=11
+elapsed_secs=142
+
+--- AGENT OUTPUT ---
+**TAG**: `positioning:d06368`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/display_list.rs`
+**DESCRIPTION**: Stacking context logic already correctly handles relative/absolute with z-index:auto not forming stacking contexts while painting them in correct order; added marker comment.
+
+**TAG**: `positioning:69468c`
+**ACTION**: `FIXED`
+**FILES**: `layout/src/solver3/layout_tree.rs`
+**DESCRIPTION**: Fixed missing blockification for absolute/fixed positioned elements in `process_node` and added float-to-none coercion, matching CSS Position 3 §2 requirements (the independent formatting context part was already handled by `establishes_new_block_formatting_context`).

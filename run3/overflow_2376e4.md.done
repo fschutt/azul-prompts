@@ -1,0 +1,12 @@
+action=COMPLETED
+patches=0
+slot=4
+elapsed_secs=37
+
+--- AGENT OUTPUT ---
+The spec paragraph `overflow:2376e4` is from "Appendix C. Changes" and contains only conformance requirements, partial implementation guidance, and an index of defined terms. It has no implementable layout behavior.
+
+- **TAG**: `overflow:2376e4`
+- **ACTION**: `NOT_APPLICABLE`
+- **FILES**: none
+- **DESCRIPTION**: Spec metadata (conformance boilerplate and term index) with no implementable layout requirements.

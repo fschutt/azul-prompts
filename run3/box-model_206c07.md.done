@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=41
+elapsed_secs=39
+
+--- AGENT OUTPUT ---
+
+
+Looking at the spec paragraph provided, it's entirely JSON metadata from the CSS Inline Layout Module Level 3 spec's issues index — it contains definition references for `baseline-shift`, `dominant-baseline`, `initial-letter-align`, etc. This is spec metadata (definition cross-references), not actual normative box-model requirements.
+
+**TAG**: `box-model:206c07`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is JSON metadata from the css-inline-3 spec's issues index containing definition cross-references for baseline-shift, dominant-baseline, and initial-letter-align — it contains no normative box-model requirements to implement.

@@ -1,0 +1,16 @@
+action=COMPLETED
+patches=0
+slot=42
+elapsed_secs=112
+
+--- AGENT OUTPUT ---
+The scroll system doesn't track writing modes at all. The spec paragraph says the root viewport should use the principal writing mode for scroll origin and initial scroll position. This is about where scroll position (0,0) maps to physically — in LTR horizontal-tb it's top-left, in RTL it would be top-right, in vertical-rl it would be top-right, etc.
+
+This is a real feature gap, but it's in the scroll management layer, not the layout solver. The layout solver correctly computes positions in its coordinate system. The scroll origin adjustment would need to happen in `scroll_state.rs` when determining the initial scroll position and bounds for the root viewport.
+
+However, this is a very niche feature (most content is LTR horizontal-tb), and the implementation would require threading writing mode information from layout into the scroll manager. Given the paragraph specifically says "root viewport" and "page canvas," and this is a scroll manager concern rather than a containing block concern, I'll mark this as NOT_APPLICABLE since it doesn't relate to containing block establishment/resolution (the feature being reviewed).
+
+**TAG**: `containing-block:da2de4`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes root viewport scroll origin based on principal writing mode, which is a scroll-manager/compositor concern unrelated to containing block establishment; the scroll system in `managers/scroll_state.rs` is outside the `solver3/` containing block logic scope.

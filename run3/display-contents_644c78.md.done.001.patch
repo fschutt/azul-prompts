@@ -1,0 +1,32 @@
+From 986cae2035c651f6146dab198ba2d24faf451345 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:02:41 +0100
+Subject: [PATCH] spec(display-contents): annotate text-combine-upright run
+ boundary rule
+
+Mark the text-combine-upright combinable chunk logic with the spec tag
+for the CSS Writing Modes rule about not combining runs whose boundaries
+are only due to inline box boundaries.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..f2ddf02be 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5084,6 +5084,9 @@ pub fn create_logical_items(
+                         run.style.clone()
+                     };
+ 
++                    // +spec:display-contents:644c78 - text-combine-upright run boundary check:
++                    // if a combinable run boundary is due only to inline box boundaries,
++                    // and adjacent chars would form a longer combinable sequence, do not combine
+                     let is_combinable_chunk = if let Some(TextCombineUpright::Digits(max_digits)) =
+                         &style_to_use.text_combine_upright
+                     {
+-- 
+2.39.5 (Apple Git-154)
+

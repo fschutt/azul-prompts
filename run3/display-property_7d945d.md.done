@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=21
+elapsed_secs=88
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:7d945d`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/layout/display.rs`
+- **DESCRIPTION**: The default outer display type (block) and inner display type (flow) are already correctly implemented via `#[default] Block` and the implicit normal flow behavior; added marker comment.

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=17
+elapsed_secs=275
+
+--- AGENT OUTPUT ---
+- **TAG**: `width-calculation:bf1aa6`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The spec paragraph describes illustrative examples of absolute/relative positioning; the containing block lookup for abspos elements (nearest positioned ancestor, else initial CB) and relative offset application are already correctly implemented.

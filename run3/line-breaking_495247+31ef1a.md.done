@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=41
+elapsed_secs=172
+
+--- AGENT OUTPUT ---
+**TAG**: `line-breaking:495247` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/text3/cache.rs` | **DESCRIPTION**: CJK/syllabic line breaking is implemented via `is_cjk_character()` and `is_cjk_break_allowed_by_strictness()` with strictness levels (loose/normal/strict/anywhere).
+
+**TAG**: `line-breaking:31ef1a` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/text3/cache.rs` | **DESCRIPTION**: The `word-break` property is implemented in `is_break_opportunity_with_word_break()` handling Normal (CJK breaks), BreakAll (all clusters), and KeepAll (suppress CJK breaks), without affecting whitespace/punctuation break rules.

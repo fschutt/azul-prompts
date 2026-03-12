@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=374
+
+--- AGENT OUTPUT ---
+- **min-max-sizing:411904**: `ANNOTATED` | **FILES**: `layout/src/solver3/sizing.rs` | The intrinsic size calculation already correctly treats percentage block-sizes as auto during intrinsic sizing by computing sizes bottom-up from content without resolving CSS percentage heights.
+
+- **min-max-sizing:737e62**: `ANNOTATED` | **FILES**: `layout/src/solver3/sizing.rs` | Same code path — percentage heights don't resolve inside content-sized containing blocks because intrinsic sizing aggregates children's content-based intrinsic sizes, not their CSS percentage values.

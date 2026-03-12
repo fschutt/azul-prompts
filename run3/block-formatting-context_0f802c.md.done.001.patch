@@ -1,0 +1,26 @@
+From 3d7a8a219ec5fb0454e970cf7927e7be41ea8ed0 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:18:39 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate orthogonal flow
+ margin handling
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..d8f04c59b 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1113,6 +1113,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         // - Parent's bottom and last child's bottom (if no blocker)
+         //
+         // The escaped_top_margin stored in the child node is for its OWN children, not for itself!
++        // +spec:block-formatting-context:0f802c - margins use containing block's writing mode for collapsing/auto expansion in orthogonal flows
+         let child_margin_top = child_margin.main_start(writing_mode);
+         let child_margin_bottom = child_margin.main_end(writing_mode);
+ 
+-- 
+2.39.5 (Apple Git-154)
+

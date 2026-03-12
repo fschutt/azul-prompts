@@ -1,0 +1,26 @@
+From 2c6cc1e754cac8e0af73854d4f3a572ff5d9de34 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:20:45 +0100
+Subject: [PATCH] spec(inline-formatting-context): annotate line-relative
+ vertical-align alignment
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..452a14ffa 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7353,6 +7353,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+                 .unwrap_or(constraints.vertical_align);
+             // §10.8.1 vertical-align positioning
+             let item_baseline_pos = match effective_align {
++                // +spec:inline-formatting-context:495672 - line-relative vertical-align (top/center/bottom) and aligned subtree positioning
+                 // top: align top of aligned subtree with top of line box
+                 VerticalAlign::Top => line_top_y + item_ascent,
+                 // middle: align vertical midpoint with baseline + half x-height
+-- 
+2.39.5 (Apple Git-154)
+

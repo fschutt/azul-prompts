@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=13
+elapsed_secs=108
+
+--- AGENT OUTPUT ---
+The spec paragraph is just an informational **Note** (not a normative requirement) warning that large or negative inset values on fixed-positioned elements can move content outside the viewport. This is a UX advisory for CSS authors, not something a layout engine needs to implement — the layout engine correctly applies the inset values and the described behavior naturally follows.
+
+This is `NOT_APPLICABLE` — it's a non-normative note directed at CSS authors, not an implementation requirement for layout engines.
+
+**TAG**: `positioning:63dc56`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is a non-normative informational note advising CSS authors about the risk of large/negative inset values on fixed elements — no layout engine implementation is required.

@@ -1,0 +1,26 @@
+From 11f7d5e1ded577ef45bf2aae6fc8c5ac3bfc5a2b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:18:06 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate BFC left-edge and
+ float-avoidance logic
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..d2a5d7099 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1456,6 +1456,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+ 
+         // Position child (non-empty blocks only reach here)
+         //
++        // +spec:block-formatting-context:9f56cb - each box's left outer edge touches containing block left edge; new BFC may shrink due to floats
+         // CSS 2.2 § 9.4.1: "In a block formatting context, each box's left outer edge touches
+         // the left edge of the containing block (for right-to-left formatting, right edges touch).
+         // This is true even in the presence of floats (although a box's line boxes may shrink
+-- 
+2.39.5 (Apple Git-154)
+

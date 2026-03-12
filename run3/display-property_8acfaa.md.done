@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=38
+elapsed_secs=273
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:8acfaa`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The `split_text_for_whitespace` function already correctly implements CSS Text 3 §4.1.1 Phase I white-space collapsing per inline within an IFC, including bidi control character stripping; added marker comment.

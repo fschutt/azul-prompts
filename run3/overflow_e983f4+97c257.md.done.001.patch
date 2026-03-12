@@ -1,0 +1,31 @@
+From ce8e4eb35e74e7f70cb266dafeb0d3167dc04c01 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 11 Mar 2026 13:38:06 +0100
+Subject: [PATCH] spec(overflow): annotate scrollbar necessity check with spec
+ tags
+
+The check_scrollbar_necessity function correctly implements the CSS 2.1
+requirement that overflow:auto/scroll boxes must provide scrollbar access
+to overflowed content, including content displaced by relative positioning.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..5b08e5b86 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -6637,6 +6637,8 @@ fn get_clear_property(styled_dom: &StyledDom, dom_id: Option<NodeId>) -> LayoutC
+ ///
+ /// # CSS Spec Reference
+ /// CSS Overflow Module Level 3 § 3: Scrollable overflow
++// +spec:overflow:e983f4 - overflow:auto/scroll boxes must allow user to access overflowed content via scrollbars
++// +spec:overflow:97c257 - relative positioning causing overflow in auto/scroll boxes must trigger scrollbar creation
+ pub fn check_scrollbar_necessity(
+     content_size: LogicalSize,
+     container_size: LogicalSize,
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,33 @@
+From e63bc72ce4a6e2569973ca28a954529ab194ac8f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:20:17 +0100
+Subject: [PATCH] spec(height-calculation): annotate cyclic percentage
+ contribution handling
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
++spec:height-calculation:7d807b - css-sizing-3 §5.2.1: during intrinsic
+sizing, percentage heights that would create a cyclic dependency fall back
+to intrinsic (auto) size, which is the correct behavior per spec.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..6637c99c1 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1018,6 +1018,7 @@ fn process_layout_children<T: ParsedFontTrait>(
+                         SizeMetric::Cm => px.number.get() * 96.0 / 2.54,
+                         SizeMetric::Mm => px.number.get() * 96.0 / 25.4,
+                         SizeMetric::Em | SizeMetric::Rem => px.number.get() * DEFAULT_FONT_SIZE,
++                        // +spec:height-calculation:7d807b - css-sizing-3 §5.2.1: percentage heights behave as auto during intrinsic sizing (cyclic percentage contribution)
+                         _ => intrinsic_sizes.max_content_height,
+                     }
+                 }
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=33
+elapsed_secs=159
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:77cba8`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Anonymous table object generation (§17.2.1) and table wrapper box BFC establishment (§17.4) are already implemented in `needs_table_parent_wrapper` and `establishes_new_bfc`; added marker comment.

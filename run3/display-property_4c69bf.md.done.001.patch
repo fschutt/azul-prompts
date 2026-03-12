@@ -1,0 +1,93 @@
+From 879bfd74490887045994886738174c3f7831e7c5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:05:43 +0100
+Subject: [PATCH] spec(display-property): wire initial-letter-align into layout
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add InitialLetterAlign enum to text3::cache and read the
+initial-letter-align CSS property when constructing InitialLetter,
+matching over/under alignment points per CSS Inline 3 §7.4.
+
++spec:display-property:4c69bf
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 15 +++++++++++++++
+ layout/src/text3/cache.rs | 19 +++++++++++++++++++
+ 2 files changed, 34 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..3afff0b2f 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3000,6 +3000,20 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+     };
+ 
+     // Get initial-letter for drop caps
++    // +spec:display-property:4c69bf - read initial-letter-align for alignment points
++    let initial_letter_align = styled_dom
++        .css_property_cache
++        .ptr
++        .get_initial_letter_align(node_data, &id, node_state)
++        .and_then(|s| s.get_property())
++        .map(|a| match a {
++            azul_css::StyleInitialLetterAlign::Auto => text3::cache::InitialLetterAlign::Auto,
++            azul_css::StyleInitialLetterAlign::Alphabetic => text3::cache::InitialLetterAlign::Alphabetic,
++            azul_css::StyleInitialLetterAlign::Hanging => text3::cache::InitialLetterAlign::Hanging,
++            azul_css::StyleInitialLetterAlign::Ideographic => text3::cache::InitialLetterAlign::Ideographic,
++        })
++        .unwrap_or(text3::cache::InitialLetterAlign::Auto);
++
+     let initial_letter = styled_dom
+         .css_property_cache
+         .ptr
+@@ -3015,6 +3029,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+                 size: il.size as f32,
+                 sink,
+                 count: NonZeroUsize::new(1).unwrap(),
++                align: initial_letter_align,
+             }
+         });
+ 
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..04f6e8cde 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1222,6 +1222,24 @@ pub struct InitialLetter {
+     pub sink: u32,
+     /// How many characters to apply this styling to.
+     pub count: NonZeroUsize,
++    // +spec:display-property:4c69bf - alignment points for sizing/positioning initial letter
++    /// Alignment mode for the initial letter (over/under alignment points
++    /// matched to corresponding points of the root inline box).
++    pub align: InitialLetterAlign,
++}
++
++/// Alignment mode for initial letters, controlling which alignment points
++/// are used to size and position the letter relative to the root inline box.
++#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
++pub enum InitialLetterAlign {
++    /// UA chooses based on script
++    Auto,
++    /// Alphabetic baseline alignment
++    Alphabetic,
++    /// Hanging baseline alignment
++    Hanging,
++    /// Ideographic baseline alignment
++    Ideographic,
+ }
+ 
+ // A type that implements `Hash` must also implement `Eq`.
+@@ -1239,6 +1257,7 @@ impl Hash for InitialLetter {
+         (self.size.round() as usize).hash(state);
+         self.sink.hash(state);
+         self.count.hash(state);
++        self.align.hash(state);
+     }
+ }
+ 
+-- 
+2.39.5 (Apple Git-154)
+

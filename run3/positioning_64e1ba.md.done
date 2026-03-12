@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=2
+elapsed_secs=40
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:64e1ba`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The rule "if top and bottom are auto and height is not auto, set top to static position" is already correctly implemented at line 299; added spec marker comment.

@@ -1,0 +1,33 @@
+From 56023de3841c8edb573bc844b113ff57cd752670 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:20:01 +0100
+Subject: [PATCH] spec(height-calculation): annotate height/margin calculation
+ dispatch
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark the primary implementation site for CSS 2.2 §10.6 height calculation
+rules (distinction between box types) in calculate_used_size_for_node.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..433f4b05a 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1393,6 +1393,8 @@ pub fn calculate_used_size_for_node(
+     // css-sizing-3: "the used value is floored to preserve a non-negative inner size"
+     let resolved_width = resolved_width.max(0.0);
+ 
++    // +spec:height-calculation:7880e3 - Distinction between box types for height/margin calculation
++    // +spec:height-calculation:753d8d - Height calculation for various box types (§10.6)
+     // Step 2: Resolve the CSS `height` property into a concrete pixel value.
+     // Percentage values for `height` are resolved against the containing block's height.
+     let resolved_height = match css_height.unwrap_or_default() {
+-- 
+2.39.5 (Apple Git-154)
+

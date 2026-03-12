@@ -1,0 +1,26 @@
+From 2406b9187fd52a5150c5e90e919f2af46c78ed3b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:16:00 +0100
+Subject: [PATCH] spec(box-model): annotate box-sizing border-box used value
+ handling
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..72abdb349 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1517,6 +1517,7 @@ pub fn calculate_used_size_for_node(
+ 
+     let (border_box_width, border_box_height) = match box_sizing {
+         azul_css::props::layout::LayoutBoxSizing::BorderBox => {
++            // +spec:box-model:4f423b - used values refer to the border box when box-sizing: border-box
+             // border-box: The width/height values already include border and padding
+             // CSS Box Sizing Level 3: "the specified width and height (and respective min/max
+             // properties) on this element determine the border box of the element"
+-- 
+2.39.5 (Apple Git-154)
+

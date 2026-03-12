@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=11
+elapsed_secs=156
+
+--- AGENT OUTPUT ---
+- **TAG**: `stacking-contexts:464bb7`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/display_list.rs`
+- **DESCRIPTION**: The CSS 2.2 §9.9.1 stacking context painting order (negative z-index → in-flow → z-index 0 → positive z-index, applied recursively) is already correctly implemented in `generate_for_stacking_context` with proper z-index sorting and stacking context establishment rules; added marker comment.

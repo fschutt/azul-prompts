@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=47
+elapsed_secs=136
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:f1344e`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: The `resolve_percentage_with_box_model` function already correctly resolves percentages against the containing block dimension and clamps negative results to zero via `.max(0.0)`.

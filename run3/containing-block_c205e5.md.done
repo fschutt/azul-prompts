@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=103
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:c205e5`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: Annotated the writing mode usage in `get_containing_block_for_node` where the parent's writing mode determines content-box sizing — this is where orthogonal flow (perpendicular writing mode) awareness applies.

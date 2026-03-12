@@ -1,0 +1,37 @@
+From d134d25b308b78bfd3c7561096e23c0f558717fe Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:39:13 +0100
+Subject: [PATCH] spec(positioning): annotate relative/absolute positioning
+ with spec markers
+
+- b63d0f: absolute positioning with top:auto resolves to static position
+- b814b6: positioned layout module covers relative/absolute/fixed schemes
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..174b4f499 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -272,6 +272,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+             let mut used_margin_top = if margin_auto.top { 0.0 } else { margin_top_val };
+             let mut used_margin_bottom = if margin_auto.bottom { 0.0 } else { margin_bottom_val };
+ 
++            // +spec:positioning:b63d0f - absolute positioning with top:auto uses static position (change bars example)
+             if top_is_auto && height_is_auto && bottom_is_auto {
+                 // All three auto: set top to static position, height from content, solve for bottom
+                 final_pos.y = static_pos.y;
+@@ -464,6 +465,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+     Ok(())
+ }
+ 
++// +spec:positioning:b814b6 - relative/absolute/fixed positioning scheme (CSS Positioned Layout Module Level 3)
+ /// Final pass to shift relatively positioned elements from their static flow position.
+ ///
+ /// This function now correctly resolves percentage-based offsets for `top`, `left`, etc.
+-- 
+2.39.5 (Apple Git-154)
+

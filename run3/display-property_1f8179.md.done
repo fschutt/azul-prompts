@@ -1,0 +1,12 @@
+action=COMPLETED
+patches=0
+slot=6
+elapsed_secs=74
+
+--- AGENT OUTPUT ---
+The spec paragraph is a **non-normative note** from CSS Sizing 3 §5.2 that simply says "this specification does not define precisely how to determine these sizes" and refers readers to CSS2 and display-type-specific specs. It contains no implementable requirement — it's purely informational guidance for spec readers.
+
+**TAG**: `display-property:1f8179`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is a non-normative editorial note directing readers to other specs; it contains no implementable requirement.

@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=46
+elapsed_secs=128
+
+--- AGENT OUTPUT ---
+**font-metrics:c55f9b** — `NOT_APPLICABLE` — JavaScript tooling/boilerplate from the spec page (link formatters, copy buttons, ref hints). Contains zero CSS specification requirements.
+
+**font-metrics:dc0632** — `ANNOTATED` — Files: `layout/src/text3/cache.rs` — The `InitialLetter.sink` field already models the raised initial concept where the letter "sinks to the first text baseline" (sink=1). Layout execution is still TODO but the data model is correct.

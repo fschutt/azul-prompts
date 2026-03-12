@@ -1,0 +1,35 @@
+From 7691928f6ec476440d2c42329fac7e88dd5abac9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:35:47 +0100
+Subject: [PATCH] spec(floats): annotate clear property implementation with
+ spec tags
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..08c5e9c1c 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -286,6 +286,8 @@ impl FloatingContext {
+     }
+ 
+     /// Returns the main-axis offset needed to be clear of floats of the given type.
++    // +spec:floats:7e4ad6 - clear property: element box may not be adjacent to earlier floats; only considers floats in same BFC
++    // +spec:floats:32e45d - clear:right causes sibling to flow below right floats
+     // (clearance = amount to place border edge even with bottom outer edge of lowest
+     // float to be cleared); clearance can be negative per spec example 2
+     pub fn clearance_offset(
+@@ -1187,6 +1189,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+         // From here on: non-empty blocks only (or empty blocks with clear property)
+ 
+         // Apply clearance if needed
++        // +spec:floats:148ee6 - clear:left pushes element below float; clearance added above top margin
+         // CSS 2.2 § 9.5.2: Clearance inhibits margin collapsing
+         let clearance_applied = if child_clear != LayoutClear::None {
+             let cleared_offset =
+-- 
+2.39.5 (Apple Git-154)
+

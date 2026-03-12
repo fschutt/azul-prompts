@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=48
+elapsed_secs=463
+
+--- AGENT OUTPUT ---
+- **TAG**: `width-calculation:7a384a`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Percentage-width children already fall back to intrinsic (auto) during intrinsic contribution calculation (line 996), then resolve against definite parent width during used-size calculation — correctly implementing CSS Sizing 3 §5.2.1 cyclic percentage behavior.

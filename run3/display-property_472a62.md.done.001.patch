@@ -1,0 +1,26 @@
+From f51cf3376cc61100d5dd04c79bd4f68e6309da6a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:28:53 +0100
+Subject: [PATCH] spec(display-property): annotate LayoutDisplay enum with spec
+ marker
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/layout/display.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/css/src/props/layout/display.rs b/css/src/props/layout/display.rs
+index 9600b8bad..65f0dd814 100644
+--- a/css/src/props/layout/display.rs
++++ b/css/src/props/layout/display.rs
+@@ -6,6 +6,7 @@ use crate::corety::AzString;
+ use crate::props::formatter::PrintAsCssValue;
+ 
+ /// Represents a `display` CSS property value
++// +spec:display-property:472a62 - display property controls box generation types per CSS 2.2 §9.2
+ #[derive(Debug, Default, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+ #[repr(C)]
+ pub enum LayoutDisplay {
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,47 @@
+From b1bca9fb2e4600657157956adc8c7a7d501d4f44 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:57:45 +0100
+Subject: [PATCH] spec(width-calculation): annotate table wrapper,
+ caption-side, and table grid layout
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs          | 2 ++
+ layout/src/solver3/layout_tree.rs | 1 +
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..5bb5ff530 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -4030,6 +4030,7 @@ pub fn layout_table_fc<T: ParsedFontTrait>(
+         }
+     }
+ 
++    // +spec:width-calculation:600f98 - caption-side positions caption above/below table box (CSS 2.2 §17.4)
+     // CSS 2.2 Section 17.4: Layout and position the caption if present
+     //
+     // "The caption box is a block box that retains its own content,
+@@ -4148,6 +4149,7 @@ fn analyze_table_structure<T: ParsedFontTrait>(
+ 
+     let table_node = tree.get(table_index).ok_or(LayoutError::InvalidTree)?;
+ 
++    // +spec:width-calculation:0a2766 - table internal elements form rectangular grid of rows/columns (CSS 2.2 §17.5)
+     // CSS 2.2 Section 17.4: A table may have one table-caption child.
+     // Traverse children to find caption, columns/colgroups, rows, and row groups
+     for &child_idx in tree.children(table_index) {
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..f8afddf74 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -979,6 +979,7 @@ impl LayoutTreeBuilder {
+                 );
+ 
+                 for child_dom_id in children {
++                    // +spec:width-calculation:59d456 - table wrapper box is block-level, establishes BFC (CSS 2.2 §17.4)
+                     // the table wrapper box becomes the flex item; align-self applies to the
+                     // wrapper, flex longhands apply to the inner table box, caption contents
+                     // contribute to wrapper min/max-content sizes
+-- 
+2.39.5 (Apple Git-154)
+

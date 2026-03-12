@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=37
+elapsed_secs=89
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-formatting-context:2de457`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: The abstract box terminology (block/inline dimensions, writing mode mapping) is already implemented via `EdgeSizes::main_start/cross_start` etc. with `LayoutWritingMode` dispatch; added marker comment at the primary implementation site.

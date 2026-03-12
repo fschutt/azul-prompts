@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=155
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-formatting-context:495672`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The line-relative vertical-align values (top/center/bottom) and aligned subtree logic are already correctly implemented in `calculate_line_metrics` (two-pass: baseline items first, then expand for top/bottom) and the positioning match at line 7355, so added a marker comment.

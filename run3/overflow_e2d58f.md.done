@@ -1,0 +1,12 @@
+action=COMPLETED
+patches=0
+slot=32
+elapsed_secs=59
+
+--- AGENT OUTPUT ---
+The spec paragraph describes how UAs must propagate the `overflow` property from the root/body HTML elements to the viewport. This is browser-specific UA behavior for HTML documents — azul is a GUI toolkit with a custom DOM, not a browser with HTML/BODY elements or viewport overflow propagation.
+
+**TAG**: `overflow:e2d58f`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes UA-level viewport overflow propagation from HTML/BODY elements, which is browser-specific behavior not applicable to azul's GUI toolkit architecture.

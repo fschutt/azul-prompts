@@ -1,0 +1,15 @@
+action=ANNOTATED
+patches=1
+slot=27
+elapsed_secs=287
+
+--- AGENT OUTPUT ---
+**TAG**: `width-calculation:1583c4`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/geometry.rs`
+**DESCRIPTION**: `IntrinsicSizes` struct already correctly defines min-content, max-content, and fit-content sizes per §2.1, with fit-content resolution using `clamp(min-content, stretch-fit, max-content)` at sizing.rs:1389.
+
+**TAG**: `width-calculation:0e5572`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/sizing.rs`
+**DESCRIPTION**: Min-content/max-content intrinsic size determination (§5.1: zero-sized CB for min-content, infinite CB for max-content) and percentage sizing are already correctly implemented in `calculate_ifc_root_intrinsic_sizes` and `resolve_percentage_with_box_model`.

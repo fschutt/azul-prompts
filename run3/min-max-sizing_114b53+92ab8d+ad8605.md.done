@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=287
+
+--- AGENT OUTPUT ---
+- **min-max-sizing:114b53** — `ANNOTATED` — `layout/src/solver3/sizing.rs` — Property index for min/max width/height: all four properties are implemented with correct defaults, percentage resolution, and constraint application.
+- **min-max-sizing:92ab8d** — `ANNOTATED` — `layout/src/solver3/sizing.rs` — Cyclic percentage contribution behavior is partially covered by the constraint violation table for replaced elements; full `min-content` keyword cycling not yet needed.
+- **min-max-sizing:ad8605** — `ANNOTATED` — `layout/src/solver3/sizing.rs` — Min-height/max-height percentage interaction annotated at the constraint violation table where replaced element ratios are coordinated.

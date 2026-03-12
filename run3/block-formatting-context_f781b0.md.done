@@ -1,0 +1,17 @@
+action=COMPLETED
+patches=0
+slot=19
+elapsed_secs=75
+
+--- AGENT OUTPUT ---
+This paragraph covers:
+1. Font features for sideways text in vertical lines (vrtr OpenType feature) — font engine concern
+2. Mixed vertical orientations per UTR50 — font/glyph rendering concern
+3. Obsolete SVG `glyph-orientation-vertical` property — SVG feature we don't support
+
+None of these are part of BFC layout logic. They're about how individual glyphs are oriented and which OpenType features are applied, which is a text shaping / font engine concern, not a layout solver concern.
+
+**TAG**: `block-formatting-context:f781b0`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph covers vertical typesetting font features (vrtr, vrt2), UTR50 glyph orientation, and the obsolete SVG glyph-orientation-vertical property — all font shaping/rendering concerns outside the layout solver's scope.

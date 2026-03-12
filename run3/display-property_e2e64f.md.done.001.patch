@@ -1,0 +1,26 @@
+From 3cdb44b1a0d9348c73c17b372c3d5fffda4cd63e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:34:58 +0100
+Subject: [PATCH] spec(display-property): annotate line box sizing from
+ inline-level contents
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/glyphs.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/glyphs.rs b/layout/src/text3/glyphs.rs
+index 9bc66c76f..05d5c2a7e 100644
+--- a/layout/src/text3/glyphs.rs
++++ b/layout/src/text3/glyphs.rs
+@@ -617,6 +617,7 @@ pub fn get_glyph_positions(layout: &UnifiedLayout) -> Vec<PositionedGlyph> {
+ 
+ /// Accumulates metrics for a single line box during inline layout.
+ ///
++// +spec:display-property:e2e64f - line box block-axis sizing from inline-level contents via line-height
+ /// Implements the CSS 2.2 §10.8.1 "half-leading" model:
+ /// - Each inline item has a content area (ascent + descent from font metrics)
+ /// - CSS `line-height` distributes "half-leading" equally above and below
+-- 
+2.39.5 (Apple Git-154)
+

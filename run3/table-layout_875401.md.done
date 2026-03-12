@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=49
+elapsed_secs=408
+
+--- AGENT OUTPUT ---
+- **TAG**: `table-layout:875401`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The fixed table layout algorithm (17.5.2.1) is already correctly implemented in `calculate_column_widths_fixed` — first-row cell widths, colspan division, equal distribution of remaining space, and extra space redistribution when table is wider than columns are all handled.

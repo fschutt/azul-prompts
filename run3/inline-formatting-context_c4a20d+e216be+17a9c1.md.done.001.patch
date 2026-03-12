@@ -1,0 +1,43 @@
+From 2d0758aa1cfb9385883b2a540341be70c730c94a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:21:20 +0100
+Subject: [PATCH] spec(inline-formatting-context): annotate table cell baseline
+ and vertical-align implementation
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark existing implementations of CSS 2.2 §17.5.3 table cell baseline
+computation and vertical-align alignment logic with spec tags.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..99ce5f28a 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -4937,7 +4937,8 @@ fn layout_cell_for_height<T: ParsedFontTrait>(
+     Ok(total_height)
+ }
+ 
+-// or bottom of content edge if no such line box exists
++// +spec:inline-formatting-context:c4a20d - cell baseline: first in-flow line box or bottom of content edge
++// +spec:inline-formatting-context:17a9c1 - vertical-align baseline/top/bottom/middle for table cells
+ fn compute_cell_baseline(cell_index: usize, tree: &LayoutTree) -> f32 {
+     let Some(cell_node) = tree.nodes.get(cell_index) else {
+         return 0.0;
+@@ -5347,7 +5348,7 @@ fn position_table_cells<T: ParsedFontTrait>(
+             table_ctx.row_heights
+         );
+ 
+-        // receive extra top or bottom padding; vertical-align determines alignment
++        // +spec:inline-formatting-context:e216be - vertical-align on table cells (baseline, middle, top, bottom)
+         // Apply vertical-align to cell content if it has inline layout
+         if let Some(ref cached_layout) = cell_node.inline_layout_result {
+             let inline_result = &cached_layout.layout;
+-- 
+2.39.5 (Apple Git-154)
+

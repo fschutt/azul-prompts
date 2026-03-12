@@ -1,0 +1,25 @@
+From 132d4fe36da16df83660898b31a115f3dcaa35c5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:21:37 +0100
+Subject: [PATCH] spec(box-model): annotate phantom line box handling
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..8653f8f40 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7136,6 +7136,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+         )));
+     }
+ 
++    // +spec:box-model:847003 - Phantom line boxes: empty lines treated as zero-height
+     if line_items.is_empty() {
+         return (Vec::new(), 0.0);
+     }
+-- 
+2.39.5 (Apple Git-154)
+

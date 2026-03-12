@@ -1,0 +1,40 @@
+From a13b0b107649c2697d9f1a8dfc94c36028d10a8c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:35:25 +0100
+Subject: [PATCH] spec(display-property): annotate line box sizing and
+ initial-letter spec compliance
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs  | 2 ++
+ layout/src/text3/glyphs.rs | 1 +
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..4f070c56c 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1213,6 +1213,8 @@ pub enum WordBreak {
+     KeepAll,
+ }
+ 
++// +spec:display-property:162c99 - Initial letter box: in-flow inline-level box with special layout behavior
++// +spec:display-property:72a797 - Initial letter handled like inline-level content in originating line box
+ // initial-letter
+ #[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
+ pub struct InitialLetter {
+diff --git a/layout/src/text3/glyphs.rs b/layout/src/text3/glyphs.rs
+index 9bc66c76f..235c3429b 100644
+--- a/layout/src/text3/glyphs.rs
++++ b/layout/src/text3/glyphs.rs
+@@ -612,6 +612,7 @@ pub fn get_glyph_positions(layout: &UnifiedLayout) -> Vec<PositionedGlyph> {
+ }
+ 
+ // ============================================================================
++// +spec:display-property:e124e9 - Line box height sized to include aligned layout bounds of all inline-level boxes
+ // LINE BOX METRICS ACCUMULATOR (CSS 2.2 §10.8.1)
+ // ============================================================================
+ 
+-- 
+2.39.5 (Apple Git-154)
+

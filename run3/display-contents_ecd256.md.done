@@ -1,0 +1,16 @@
+action=COMPLETED
+patches=0
+slot=9
+elapsed_secs=71
+
+--- AGENT OUTPUT ---
+Looking at the spec paragraph to understand what it actually requires.
+
+The paragraph tagged `display-contents:ecd256` is from section "9.10 Text direction" and the keyword "contents" matched from the spec page's navigation footer text ("previous next **contents** properties index"). This is not about `display: contents` at all — it's spec page navigation metadata that was falsely matched.
+
+The actual paragraph content describes bidirectional (bidi) text rendering examples with Hebrew/English mixed text, which is unrelated to `display: contents`.
+
+**TAG**: `display-contents:ecd256`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: False positive — the keyword "contents" matched spec page navigation text ("previous next contents properties index"), not actual `display: contents` functionality; the paragraph is about bidi text direction examples.

@@ -1,0 +1,26 @@
+From 690e70a93d25755a032dacdeaa05cce3bdb45a07 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:39:20 +0100
+Subject: [PATCH] spec(positioning): annotate absolute positioning
+ implementation with spec tag 839cbb
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..3b11697d7 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -122,6 +122,7 @@ fn resolve_position_offsets(
+ 
+ /// After the main layout pass, this function iterates through the tree and correctly
+ /// calculates the final positions of out-of-flow elements (`absolute`, `fixed`).
++// +spec:positioning:839cbb - absolute elements positioned/sized solely relative to their containing block, modified by inset properties
+ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     tree: &mut LayoutTree,
+-- 
+2.39.5 (Apple Git-154)
+

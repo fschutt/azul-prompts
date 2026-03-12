@@ -1,0 +1,8 @@
+action=ANNOTATED
+patches=1
+slot=14
+elapsed_secs=146
+
+--- AGENT OUTPUT ---
+- **min-max-sizing:b02ebc**: `ANNOTATED` | `layout/src/solver3/sizing.rs` | Marked `apply_constraint_violation_table` which implements the sizing properties (min/max width/height) and preferred aspect ratio coordination.
+- **min-max-sizing:205e9e**: `ANNOTATED` | `layout/src/solver3/sizing.rs` | Marked `apply_width_constraints` which implements intrinsic size constraints and min/max sizing property clamping.

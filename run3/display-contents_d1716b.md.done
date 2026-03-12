@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=19
+elapsed_secs=117
+
+--- AGENT OUTPUT ---
+This paragraph describes how the **used font size** for an inline initial letter is computed from the `initial-letter` size property, alignment points, and font metrics — with no layout required. The `InitialLetter` struct exists but initial-letter layout/font-sizing is explicitly listed as unimplemented (TODO at line 694, missing feature at line 7096). This is fundamentally about the `initial-letter` CSS feature, not `display: contents`.
+
+Since initial-letter is an unimplemented feature tracked separately and this paragraph was a false keyword match (the word "contents" in "initial letter contents" ≠ `display: contents`), and implementing initial-letter font sizing from scratch goes well beyond annotating existing code:
+
+**Tag**: `display-contents:d1716b`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes initial-letter (drop caps) font sizing calculations — it was a false keyword match on "contents" and belongs to the unimplemented initial-letter feature, not display:contents.

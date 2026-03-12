@@ -1,0 +1,8 @@
+action=ANNOTATED
+patches=1
+slot=40
+elapsed_secs=259
+
+--- AGENT OUTPUT ---
+- **overflow:40052b** — `ANNOTATED` — `layout/src/solver3/display_list.rs` — Backgrounds already paint at border-box before scrollbars overlay, matching the scrollbar-extended background positioning area behavior.
+- **overflow:5d15e2** — `ANNOTATED` — `layout/src/solver3/getters.rs` — Block-start/block-end scrollbar gutter already follows auto rules (no extra space reserved), matching the spec's statement that this level doesn't add new block-direction gutter control.

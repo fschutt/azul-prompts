@@ -1,0 +1,52 @@
+From 8fbcd7231d558dcb513ca5b0d88897a285eac7fb Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:09:57 +0100
+Subject: [PATCH] spec(font-metrics): annotate font metrics baseline and
+ cap-height implementations
+
+Mark existing implementations for three css-inline-3 spec paragraphs:
+- df51b1: LayoutFontMetrics provides ascent/descent/line_gap for inline layout
+- f29b61: baseline alignment in vertical-align positioning (alphabetic only)
+- d3b654: cap-height and x-height stored in FontMetrics for leading-trim
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/basic/font.rs | 1 +
+ layout/src/text3/cache.rs   | 2 ++
+ 2 files changed, 3 insertions(+)
+
+diff --git a/css/src/props/basic/font.rs b/css/src/props/basic/font.rs
+index 7f9db5e28..dd0af77f7 100644
+--- a/css/src/props/basic/font.rs
++++ b/css/src/props/basic/font.rs
+@@ -740,6 +740,7 @@ pub struct FontMetrics {
+     pub us_win_ascent: OptionU16,
+     pub us_win_descent: OptionU16,
+ 
++    // +spec:font-metrics:d3b654 - cap-height and x-height metrics for visual text centering (leading-trim)
+     // os/2 version 2 table
+     pub sx_height: OptionI16,
+     pub s_cap_height: OptionI16,
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..5697d6bea 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1081,6 +1081,7 @@ pub struct VerticalMetrics {
+     pub origin_y: f32,
+ }
+ 
++// +spec:font-metrics:df51b1 - font metrics (ascent, descent, line_gap) used as baselines for inline layout alignment and box sizing
+ /// Layout-specific font metrics extracted from FontMetrics
+ /// Contains only the metrics needed for text layout and rendering
+ #[derive(Debug, Clone)]
+@@ -7345,6 +7346,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+         // For text clusters or items without a per-item override, we fall back
+         // to the global `constraints.vertical_align` from the containing block.
+         //
++        // +spec:font-metrics:f29b61 - baseline alignment matches corresponding baseline types (only alphabetic implemented)
+         // Reference: https://www.w3.org/TR/css-inline-3/#baseline-alignment
+         for item in justified_segment_items {
+             let (item_ascent, item_descent) = get_item_vertical_metrics(&item, constraints);
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,16 @@
+action=COMPLETED
+patches=0
+slot=44
+elapsed_secs=48
+
+--- AGENT OUTPUT ---
+This paragraph describes baseline types (ideographic, hanging, math, text-over, text-under, em-over, em-under) from the CSS Inline 3 spec. These are font metric concepts used for baseline alignment in inline layout. This is not about the `display` property — it was matched via keyword overlap.
+
+The azul layout engine does not implement baseline alignment selection (dominant-baseline, alignment-baseline properties). These are advanced inline/text layout features related to font metrics, not display property behavior. The codebase uses simple top/alphabetic baseline from font metrics.
+
+This paragraph describes **font metric baseline types** — it's specification metadata defining what each named baseline corresponds to in OpenType/TrueType. It doesn't prescribe any layout behavior that needs implementation. The actual behavioral specs (which baselines to use, when) are in other paragraphs.
+
+**TAG**: `display-property:d67739`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph defines named baseline types (ideographic, hanging, math, etc.) as font metric correspondences — it's reference metadata from CSS Inline 3, not actionable display-property behavior for the layout engine.

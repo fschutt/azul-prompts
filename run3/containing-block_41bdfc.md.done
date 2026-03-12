@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=49
+elapsed_secs=72
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:41bdfc`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/mod.rs`
+- **DESCRIPTION**: The ICB is already set equal to the viewport size at `get_containing_block_for_node`'s root fallback (line 777), so the non-normative note about ICB < viewport on mobile doesn't apply; added marker comment.

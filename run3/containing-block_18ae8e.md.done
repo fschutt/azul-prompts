@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=12
+elapsed_secs=134
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:18ae8e`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The spec paragraph's two requirements — clearance computation for floats (§9.5.2) and absolute positioning establishing containing blocks for normal-flow and abs-pos (but not fixed) descendants (§9.6) — are both already correctly implemented; added marker at `find_absolute_containing_block_rect` as the primary implementation site.

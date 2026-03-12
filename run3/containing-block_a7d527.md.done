@@ -1,0 +1,16 @@
+action=COMPLETED
+patches=0
+slot=44
+elapsed_secs=67
+
+--- AGENT OUTPUT ---
+The spec paragraph is:
+
+> What should happen in "negatively-sized" containing blocks? CSS2.1 and this draft currently conflict. [Issue #11478]
+
+This is an **editorial note** about an unresolved spec issue, not an actionable requirement. It doesn't define any behavior to implement — it's a question the spec editors haven't resolved yet.
+
+**TAG**: `containing-block:a7d527`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is a spec editorial note about an unresolved conflict (Issue #11478), not an implementable requirement.

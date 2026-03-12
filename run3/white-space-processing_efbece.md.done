@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=42
+elapsed_secs=195
+
+--- AGENT OUTPUT ---
+- **TAG**: `white-space-processing:efbece`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Added marker at `split_text_for_whitespace` which is the primary entry point for CSS white-space processing, already correctly implementing collapse/preserve behavior per the `white-space` property.

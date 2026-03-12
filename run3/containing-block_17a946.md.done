@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=25
+elapsed_secs=125
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:17a946`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Fixed-position elements already use the viewport as their containing block (line 181), matching the spec requirement that fixed boxes' containing block is the layout viewport.

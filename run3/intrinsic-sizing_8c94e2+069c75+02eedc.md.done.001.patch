@@ -1,0 +1,47 @@
+From 1267f09548093245b0e7cc2ec4a4faf140f9015b Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:23:02 +0100
+Subject: [PATCH] spec(intrinsic-sizing): annotate min-content, max-content,
+ fit-content implementations
+
+Mark existing implementations of CSS Sizing Level 3 intrinsic sizing:
+- 8c94e2: min/max-content size determination via constrained layout
+- 069c75: min-content, max-content, fit-content() CSS property value keywords
+- 02eedc: min-content block size = max-content block size for block containers
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..6f97617cd 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -414,6 +414,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+         // Get pre-loaded fonts from font manager
+         let loaded_fonts = self.ctx.font_manager.get_loaded_fonts();
+ 
++        // +spec:intrinsic-sizing:8c94e2 - min-content/max-content intrinsic size determination via constrained layout
+         // Layout with "min-content" constraints (wrap at every opportunity)
+         let min_fragments = vec![LayoutFragment {
+             id: "min".to_string(),
+@@ -479,6 +480,7 @@ impl<'a, 'b, T: ParsedFontTrait> IntrinsicSizeCalculator<'a, 'b, T> {
+             .map(|l| l.bounds().width)
+             .unwrap_or(0.0);
+ 
++        // +spec:intrinsic-sizing:02eedc - min-content block size equals max-content block size for block containers
+         // block axis. For block containers, tables, and inline boxes, this is equivalent
+         // to the max-content block size." So min_content_height = max_content_height.
+         let max_content_height = max_layout
+@@ -1377,6 +1379,7 @@ pub fn calculate_used_size_for_node(
+                 },
+             }
+         }
++        // +spec:intrinsic-sizing:069c75 - min-content, max-content, fit-content() sizing value keywords
+         LayoutWidth::MinContent => intrinsic.min_content_width,
+         LayoutWidth::MaxContent => intrinsic.max_content_width,
+         // css-sizing-3 §3.2: fit-content(<length-percentage>) = min(max-content, max(min-content, <length-percentage>))
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,26 @@
+From c6980dbc560cd22e6475be369faa54ee1a6216f1 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:01:23 +0100
+Subject: [PATCH] spec(containing-block): annotate bidi paragraph direction
+ from containing block
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..9d006449d 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -4839,6 +4839,7 @@ impl LayoutCache {
+             .unwrap_or(&default_constraints);
+ 
+         // Stage 2: Bidi Reordering (LogicalItem -> VisualItem)
++        // +spec:containing-block:961e3c - bidi paragraph level from containing block direction, not UAX9 heuristic
+         // Use CSS direction property from constraints instead of auto-detecting from text content.
+         // This fixes issues with mixed-direction text (e.g., "Arabic - Latin") where auto-detection
+         // would treat the entire paragraph as RTL if the first strong character is Arabic.
+-- 
+2.39.5 (Apple Git-154)
+

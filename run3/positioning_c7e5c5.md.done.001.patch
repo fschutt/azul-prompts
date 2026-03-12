@@ -1,0 +1,33 @@
+From 6fbaa65cea7887b52872a0909ca5a50e677f1232 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:44:32 +0100
+Subject: [PATCH] spec(positioning): annotate out-of-flow skip as satisfying
+ hyphens word boundary spec
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Out-of-flow elements are already excluded from normal flow layout before
+text reaches the hyphenation system, satisfying CSS Text 3 §5.4 requirement
+that out-of-flow elements must be ignored when determining word boundaries.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..fbd54ff31 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -888,6 +888,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+             let child_dom_id = child_node.dom_node_id;
+ 
+             // Skip absolutely/fixed positioned children — they're laid out separately
++            // +spec:positioning:c7e5c5 - out-of-flow elements ignored for word boundary / hyphenation
+             let position_type = get_position_type(ctx.styled_dom, child_dom_id);
+             if position_type == LayoutPosition::Absolute || position_type == LayoutPosition::Fixed {
+                 continue;
+-- 
+2.39.5 (Apple Git-154)
+

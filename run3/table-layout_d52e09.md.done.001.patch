@@ -1,0 +1,25 @@
+From 3c5cc956339a0be5d33d564b930834c5f49de089 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 11 Mar 2026 13:37:53 +0100
+Subject: [PATCH] spec(table-layout): annotate table display value handling
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..9717e18c5 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -923,6 +923,7 @@ impl LayoutTreeBuilder {
+             | LayoutDisplay::ListItem => {
+                 self.process_block_children(styled_dom, dom_id, node_idx, debug_messages)?
+             }
++            // +spec:table-layout:d52e09 - display:table/inline-table cause element to behave like a table element
+             LayoutDisplay::Table | LayoutDisplay::InlineTable => {
+                 self.process_table_children(styled_dom, dom_id, node_idx, debug_messages)?
+             }
+-- 
+2.39.5 (Apple Git-154)
+

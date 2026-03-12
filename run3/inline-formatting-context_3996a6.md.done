@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=39
+elapsed_secs=134
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-formatting-context:3996a6`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The codebase already correctly defaults to alphabetic baseline alignment (matching `dominant-baseline: auto` in horizontal mode) and implements `vertical-align: super` shifting as described in the spec example; the `dominant-baseline` property itself is not implemented as a standalone CSS property but the default behavior is correct.

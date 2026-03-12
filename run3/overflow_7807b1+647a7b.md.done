@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=29
+elapsed_secs=221
+
+--- AGENT OUTPUT ---
+**overflow:7807b1** — `ANNOTATED` — `layout/src/solver3/display_list.rs` — Text-overflow ellipsis placement based on direction (RTL clips left side) is not yet implemented; overflow clipping itself works but text-overflow with ellipsis is a TODO.
+
+**overflow:647a7b** — `ANNOTATED` — `css/src/props/layout/overflow.rs` — The CSS Overflow 3 abstract describes module scope; all five `overflow` values, `overflow-clip-margin`, and clipping logic are already implemented.

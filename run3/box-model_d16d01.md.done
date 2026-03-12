@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=47
+elapsed_secs=104
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:d16d01`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: The rule that intrinsic size contributions use the outer (margin-box) size with auto margins treated as zero was already correctly implemented at two sites in `sizing.rs`; added the spec marker at the primary site (line 368).

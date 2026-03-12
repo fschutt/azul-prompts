@@ -1,0 +1,16 @@
+action=COMPLETED
+patches=0
+slot=20
+elapsed_secs=70
+
+--- AGENT OUTPUT ---
+The spec paragraph is:
+
+> Note. In CSS 2.2, all clipping regions are rectangular. We anticipate future extensions to permit non-rectangular clipping.
+
+This is a **non-normative note** — it states that clipping regions are rectangular (which is the default/only behavior) and mentions potential future spec extensions. There is no actionable requirement to implement. The codebase already uses rectangular clipping by default.
+
+- **TAG**: `overflow:76f35a`
+- **ACTION**: `NOT_APPLICABLE`
+- **FILES**: none
+- **DESCRIPTION**: This is a non-normative note about future spec extensions for non-rectangular clipping; no implementation requirement exists.

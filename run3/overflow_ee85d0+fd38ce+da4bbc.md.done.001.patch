@@ -1,0 +1,34 @@
+From cf99d6202f80ce0383656855d62561817b0f8577 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:15:56 +0100
+Subject: [PATCH] spec(overflow): annotate overflow clipping and
+ scrollbar-gutter spec compliance
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/layout/overflow.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/css/src/props/layout/overflow.rs b/css/src/props/layout/overflow.rs
+index 7c5941ded..5719df927 100644
+--- a/css/src/props/layout/overflow.rs
++++ b/css/src/props/layout/overflow.rs
+@@ -38,6 +38,7 @@ impl LayoutOverflow {
+         }
+     }
+ 
++    // +spec:overflow:fd38ce - overflow properties specify whether a box's content is clipped / scroll container
+     pub fn is_clipped(&self) -> bool {
+         // All overflow values except 'visible' clip their content
+         matches!(
+@@ -144,6 +145,7 @@ pub fn parse_layout_overflow<'a>(
+ ///
+ /// Controls whether space is reserved for the scrollbar, preventing
+ /// layout shifts when content overflows.
++// +spec:overflow:da4bbc - scrollbar-gutter affects gutter presence, not scrollbar visibility
+ #[derive(Debug, Default, Copy, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
+ #[repr(C)]
+ pub enum StyleScrollbarGutter {
+-- 
+2.39.5 (Apple Git-154)
+

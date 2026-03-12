@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=13
+elapsed_secs=99
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-contents:a079e3`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: The layout tree already promotes children of `display: contents` nodes to the nearest non-contents ancestor, so writing-mode parent lookups correctly skip these nodes as the spec requires.

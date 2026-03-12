@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=27
+elapsed_secs=98
+
+--- AGENT OUTPUT ---
+- **TAG**: `floats:8974e6`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The spec paragraph describes float behavior where text flows into vacated space; this is already implemented by `FloatingContext::available_line_box_space` which narrows line boxes around floats.

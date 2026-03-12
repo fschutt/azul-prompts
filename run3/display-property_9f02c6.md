@@ -1,0 +1,77 @@
+# Spec Paragraph Review: Display Property — group 10/229
+
+You are reviewing a CSS layout engine against 1 W3C spec paragraph.
+Read the source files listed below, then check whether the code correctly
+implements what these paragraphs require.
+
+## Feature Context
+
+**Display Property** (id: `display-property`): Box generation and display types
+
+## Source Files to Read
+
+- `layout/src/solver3/layout_tree.rs` (2352 lines)
+- `css/src/props/layout/display.rs` (363 lines)
+- `core/src/dom.rs` (4615 lines)
+
+## Relevant Types
+
+- `css/src/props/layout/display.rs:11` — enum LayoutDisplay
+- `css/src/props/layout/display.rs:117` — enum LayoutFloat
+- `core/src/dom.rs:63` — enum InputType
+- `core/src/dom.rs:145` — struct TagId
+- `core/src/dom.rs:186` — struct ScrollTagId
+- `core/src/dom.rs:217` — enum ScrollbarOrientation
+- `core/src/dom.rs:226` — struct DomNodeHash
+- `core/src/dom.rs:240` — enum NodeType
+- `core/src/dom.rs:791` — enum FormattingContext
+- `core/src/dom.rs:867` — enum On
+- `core/src/dom.rs:952` — struct VirtualViewNode
+- `core/src/dom.rs:962` — enum IdOrClass
+- `core/src/dom.rs:1001` — struct AttributeNameValue
+- `core/src/dom.rs:1013` — enum AttributeType
+- `core/src/dom.rs:1262` — struct NodeData
+- `core/src/dom.rs:1342` — struct ComponentOrigin
+- `core/src/dom.rs:1394` — struct NodeDataExt
+- `core/src/dom.rs:1445` — struct DatasetMergeCallback
+- `core/src/dom.rs:1538` — enum TabIndex
+- `core/src/dom.rs:1593` — struct NodeFlags
+- `core/src/dom.rs:2619` — struct DomId
+- `core/src/dom.rs:2654` — struct DomNodeId
+- `core/src/dom.rs:2678` — struct Dom
+
+## Spec Paragraph 1 (tag: `display-property:9f02c6`)
+
+**Source**: 2.5. Box Generation: the none and contents keywords (from `css-display-3.html`)
+**Section ID**: `box-generation`
+**Matched keywords**: display, block-level, inline-level, anonymous
+
+> The element and its descendants generate no boxes or text sequences . Similarly, if a text node is defined to behave as display: none , it generates no text sequences . Elements with either of these values do not have inner or outer display types , because they don’t generate any boxes at all. Note: As these values cause affected elements to not generate a box, anonymous box generation rules will ignore the elided elements entirely, as if they did not exist in the box tree. Markup-based relationships, however, are not affected by these values, as they are solely rendering-time effects. For example, although they may affect which table cell appears in a column, they do not affect which table cell is associated with a particular column element . Similarly, they cannot affect which HTML summary element is associated with a particular table or whether a legend is considered to be labelling the contents of a particular fieldset . 2.6. Precomposed Inline-level Display Values CSS level 2 used a single-keyword syntax for display , requiring separate keywords for block-level and inline-level variants of the same layout mode. These <display-legacy keywords map as follows: " data-dfn-type="value" data-export id="valdef-display-inline-block" inline-block Computes to inline flow-root . " data-dfn-type="value" data-export id="valdef-display-inline-table" inline-table Computes to inline table . " data-dfn-type="value" data-export id="valdef-display-inline-flex" inline-flex Computes to inline flex . " data-dfn-type="value" data-export id="valdef-display-inline-grid" inline-grid Computes to inline grid . Note: Although these keywords and their equivalents compute to the same value, their specified values (https://www.w3.org/TR/css-cascade-5/#specified-value) remain distinct. Note: The getComputedStyle() (https://www.w3.org/TR/cssom-1/#dom-window-getcomputedstyle) serialization rules will always output these precomposed keywords rather than the equivalent two-keyword pairs due to the shortest, most backwards-compatible serialization principle (https://www.w3.org/TR/cssom-1/#serializing-css-values) . 2.7. Automatic Box Type Transformations Some layout effects require blockification or inlinification of the box type,
+
+**Full spec**: https://www.w3.org/TR/CSS22/visuren.html#display-prop, https://www.w3.org/TR/css-display-3/
+
+## Instructions
+
+1. Read the source files above
+2. For EACH spec paragraph, find the code that implements (or should implement) what it describes
+3. Check:
+   - Is the requirement from each paragraph implemented at all?
+   - If yes, does the implementation match the spec exactly?
+   - Are edge cases from the paragraphs handled?
+   - Are there TODO/FIXME/HACK comments near the relevant code?
+
+## Response Format
+
+For EACH paragraph, respond with:
+
+**PARAGRAPH N** (tag: `<tag>`):
+
+**IMPLEMENTED**: yes | partially | no
+
+**LOCATION**: file:line where this is (or should be) implemented
+
+**VERDICT**: `PASS` | `MINOR_ISSUES` | `NEEDS_CHANGES` | `NOT_IMPLEMENTED`
+
+**DETAILS**: Explain what the code does vs what the paragraph requires.
+Quote specific lines. If there are issues, describe the fix.
+

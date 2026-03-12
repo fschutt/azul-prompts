@@ -1,0 +1,32 @@
+From eac674b707a7fa5d8831f2c33ac2c436561add44 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:00:31 +0100
+Subject: [PATCH] spec(box-model): annotate initial-letter box model spec
+ paragraphs
+
+Both paragraphs are from css-inline-3 (Initial Letters) matched to
+box-model via keyword overlap. The initial-letter feature is scaffolded
+but not yet fully implemented. Added spec markers at the TODO site in
+UnifiedConstraints where initial-letter handling will be implemented.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..ac45a02b8 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -692,6 +692,8 @@ pub struct CursorBoundsError {
+ /// 1. [ISSUE] available_width defaults to Definite(0.0) instead of containing block width
+ /// 2. [ISSUE] vertical_align only supports baseline
+ /// 3. [TODO] initial-letter (drop caps) not implemented
++// +spec:box-model:415ef3 - initial letters use standard margin/padding/border box model; exclusion area = margin box
++// +spec:box-model:d53ea3 - when block-start padding+border are zero, content edge coincides with over alignment point
+ #[derive(Debug, Clone)]
+ pub struct UnifiedConstraints {
+     // Shape definition
+-- 
+2.39.5 (Apple Git-154)
+

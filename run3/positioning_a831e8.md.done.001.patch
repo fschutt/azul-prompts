@@ -1,0 +1,34 @@
+From ede11eb4a811290e4f7f60471c1fc4e7e3d7877f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:39:11 +0100
+Subject: [PATCH] spec(positioning): annotate inline content width before
+ relative offset
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The spec (CSS 2.2 §10.2) states that content width of non-replaced inline
+elements is determined before any relative offset of children. This is
+inherently satisfied because relative positioning is applied as a post-layout
+pass in Step 3, after all content widths are already computed.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/mod.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index acc1640ba..ed8d80aa3 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -679,6 +679,7 @@ pub fn layout_document<T: ParsedFontTrait + Sync + 'static>(
+     }
+ 
+     // --- Step 3: Adjust Relatively Positioned Elements ---
++    // +spec:positioning:a831e8 - inline content width uses pre-relative-offset positions (satisfied by post-layout relative adjustment)
+     // This must be done BEFORE positioning out-of-flow elements, because
+     // relatively positioned elements establish containing blocks for their
+     // absolutely positioned descendants. If we adjust relative positions after
+-- 
+2.39.5 (Apple Git-154)
+

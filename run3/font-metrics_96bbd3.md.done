@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=45
+elapsed_secs=104
+
+--- AGENT OUTPUT ---
+- **TAG**: `font-metrics:96bbd3`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Baseline alignment (matching alphabetic baselines between parent/child despite font size differences) is already correctly implemented at line 7379 via `VerticalAlign::Baseline => line_baseline_y`, which aligns each inline box's baseline with the line's dominant baseline.

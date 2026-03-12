@@ -1,0 +1,26 @@
+From 7274fcaca4d4573cb73306acc32c57eff2d6a83a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 20:00:06 +0100
+Subject: [PATCH] spec(width-calculation): annotate margin percentage
+ resolution against containing block width
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/basic/pixel.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/css/src/props/basic/pixel.rs b/css/src/props/basic/pixel.rs
+index 44eaccf7b..bbe2f5c3c 100644
+--- a/css/src/props/basic/pixel.rs
++++ b/css/src/props/basic/pixel.rs
+@@ -601,6 +601,7 @@ impl PixelValue {
+                     // Height and vertical properties: containing block height (CSS 2.1 §10.5)
+                     PropertyContext::Height => context.containing_block_size.height,
+ 
++                    // +spec:width-calculation:bef810 - margin percentages refer to containing block width (even top/bottom)
+                     // Margins: ALWAYS containing block WIDTH, even for top/bottom! (CSS 2.1 §8.3)
+                     // Padding: ALWAYS containing block WIDTH, even for top/bottom! (CSS 2.1 §8.4)
+                     PropertyContext::Margin | PropertyContext::Padding => {
+-- 
+2.39.5 (Apple Git-154)
+

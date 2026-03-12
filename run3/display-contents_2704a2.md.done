@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=180
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-contents:2704a2`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The conditional hanging behavior (trailing whitespace excluded from line-fit measurement in `pre-wrap` before forced breaks) is already correctly implemented at `cache.rs:7252`; added marker comment.

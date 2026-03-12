@@ -1,0 +1,10 @@
+action=IMPLEMENTED
+patches=1
+slot=31
+elapsed_secs=190
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:f6955f`
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `css/src/props/layout/overflow.rs`
+- **DESCRIPTION**: Added `VisualBox` enum (content-box/padding-box/border-box) as the clip edge origin field to `StyleOverflowClipMargin`, with padding-box as default per spec, and updated the parser to handle the full `<visual-box> || <length>` syntax.

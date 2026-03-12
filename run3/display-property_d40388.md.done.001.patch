@@ -1,0 +1,26 @@
+From d036659e2e4cf79d60cb5bc6a01b67412a08e9a8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:33:30 +0100
+Subject: [PATCH] spec(display-property): annotate layout-internal display
+ types
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/layout/display.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/css/src/props/layout/display.rs b/css/src/props/layout/display.rs
+index 9600b8bad..0078a1874 100644
+--- a/css/src/props/layout/display.rs
++++ b/css/src/props/layout/display.rs
+@@ -20,6 +20,7 @@ pub enum LayoutDisplay {
+     Flex,
+     InlineFlex,
+ 
++    // +spec:display-property:d40388 - layout-internal display types set both inner and outer display
+     // Table layout
+     Table,
+     InlineTable,
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,39 @@
+From 5cfa3956c929b7152de6474403f237ab4c2cc935 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 20:03:18 +0100
+Subject: [PATCH] spec(writing-modes): annotate bidi direction inheritance and
+ Unicode bidi algorithm usage
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ layout/src/text3/mod.rs   | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..6628435e9 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -704,6 +704,7 @@ pub struct UnifiedConstraints {
+ 
+     // Text layout
+     pub writing_mode: Option<WritingMode>,
++    // +spec:writing-modes:6c5ab9 - blocks inherit base direction from parent via CSS direction property
+     // Base direction from CSS, overrides auto-detection
+     pub direction: Option<BidiDirection>,
+     pub text_orientation: TextOrientation,
+diff --git a/layout/src/text3/mod.rs b/layout/src/text3/mod.rs
+index 28f988042..6c5b4ef54 100644
+--- a/layout/src/text3/mod.rs
++++ b/layout/src/text3/mod.rs
+@@ -13,6 +13,7 @@ use lru::LruCache;
+ use rust_fontconfig::{
+     FcFontCache, FcPattern, FcWeight, FontId, FontMatch, PatternMatch, UnicodeRange,
+ };
++// +spec:writing-modes:b05b03 - CSS relies on Unicode bidi algorithm (UAX #9) for bidirectional rendering
+ use unicode_bidi::{get_base_direction, BidiInfo};
+ use unicode_segmentation::UnicodeSegmentation;
+ 
+-- 
+2.39.5 (Apple Git-154)
+

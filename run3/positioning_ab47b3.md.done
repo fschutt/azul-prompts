@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=31
+elapsed_secs=329
+
+--- AGENT OUTPUT ---
+**TAG**: `positioning:ab47b3`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/positioning.rs`
+**DESCRIPTION**: Auto margins in absolute positioning already correctly allow negative values (no clamping to zero), matching the spec note; added marker comment at the horizontal auto-margin resolution site.

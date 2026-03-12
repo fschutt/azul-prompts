@@ -1,0 +1,25 @@
+From 825a06f5d82d592fbd11d2a29487c9856e960459 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:53:30 +0100
+Subject: [PATCH] spec(white-space-processing): annotate segment break handling
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..c64a17b27 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -7033,6 +7033,7 @@ fn is_bk_or_nl_class(c: char) -> bool {
+ 
+ /// Splits text at all forced break points: newlines (\n, \r\n, \r) and BK/NL class chars.
+ /// Used for white-space modes that preserve segment breaks (pre, pre-wrap, pre-line, break-spaces).
++// +spec:white-space-processing:af4e3f - each newline/segment break in text is treated as a segment break, interpreted per white-space property
+ fn split_at_forced_breaks(text: &str) -> Vec<String> {
+     let mut segments = Vec::new();
+     let mut current = String::new();
+-- 
+2.39.5 (Apple Git-154)
+

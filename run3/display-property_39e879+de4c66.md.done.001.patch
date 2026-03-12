@@ -1,0 +1,32 @@
+From 40b998736df9864f6cb65e984a07f59565d15e71 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:04:45 +0100
+Subject: [PATCH] spec(display-property): annotate CSS 2.2 E.2 painting order
+ implementation
+
+The painting order for block-level and inline-level elements is already
+correctly implemented in generate_for_stacking_context(), following the
+spec ordering: canvas background, root bg/border, negative z-index
+children, in-flow descendants, z-index 0/auto, positive z-index.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..d9a901864 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -1777,6 +1777,8 @@ where
+ 
+     /// Recursively traverses the stacking context tree, emitting drawing commands to the builder
+     /// according to the CSS Painting Algorithm specification.
++    // +spec:display-property:39e879 - CSS 2.2 E.2 painting order for block-level and inline-level elements
++    // +spec:display-property:de4c66 - CSS 2.2 E.2 stacking context paint order (canvas bg, negative z, in-flow, floats, inline, positive z)
+     fn generate_for_stacking_context(
+         &mut self,
+         builder: &mut DisplayListBuilder,
+-- 
+2.39.5 (Apple Git-154)
+

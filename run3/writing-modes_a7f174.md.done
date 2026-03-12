@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=15
+elapsed_secs=114
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:a7f174`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/layout/wrapping.rs`
+- **DESCRIPTION**: Added spec marker at `LayoutWritingMode` enum — the codebase already supports all three writing modes and the text3 module correctly distinguishes vertical-lr from vertical-rl for bidi direction; the line orientation concept (ascender side = block-end in vertical-lr) is acknowledged.

@@ -1,0 +1,27 @@
+From c2f3050f31b26df1d2fe2427c2f507fc148d6059 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:12:54 +0100
+Subject: [PATCH] spec(overflow): annotate scrollable overflow clipping and
+ coordinate system
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..435917b4b 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -2413,6 +2413,8 @@ where
+ 
+         let is_virtual_view = self.is_virtual_view_node(dom_id);
+ 
++        // +spec:overflow:484889 - clip content in unreachable scrollable overflow region
++        // +spec:overflow:917dae - scrollable overflow rect is a rectangle in box's own coordinate system
+         if overflow_x.is_scroll() || overflow_y.is_scroll() {
+             if is_virtual_view {
+                 // VirtualView nodes: only push a clip, NO scroll frame.
+-- 
+2.39.5 (Apple Git-154)
+

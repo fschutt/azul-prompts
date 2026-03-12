@@ -1,0 +1,26 @@
+From cf629b75c7a59d29850801bc965f077961f39950 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:19:20 +0100
+Subject: [PATCH] spec(inline-formatting-context): annotate atomic inline /
+ formatting context dispatch
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..c6a6bab7c 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -375,6 +375,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         FormattingContext::Inline => layout_ifc(ctx, text_cache, tree, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
+         FormattingContext::InlineBlock => {
++            // +spec:inline-formatting-context:1ad004 - atomic inline (inline-block) establishes new formatting context
+             // CSS 2.2 § 9.4.1: "inline-blocks... establish new block formatting contexts"
+             // InlineBlock ALWAYS establishes a BFC for its contents.
+             // The element itself participates as an atomic inline in its parent's IFC,
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,20 @@
+action=COMPLETED
+patches=0
+slot=6
+elapsed_secs=47
+
+--- AGENT OUTPUT ---
+
+
+Looking at this spec paragraph, it's about SVG text glyph positioning with dominant baselines in vertical writing modes. Let me verify this.
+
+The paragraph states:
+
+> "However, in SVG text, the origin point of glyphs (used for coordinate-based glyph positioning) is always handled as for central in vertical writing modes."
+
+This is specifically about **SVG text layout**, not CSS block formatting context. The azul layout engine does not handle SVG text rendering - it's a CSS layout engine.
+
+**TAG**: `block-formatting-context:5fbc53`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes SVG text glyph positioning behavior for dominant baselines in vertical writing modes, which is an SVG-specific feature not handled by this CSS layout engine.

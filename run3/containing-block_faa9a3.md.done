@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=7
+elapsed_secs=110
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:faa9a3`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The fixed positioning containing block already correctly falls back to the viewport (initial containing block) when no ancestor establishes one, at line 181 of positioning.rs.

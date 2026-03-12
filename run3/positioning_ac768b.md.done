@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=18
+elapsed_secs=114
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:ac768b`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: Relative positioning offset resolution (top/bottom/left/right with auto handling and direction-aware conflict resolution) is already correctly implemented in `adjust_relative_positions`.

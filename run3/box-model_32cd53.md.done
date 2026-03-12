@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=41
+elapsed_secs=156
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:32cd53`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/scrollbar.rs`
+- **DESCRIPTION**: Scrollbar space subtraction from the containing block is already correctly implemented via `ScrollbarRequirements::shrink_size()`, which is called during layout to reduce the content-box size by scrollbar dimensions.

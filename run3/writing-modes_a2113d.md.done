@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=28
+elapsed_secs=198
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:a2113d`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: The spec paragraph is a terminology definitions index for block/inline axis concepts; the codebase already implements block/inline axis mapping via `EdgeSizes` methods (`main_start`/`cross_start` etc.) using `LayoutWritingMode`, so a marker comment was added at the primary implementation site.

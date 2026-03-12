@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=14
+elapsed_secs=156
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-block:939f05`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/style/text.rs`
+- **DESCRIPTION**: The `alignment-baseline` CSS property is already fully defined with all spec-correct values and default; added marker comment at the property definition site.

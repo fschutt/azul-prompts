@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=5
+elapsed_secs=240
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:58b30a`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Per-IFC bidi analysis architecture already handles the spec requirement that bidi embeddings are closed before and reopened after paragraph breaks within inline boxes; added marker comment at `reorder_logical_items`.

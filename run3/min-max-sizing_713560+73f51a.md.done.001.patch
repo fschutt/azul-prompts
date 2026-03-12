@@ -1,0 +1,34 @@
+From 52285796fd7b2e8f9d61cb7d4b17e1432f854774 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:25:58 +0100
+Subject: [PATCH] spec(min-max-sizing): annotate constraint violation table and
+ tentative width clamping
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..e3df9db1c 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1456,6 +1456,7 @@ pub fn calculate_used_size_for_node(
+     // css-sizing-3: "the used value is floored to preserve a non-negative inner size"
+     let resolved_height = resolved_height.max(0.0);
+ 
++    // +spec:min-max-sizing:73f51a - tentative width clamped by max-width then min-width per §10.4
+     // Step 3: Apply min/max constraints (CSS 2.2 § 10.4 and § 10.7)
+     // "The tentative used width is calculated (without 'min-width' and 'max-width')
+     // ...If the tentative used width is greater than 'max-width', the rules above are
+@@ -1655,6 +1656,7 @@ fn apply_constraint_violation_table(
+     let h_over = h > max_h;
+     let h_under = h < min_h;
+ 
++    // +spec:min-max-sizing:713560 - constraint violation table for replaced elements with intrinsic ratio
+     match (w_over, w_under, h_over, h_under) {
+         // Row 1: no constraint violation
+         (false, false, false, false) => (w, h),
+-- 
+2.39.5 (Apple Git-154)
+

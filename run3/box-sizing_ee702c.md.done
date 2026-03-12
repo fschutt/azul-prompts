@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=16
+elapsed_secs=116
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-sizing:ee702c`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The separated borders model (border-spacing, empty-cells, collapsing borders) is already implemented in the table layout code; added spec marker at the border-spacing application site.

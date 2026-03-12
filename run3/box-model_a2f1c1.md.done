@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=31
+elapsed_secs=158
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:a2f1c1`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The inline box content area sizing from first available font metrics (ascent/descent) is already implemented in `LayoutFontMetrics`; the `inline-sizing: stretch` keyword from CSS Inline 3 is not yet implemented but is a very new feature beyond basic box model scope.

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=45
+elapsed_secs=212
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:e6712c`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Auto height for BFC (CSS 2.2 §10.6.7) is correctly implemented: block children use margin-edge distance, absolutely positioned children are skipped, relative offsets are ignored (applied post-layout), and float bottom edges extend the height — annotated at the primary computation site (line ~2082).

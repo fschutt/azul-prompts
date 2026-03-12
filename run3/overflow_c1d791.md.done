@@ -1,0 +1,10 @@
+action=COMPLETED
+patches=0
+slot=7
+elapsed_secs=49
+
+--- AGENT OUTPUT ---
+**TAG**: `overflow:c1d791`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is an editorial note about the `initial-letter-wrap` property from CSS Inline Level 3 (drop caps), not about overflow — it was incorrectly matched to the overflow feature via the keyword "auto".

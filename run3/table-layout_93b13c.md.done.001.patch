@@ -1,0 +1,32 @@
+From 41cc689e28183c74f3aec6681643a4f16d081e67 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:42:48 +0100
+Subject: [PATCH] spec(table-layout): annotate shrink-to-fit for orthogonal
+ flows
+
++spec:table-layout:93b13c - The shrink-to-fit formula (used by floats,
+inline-blocks, and table-cells) is implemented but does not yet handle
+the orthogonal flow dependency inversion where a child's block size
+feeds into the parent's inline-size shrink-to-fit formula.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 86739fe0c..aed7fb6a2 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1287,6 +1287,8 @@ pub fn calculate_used_size_for_node(
+             else if get_float(styled_dom, id, node_state).unwrap_or(LayoutFloat::None) != LayoutFloat::None {
+                 // CSS 2.2 §10.3.5: For floats, auto width = shrink-to-fit
+                 // shrink-to-fit = min(max(preferred minimum width, available width), preferred width)
++                // +spec:table-layout:93b13c - shrink-to-fit for floats, inline-blocks, table-cells;
++                // orthogonal flows would require child block size as input (not yet implemented)
+                 let available_width = (containing_block_size.width
+                     - _box_props.margin.left
+                     - _box_props.margin.right
+-- 
+2.39.5 (Apple Git-154)
+

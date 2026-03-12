@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=12
+elapsed_secs=123
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-formatting-context:1ad004`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The glossary definitions (inline-level, inline box, atomic inline, formatting contexts) are already correctly implemented in the formatting context dispatcher — atomic inlines (inline-block) establish a new BFC while inline boxes participate in the parent's IFC.

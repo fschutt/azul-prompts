@@ -1,0 +1,32 @@
+From cc9ce9acf56c3426cf8a982ca3c18d18e2aac3db Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 06:58:18 +0100
+Subject: [PATCH] spec(box-model): annotate half-leading line box height
+ calculation
+
+The line box height calculation in LineBoxMetrics::add_item uses the
+CSS2 half-leading model (line-fit-edge: leading), where only line-height
+determines layout bounds. Inline box margin/padding/border do not affect
+line box height in this mode, matching the default spec behavior.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/glyphs.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/text3/glyphs.rs b/layout/src/text3/glyphs.rs
+index 9bc66c76f..132956759 100644
+--- a/layout/src/text3/glyphs.rs
++++ b/layout/src/text3/glyphs.rs
+@@ -647,6 +647,8 @@ impl LineBoxMetrics {
+     /// - `line_height`: the computed CSS `line-height` for this item
+     ///
+     /// Half-leading = (line_height - (ascent + descent)) / 2, added above and below.
++    // +spec:box-model:533ca2 - line-fit-edge:leading: line box height uses half-leading, not inline box margin/padding/border
++    // +spec:box-model:04846b - line-fit-edge:leading mode only uses line-height for layout bounds (non-leading modes not yet implemented)
+     pub fn add_item(&mut self, ascent: f32, descent: f32, line_height: f32) {
+         let content_height = ascent + descent;
+         let half_leading = (line_height - content_height) / 2.0;
+-- 
+2.39.5 (Apple Git-154)
+

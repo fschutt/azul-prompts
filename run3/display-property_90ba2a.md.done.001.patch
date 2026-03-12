@@ -1,0 +1,36 @@
+From 6be971bae734b0b3aed9b8b863b373d1c5c586ef Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:32:15 +0100
+Subject: [PATCH] spec(display-property): fix flow-root to always establish new
+ BFC
+
+Previously, `display: flow-root` elements with only inline children
+were incorrectly mapped to `FormattingContext::Inline`. Per the spec,
+flow-root must always generate a block container box and establish a
+new block formatting context, regardless of children types.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..3337ba8a9 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -2295,7 +2295,11 @@ fn determine_formatting_context_for_display(
+     }
+     match display_type {
+         LayoutDisplay::Inline => FormattingContext::Inline,
+-        LayoutDisplay::Block | LayoutDisplay::FlowRoot | LayoutDisplay::ListItem => {
++        // +spec:display-property:90ba2a - flow-root always establishes a new BFC
++        LayoutDisplay::FlowRoot => FormattingContext::Block {
++            establishes_new_context: true,
++        },
++        LayoutDisplay::Block | LayoutDisplay::ListItem => {
+             if has_only_inline_children(styled_dom, node_id) {
+                 FormattingContext::Inline
+             } else {
+-- 
+2.39.5 (Apple Git-154)
+

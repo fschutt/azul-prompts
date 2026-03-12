@@ -1,0 +1,25 @@
+From fed321f3b06746902f39e7fb2d33555bee14cacf Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 11 Mar 2026 13:36:29 +0100
+Subject: [PATCH] spec(positioning): annotate out-of-flow blockification logic
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/getters.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/getters.rs b/layout/src/solver3/getters.rs
+index 4ed93a0bb..f50c23bbf 100644
+--- a/layout/src/solver3/getters.rs
++++ b/layout/src/solver3/getters.rs
+@@ -2027,6 +2027,7 @@ pub fn blockify_display(raw_display: LayoutDisplay) -> LayoutDisplay {
+ ///
+ /// This centralizes the blockification decision so that all layout phases
+ /// (layout_tree, sizing, positioning) use consistent display values.
++// +spec:positioning:ce02a1 - out-of-flow boxes (floated or absolutely positioned) get blockified display
+ pub fn get_computed_display(
+     raw_display: LayoutDisplay,
+     is_absolute_or_fixed: bool,
+-- 
+2.39.5 (Apple Git-154)
+

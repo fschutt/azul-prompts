@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=8
+elapsed_secs=357
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:f57523`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The containing block for absolutely positioned elements is already correctly resolved to a definite `LogicalRect` (padding-box of nearest positioned ancestor or viewport) in `find_absolute_containing_block_rect`; added spec marker comment.

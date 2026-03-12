@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=16
+elapsed_secs=118
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:4eebed`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Auto height for BFC with block children is correctly computed as `main_pen - total_escaped_top_margin`, which gives the distance from topmost child's top margin-edge to bottommost child's bottom margin-edge per CSS 2.2 §10.6.7.

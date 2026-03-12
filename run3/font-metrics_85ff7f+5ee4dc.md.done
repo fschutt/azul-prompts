@@ -1,0 +1,17 @@
+action=COMPLETED
+patches=0
+slot=44
+elapsed_secs=39
+
+--- AGENT OUTPUT ---
+Looking at both spec paragraphs:
+
+**Paragraph 1 (85ff7f)**: Editorial note about potentially removing SVG `baseline` value — this is spec committee commentary, not a normative requirement.
+
+**Paragraph 2 (5ee4dc)**: Informational note about Indic script drop initials using hanging baseline — describes script-specific behavior for `initial-letter` (drop caps), an advanced CSS feature not implemented here.
+
+Both are SVG-specific or informational spec notes, not normative requirements to implement.
+
+- **font-metrics:85ff7f** — **ACTION**: `NOT_APPLICABLE` — **FILES**: none — **DESCRIPTION**: Spec editorial note about potentially removing SVG baseline-shift legacy value; no normative requirement to implement.
+
+- **font-metrics:5ee4dc** — **ACTION**: `NOT_APPLICABLE` — **FILES**: none — **DESCRIPTION**: Informational note about Indic script drop initial alignment points; describes `initial-letter` behavior not implemented in this engine.

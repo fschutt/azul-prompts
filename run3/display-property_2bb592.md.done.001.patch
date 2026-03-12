@@ -1,0 +1,26 @@
+From 6ab499be438fe2306cbe5c020ee3b2518b057e03 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:29:12 +0100
+Subject: [PATCH] spec(display-property): annotate list-item ::marker
+ generation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..13c242e96 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -894,6 +894,7 @@ impl LayoutTreeBuilder {
+             }
+         }
+ 
++        // +spec:display-property:2bb592 - list-item generates ::marker pseudo-element with list-style content
+         // If this is a list-item, inject a ::marker pseudo-element as its first child
+         // Per CSS spec, the ::marker is generated as the first child of the list-item
+         if display_type == LayoutDisplay::ListItem {
+-- 
+2.39.5 (Apple Git-154)
+

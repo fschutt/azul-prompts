@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=11
+elapsed_secs=111
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:08e0ac`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The illustrative example's key behavior (absolute element with `top: auto` using the static/current-line position) is already correctly implemented at line 275; added spec marker comment.

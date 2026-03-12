@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=12
+elapsed_secs=137
+
+--- AGENT OUTPUT ---
+**TAG**: `width-calculation:472065`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/sizing.rs`
+**DESCRIPTION**: Added marker comment at the auto-width resolution path noting that orthogonal flow auto-sizing (CSS Writing Modes 4 §7.3.2) is not yet implemented — currently auto width always resolves against the containing block's physical width without checking for orthogonal parent/child writing mode differences.

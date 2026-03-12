@@ -1,0 +1,44 @@
+From 84f349aeacb68cb092ff90e8082f9238ab168e47 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:29:12 +0100
+Subject: [PATCH] spec(display-property): annotate display:contents,
+ display:none, and run-in handling
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..10ed64390 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -900,7 +900,7 @@ impl LayoutTreeBuilder {
+             self.create_marker_pseudo_element(styled_dom, dom_id, node_idx);
+         }
+ 
+-        // display:contents - element generates no box; promote children to parent
++        // +spec:display-property:e370af - display:contents generates no box; children promoted to parent
+         if display_type == LayoutDisplay::Contents {
+             // Remove the node we just created — it shouldn't generate a box
+             if let Some(parent) = parent_idx {
+@@ -2313,6 +2313,7 @@ fn determine_formatting_context_for_display(
+         | LayoutDisplay::TableFooterGroup => FormattingContext::TableRowGroup,
+         LayoutDisplay::TableRow => FormattingContext::TableRow,
+         LayoutDisplay::TableCell => FormattingContext::TableCell,
++        // +spec:display-property:e370af - display:none generates no boxes or text sequences
+         LayoutDisplay::None => FormattingContext::None,
+         LayoutDisplay::Flex | LayoutDisplay::InlineFlex => FormattingContext::Flex,
+         LayoutDisplay::TableColumnGroup => FormattingContext::TableColumnGroup,
+@@ -2322,7 +2323,7 @@ fn determine_formatting_context_for_display(
+         LayoutDisplay::TableColumn => FormattingContext::None,
+         // display:contents - element generates no box, children are promoted to parent
+         LayoutDisplay::Contents => FormattingContext::Contents,
+-        // These less common display types default to block behavior
++        // +spec:display-property:2f5c52 - run-in treated as block (full run-in merging not implemented)
+         LayoutDisplay::RunIn | LayoutDisplay::Marker => {
+             FormattingContext::Block {
+                 establishes_new_context: true,
+-- 
+2.39.5 (Apple Git-154)
+

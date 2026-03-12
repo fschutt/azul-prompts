@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=13
+elapsed_secs=110
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:757898`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/cache.rs`
+- **DESCRIPTION**: The anonymous block box wrapping for mixed block/inline children is already correctly implemented in `cache.rs:854`; added spec marker comment.

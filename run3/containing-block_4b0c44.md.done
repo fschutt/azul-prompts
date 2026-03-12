@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=33
+elapsed_secs=179
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:4b0c44`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The `FloatingContext::available_line_box_space` method already correctly implements line-box shortening due to floats, with line boxes resuming the full containing block width once past the float; added marker comment.

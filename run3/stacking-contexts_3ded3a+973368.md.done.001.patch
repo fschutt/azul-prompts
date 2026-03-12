@@ -1,0 +1,32 @@
+From f00554df96ea2f5ff3425f39bf06b38af2d11de9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:20:53 +0100
+Subject: [PATCH] spec(stacking-contexts): annotate painting order
+ implementation
+
+The CSS 2.2 Appendix E painting order is already correctly implemented in
+generate_for_stacking_context(): background/borders first, then negative
+z-index contexts, in-flow descendants (non-floats then floats), z-index 0
+contexts, and positive z-index contexts.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..e483af7d9 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -1775,6 +1775,8 @@ where
+         })
+     }
+ 
++    // +spec:stacking-contexts:3ded3a - CSS 2.2 Appendix E painting order: definitions and tree order traversal
++    // +spec:stacking-contexts:973368 - CSS 2.2 Appendix E.2 painting order: bg/border, negative z, in-flow, zero z, positive z
+     /// Recursively traverses the stacking context tree, emitting drawing commands to the builder
+     /// according to the CSS Painting Algorithm specification.
+     fn generate_for_stacking_context(
+-- 
+2.39.5 (Apple Git-154)
+

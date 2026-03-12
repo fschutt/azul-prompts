@@ -1,0 +1,26 @@
+From c9a4399d01144dd07429cfce9058b73f4efee4c0 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:22:05 +0100
+Subject: [PATCH] spec(box-model): annotate float positioning with spec tag
+ db0f02
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..3ef01a117 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -648,6 +648,7 @@ fn resolve_explicit_dimension_height<T: ParsedFontTrait>(
+ 
+ /// Position a float within a BFC, considering existing floats.
+ /// Returns the LogicalRect (margin box) for the float.
++// +spec:box-model:db0f02 - Float positioning: line boxes shortened by floats, floats shift down if no space, BFC elements must not overlap float margin boxes
+ fn position_float(
+     float_ctx: &FloatingContext,
+     float_type: LayoutFloat,
+-- 
+2.39.5 (Apple Git-154)
+

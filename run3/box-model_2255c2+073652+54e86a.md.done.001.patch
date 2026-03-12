@@ -1,0 +1,46 @@
+From aeb6ccdbfa8c247d6cb702da63c4486f7a18499f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:19:43 +0100
+Subject: [PATCH] spec(box-model): annotate table border model spec compliance
+
+Mark existing implementations of CSS 2.2 table border spec paragraphs:
+- 2255c2: Collapsing border conflict resolution in BorderInfo::resolve_conflict
+- 073652: Table height algorithm baseline/vertical-align handling
+- 54e86a: Separated borders model with border-spacing and empty-cells
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..1e3d8fd48 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3317,6 +3317,7 @@ impl BorderInfo {
+         }
+     }
+ 
++    // +spec:box-model:2255c2 - Collapsing border conflict resolution (hidden wins, then none loses, then wider wins, then style priority)
+     /// Compare two borders for conflict resolution per CSS 2.2 Section 17.6.2.1
+     /// Returns the winning border
+     pub fn resolve_conflict(a: &BorderInfo, b: &BorderInfo) -> Option<BorderInfo> {
+@@ -5053,6 +5054,7 @@ fn calculate_row_heights<T: ParsedFontTrait>(
+             table_ctx.row_heights[cell_info.row] = current_height.max(cell_height);
+         }
+ 
++        // +spec:box-model:073652 - Table height: baseline-aligned cells establish row baseline, then top/bottom/middle cells positioned
+         // The baseline of a cell is the baseline of its first line box (from inline layout)
+         // or the bottom of the content box if no inline content.
+         if cell_info.rowspan == 1 {
+@@ -5177,6 +5179,7 @@ fn position_table_cells<T: ParsedFontTrait>(
+ 
+     let mut positions = BTreeMap::new();
+ 
++    // +spec:box-model:54e86a - Separated borders model: individual cell borders, border-spacing between cells, empty-cells handling
+     //   rows, columns, row groups, column groups cannot have borders (UA must ignore border props);
+     //   row/column/rowgroup/colgroup backgrounds are invisible in border-spacing area (table bg shows through);
+     //   distance from table edge to edge-cell border = table padding + border-spacing
+-- 
+2.39.5 (Apple Git-154)
+

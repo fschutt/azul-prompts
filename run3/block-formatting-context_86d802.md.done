@@ -1,0 +1,10 @@
+action=COMPLETED
+patches=0
+slot=20
+elapsed_secs=81
+
+--- AGENT OUTPUT ---
+**TAG**: `block-formatting-context:86d802`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph defines the concept of "typographic character unit" as terminology for the CSS Text spec — it's a definitional/metadata paragraph that doesn't prescribe any implementable behavior for block formatting context layout.

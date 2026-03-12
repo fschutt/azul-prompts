@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=43
+elapsed_secs=117
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:1f4039`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: The `list-item` keyword already correctly generates a `::marker` pseudo-element and a principal block box for the element's contents, matching the spec requirement.

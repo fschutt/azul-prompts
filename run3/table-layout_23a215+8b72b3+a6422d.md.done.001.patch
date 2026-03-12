@@ -1,0 +1,42 @@
+From cfa47809e3632d49f310d2f70efc737fa363ec24 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 11 Mar 2026 13:36:16 +0100
+Subject: [PATCH] spec(table-layout): annotate table layout algorithm
+ implementations
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..cf93d9e84 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -3812,6 +3812,7 @@ fn is_cell_empty(tree: &LayoutTree, cell_index: usize) -> bool {
+ }
+ 
+ /// Main function to layout a table formatting context
++// +spec:table-layout:a6422d - CSS table model: table structure analysis, row/column/cell layout, caption, border-collapse
+ pub fn layout_table_fc<T: ParsedFontTrait>(
+     ctx: &mut LayoutContext<'_, T>,
+     tree: &mut LayoutTree,
+@@ -4299,6 +4300,7 @@ fn analyze_table_row<T: ParsedFontTrait>(
+ }
+ 
+ /// Calculate column widths using the fixed table layout algorithm
++// +spec:table-layout:8b72b3 - fixed table layout: column width from column elements/first-row cells, remaining columns equal division
+ ///
+ /// CSS 2.2 Section 17.5.2.1: In fixed table layout, the horizontal layout
+ /// does not depend on cell contents. Column widths are determined by:
+@@ -4544,6 +4546,7 @@ fn calculate_column_widths_auto<T: ParsedFontTrait>(
+ }
+ 
+ /// Calculate column widths using the auto table layout algorithm with explicit table width
++// +spec:table-layout:23a215 - automatic table layout: MCW/max cell widths, column min/max, colspan distribution, table width from MAX/MIN/CAPMIN
+ fn calculate_column_widths_auto_with_width<T: ParsedFontTrait>(
+     table_ctx: &mut TableLayoutContext,
+     tree: &mut LayoutTree,
+-- 
+2.39.5 (Apple Git-154)
+

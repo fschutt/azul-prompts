@@ -1,0 +1,131 @@
+From 91853d6af8e54ae15fc46cadfc8aabcc75eeea90 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:19:36 +0100
+Subject: [PATCH] spec(overflow): implement no-pagination for fixed-position
+ boxes
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+CSS 2.2 §9.3.1: "UAs must not paginate the content of fixed boxes."
+
+Added fixed_item_indices tracking to DisplayList so that items from
+position:fixed elements are identified during display list generation
+and included on every page without clipping during pagination.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 38 ++++++++++++++++++++++++++++++
+ 1 file changed, 38 insertions(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..c75fbb2cd 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -297,6 +297,8 @@ pub struct DisplayList {
+     /// These are absolute Y coordinates in the infinite canvas coordinate system.
+     /// The slicer will ensure page boundaries align with these positions.
+     pub forced_page_breaks: Vec<f32>,
++    // +spec:overflow:ab9999 - indices of items from position:fixed elements (must not be paginated)
++    pub fixed_item_indices: Vec<usize>,
+ }
+ 
+ impl DisplayList {
+@@ -788,6 +790,10 @@ struct DisplayListBuilder {
+     debug_enabled: bool,
+     /// Y-positions where forced page breaks should occur
+     forced_page_breaks: Vec<f32>,
++    /// Whether the current node is position:fixed (items should not be paginated)
++    current_node_is_fixed: bool,
++    /// Indices of items from position:fixed elements
++    fixed_item_indices: Vec<usize>,
+ }
+ 
+ impl DisplayListBuilder {
+@@ -803,6 +809,8 @@ impl DisplayListBuilder {
+             debug_messages: Vec::new(),
+             debug_enabled,
+             forced_page_breaks: Vec::new(),
++            current_node_is_fixed: false,
++            fixed_item_indices: Vec::new(),
+         }
+     }
+ 
+@@ -826,6 +834,7 @@ impl DisplayListBuilder {
+             items: self.items,
+             node_mapping: self.node_mapping,
+             forced_page_breaks: self.forced_page_breaks,
++            fixed_item_indices: self.fixed_item_indices,
+         }
+     }
+ 
+@@ -846,8 +855,17 @@ impl DisplayListBuilder {
+ 
+     /// Push an item and record its node mapping
+     fn push_item(&mut self, item: DisplayListItem) {
++        let idx = self.items.len();
+         self.items.push(item);
+         self.node_mapping.push(self.current_node);
++        if self.current_node_is_fixed {
++            self.fixed_item_indices.push(idx);
++        }
++    }
++
++    /// Mark that items pushed from now on belong to a position:fixed element
++    fn set_current_node_is_fixed(&mut self, is_fixed: bool) {
++        self.current_node_is_fixed = is_fixed;
+     }
+ 
+     pub fn build(self) -> DisplayList {
+@@ -855,6 +873,7 @@ impl DisplayListBuilder {
+             items: self.items,
+             node_mapping: self.node_mapping,
+             forced_page_breaks: self.forced_page_breaks,
++            fixed_item_indices: self.fixed_item_indices,
+         }
+     }
+ 
+@@ -1807,6 +1826,11 @@ where
+         // the PushStackingContext item gets the correct node_mapping entry.
+         // This is critical for drag visual offset matching.
+         builder.set_current_node(node.dom_node_id);
++        // +spec:overflow:ab9999 - track fixed-position items so pagination skips them
++        let is_fixed = node.dom_node_id
++            .map(|dom_id| crate::solver3::positioning::get_position_type(self.ctx.styled_dom, Some(dom_id)) == LayoutPosition::Fixed)
++            .unwrap_or(false);
++        builder.set_current_node_is_fixed(is_fixed);
+ 
+         // Check if this node has a GPU-accelerated transform (CSS transform or drag).
+         // If so, wrap in a reference frame so WebRender can animate it on the GPU.
+@@ -4878,7 +4902,20 @@ pub fn paginate_display_list_with_slicer_and_breaks(
+         let content_y_offset = header_space + thead_total_height;
+ 
+         // 4. Slice and offset content items
++        // +spec:overflow:ab9999 - fixed-position items are not paginated, they appear on every page
+         for (item_idx, item) in full_display_list.items.iter().enumerate() {
++            // Fixed-position items must not be paginated (CSS 2.2 §9.3.1):
++            // include them on every page at their original position
++            if full_display_list.fixed_item_indices.contains(&item_idx) {
++                page_items.push(item.clone());
++                let node_mapping = full_display_list
++                    .node_mapping
++                    .get(item_idx)
++                    .copied()
++                    .flatten();
++                page_node_mapping.push(node_mapping);
++                continue;
++            }
+             if let Some(clipped_item) =
+                 clip_and_offset_display_item(item, content_start_y, content_end_y)
+             {
+@@ -4929,6 +4966,7 @@ pub fn paginate_display_list_with_slicer_and_breaks(
+             items: page_items,
+             node_mapping: page_node_mapping,
+             forced_page_breaks: Vec::new(), // Per-page lists don't need this
++            fixed_item_indices: Vec::new(), // Already handled during pagination
+         });
+     }
+ 
+-- 
+2.39.5 (Apple Git-154)
+

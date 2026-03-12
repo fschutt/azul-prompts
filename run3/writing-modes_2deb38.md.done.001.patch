@@ -1,0 +1,27 @@
+From a2e4b8f10c1305448891b9c6d48a275f162f4011 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:59:51 +0100
+Subject: [PATCH] spec(writing-modes): annotate bidirectional reordering
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..e509d1dd7 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2893,7 +2893,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         _ => text3::cache::TextOrientation::default(),
+     };
+ 
+-    // Get the direction property from the CSS cache (defaults to LTR if not set)
++    // +spec:writing-modes:2deb38 - bidirectional reordering via CSS direction property
+     let direction = match get_direction_property(styled_dom, id, node_state) {
+         MultiValue::Exact(d) => Some(match d {
+             StyleDirection::Ltr => text3::cache::BidiDirection::Ltr,
+-- 
+2.39.5 (Apple Git-154)
+

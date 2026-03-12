@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=13
+elapsed_secs=181
+
+--- AGENT OUTPUT ---
+- **TAG**: `positioning:156e49`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Table cell vertical-align ordering, baseline computation, border-collapse/border-spacing, and visibility:collapse are already fully implemented in `TableLayoutContext` and `position_table_cells`; added marker comment at the primary vertical-align application site.

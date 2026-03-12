@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=3
+elapsed_secs=184
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:cc79a4`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Empty inline elements already handled at line 6331 of `fc.rs` — they generate an `InlineShape` with their margins, padding, borders, and line height so they influence line box calculations as the spec requires.

@@ -1,0 +1,40 @@
+From 40cd6b2445da4ea472666e4432e81688f7f1d14f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:11:20 +0100
+Subject: [PATCH] spec(inline-block): annotate orthogonal flow auto-sizing and
+ unicode-bidi plaintext
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 2 ++
+ layout/src/text3/cache.rs | 1 +
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..98b1ee263 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -804,6 +804,8 @@ fn layout_bfc<T: ParsedFontTrait>(
+     // We use constraints.available_size directly as this already represents the
+     // content-box available to this node (set by parent). For nodes with explicit
+     // sizes, used_size contains the border-box which we convert to content-box.
++    // +spec:inline-block:17944a - orthogonal flow roots get infinite available inline space here (not yet detected)
++    // +spec:inline-block:a60e22 - other layout models pass through infinite inline space to contained block containers
+     let mut children_containing_block_size = if let Some(used_size) = node.used_size {
+         // Node has explicit used_size (border-box) - convert to content-box
+         node.box_props.inner_size(used_size, writing_mode)
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..25da16671 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5175,6 +5175,7 @@ pub fn create_logical_items(
+ 
+ // --- Stage 2 Implementation ---
+ 
++// +spec:inline-block:d47971 - unicode-bidi:plaintext uses P2/P3 heuristic for base direction (implemented via get_base_direction)
+ // when determining base direction, consistent with their neutral bidi treatment
+ pub fn get_base_direction_from_logical(logical_items: &[LogicalItem]) -> BidiDirection {
+     let first_strong = logical_items.iter().find_map(|item| {
+-- 
+2.39.5 (Apple Git-154)
+

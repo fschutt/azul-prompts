@@ -1,0 +1,26 @@
+From bd25484f0e6a911edea25f2280f0edd5af1719a1 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 11 Mar 2026 13:36:25 +0100
+Subject: [PATCH] spec(overflow): annotate scrollbar sizing two-pass check
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..bf7a413e1 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -6665,6 +6665,8 @@ pub fn check_scrollbar_necessity(
+         OverflowBehavior::Auto => content_size.height > container_size.height + EPSILON,
+     };
+ 
++    // +spec:overflow:d79159 - scrollbar sizing: adding a scrollbar reduces available space,
++    // which may cause content to overflow, confirming the scrollbar is needed (two-pass check)
+     // A classic layout problem: a vertical scrollbar can reduce horizontal space,
+     // causing a horizontal scrollbar to appear, which can reduce vertical space...
+     // A full solution involves a loop, but this two-pass check handles most cases.
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,28 @@
+From 4e639b936db6f12c01742247e30ef207f9c1e26a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:32:28 +0100
+Subject: [PATCH] spec(display-property): annotate inlinification of inline box
+ children
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..d2a1eeb16 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -6286,8 +6286,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+     Ok((content, child_map))
+ }
+ 
+-// it recursively inlinifies all of its in-flow children, so that no block-level descendants
+-// break up the inline formatting context in which it participates.
++// +spec:display-property:aee879 - recursively inlinifies in-flow children of inline boxes
+ /// Recursively collects inline content from an inline span (display: inline) element.
+ ///
+ /// According to CSS Inline Layout Module Level 3 §2:
+-- 
+2.39.5 (Apple Git-154)
+

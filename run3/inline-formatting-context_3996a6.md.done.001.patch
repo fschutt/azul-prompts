@@ -1,0 +1,26 @@
+From e7aba35c52f6b9f15fba8fa03cd82c3180414ae9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:20:03 +0100
+Subject: [PATCH] spec(inline-formatting-context): annotate baseline alignment
+ for dominant-baseline default
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..4b3bf3bbd 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1603,6 +1603,7 @@ impl Ord for ImageSource {
+ }
+ 
+ // CSS 2.2 §10.8.1 vertical-align property values
++// +spec:inline-formatting-context:3996a6 - dominant-baseline defaults to alphabetic in horizontal mode; vertical-align handles baseline alignment and super/sub shifting
+ #[derive(Default, Debug, Clone, Copy, PartialEq, PartialOrd)]
+ pub enum VerticalAlign {
+     // Align baseline of box with baseline of parent box
+-- 
+2.39.5 (Apple Git-154)
+

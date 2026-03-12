@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=199
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-contents:84fe7f`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Intrinsic sizing computes from child intrinsic sizes without resolving percentages, so percentage-sized children implicitly behave as `auto` during intrinsic contributions, matching the spec's cyclic percentage resolution rule.

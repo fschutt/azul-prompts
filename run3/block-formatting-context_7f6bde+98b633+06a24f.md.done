@@ -1,0 +1,13 @@
+action=ANNOTATED
+patches=1
+slot=26
+elapsed_secs=196
+
+--- AGENT OUTPUT ---
+**Summary:**
+
+- **`block-formatting-context:7f6bde`** — ACTION: `ANNOTATED` — FILES: `layout/src/solver3/fc.rs` — Clear property and clearance computation already correctly implemented in `clearance_offset()` (line 289) and the BFC pass 2 clearance logic (line 1191), including margin collapsing inhibition.
+
+- **`block-formatting-context:98b633`** — ACTION: `ANNOTATED` — FILES: `layout/src/solver3/fc.rs` — Vertical block layout with margin collapsing already implemented in `layout_bfc()` pass 2 (line 915), boxes positioned vertically with `main_pen` and margins collapsed via `collapse_margins()`.
+
+- **`block-formatting-context:06a24f`** — ACTION: `ANNOTATED` — FILES: `layout/src/solver3/fc.rs` — Formatting context dispatch in `layout_formatting_context()` (line 371) correctly routes Block→BFC, Inline→IFC, matching the spec's requirement that block-level boxes participate in BFC and inline-level in IFC.

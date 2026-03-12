@@ -1,0 +1,174 @@
+From f1b3a2260036896994ef8d6bf0942e5c7cd61831 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:44:23 +0100
+Subject: [PATCH] spec(containing-block): annotate line-relative mappings,
+ implement unicode-bidi plaintext exception
+
+- Annotate containing block writing mode usage for line-relative mappings
+  (spec:containing-block:55d224)
+- Implement unicode-bidi: plaintext exception for bidi paragraph embedding
+  levels (spec:containing-block:0d4914): when the containing block has
+  unicode-bidi: plaintext, BidiInfo::new receives None level so the Unicode
+  bidi algorithm uses P2/P3 heuristics instead of the HL1 override
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 14 +++++++++++---
+ layout/src/solver3/mod.rs |  3 ++-
+ layout/src/text3/cache.rs | 17 +++++++++++++++--
+ layout/src/window.rs      |  2 +-
+ 4 files changed, 29 insertions(+), 7 deletions(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index fe045ada7..70af9ffa0 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -53,8 +53,8 @@ use azul_css::{
+         style::{
+             BorderStyle, StyleDirection, StyleHyphens, StyleLineBreak, StyleListStylePosition,
+             StyleListStyleType, StyleOverflowWrap, StyleTextAlign, StyleTextAlignLast,
+-            StyleTextCombineUpright, StyleTextOrientation, StyleVerticalAlign, StyleVisibility,
+-            StyleWhiteSpace, StyleWordBreak,
++            StyleTextCombineUpright, StyleTextOrientation, StyleUnicodeBidi, StyleVerticalAlign,
++            StyleVisibility, StyleWhiteSpace, StyleWordBreak,
+         },
+     },
+ };
+@@ -74,7 +74,7 @@ use crate::{
+     solver3::{
+         geometry::{BoxProps, EdgeSizes, IntrinsicSizes},
+         getters::{
+-            get_css_height, get_css_width, get_direction_property,
++            get_css_height, get_css_width, get_direction_property, get_unicode_bidi,
+             get_display_property, get_element_font_size, get_float, get_clear,
+             get_list_style_position, get_list_style_type, get_overflow_x, get_overflow_y,
+             get_parent_font_size, get_root_font_size, get_style_properties,
+@@ -2919,6 +2919,13 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+         _ => None,
+     };
+ 
++    // +spec:containing-block:0d4914 - Check if containing block has unicode-bidi: plaintext
++    // When plaintext, the bidi algorithm uses P2/P3 heuristics instead of HL1 override
++    let unicode_bidi_plaintext = matches!(
++        get_unicode_bidi(styled_dom, id, node_state),
++        MultiValue::Exact(StyleUnicodeBidi::Plaintext)
++    );
++
+     debug_info!(
+         ctx,
+         "dom_id={:?}, available_size={}x{}, setting available_width={}",
+@@ -3226,6 +3233,7 @@ fn translate_to_text3_constraints<'a, T: ParsedFontTrait>(
+             StyleLineBreak::Strict => text3::cache::LineBreakStrictness::Strict,
+             StyleLineBreak::Anywhere => text3::cache::LineBreakStrictness::Anywhere,
+         },
++        unicode_bidi_plaintext,
+     }
+ }
+ 
+diff --git a/layout/src/solver3/mod.rs b/layout/src/solver3/mod.rs
+index acc1640ba..224593949 100644
+--- a/layout/src/solver3/mod.rs
++++ b/layout/src/solver3/mod.rs
+@@ -764,7 +764,8 @@ fn get_containing_block_for_node(
+                     .map(|n| &n.styled_node_state)
+                     .cloned()
+                     .unwrap_or_default();
+-                let writing_mode =
++                // +spec:containing-block:55d224 - line-relative mappings use containing block's writing mode
++            let writing_mode =
+                     get_writing_mode(styled_dom, dom_id, styled_node_state).unwrap_or_default();
+                 let content_size = parent_node.box_props.inner_size(size, writing_mode);
+                 return (content_pos, content_size);
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..1072c46f8 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -745,6 +745,9 @@ pub struct UnifiedConstraints {
+     pub word_break: WordBreak,
+     pub white_space_mode: WhiteSpaceMode,
+     pub line_break: LineBreakStrictness,
++    // +spec:containing-block:0d4914 - unicode-bidi: plaintext on containing block
++    // When true, BidiInfo::new receives None level so P2/P3 heuristics apply (no HL1 override)
++    pub unicode_bidi_plaintext: bool,
+ }
+ 
+ impl Default for UnifiedConstraints {
+@@ -791,6 +794,7 @@ impl Default for UnifiedConstraints {
+             word_break: WordBreak::default(),
+             white_space_mode: WhiteSpaceMode::default(),
+             line_break: LineBreakStrictness::default(),
++            unicode_bidi_plaintext: false,
+         }
+     }
+ }
+@@ -829,6 +833,7 @@ impl Hash for UnifiedConstraints {
+         self.word_break.hash(state);
+         self.white_space_mode.hash(state);
+         self.line_break.hash(state);
++        self.unicode_bidi_plaintext.hash(state);
+     }
+ }
+ 
+@@ -867,6 +872,7 @@ impl PartialEq for UnifiedConstraints {
+             && self.word_break == other.word_break
+             && self.white_space_mode == other.white_space_mode
+             && self.line_break == other.line_break
++            && self.unicode_bidi_plaintext == other.unicode_bidi_plaintext
+     }
+ }
+ 
+@@ -4844,6 +4850,7 @@ impl LayoutCache {
+         // would treat the entire paragraph as RTL if the first strong character is Arabic.
+         // Per HTML/CSS spec, base direction should come from the 'direction' CSS property,
+         // defaulting to LTR if not specified.
++        let unicode_bidi_plaintext = first_constraints.unicode_bidi_plaintext;
+         let base_direction = first_constraints.direction.unwrap_or(BidiDirection::Ltr);
+         let visual_key = VisualItemsKey {
+             logical_items_id,
+@@ -4855,7 +4862,7 @@ impl LayoutCache {
+             .entry(visual_items_id)
+             .or_insert_with(|| {
+                 Arc::new(
+-                    reorder_logical_items(&logical_items, base_direction, debug_messages).unwrap(),
++                    reorder_logical_items(&logical_items, base_direction, unicode_bidi_plaintext, debug_messages).unwrap(),
+                 )
+             })
+             .clone();
+@@ -5194,6 +5201,7 @@ pub fn get_base_direction_from_logical(logical_items: &[LogicalItem]) -> BidiDir
+ pub fn reorder_logical_items(
+     logical_items: &[LogicalItem],
+     base_direction: BidiDirection,
++    unicode_bidi_plaintext: bool,
+     debug_messages: &mut Option<Vec<LayoutDebugMessage>>,
+ ) -> Result<Vec<VisualItem>, LayoutError> {
+     if let Some(msgs) = debug_messages {
+@@ -5243,7 +5251,12 @@ pub fn reorder_logical_items(
+         )));
+     }
+ 
+-    let bidi_level = if base_direction == BidiDirection::Rtl {
++    // +spec:containing-block:0d4914 - unicode-bidi: plaintext exception
++    // When the containing block has unicode-bidi: plaintext, use None so the
++    // Unicode bidi algorithm applies P2/P3 heuristics instead of the HL1 override
++    let bidi_level = if unicode_bidi_plaintext {
++        None
++    } else if base_direction == BidiDirection::Rtl {
+         Some(Level::rtl())
+     } else {
+         Some(Level::ltr())
+diff --git a/layout/src/window.rs b/layout/src/window.rs
+index 83bfe0fab..8d6096225 100644
+--- a/layout/src/window.rs
++++ b/layout/src/window.rs
+@@ -4830,7 +4830,7 @@ impl LayoutWindow {
+ 
+         // Stage 2: Bidi reordering
+         let base_direction = constraints.direction.unwrap_or(BidiDirection::Ltr);
+-        let visual_items = match reorder_logical_items(&logical_items, base_direction, &mut None) {
++        let visual_items = match reorder_logical_items(&logical_items, base_direction, false, &mut None) {
+             Ok(v) => { v }
+             Err(e) => { return None; }
+         };
+-- 
+2.39.5 (Apple Git-154)
+

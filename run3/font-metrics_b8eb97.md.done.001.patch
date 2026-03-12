@@ -1,0 +1,25 @@
+From 76332a4b729b4e9af52fa97670d732ddd59dac96 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:39:47 +0100
+Subject: [PATCH] spec(font-metrics): annotate script group classification
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..8283c4714 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7892,6 +7892,7 @@ fn can_justify_after(item: &ShapedItem) -> bool {
+     }
+ }
+ 
++// +spec:font-metrics:b8eb97 - Script group classification for justification/letter-spacing behavior
+ /// Classifies a character for layout purposes (e.g., justification behavior).
+ /// Copied from `mod.rs`.
+ fn classify_character(codepoint: u32) -> CharacterClass {
+-- 
+2.39.5 (Apple Git-154)
+

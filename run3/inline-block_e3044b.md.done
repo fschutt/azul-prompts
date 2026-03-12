@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=30
+elapsed_secs=151
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-block:e3044b`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Baseline synthesis for atomic inlines without a baseline is already implemented at `fc.rs:6119-6134` — when no baseline is found, the code falls back to `baseline_offset = 0.0` (bottom margin edge), matching the spec's requirement to synthesize a baseline table.

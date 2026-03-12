@@ -1,0 +1,30 @@
+From e349623c1e8fa59f7c7a71a75ab8b790bf12e600 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:04:15 +0100
+Subject: [PATCH] spec(display-property): annotate initial-letter exclusion
+ area spec requirement
+
++spec:display-property:265c04 - marks where initial letter cross-block
+exclusion area needs to be implemented (drop cap exclusion continuing
+into subsequent blocks when paragraph is shorter than the initial letter).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..633475c6d 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7094,6 +7094,7 @@ fn try_hyphenate_word_cluster<T: ParsedFontTrait>(
+ /// # Missing Features:
+ /// - \u274c \u00a7 6 Trimming Leading (text-box-trim, text-box-edge)
+ /// - \u274c \u00a7 3.3 Initial Letters (drop caps)
++/// // +spec:display-property:265c04 - initial letter exclusion area must continue into subsequent blocks when paragraph is shorter than drop cap
+ /// - \u274c Full vertical-align support (sub, super, lengths, percentages)
+ /// - \u274c white-space: break-spaces alignment behavior
+ pub fn position_one_line<T: ParsedFontTrait>(
+-- 
+2.39.5 (Apple Git-154)
+

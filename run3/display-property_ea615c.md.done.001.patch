@@ -1,0 +1,25 @@
+From e738380c685183fb01a66a80f75e7fe01bdc549a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:34:44 +0100
+Subject: [PATCH] spec(display-property): annotate inline box line splitting
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..4e33e8426 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -6572,6 +6572,7 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+ 
+             // CSS Text Module Level 3 § 5 Line Breaking and Word Boundaries
+             // https://www.w3.org/TR/css-text-3/#line-breaking
++            // +spec:display-property:ea615c - inline boxes split and distributed across line boxes
+             // "When an inline box exceeds the logical width of a line box, it is split
+             // into several fragments, which are partitioned across multiple line boxes."
+             let (mut line_items, was_hyphenated) =
+-- 
+2.39.5 (Apple Git-154)
+

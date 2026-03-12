@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=45
+elapsed_secs=133
+
+--- AGENT OUTPUT ---
+- **TAG**: `inline-formatting-context:275f64`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The `layout_ifc` function already correctly implements IFC establishment for block containers with no block-level boxes, laying out inline boxes horizontally into line boxes with margins/borders/padding respected — annotated at the function definition.

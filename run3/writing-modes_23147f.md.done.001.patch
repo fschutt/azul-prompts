@@ -1,0 +1,26 @@
+From e477848e1350b195b3514f545bdc06fd7233b8bd Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:59:48 +0100
+Subject: [PATCH] spec(writing-modes): add SVG1.1 tb-lr as alias for
+ vertical-lr
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ css/src/props/layout/wrapping.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/css/src/props/layout/wrapping.rs b/css/src/props/layout/wrapping.rs
+index 73b815717..996238396 100644
+--- a/css/src/props/layout/wrapping.rs
++++ b/css/src/props/layout/wrapping.rs
+@@ -194,6 +194,7 @@ pub fn parse_layout_writing_mode<'a>(
+         "horizontal-tb" => Ok(LayoutWritingMode::HorizontalTb),
+         "vertical-rl" => Ok(LayoutWritingMode::VerticalRl),
+         "vertical-lr" => Ok(LayoutWritingMode::VerticalLr),
++        "tb-lr" => Ok(LayoutWritingMode::VerticalLr), // +spec:writing-modes:23147f - SVG1.1 tb-lr maps to vertical-lr
+         _ => Err(LayoutWritingModeParseError::InvalidValue(input)),
+     }
+ }
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,26 @@
+From 037738b5a7528da658225765b4b0415d30db8dc5 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:20:09 +0100
+Subject: [PATCH] spec(box-model): annotate auto height calculation for BFC
+ with block children
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..4eb5d824c 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2079,6 +2079,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+     // Sibling margins are *between* boxes (part of layout), not *outside* boxes
+     // (like escaped margins).
+ 
++    // +spec:box-model:4eebed - auto height = top margin-edge of topmost child to bottom margin-edge of bottommost child
+     let mut content_box_height = main_pen - total_escaped_top_margin;
+ 
+     // whose bottom margin edge exceeds bottom content edge; only floats participating
+-- 
+2.39.5 (Apple Git-154)
+

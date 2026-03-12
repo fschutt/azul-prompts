@@ -1,0 +1,52 @@
+From 920c0490456d76c85c2094340bcffe5649589fe0 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 11 Mar 2026 13:38:23 +0100
+Subject: [PATCH] spec(table-layout): allow relative positioning on table-row
+ and row-group elements
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Previously, relative positioning was skipped for all table display types.
+The spec (css-position-3 §3.3) says that position:relative on table-row-group,
+table-header-group, table-footer-group, and table-row boxes should shift all
+contents including table cells originating in the affected row.
+
+Remove these four types from the skip list so their relative offsets are applied,
+shifting child cells naturally via parent position.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..a17d9bab7 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -485,17 +485,17 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+             continue;
+         }
+ 
++        // +spec:table-layout:718f91 - relative positioning on table-row/row-group shifts all contents
+         {
+             use azul_css::props::layout::LayoutDisplay;
+             let display = get_display_property(ctx.styled_dom, node.dom_node_id);
+             if let MultiValue::Exact(d) = display {
++                // Table-row and row-group elements DO support relative positioning:
++                // the shift affects all contents including cells originating in the row.
++                // Table-column, table-column-group, table-cell, and table-caption do not.
+                 if matches!(
+                     d,
+-                    LayoutDisplay::TableRowGroup
+-                        | LayoutDisplay::TableHeaderGroup
+-                        | LayoutDisplay::TableFooterGroup
+-                        | LayoutDisplay::TableRow
+-                        | LayoutDisplay::TableColumnGroup
++                    LayoutDisplay::TableColumnGroup
+                         | LayoutDisplay::TableColumn
+                         | LayoutDisplay::TableCell
+                         | LayoutDisplay::TableCaption
+-- 
+2.39.5 (Apple Git-154)
+

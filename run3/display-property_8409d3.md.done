@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=26
+elapsed_secs=193
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:8409d3`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The bidi algorithm (via `unicode_bidi` crate) already correctly treats inline-level elements with `unicode-bidi: normal` as having no effect on ordering, and elements with `embed` as creating embeddings; added spec marker at the bidi string construction site.

@@ -1,0 +1,70 @@
+From c46dfb75978c9b03707312afd3e223f38c288cfd Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:20:42 +0100
+Subject: [PATCH] spec(white-space-processing): handle text-combine-upright:all
+ and trim whitespace in combined text
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Add TextCombineUpright::All support for creating CombinedText logical
+items (previously only Digits(n) was handled). Trim leading/trailing
+white space in combined text sequences as specified — white space at
+the start/end of a text-combine-upright combined text is processed
+the same way as at the start/end of an inline-block.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 28 ++++++++++++++++++----------
+ 1 file changed, 18 insertions(+), 10 deletions(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..ed3b589bd 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5084,24 +5084,32 @@ pub fn create_logical_items(
+                         run.style.clone()
+                     };
+ 
+-                    let is_combinable_chunk = if let Some(TextCombineUpright::Digits(max_digits)) =
+-                        &style_to_use.text_combine_upright
+-                    {
+-                        *max_digits > 0
+-                            && !text_slice.is_empty()
+-                            && text_slice.chars().all(|c| c.is_ascii_digit())
+-                            && text_slice.chars().count() <= *max_digits as usize
+-                    } else {
+-                        false
++                    // +spec:white-space-processing:409d90 - text-combine-upright combined text: white space at start/end processed as in inline-block
++                    let is_combinable_chunk = match &style_to_use.text_combine_upright {
++                        Some(TextCombineUpright::All) => !text_slice.is_empty(),
++                        Some(TextCombineUpright::Digits(max_digits)) => {
++                            *max_digits > 0
++                                && !text_slice.is_empty()
++                                && text_slice.chars().all(|c| c.is_ascii_digit())
++                                && text_slice.chars().count() <= *max_digits as usize
++                        }
++                        _ => false,
+                     };
+ 
+                     if is_combinable_chunk {
++                        // Trim leading/trailing white space like an inline-block
++                        let trimmed = text_slice.trim();
++                        let combined_text = if trimmed.is_empty() {
++                            text_slice.to_string()
++                        } else {
++                            trimmed.to_string()
++                        };
+                         items.push(LogicalItem::CombinedText {
+                             source: ContentIndex {
+                                 run_index: run_idx as u32,
+                                 item_index: start as u32,
+                             },
+-                            text: text_slice.to_string(),
++                            text: combined_text,
+                             style: style_to_use,
+                         });
+                     } else {
+-- 
+2.39.5 (Apple Git-154)
+

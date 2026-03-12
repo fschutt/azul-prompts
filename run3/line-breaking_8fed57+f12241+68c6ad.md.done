@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=36
+elapsed_secs=205
+
+--- AGENT OUTPUT ---
+**`line-breaking:8fed57`** — ANNOTATED — `layout/src/text3/cache.rs` — `is_break_opportunity_with_word_break` already implements break-all (all clusters are opportunities), keep-all (suppress CJK breaks), and normal (CJK-only breaks).
+
+**`line-breaking:f12241`** — ANNOTATED — `layout/src/text3/knuth_plass.rs` — Shaping across intra-word breaks is preserved because clusters are shaped as whole words by harfbuzz before the line breaker runs; the shaped joining forms are retained when breaking.
+
+**`line-breaking:68c6ad`** — ANNOTATED — `layout/src/text3/cache.rs` — The `Hyphens` enum (none/manual/auto) controls hyphenation opportunities, with soft hyphen handling gated on `hyphens != None` in `is_break_opportunity_with_word_break`.

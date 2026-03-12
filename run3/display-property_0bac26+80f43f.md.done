@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=25
+elapsed_secs=148
+
+--- AGENT OUTPUT ---
+**TAG**: `display-property:0bac26` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/solver3/layout_tree.rs` | `ListItem` is already grouped with `Block`/`FlowRoot` in `determine_formatting_context_for_display()`, correctly restricting it to flow layout inner types.
+
+**TAG**: `display-property:80f43f` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/solver3/layout_tree.rs` | `determine_formatting_context_for_display()` already maps each display type to its inner formatting context for non-replaced elements.

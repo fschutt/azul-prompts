@@ -1,0 +1,26 @@
+From c741c3855edd607a5fa145024687071f36ae2f51 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:54:41 +0100
+Subject: [PATCH] spec(white-space-processing): annotate hanging whitespace for
+ intrinsic sizing
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..c5d166722 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7234,6 +7234,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             .map(|item| get_item_measure(item, is_vertical))
+             .sum();
+ 
++        // +spec:white-space-processing:75d91e - preserved white space hangs at line end, affecting intrinsic sizing
+         // For normal/nowrap/pre-line: unconditionally hang trailing WS.
+         // For pre-wrap: unconditionally hang, unless before forced break (then conditionally hang).
+         // For break-spaces: trailing spaces cannot hang.
+-- 
+2.39.5 (Apple Git-154)
+

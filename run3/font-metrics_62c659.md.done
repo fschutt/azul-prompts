@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=39
+elapsed_secs=114
+
+--- AGENT OUTPUT ---
+- **TAG**: `font-metrics:62c659`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The spec's requirements (OS/2 metric preference over HHEA, strut concept, half-leading calculation) are already correctly implemented in `from_font_metrics()` and `get_item_vertical_metrics()`; added marker comment at the primary implementation site.

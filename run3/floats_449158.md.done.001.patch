@@ -1,0 +1,29 @@
+From 14447813453d95ce04bc4e285f2cd437624e5899 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:35:24 +0100
+Subject: [PATCH] =?UTF-8?q?spec(floats):=20annotate=20left=20float=20posit?=
+ =?UTF-8?q?ioning=20per=20CSS=202.2=20=C2=A79.5.1?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..e522c46f5 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -676,6 +676,7 @@ fn position_float(
+         let available_width = avail_end - avail_start;
+ 
+         if available_width >= total_cross {
++            // +spec:floats:449158 - left float positioned at line-left, content flows on right
+             // Found space that fits
+             if float_type == LayoutFloat::Left {
+                 // Position at line-left (avail_start)
+-- 
+2.39.5 (Apple Git-154)
+

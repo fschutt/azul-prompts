@@ -1,0 +1,26 @@
+From 9e14675f92c4031a41050a619084914825141cb0 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:23:38 +0100
+Subject: [PATCH] spec(line-breaking): annotate soft wrap opportunity handling
+ for fd3164
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..c9305bdf8 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7870,6 +7870,7 @@ fn is_word_separator_char(c: char) -> bool {
+ /// Helper to identify if an item is a zero-width space (U+200B),
+ /// which provides a soft wrap opportunity with no visible width.
+ /// Used in scripts like Thai, Lao, and Khmer that don't use spaces between words.
++// +spec:line-breaking:fd3164 - U+200B as explicit word delimiter for scripts without space-separated words
+ pub fn is_zero_width_space(item: &ShapedItem) -> bool {
+     if let ShapedItem::Cluster(c) = item {
+         c.text.contains('\u{200B}')
+-- 
+2.39.5 (Apple Git-154)
+

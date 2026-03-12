@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=138
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:e4a8b7`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: Blockification of layout-internal boxes (table-cell, table-row, etc.) to block containers is already implemented in `blockify_flex_item_if_table_internal`; added spec marker comment.

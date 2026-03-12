@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=45
+elapsed_secs=69
+
+--- AGENT OUTPUT ---
+This spec paragraph is about **CSS border styles** (none, hidden, dotted, dashed, solid, double, groove, ridge, inset, outset) from the CSS 2.2 tables chapter. It was matched to "overflow" only because the word "hidden" appears as a border style value. It has nothing to do with overflow clipping or scrolling.
+
+Border styles are a rendering/painting concern — they describe how borders are drawn visually. The azul layout engine handles border rendering in the display list / painting layer. However, this paragraph specifically describes border *appearance* (how dots, dashes, grooves look) and collapsing border model behavior — these are purely painting-level details and UA rendering choices, not layout logic.
+
+**TAG**: `overflow:a2907f`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes CSS border style visual appearance (dotted, dashed, groove, ridge, etc.) and collapsing border model rendering — it was incorrectly matched to "overflow" via the keyword "hidden" and describes painting/rendering details not handled by the layout solver.

@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=11
+elapsed_secs=202
+
+--- AGENT OUTPUT ---
+**containing-block:3ebb4e** — `ANNOTATED` — `layout/src/solver3/fc.rs` — `position_float()` already moves floats down when no space beside existing floats (loop at line 668 checks available width and advances `main_start`).
+
+**containing-block:136e45** — `ANNOTATED` — `layout/src/solver3/fc.rs` — `position_float()` shifts float left/right until outer edge touches containing block edge (`bfc_cross_size`) or another float (`available_line_box_space`), and uses `current_main_offset` from the current line box position.
+
+**containing-block:42b75f** — `ANNOTATED` — `layout/src/solver3/fc.rs` — BFC layout computes `children_containing_block_size` from the parent's content-box (line ~802), which serves as the containing block for inline content laid out in an IFC.

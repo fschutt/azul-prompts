@@ -1,0 +1,10 @@
+action=FIXED
+patches=1
+slot=2
+elapsed_secs=155
+
+--- AGENT OUTPUT ---
+- **TAG**: `white-space-processing:409d90`
+- **ACTION**: `FIXED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Added `TextCombineUpright::All` support for combined text items (was only handling `Digits(n)`) and trim leading/trailing whitespace in combined text sequences as specified by the inline-block white space processing rule.

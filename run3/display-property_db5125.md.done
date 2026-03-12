@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=4
+elapsed_secs=142
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:db5125`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/getters.rs`
+- **DESCRIPTION**: The `text-box-trim` CSS property type, parser, and getter already exist; annotated the getter as the primary site for the spec cross-reference about trimming inline box content boxes to text-box-edge metrics.

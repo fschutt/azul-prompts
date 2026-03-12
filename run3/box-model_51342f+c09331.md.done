@@ -1,0 +1,15 @@
+action=ANNOTATED
+patches=1
+slot=28
+elapsed_secs=283
+
+--- AGENT OUTPUT ---
+**TAG**: `box-model:51342f`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: Inline box margins/borders/padding not affecting line box height is default CSS behavior already implemented; `line-fit-edge` property is acknowledged as missing but marked "Do not ship" in spec.
+
+**TAG**: `box-model:c09331`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/cache.rs`
+**DESCRIPTION**: `text-box-trim` CSS type exists but layout behavior is not yet implemented; annotated at the existing documentation noting it as unimplemented.

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=6
+elapsed_secs=152
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:3fa86f`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Table cell baseline computation already correctly implements the spec — baselines are found from the first in-flow line box (or bottom of content edge as fallback), and scrolling boxes are inherently treated as at their origin position since scroll offsets aren't applied during layout.

@@ -1,0 +1,29 @@
+From 7b2e84822b6e581c1563689637e941dd3a13d460 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:59:36 +0100
+Subject: [PATCH] =?UTF-8?q?spec(width-calculation):=20annotate=20over-cons?=
+ =?UTF-8?q?trained=20margin=20handling=20for=20=C2=A710.3.3?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..717764cdb 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -1636,6 +1636,7 @@ fn layout_bfc<T: ParsedFontTrait>(
+                 );
+                 child_margin.cross_start(writing_mode)
+             } else {
++                // +spec:width-calculation:d172a4 - over-constrained: LTR ignores margin-right, RTL ignores margin-left
+                 // in LTR, margin-right is ignored (element positioned at margin-left);
+                 // in RTL, margin-left is ignored (element positioned from right edge)
+                 let is_rtl = tree.get(node_index)
+-- 
+2.39.5 (Apple Git-154)
+

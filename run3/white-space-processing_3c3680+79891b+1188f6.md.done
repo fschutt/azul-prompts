@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=41
+elapsed_secs=86
+
+--- AGENT OUTPUT ---
+**TAG**: `white-space-processing:3c3680` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/solver3/fc.rs` | **DESCRIPTION**: Already implemented in `apply_segment_break_transform` which strips tabs/spaces around segment breaks before evaluating transform rules.
+
+**TAG**: `white-space-processing:79891b` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/solver3/fc.rs` | **DESCRIPTION**: Already implemented in `apply_segment_break_transform` with adjacent-context rules (zero-width space removal, East Asian removal, otherwise convert to space).
+
+**TAG**: `white-space-processing:1188f6` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/solver3/fc.rs` | **DESCRIPTION**: Already implemented in `is_css_document_whitespace` which correctly limits document white space to U+0020, U+0009, and segment breaks (LF, CR, FF).

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=48
+elapsed_secs=148
+
+--- AGENT OUTPUT ---
+- **TAG**: `text-alignment-spacing:f17bbc`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: The `calculate_justification_spacing` function already correctly implements justification opportunities controlled by `text-justify`: `inter-word` distributes extra space at word separators (spaces), while `inter-character`/`distribute` distributes at character boundaries — matching the spec's description of justification opportunities as either single typographic character units or juxtaposition of two units.

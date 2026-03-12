@@ -1,0 +1,10 @@
+action=IMPLEMENTED
+patches=1
+slot=34
+elapsed_secs=340
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:0a5368`
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/text3/cache.rs`, `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Implemented `unicode-bidi: plaintext` support where the paragraph's base direction is auto-detected from text content (first strong character) instead of using the containing block's CSS `direction` property, with fallback to containing block direction for empty paragraphs.

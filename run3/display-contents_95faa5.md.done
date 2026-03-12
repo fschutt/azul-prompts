@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=22
+elapsed_secs=111
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-contents:95faa5`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: The `blockify_display` function already correctly passes through `None` and `Contents` unchanged via its `other => other` arm, matching the spec requirement that blockification/inlinification has no effect on display types that generate no box.

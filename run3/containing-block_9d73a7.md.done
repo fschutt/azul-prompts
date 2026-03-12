@@ -1,0 +1,10 @@
+action=IMPLEMENTED
+patches=1
+slot=21
+elapsed_secs=417
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:9d73a7`
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/display_list.rs`
+- **DESCRIPTION**: Wired up the existing `overflow-clip-margin` CSS property to expand the clip rect in `push_node_clips` when `overflow: clip` is used, per CSS Overflow 3 §3.2 which states the property has no effect on `overflow: hidden` or `overflow: scroll`. The viewport propagation part (§3.3, propagating overflow from HTML root/body to viewport) is UA-level HTML document behavior not applicable to this GUI toolkit's StyledDom model, but the overflow-clip-margin rendering was missing.

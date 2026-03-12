@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=40
+elapsed_secs=254
+
+--- AGENT OUTPUT ---
+- **TAG**: `white-space-processing:bc5f7b`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The line-break + break-spaces interaction (allowing breaks before the first space of a sequence) is already implemented in the text layout engine's `break_one_line` function and wired through from `fc.rs`; added spec marker at the primary mapping site.

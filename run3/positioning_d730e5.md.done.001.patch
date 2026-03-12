@@ -1,0 +1,26 @@
+From c1ddffa6b7f21dc75a7ff53570542c952f01aa05 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:44:57 +0100
+Subject: [PATCH] spec(positioning): annotate abspos CB height independence for
+ percentage resolution
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..4d30b5406 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -256,6 +256,7 @@ pub fn position_out_of_flow_elements<T: ParsedFontTrait>(
+                  node.box_props.margin.left, node.box_props.margin.right,
+                  node.box_props.margin_auto.left, node.box_props.margin_auto.right)
+             };
++            // +spec:positioning:d730e5 - CB height is independent of the abspos element, so percentage heights always resolve
+             let cb_height = containing_block_rect.size.height;
+ 
+             let css_height = get_css_height(ctx.styled_dom, dom_id, node_state);
+-- 
+2.39.5 (Apple Git-154)
+

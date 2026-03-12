@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=19
+elapsed_secs=111
+
+--- AGENT OUTPUT ---
+- **TAG**: `floats:ef96cb`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The code already correctly prevents float margins from collapsing with adjacent margins by using additive positioning (`main_pen + last_margin_bottom`) instead of `collapse_margins()`, and floats `continue` without modifying `last_margin_bottom`.

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=0
+elapsed_secs=132
+
+--- AGENT OUTPUT ---
+- **TAG**: `containing-block:723eee`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: The `resolve_percentage_with_box_model` function already correctly resolves percentages against the containing block dimension; added spec marker comment.

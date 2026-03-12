@@ -1,0 +1,17 @@
+action=COMPLETED
+patches=0
+slot=22
+elapsed_secs=51
+
+--- AGENT OUTPUT ---
+No existing marker. The spec paragraph is a **Note** about how UAs should handle user input (touch gestures, Page Down key, scroll wheel) when a scroll container has graphical transforms applied. This is:
+
+1. A non-normative note (starts with "Note:")
+2. About user input mapping to scrolling operations
+3. About runtime interaction behavior, not layout/positioning
+4. Not related to containing block establishment
+
+**TAG**: `containing-block:0649dc`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: Non-normative note about UA scroll input handling with transforms — purely runtime interaction behavior, not layout or containing block logic.

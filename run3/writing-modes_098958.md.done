@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=37
+elapsed_secs=313
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:098958`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/text3/cache.rs`
+- **DESCRIPTION**: Baseline alignment along the inline axis is already implemented via `baseline_scaled()` and `baseline_offset` fields; added spec marker at the primary baseline computation site.

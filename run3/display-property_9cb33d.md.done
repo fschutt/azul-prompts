@@ -1,0 +1,10 @@
+action=IMPLEMENTED
+patches=1
+slot=19
+elapsed_secs=143
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:9cb33d`
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added override of `css_height` to `Auto` for inline non-replaced elements, mirroring the existing `css_width` override — the width case was already handled but height was missing.

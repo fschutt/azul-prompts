@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=34
+elapsed_secs=379
+
+--- AGENT OUTPUT ---
+- **TAG**: `table-layout:6cb73b`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/positioning.rs`
+- **DESCRIPTION**: The code already correctly skips relative positioning for all table display types (the spec says the effect is "undefined"); added spec marker comment.

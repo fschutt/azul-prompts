@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=32
+elapsed_secs=123
+
+--- AGENT OUTPUT ---
+**TAG**: `containing-block:d7e013` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/solver3/positioning.rs` | **DESCRIPTION**: The rule that a positioned box's containing block is the nearest positioned ancestor (or initial CB) is correctly implemented in `find_absolute_containing_block_rect`.
+
+**TAG**: `containing-block:05bc0d` | **ACTION**: `ANNOTATED` | **FILES**: `layout/src/solver3/positioning.rs` | **DESCRIPTION**: The example showing how positioning an element changes the CB chain for descendants is handled by the same ancestor-walking logic in `find_absolute_containing_block_rect`.

@@ -1,0 +1,58 @@
+From 28d07afbb04eafa19191040fc342ae7a50466a31 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:40:15 +0100
+Subject: [PATCH] spec(font-metrics): annotate font metrics extraction and add
+ em-over/em-under synthesis
+
+- Annotate from_font_metrics() with +spec:font-metrics:a55c05 for baseline
+  metric extraction (prefers OS/2 sTypo*, falls back to HHEA)
+- Add em_over(), em_under(), central_baseline() methods to LayoutFontMetrics
+  per CSS Inline 3 Appendix A.1 (+spec:font-metrics:1eda6b)
+---
+ layout/src/text3/cache.rs | 23 +++++++++++++++++++++++
+ 1 file changed, 23 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..069ac740e 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1101,6 +1101,7 @@ impl LayoutFontMetrics {
+     ///
+     /// Per CSS 2.2 §10.8.1: prefer OS/2 sTypoAscender/sTypoDescender,
+     /// fall back to HHEA Ascent/Descent if OS/2 metrics are absent.
++    // +spec:font-metrics:a55c05 - metrics taken from font, synthesized if missing (prefers OS/2, falls back to HHEA)
+     pub fn from_font_metrics(metrics: &azul_css::props::basic::FontMetrics) -> Self {
+         let ascent = metrics.s_typo_ascender
+             .as_option()
+@@ -1121,6 +1122,28 @@ impl LayoutFontMetrics {
+             units_per_em: metrics.units_per_em,
+         }
+     }
++
++    // +spec:font-metrics:1eda6b - em-over is 0.5em over central baseline, em-under is 0.5em under
++    /// Synthesize em-over baseline offset (in font units).
++    /// Per CSS Inline 3 Appendix A.1: em-over = central baseline + 0.5em.
++    /// Central baseline is synthesized as midpoint of ascent and descent.
++    pub fn em_over(&self) -> f32 {
++        let central = self.central_baseline();
++        central + (self.units_per_em as f32 / 2.0)
++    }
++
++    /// Synthesize em-under baseline offset (in font units).
++    /// Per CSS Inline 3 Appendix A.1: em-under = central baseline - 0.5em.
++    pub fn em_under(&self) -> f32 {
++        let central = self.central_baseline();
++        central - (self.units_per_em as f32 / 2.0)
++    }
++
++    /// Synthesize central baseline (in font units).
++    /// Midpoint between ascent and descent when not provided by the font.
++    pub fn central_baseline(&self) -> f32 {
++        (self.ascent + self.descent) / 2.0
++    }
+ }
+ 
+ #[derive(Debug, Clone)]
+-- 
+2.39.5 (Apple Git-154)
+

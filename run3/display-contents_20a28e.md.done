@@ -1,0 +1,18 @@
+action=COMPLETED
+patches=0
+slot=8
+elapsed_secs=84
+
+--- AGENT OUTPUT ---
+This paragraph is about **glyph shaping behavior** for `initial-letter` — specifically how Arabic/RTL text shapes across initial-letter box boundaries. This is:
+
+1. A text shaping/rendering concern, not a layout concern
+2. About `initial-letter`, not `display: contents` — it matched only because the word "contents" appeared in context
+3. Related to complex script shaping which is handled by the text shaping library (HarfBuzz or equivalent), not by our layout solver
+
+This is NOT_APPLICABLE — it describes glyph shaping behavior that would be handled by the text shaping engine, not by our CSS layout solver.
+
+**TAG**: `display-contents:20a28e`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes initial-letter glyph shaping for complex scripts (Arabic), not display:contents behavior — it matched only due to the word "contents" in context, and glyph shaping is handled by the text shaping library, not our layout solver.

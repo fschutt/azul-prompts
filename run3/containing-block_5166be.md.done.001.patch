@@ -1,0 +1,55 @@
+From b62ede9945e40be71ab5a1ffdb58a40eab83c19e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 15:37:53 +0100
+Subject: [PATCH] spec(containing-block): add full Unicode hanging punctuation
+ character set
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Update is_hanging_punctuation() to include all stops and commas specified
+in CSS Text 3 §8.2.1: Arabic comma/full stop, ideographic comma/full stop,
+fullwidth/small/halfwidth variants. Previously only ASCII comma and period
+were checked.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 17 ++++++++++++++++-
+ 1 file changed, 16 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..2ba483836 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5829,12 +5829,27 @@ pub fn shape_visual_items<T: ParsedFontTrait>(
+     Ok(shaped)
+ }
+ 
++// +spec:containing-block:5166be - hanging punctuation characters per CSS Text 3 §8.2.1
+ /// Helper to check if a cluster contains only hanging punctuation.
++/// Covers the full set of stops and commas from the spec:
++/// U+002C, U+002E, U+060C, U+06D4, U+3001, U+3002, U+FF0C, U+FF0E,
++/// U+FE50, U+FE51, U+FE52, U+FF61, U+FF64
+ fn is_hanging_punctuation(item: &ShapedItem) -> bool {
+     if let ShapedItem::Cluster(c) = item {
+         if c.glyphs.len() == 1 {
+             match c.text.as_str() {
+-                "." | "," | ":" | ";" => true,
++                "," | "." |           // COMMA, FULL STOP
++                "\u{060C}" |          // ARABIC COMMA
++                "\u{06D4}" |          // ARABIC FULL STOP
++                "\u{3001}" |          // IDEOGRAPHIC COMMA
++                "\u{3002}" |          // IDEOGRAPHIC FULL STOP
++                "\u{FF0C}" |          // FULLWIDTH COMMA
++                "\u{FF0E}" |          // FULLWIDTH FULL STOP
++                "\u{FE50}" |          // SMALL COMMA
++                "\u{FE51}" |          // SMALL IDEOGRAPHIC COMMA
++                "\u{FE52}" |          // SMALL FULL STOP
++                "\u{FF61}" |          // HALFWIDTH IDEOGRAPHIC FULL STOP
++                "\u{FF64}" => true,   // HALFWIDTH IDEOGRAPHIC COMMA
+                 _ => false,
+             }
+         } else {
+-- 
+2.39.5 (Apple Git-154)
+

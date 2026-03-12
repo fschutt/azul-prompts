@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=39
+elapsed_secs=130
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:1a3a52`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/layout_tree.rs`
+- **DESCRIPTION**: The `needs_table_parent_wrapper` function (line 2139) already correctly generates anonymous wrapper boxes around layout-internal display types (table-row, table-cell, table-column, etc.) when placed in incompatible parents, matching the spec requirement.

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=14
+elapsed_secs=244
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:b18121`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: The stretch-fit-to-inline-axis + aspect-ratio logic for replaced elements is already implemented in `calculate_node_intrinsic_sizes` (line ~208) where images without intrinsic width use the initial containing block's inline dimension and derive the block dimension from the aspect ratio; added marker comment.

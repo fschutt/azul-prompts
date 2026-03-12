@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=38
+elapsed_secs=157
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:3c4f25`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Added marker comment at `calculate_used_size_for_node` which is the primary site resolving the four types of auto-determined sizes (fill-available, max-content, min-content, fit-content) referenced by this css-sizing-3 introductory paragraph.

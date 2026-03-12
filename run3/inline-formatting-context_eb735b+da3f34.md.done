@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=23
+elapsed_secs=157
+
+--- AGENT OUTPUT ---
+- **`inline-formatting-context:eb735b`**: `ANNOTATED` | **FILES**: `layout/src/text3/cache.rs` | The `alignment-baseline` longhand behavior is implemented through `vertical-align` handling in the line layout positioning loop, which aligns inline-level boxes to the parent's baseline context.
+
+- **`inline-formatting-context:da3f34`**: `ANNOTATED` | **FILES**: `layout/src/text3/cache.rs` | Baseline alignment of in-flow inline-level boxes in the block axis is implemented via `calculate_line_metrics` (two-pass algorithm per CSS 2.2 §10.8) and the per-item `vertical-align` positioning at line 7349–7380.

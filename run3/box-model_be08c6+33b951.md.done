@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=37
+elapsed_secs=154
+
+--- AGENT OUTPUT ---
+- **box-model:be08c6** — `ANNOTATED` — `layout/src/solver3/geometry.rs` — Inner size (content-box from border-box minus border+padding, floored at zero) already correctly implemented in `ResolvedBoxProps::inner_size()`.
+
+- **box-model:33b951** — `ANNOTATED` — `layout/src/solver3/sizing.rs` — Stretch-fit inline size (available space minus computed margins/border/padding, floored at zero) already correctly implemented for block-level non-replaced elements at the auto-width resolution path.

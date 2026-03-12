@@ -1,0 +1,27 @@
+From 773e4ad2db93751029916c5379dfb95ce49d3349 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:27:41 +0100
+Subject: [PATCH] spec(display-property): annotate auto min-width/min-height
+ resolves to 0
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..d20408642 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1725,7 +1725,7 @@ fn apply_width_constraints(
+ 
+     use crate::solver3::getters::{get_css_max_width, get_css_min_width, MultiValue};
+ 
+-    // for backwards-compat with CSS2 display types (block, inline, inline-block, table)
++    // +spec:display-property:0c55e5 - auto min-width resolves to 0 for CSS2 display types
+     // Resolve min-width (default is 0)
+     let min_width = match get_css_min_width(styled_dom, id, node_state) {
+         MultiValue::Exact(mw) => {
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,18 @@
+action=COMPLETED
+patches=0
+slot=38
+elapsed_secs=62
+
+--- AGENT OUTPUT ---
+
+
+Looking at this spec paragraph, it's about HTML whitespace processing (carriage returns, escape sequences) from the CSS Text spec — not about margin collapsing at all. This was matched to "margin-collapsing" likely due to keyword overlap.
+
+Let me verify what it actually describes: it's about how `U+000D CARRIAGE RETURN` characters are handled in HTML parsing and CSS white-space processing, specifically that CR is preserved when encoded as `&#x0d;` escape sequence.
+
+This is purely about text/HTML parsing behavior, not about CSS layout. Our layout engine doesn't handle HTML parsing or CSS escape sequence processing — that's handled at the parser level before content reaches the layout engine.
+
+**TAG**: `margin-collapsing:a71cf1`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes HTML/CSS text preprocessing of carriage return characters and escape sequences, which is a parser-level concern not handled by the layout engine.

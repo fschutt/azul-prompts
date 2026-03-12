@@ -1,0 +1,10 @@
+action=IMPLEMENTED
+patches=1
+slot=28
+elapsed_secs=240
+
+--- AGENT OUTPUT ---
+- **TAG**: `writing-modes:23147f`
+- **ACTION**: `IMPLEMENTED`
+- **FILES**: `css/src/props/layout/wrapping.rs`
+- **DESCRIPTION**: Added `tb-lr` as a legacy SVG1.1 alias for `vertical-lr` in the writing-mode CSS parser per the spec requirement.

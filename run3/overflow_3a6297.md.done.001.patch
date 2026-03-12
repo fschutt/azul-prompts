@@ -1,0 +1,26 @@
+From 4b64a1320b9f157822d21ffe5526d0983fd096a2 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:27:20 +0100
+Subject: [PATCH] spec(overflow): annotate overflow initial value and behavior
+ mapping
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/cache.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/cache.rs b/layout/src/solver3/cache.rs
+index 686173aa9..3a31af34f 100644
+--- a/layout/src/solver3/cache.rs
++++ b/layout/src/solver3/cache.rs
+@@ -459,6 +459,7 @@ pub fn reposition_clean_subtrees(
+ 
+ /// Convert LayoutOverflow to OverflowBehavior
+ /// CSS Overflow Module Level 3: initial value of `overflow` is `visible`.
++// +spec:overflow:3a6297 - initial value 'visible', maps hidden/scroll/auto overflow behaviors
+ pub fn to_overflow_behavior(overflow: MultiValue<LayoutOverflow>) -> fc::OverflowBehavior {
+     match overflow.unwrap_or(LayoutOverflow::Visible) {
+         LayoutOverflow::Visible => fc::OverflowBehavior::Visible,
+-- 
+2.39.5 (Apple Git-154)
+

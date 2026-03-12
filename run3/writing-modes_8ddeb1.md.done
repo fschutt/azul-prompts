@@ -1,0 +1,16 @@
+action=COMPLETED
+patches=0
+slot=45
+elapsed_secs=58
+
+--- AGENT OUTPUT ---
+The spec paragraph states:
+
+> The HTML 4 specification ([HTML4], section 8.2) defines bidirectionality behavior for HTML elements. The style sheet rules that would achieve the bidi behavior specified in [HTML4] are given in the sample style sheet.
+
+This paragraph is purely informational — it references HTML4's UA default stylesheet rules for bidirectionality. It doesn't define any layout algorithm behavior; it just says "HTML4 defines bidi rules and here's the sample stylesheet for them." UA default stylesheets are out of scope for this layout engine.
+
+**TAG**: `writing-modes:8ddeb1`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph only references HTML4's UA default stylesheet rules for bidirectionality, which are not part of the layout engine's responsibility.

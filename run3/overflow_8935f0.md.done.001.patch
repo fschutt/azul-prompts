@@ -1,0 +1,77 @@
+From a7c373ac96cb2b7ed45ebbb9c26c603f1cf307b1 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:33:30 +0100
+Subject: [PATCH] spec(overflow): add resolve_overflow_pair for cross-axis
+ normalization
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Implements CSS Overflow Module Level 3 § 3.1 cross-axis normalization:
+visible/clip values compute to auto/hidden (respectively) when the
+other axis is neither visible nor clip.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/getters.rs | 45 +++++++++++++++++++++++++++++++++++
+ 1 file changed, 45 insertions(+)
+
+diff --git a/layout/src/solver3/getters.rs b/layout/src/solver3/getters.rs
+index 4ed93a0bb..a84986e4f 100644
+--- a/layout/src/solver3/getters.rs
++++ b/layout/src/solver3/getters.rs
+@@ -263,6 +263,51 @@ impl MultiValue<LayoutOverflow> {
+     }
+ }
+ 
++// +spec:overflow:8935f0 - visible/clip compute to auto/hidden if other axis is neither visible nor clip
++/// Resolves the computed overflow-x and overflow-y values per CSS Overflow Module Level 3 § 3.1:
++/// If one of overflow-x or overflow-y is neither `visible` nor `clip`, then on the other axis
++/// `visible` computes to `auto` and `clip` computes to `hidden`.
++pub fn resolve_overflow_pair(
++    styled_dom: &StyledDom,
++    node_id: NodeId,
++    node_state: &StyledNodeState,
++) -> (MultiValue<LayoutOverflow>, MultiValue<LayoutOverflow>) {
++    let mut ox = get_overflow_x(styled_dom, node_id, node_state);
++    let mut oy = get_overflow_y(styled_dom, node_id, node_state);
++
++    let ox_is_visible_or_clip = ox.is_visible_or_clip() || matches!(ox, MultiValue::Auto | MultiValue::Initial);
++    let oy_is_visible_or_clip = oy.is_visible_or_clip() || matches!(oy, MultiValue::Auto | MultiValue::Initial);
++
++    // If one axis is neither visible nor clip, normalize the other axis
++    if !ox_is_visible_or_clip {
++        // overflow-y visible -> auto, clip -> hidden
++        match oy {
++            MultiValue::Exact(LayoutOverflow::Visible) | MultiValue::Auto | MultiValue::Initial => {
++                oy = MultiValue::Exact(LayoutOverflow::Auto);
++            }
++            MultiValue::Exact(LayoutOverflow::Clip) => {
++                oy = MultiValue::Exact(LayoutOverflow::Hidden);
++            }
++            _ => {}
++        }
++    }
++
++    if !oy_is_visible_or_clip {
++        // overflow-x visible -> auto, clip -> hidden
++        match ox {
++            MultiValue::Exact(LayoutOverflow::Visible) | MultiValue::Auto | MultiValue::Initial => {
++                ox = MultiValue::Exact(LayoutOverflow::Auto);
++            }
++            MultiValue::Exact(LayoutOverflow::Clip) => {
++                ox = MultiValue::Exact(LayoutOverflow::Hidden);
++            }
++            _ => {}
++        }
++    }
++
++    (ox, oy)
++}
++
+ // Implement helper methods for LayoutPosition
+ impl MultiValue<LayoutPosition> {
+     pub fn is_absolute_or_fixed(&self) -> bool {
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=49
+elapsed_secs=157
+
+--- AGENT OUTPUT ---
+- **`display-property:5572e7`**: `ANNOTATED` — **FILES**: `layout/src/solver3/layout_tree.rs` — Anonymous block box wrapping of inline runs in mixed block/inline containers already implemented in `process_block_children`.
+
+- **`display-property:090043`**: `ANNOTATED` — **FILES**: `layout/src/solver3/layout_tree.rs` — Inheritance for anonymous boxes (inherit from enclosing non-anonymous box, initial values for non-inherited) handled via parent DOM ID lookup in `create_anonymous_node` and `sizing.rs`.
+
+- **`display-property:7f3c1d`**: `ANNOTATED` — **FILES**: `layout/src/solver3/fc.rs` — Anonymous inline boxes (text directly in block containers) handled implicitly by IFC which treats all direct text as inline runs inheriting from the block parent.

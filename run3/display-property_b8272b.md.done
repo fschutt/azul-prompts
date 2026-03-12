@@ -1,0 +1,16 @@
+action=COMPLETED
+patches=0
+slot=7
+elapsed_secs=78
+
+--- AGENT OUTPUT ---
+The spec paragraph is:
+
+> **Note:** The containing block formed by a fragmented inline box was undefined in [CSS2].
+
+This is a non-normative **note** — it's editorial commentary about what CSS2 left undefined, not a requirement to implement. It prescribes no behavior.
+
+**TAG**: `display-property:b8272b`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This is a non-normative historical note about CSS2's lack of definition for containing blocks of fragmented inline boxes; it prescribes no implementable behavior.

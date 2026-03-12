@@ -1,0 +1,26 @@
+From 60d5c8a51811cd4e401dbdb2befc9566cc89bbf8 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:22:34 +0100
+Subject: [PATCH] spec(line-breaking): annotate U+002D/U+2010 soft wrap
+ handling
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/knuth_plass.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/text3/knuth_plass.rs b/layout/src/text3/knuth_plass.rs
+index c3263d417..9ac336938 100644
+--- a/layout/src/text3/knuth_plass.rs
++++ b/layout/src/text3/knuth_plass.rs
+@@ -140,6 +140,7 @@ fn convert_items_to_nodes<T: ParsedFontTrait>(
+             {
+                 let width = get_item_measure(item, is_vertical);
+                 nodes.push(LayoutNode::Box(item.clone(), width));
++                // +spec:line-breaking:2d3674 - U+002D/U+2010 are soft wrap opportunities, not hyphenation opportunities (no extra glyph inserted)
+                 // Zero-width penalty: allows a line break after the visible
+                 // hyphen character without inserting an additional hyphen glyph.
+                 nodes.push(LayoutNode::Penalty {
+-- 
+2.39.5 (Apple Git-154)
+

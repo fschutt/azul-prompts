@@ -1,0 +1,12 @@
+action=COMPLETED
+patches=0
+slot=23
+elapsed_secs=109
+
+--- AGENT OUTPUT ---
+The display list renders borders but doesn't differentiate between table separated/collapsing border models for `ridge` vs `groove` rendering. This is a very specific table rendering detail.
+
+**TAG**: `box-model:664a52`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes how the `ridge` border style renders differently in table separated vs. collapsing border models — this is table-specific rendering behavior (tier-5 table-layout feature), not general box-model computation.

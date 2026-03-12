@@ -1,0 +1,26 @@
+From e9f465c8c3a206f7bd0fc62b7bf85f67a12593cb Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:33:20 +0100
+Subject: [PATCH] spec(display-property): annotate inlinification of
+ block-level children
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..0b9be1e4a 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -6286,6 +6286,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+     Ok((content, child_map))
+ }
+ 
++// +spec:display-property:c05c53 - inlinifying boxes can't contain block-level boxes; children are recursively inlinified
+ // it recursively inlinifies all of its in-flow children, so that no block-level descendants
+ // break up the inline formatting context in which it participates.
+ /// Recursively collects inline content from an inline span (display: inline) element.
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=8
+elapsed_secs=162
+
+--- AGENT OUTPUT ---
+- **TAG**: `overflow:a44925`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The empty-cells show/hide behavior, zero-height row logic, and separated border model are already implemented; added spec marker at the primary implementation site (line 5133).

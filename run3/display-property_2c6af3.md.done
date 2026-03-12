@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=116
+
+--- AGENT OUTPUT ---
+**TAG**: `display-property:2c6af3`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/sizing.rs`
+**DESCRIPTION**: Replaced elements with auto width/height already use max-content (intrinsic) sizes per CSS2 §10.3.2, with the both-auto case handled at line 220-222; added marker comment.

@@ -1,0 +1,11 @@
+action=ANNOTATED
+patches=1
+slot=22
+elapsed_secs=422
+
+--- AGENT OUTPUT ---
+**positioning:1d87f6** — `ANNOTATED` — `layout/src/solver3/positioning.rs` — Fixed/absolute positioning with box offset resolution (top/right/bottom/left percentages, constraint equations) is fully implemented in `position_out_of_flow_elements`.
+
+**positioning:09a0fa** — `ANNOTATED` — `layout/src/solver3/positioning.rs` — Absolute positioning containing block lookup (padding-box of nearest positioned ancestor, fallback to initial containing block) is correctly implemented in `find_absolute_containing_block_rect`.
+
+**positioning:8c6efd** — `ANNOTATED` — `layout/src/solver3/display_list.rs` — Stacking context creation rules (positioned + z-index != auto, fixed always, opacity < 1, transform != none) and z-index paint ordering (negative → in-flow → zero → positive) are fully implemented in `establishes_stacking_context` and `generate_for_stacking_context`.

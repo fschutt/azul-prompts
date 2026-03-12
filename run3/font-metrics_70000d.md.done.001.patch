@@ -1,0 +1,27 @@
+From 7e2af58bb8769575410c8bba65ce313ede1a1f34 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:15:59 +0100
+Subject: [PATCH] spec(font-metrics): annotate vertical-align middle x-height
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..69a6cb955 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7355,7 +7355,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             let item_baseline_pos = match effective_align {
+                 // top: align top of aligned subtree with top of line box
+                 VerticalAlign::Top => line_top_y + item_ascent,
+-                // middle: align vertical midpoint with baseline + half x-height
++                // +spec:font-metrics:70000d - align vertical midpoint of box with baseline + half x-height of parent
+                 // Approximation: x-height ≈ 0.5 * ascent (no direct x-height metric available)
+                 VerticalAlign::Middle => {
+                     let half_x_height = line_ascent * 0.25;
+-- 
+2.39.5 (Apple Git-154)
+

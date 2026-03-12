@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=29
+elapsed_secs=65
+
+--- AGENT OUTPUT ---
+The spec paragraph describes browser-specific behavior around "phantom line boxes" — these are line boxes that exist in the formatting structure but are invisible. The paragraph specifically notes that Firefox allows outline on inline boxes within phantom line boxes (for focus rings), while other visual properties like box-shadow are ignored. This is describing **user-agent rendering behavior** specific to how browsers handle focus ring visibility on collapsed/invisible inline elements.
+
+This is a UA-level rendering detail about which CSS properties are honored on phantom line boxes. Azul doesn't implement phantom line boxes, and this paragraph describes browser-specific behavior (Firefox vs other browsers) rather than a normative spec requirement. It's a note about UA behavior, not a "must" or "should" requirement.
+
+**TAG**: `display-property:593b40`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes browser-specific UA behavior (Firefox allowing outlines on phantom line boxes for focus rings) — it's an informative note about browser divergence, not a normative spec requirement to implement.

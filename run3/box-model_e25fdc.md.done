@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=26
+elapsed_secs=175
+
+--- AGENT OUTPUT ---
+- **TAG**: `box-model:e25fdc`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/geometry.rs`
+- **DESCRIPTION**: Auto margins already resolve to 0.0 in `UnresolvedMargin::resolve()`, which correctly implements the spec requirement that auto margins are treated as zero for abspos size computation; added marker comment.

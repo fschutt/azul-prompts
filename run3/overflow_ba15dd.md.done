@@ -1,0 +1,14 @@
+action=COMPLETED
+patches=0
+slot=48
+elapsed_secs=67
+
+--- AGENT OUTPUT ---
+This spec paragraph states: "If the clipping region exceeds the bounds of the UA's document window, content may be clipped to that window by the native operating environment."
+
+This is a "may" (optional) behavior describing what the **native operating environment** does — it's not a requirement for the CSS layout engine to implement. The OS window system automatically clips rendering to the window bounds. This is handled at the OS/windowing layer, not in the CSS layout solver.
+
+**TAG**: `overflow:ba15dd`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes optional native OS window clipping behavior ("may be clipped... by the native operating environment"), not a CSS layout engine requirement.

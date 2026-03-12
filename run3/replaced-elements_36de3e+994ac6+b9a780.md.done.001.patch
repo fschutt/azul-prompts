@@ -1,0 +1,36 @@
+From 6032c2a2b0808f5a7122d782c8e2f878d36a5e4e Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Tue, 10 Mar 2026 19:45:14 +0100
+Subject: [PATCH] spec(replaced-elements): annotate intrinsic ratio sizing for
+ replaced elements
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..6c156702b 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1256,7 +1256,8 @@ pub fn calculate_used_size_for_node(
+         LayoutWidth::Auto => {
+             // CSS 2.2 §10.3.2: If 'width' has a computed value of 'auto', and the element
+             // has an intrinsic width, then that intrinsic width is the used value of 'width'.
+-            // §10.3.4: "The used value of 'width' is determined as for inline replaced elements."
++            // +spec:replaced-elements:36de3e - §10.3.2/§10.3.4: auto width for inline/block replaced elements uses intrinsic width
++            // +spec:replaced-elements:b9a780 - §10.3.2: inline replaced auto width = intrinsic width (conditions resolved during intrinsic size calc)
+             if is_replaced {
+                 // For replaced elements (inline or block-level), auto width = intrinsic width.
+                 // The intrinsic sizes were already computed with the 300px fallback per §10.3.2.
+@@ -1397,6 +1398,7 @@ pub fn calculate_used_size_for_node(
+     // Percentage values for `height` are resolved against the containing block's height.
+     let resolved_height = match css_height.unwrap_or_default() {
+         LayoutHeight::Auto => {
++            // +spec:replaced-elements:994ac6 - §10.6.2: auto height for replaced elements uses intrinsic height or (used width)/ratio
+             // For 'auto' height, we initially use the intrinsic content height.
+             // For block containers, this will be updated later in the layout process
+             // after the children's heights are known.
+-- 
+2.39.5 (Apple Git-154)
+

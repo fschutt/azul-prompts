@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=9
+elapsed_secs=128
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:dcf7f5`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/layout/display.rs`
+- **DESCRIPTION**: All table-related display values (`table`, `inline-table`, `table-row`, `table-row-group`, `table-header-group`, `table-footer-group`, `table-column`, `table-column-group`, `table-cell`, `table-caption`) are already fully implemented as `LayoutDisplay` enum variants with correct parsing and classification.

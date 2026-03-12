@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=44
+elapsed_secs=324
+
+--- AGENT OUTPUT ---
+- **TAG**: `width-calculation:ef71c4`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: The constraint violation table for replaced elements with both auto width and height is already correctly implemented at line 1473; added marker comment.

@@ -1,0 +1,45 @@
+From ae5def8dfae7095dbdb3b3402c55f12b2984d75a Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:21:36 +0100
+Subject: [PATCH] spec(inline-formatting-context): annotate IFC establishment
+ and baseline alignment
+
+Mark existing implementation of inline formatting context establishment
+(fc.rs dispatch) and alignment-baseline property handling (VerticalAlign enum
+in text3/cache.rs). Both are already implemented; alignment-baseline has
+partial coverage (baseline/top/bottom/middle but not ideographic-under/central/
+mathematical).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 1 +
+ layout/src/text3/cache.rs | 1 +
+ 2 files changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..1a4c7d0cc 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -372,6 +372,7 @@ pub fn layout_formatting_context<T: ParsedFontTrait>(
+         FormattingContext::Block { .. } => {
+             layout_bfc(ctx, tree, text_cache, node_index, constraints, float_cache)
+         }
++        // +spec:inline-formatting-context:a180ed - IFC establishment: inline-level boxes fragmented into line boxes with baseline alignment
+         FormattingContext::Inline => layout_ifc(ctx, text_cache, tree, node_index, constraints)
+             .map(BfcLayoutResult::from_output),
+         FormattingContext::InlineBlock => {
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..c8b53f07c 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -1602,6 +1602,7 @@ impl Ord for ImageSource {
+     }
+ }
+ 
++// +spec:inline-formatting-context:340729 - alignment-baseline values for IFC baseline alignment (only baseline/top/bottom/middle implemented)
+ // CSS 2.2 §10.8.1 vertical-align property values
+ #[derive(Default, Debug, Clone, Copy, PartialEq, PartialOrd)]
+ pub enum VerticalAlign {
+-- 
+2.39.5 (Apple Git-154)
+

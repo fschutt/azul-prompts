@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=9
+elapsed_secs=225
+
+--- AGENT OUTPUT ---
+**TAG**: `box-model:96f5a7`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/text3/knuth_plass.rs`
+**DESCRIPTION**: Line box height advancement already correctly uses `line-height` only (not inline margins/borders/padding), matching CSS 2.2 §10.8.1; added marker comment at the primary implementation site.

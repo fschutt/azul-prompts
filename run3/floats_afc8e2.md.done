@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=48
+elapsed_secs=112
+
+--- AGENT OUTPUT ---
+- **TAG**: `floats:afc8e2`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: Float positioning (CSS 2.2 § 9.5 rules 1-8) is already implemented in `position_float()` and `FloatingContext` — the function handles containing-block edge constraints, earlier-float stacking, insufficient-space fallback (move down), and left/right/none dispatch via `LayoutFloat` enum.

@@ -1,0 +1,25 @@
+From 7a9128a8f4ce0ddc1f6961dbb85263822cdd9f63 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:04:56 +0100
+Subject: [PATCH] spec(display-property): annotate inline-level painting order
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/display_list.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/display_list.rs b/layout/src/solver3/display_list.rs
+index 6db140593..38addc995 100644
+--- a/layout/src/solver3/display_list.rs
++++ b/layout/src/solver3/display_list.rs
+@@ -2026,6 +2026,7 @@ where
+         // 3. Paint the node's own content (text, images, hit-test areas).
+         self.paint_node_content(builder, node_index)?;
+ 
++        // +spec:display-property:86a3de - inline-level boxes painted in document order; z-index does not apply
+         // 4. Recursively paint the in-flow children in correct CSS painting order:
+         //    - First: Non-float, non-dragging block-level children
+         //    - Then: Float, non-dragging children (so they appear on top)
+-- 
+2.39.5 (Apple Git-154)
+

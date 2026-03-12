@@ -1,0 +1,27 @@
+From 5d933400216d76c7fef13403c4a6150743730b6f Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 11 Mar 2026 13:37:51 +0100
+Subject: [PATCH] spec(width-calculation): annotate shrink-to-fit width
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/sizing.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/sizing.rs b/layout/src/solver3/sizing.rs
+index 5e305bcbe..60396d25d 100644
+--- a/layout/src/solver3/sizing.rs
++++ b/layout/src/solver3/sizing.rs
+@@ -1263,7 +1263,7 @@ pub fn calculate_used_size_for_node(
+                 intrinsic.max_content_width
+             }
+             else if get_float(styled_dom, id, node_state).unwrap_or(LayoutFloat::None) != LayoutFloat::None {
+-                // CSS 2.2 §10.3.5: For floats, auto width = shrink-to-fit
++                // +spec:width-calculation:8d7047 - shrink-to-fit width per CSS2.1§10.3.5
+                 // shrink-to-fit = min(max(preferred minimum width, available width), preferred width)
+                 let available_width = (containing_block_size.width
+                     - _box_props.margin.left
+-- 
+2.39.5 (Apple Git-154)
+

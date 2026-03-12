@@ -1,0 +1,47 @@
+From 6e2ab4debce4b5a835dd2caf6e9744ff42cd32b9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 11 Mar 2026 13:38:59 +0100
+Subject: [PATCH] spec(white-space-processing): annotate existing white-space
+ processing implementations
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs  | 2 ++
+ layout/src/text3/cache.rs | 1 +
+ 2 files changed, 3 insertions(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..de8308323 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -7120,6 +7120,7 @@ fn is_east_asian_fullwidth_or_wide(ch: char) -> bool {
+         || (0xA000..=0xA4CF).contains(&cp)
+ }
+ 
++// +spec:white-space-processing:7e9529 - Segment break transformation rules (§4.1.3): collapse consecutive breaks, remove around ZWSP/CJK, else convert to space
+ /// Transforms segment breaks (newlines) in text according to CSS Text Level 3 §4.1.3.
+ /// - If adjacent to a zero-width space (U+200B), the segment break is removed.
+ /// - If both adjacent chars are East Asian F/W/H (not Hangul), removed entirely.
+@@ -7331,6 +7332,7 @@ pub fn split_text_for_whitespace(
+         text
+     };
+ 
++    // +spec:white-space-processing:bd11da - white-space property: new lines, spaces/tabs, wrapping per value table
+     // For `pre`, `pre-wrap`, `pre-line`, and `break-spaces`, newlines must be preserved as forced breaks
+     // CSS Text Level 3: "Newlines in the source will be honored as forced line breaks."
+     match white_space {
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..38951fd67 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -7234,6 +7234,7 @@ pub fn position_one_line<T: ParsedFontTrait>(
+             .map(|item| get_item_measure(item, is_vertical))
+             .sum();
+ 
++        // +spec:white-space-processing:68af09 - Phase II: trailing whitespace hanging/conditional hanging per white-space mode
+         // For normal/nowrap/pre-line: unconditionally hang trailing WS.
+         // For pre-wrap: unconditionally hang, unless before forced break (then conditionally hang).
+         // For break-spaces: trailing spaces cannot hang.
+-- 
+2.39.5 (Apple Git-154)
+

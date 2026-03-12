@@ -1,0 +1,33 @@
+From 246985829e11c1873c22ca429eb055c7aee44e4c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 06:57:13 +0100
+Subject: [PATCH] spec(box-model): annotate margin/padding/border layout bounds
+ contribution
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark the existing ResolvedBoxProps implementation as covering spec paragraph
+0e75c1 (CSS Inline 3 §5.2 line-fit-edge). The default behavior where margin,
+padding, and border contribute to layout bounds is correctly implemented.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/geometry.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/geometry.rs b/layout/src/solver3/geometry.rs
+index df3fb6ed8..0626eebba 100644
+--- a/layout/src/solver3/geometry.rs
++++ b/layout/src/solver3/geometry.rs
+@@ -325,6 +325,7 @@ impl ResolvedBoxProps {
+         LogicalRect { origin: LogicalPosition { x, y }, size: LogicalSize { width: w, height: h } }
+     }
+ 
++    // +spec:box-model:0e75c1 - margin, padding, border contribute to layout bounds (default line-fit-edge: leading uses line-height model)
+     /// Total horizontal space consumed by margin + border + padding.
+     pub fn horizontal_mbp(&self) -> f32 {
+         self.margin.horizontal_sum() + self.border.horizontal_sum() + self.padding.horizontal_sum()
+-- 
+2.39.5 (Apple Git-154)
+

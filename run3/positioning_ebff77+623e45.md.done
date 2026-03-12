@@ -1,0 +1,9 @@
+action=ANNOTATED
+patches=1
+slot=15
+elapsed_secs=331
+
+--- AGENT OUTPUT ---
+**positioning:ebff77** — `ANNOTATED` — `layout/src/solver3/positioning.rs` — Editorial note about old vs new abspos model; marked at `position_out_of_flow_elements` which is the primary implementation.
+
+**positioning:623e45** — `ANNOTATED` — `layout/src/solver3/positioning.rs` — Inset-modified containing block concept is already implemented via the constraint equations that apply resolved inset offsets against the containing block; marked at the offset resolution site.

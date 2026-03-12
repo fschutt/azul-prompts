@@ -1,0 +1,32 @@
+From 8b78697dd4b5e98190f6e24e3e0c71fb44257161 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:18:42 +0100
+Subject: [PATCH] spec(block-formatting-context): annotate static position
+ handling
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark where top/right/bottom/left offsets are skipped for
+position:static boxes (CSS 2.2 § 9.3.1).
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..588ce690f 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -480,6 +480,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+         let node = &tree.nodes[node_index];
+         let position_type = get_position_type(ctx.styled_dom, node.dom_node_id);
+ 
++        // +spec:block-formatting-context:faa1cf - static boxes: top/right/bottom/left do not apply
+         // Early continue for non-relative positioning
+         if position_type != LayoutPosition::Relative {
+             continue;
+-- 
+2.39.5 (Apple Git-154)
+

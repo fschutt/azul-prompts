@@ -1,0 +1,15 @@
+action=COMPLETED
+patches=0
+slot=5
+elapsed_secs=74
+
+--- AGENT OUTPUT ---
+**TAG**: `block-formatting-context:4b9297`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes SVG-specific writing-mode inheritance side effects, which is an SVG/UA concern not handled by this layout engine.
+
+**TAG**: `block-formatting-context:64ea03`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes the bi-orientational transform for vertical glyph orientation, which is a text rendering/font concern handled at the glyph level, not a BFC layout requirement.

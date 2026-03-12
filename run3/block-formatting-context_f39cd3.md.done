@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=44
+elapsed_secs=94
+
+--- AGENT OUTPUT ---
+- **TAG**: `block-formatting-context:f39cd3`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The table wrapper box already correctly establishes a BFC via the `AnonymousBoxType::TableWrapper` check in `establishes_new_bfc()`; added spec marker comment.

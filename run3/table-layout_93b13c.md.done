@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=44
+elapsed_secs=266
+
+--- AGENT OUTPUT ---
+- **TAG**: `table-layout:93b13c`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/sizing.rs`
+- **DESCRIPTION**: Annotated the shrink-to-fit code path for floats/inline-blocks/table-cells; orthogonal flow dependency inversion (child block size → parent inline size) is not yet implemented but the core shrink-to-fit formula works correctly for same-writing-mode cases.

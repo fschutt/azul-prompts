@@ -1,0 +1,33 @@
+From fd780d0c5dca06ee7e474a2e00175e9a7c93a783 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:18:27 +0100
+Subject: [PATCH] spec(height-calculation): annotate table wrapper BFC
+ establishment
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Mark the existing implementation of CSS 2.2 §17.4 table wrapper box
+BFC establishment with spec tag e20498.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..58219c582 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -2527,7 +2527,7 @@ pub fn translate_taffy_point_back(point: taffy::Point<f32>) -> LogicalPosition {
+ /// This is critical for correct float interaction: normal blocks should overlap floats
+ /// (not shrink around them), while their inline content wraps around floats.
+ fn establishes_new_bfc<T: ParsedFontTrait>(ctx: &LayoutContext<'_, T>, node: &LayoutNode) -> bool {
+-    // Anonymous table wrapper boxes have no dom_node_id but must still establish BFC
++    // +spec:height-calculation:e20498 - table wrapper box establishes BFC (CSS 2.2 §17.4)
+     if node.anonymous_type == Some(AnonymousBoxType::TableWrapper) {
+         return true;
+     }
+-- 
+2.39.5 (Apple Git-154)
+

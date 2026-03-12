@@ -1,0 +1,34 @@
+From 2c7f0828893ed6b58bc4b5ec81e543c7a5116669 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 14:25:29 +0100
+Subject: [PATCH] spec(display-contents): annotate existing display:contents
+ implementation
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/layout_tree.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/solver3/layout_tree.rs b/layout/src/solver3/layout_tree.rs
+index cd5c87f9f..fd5098555 100644
+--- a/layout/src/solver3/layout_tree.rs
++++ b/layout/src/solver3/layout_tree.rs
+@@ -900,6 +900,7 @@ impl LayoutTreeBuilder {
+             self.create_marker_pseudo_element(styled_dom, dom_id, node_idx);
+         }
+ 
++        // +spec:display-contents:376f2e - display:contents removes principal box, children render normally
+         // display:contents - element generates no box; promote children to parent
+         if display_type == LayoutDisplay::Contents {
+             // Remove the node we just created — it shouldn't generate a box
+@@ -2320,6 +2321,7 @@ fn determine_formatting_context_for_display(
+         LayoutDisplay::Grid | LayoutDisplay::InlineGrid => FormattingContext::Grid,
+         // table-column elements are used only for column styling, not for generating boxes
+         LayoutDisplay::TableColumn => FormattingContext::None,
++        // +spec:display-contents:584072 - no special behavior for legend/HTML elements; contents handled normally
+         // display:contents - element generates no box, children are promoted to parent
+         LayoutDisplay::Contents => FormattingContext::Contents,
+         // These less common display types default to block behavior
+-- 
+2.39.5 (Apple Git-154)
+

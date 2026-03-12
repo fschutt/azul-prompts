@@ -1,0 +1,26 @@
+From 91367bcbc46f4c66a87e592c7cd1a9113c4e771c Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Wed, 11 Mar 2026 13:38:23 +0100
+Subject: [PATCH] spec(overflow): annotate relative positioning overflow
+ interaction
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/positioning.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/positioning.rs b/layout/src/solver3/positioning.rs
+index 2cb049cbc..507f7525a 100644
+--- a/layout/src/solver3/positioning.rs
++++ b/layout/src/solver3/positioning.rs
+@@ -584,6 +584,7 @@ pub fn adjust_relative_positions<T: ParsedFontTrait>(
+             }
+         }
+ 
++        // +spec:overflow:f1e1ce - relative positioning may cause overflow:auto/scroll boxes to need scrollbars
+         // Only apply the shift if there is a non-zero delta.
+         if delta_x != 0.0 || delta_y != 0.0 {
+             current_pos.x += delta_x;
+-- 
+2.39.5 (Apple Git-154)
+

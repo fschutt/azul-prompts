@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=1
+elapsed_secs=318
+
+--- AGENT OUTPUT ---
+**TAG**: `positioning:e3727e`
+**ACTION**: `ANNOTATED`
+**FILES**: `layout/src/solver3/positioning.rs`
+**DESCRIPTION**: The relative positioning top/bottom resolution logic at line 547 already correctly implements the spec (both auto→0, one auto→negative of other, neither auto→bottom ignored).

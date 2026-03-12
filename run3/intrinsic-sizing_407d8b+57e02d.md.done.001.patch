@@ -1,0 +1,34 @@
+From da05c3983fa208537d9c626e6c01a7d3891eadf9 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Sat, 7 Mar 2026 18:22:10 +0100
+Subject: [PATCH] spec(intrinsic-sizing): annotate hanging glyph and
+ hyphenation intrinsic sizing
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/text3/cache.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/layout/src/text3/cache.rs b/layout/src/text3/cache.rs
+index 5a862e7a7..71e7d92f9 100644
+--- a/layout/src/text3/cache.rs
++++ b/layout/src/text3/cache.rs
+@@ -5830,6 +5830,7 @@ pub fn shape_visual_items<T: ParsedFontTrait>(
+ }
+ 
+ /// Helper to check if a cluster contains only hanging punctuation.
++/// +spec:intrinsic-sizing:407d8b - hanging glyphs not counted in intrinsic size computation
+ fn is_hanging_punctuation(item: &ShapedItem) -> bool {
+     if let ShapedItem::Cluster(c) = item {
+         if c.glyphs.len() == 1 {
+@@ -6376,6 +6377,7 @@ pub fn perform_fragment_layout<T: ParsedFontTrait>(
+         );
+     }
+ 
++    // +spec:intrinsic-sizing:57e02d - hyphenation opportunities considered in min-content sizing
+     let hyphenator = if fragment_constraints.hyphenation == Hyphens::Auto {
+         fragment_constraints
+             .hyphenation_language
+-- 
+2.39.5 (Apple Git-154)
+

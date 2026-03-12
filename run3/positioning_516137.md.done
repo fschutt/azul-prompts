@@ -1,0 +1,12 @@
+action=COMPLETED
+patches=0
+slot=41
+elapsed_secs=59
+
+--- AGENT OUTPUT ---
+This spec paragraph is purely editorial — it states that CSS Position Level 3 supersedes the inset property definitions from CSS Logical Properties Level 1. There is no behavioral requirement to implement. The codebase already has inset property handling in `getters.rs` and `taffy_bridge.rs`.
+
+**TAG**: `positioning:516137`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph is spec metadata about which document is authoritative for inset properties, not an implementable behavioral requirement.

@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=15
+elapsed_secs=89
+
+--- AGENT OUTPUT ---
+- **TAG**: `display-property:03b26a`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `css/src/props/layout/display.rs`
+- **DESCRIPTION**: All table display type variants (table, inline-table, table-row, table-row-group, table-header-group, table-footer-group, table-column, table-column-group, table-cell, table-caption) are already fully defined in the `LayoutDisplay` enum with correct parsing and classification.

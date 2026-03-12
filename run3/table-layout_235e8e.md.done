@@ -1,0 +1,10 @@
+action=ANNOTATED
+patches=1
+slot=14
+elapsed_secs=249
+
+--- AGENT OUTPUT ---
+- **TAG**: `table-layout:235e8e`
+- **ACTION**: `ANNOTATED`
+- **FILES**: `layout/src/solver3/fc.rs`
+- **DESCRIPTION**: The CSS table model (§17.1-17.2) with fixed/auto algorithms, row/column/cell/caption structure, and display-property mapping is already fully implemented in `layout_table_fc` and supporting types; added spec marker at the entry point.

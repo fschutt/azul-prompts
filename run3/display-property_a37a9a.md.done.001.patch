@@ -1,0 +1,35 @@
+From 66772c41709cc048c1bb07e094634005c31121f0 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Felix=20Sch=C3=BCtt?= <felix.schuett@maps4print.com>
+Date: Thu, 12 Mar 2026 07:05:58 +0100
+Subject: [PATCH] spec(display-property): annotate bidi treatment of atomic
+ inline-level boxes
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
++spec:display-property:a37a9a — replaced inline elements and atomic
+inline-level boxes are treated as neutral characters in the Unicode
+bidi algorithm. The actual bidi classification is handled by the
+text shaping layer; the layout engine correctly identifies and passes
+atomic inline-level boxes to the IFC text processing pipeline.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
+---
+ layout/src/solver3/fc.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/layout/src/solver3/fc.rs b/layout/src/solver3/fc.rs
+index 926fd3bd5..45bc8fedd 100644
+--- a/layout/src/solver3/fc.rs
++++ b/layout/src/solver3/fc.rs
+@@ -5628,6 +5628,7 @@ fn collect_and_measure_inline_content_impl<T: ParsedFontTrait>(
+             let display = get_display_property(ctx.styled_dom, Some(dom_id)).unwrap_or_default();
+ 
+             if display != LayoutDisplay::Inline {
++                // +spec:display-property:a37a9a - atomic inline-level boxes treated as neutral characters in bidi reordering
+                 // This is an atomic inline-level box (e.g., inline-block, image).
+                 // We must determine its size and baseline before passing it to text3.
+ 
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,0 +1,20 @@
+action=COMPLETED
+patches=0
+slot=32
+elapsed_secs=67
+
+--- AGENT OUTPUT ---
+The spec paragraph `fbc017` is about text-overflow interaction with scrolling interfaces — specifically how `text-overflow: ellipsis` should behave when combined with `overflow: scroll`. This describes rendering/scroll behavior for text-overflow in scrollable containers.
+
+Looking at the paragraph content: it's about how ellipsis should appear/disappear as the user scrolls, which is a **scroll interaction / rendering behavior**, not core box-model geometry. The paragraph was matched to "box-model" only because it mentions `border` in the CSS example.
+
+The text-overflow ellipsis feature has already been implemented (commit `4ce57f14f`), and scroll interaction behavior (showing/hiding ellipsis based on scroll position) is a runtime scroll-event concern that doesn't affect layout calculation.
+
+This paragraph describes user-agent scrolling behavior (how the browser should show/hide ellipsis during scroll interactions). This is not something our layout engine controls — it's a runtime scroll-event concern handled at the application/rendering layer, not in the layout solver.
+
+**NOT_APPLICABLE**
+
+- **TAG**: `box-model:fbc017`
+- **ACTION**: `NOT_APPLICABLE`
+- **FILES**: none
+- **DESCRIPTION**: This paragraph describes text-overflow ellipsis interaction with scroll interfaces (runtime scroll-event behavior), not box-model geometry — it doesn't apply to the layout solver.

@@ -1,0 +1,10 @@
+action=COMPLETED
+patches=0
+slot=3
+elapsed_secs=46
+
+--- AGENT OUTPUT ---
+**TAG**: `margin-collapsing:bc00a7`
+**ACTION**: `NOT_APPLICABLE`
+**FILES**: none
+**DESCRIPTION**: This paragraph describes the CSS `order` property's behavior in non-visual media and sequential navigation — `order` is a flex/grid property handled entirely by Taffy, and tab-order/speech concerns are outside the layout engine's scope.
